@@ -8,6 +8,7 @@ import { PRO_TRIAL_DAYS } from "../../../lib/promo"
 import { resolveTrialEligibility } from "../../../lib/trialEligibility"
 import { CONTROL_ARM, PRICE_ARM_COOKIE, PRICE_TEST_ID, stripePriceIdFor, type PriceArmId } from "../../../lib/priceTest"
 import { resolvePriceArm } from "../../../lib/priceTestServer"
+import { resolveArmPriceId } from "../../../lib/priceTestStripe"
 
 /**
  * Creates a Stripe Checkout session for the signed-in user.
@@ -49,8 +50,11 @@ function isInterval(value: unknown): value is Interval {
  * control arm prefers the non-public variables and falls back to the
  * NEXT_PUBLIC_ ones the pricing page already uses, as before.
  */
-function priceIdFor(arm: PriceArmId, interval: Interval): string | undefined {
-  return stripePriceIdFor(arm, interval) ?? stripePriceIdFor(CONTROL_ARM, interval)
+async function priceIdFor(arm: PriceArmId, interval: Interval): Promise<string | undefined> {
+  if (arm === CONTROL_ARM) return stripePriceIdFor(CONTROL_ARM, interval)
+  // resolvePriceArm only hands out an arm whose prices resolve, so null here
+  // is a Stripe hiccup; refuse rather than charge a price the page did not show.
+  return (await resolveArmPriceId(arm, interval)) ?? undefined
 }
 
 function json(body: unknown, status = 200) {
@@ -81,7 +85,7 @@ export async function POST(req: NextRequest) {
       email: session.user.email,
       cookie: req.cookies.get(PRICE_ARM_COOKIE)?.value ?? null,
     })
-    const priceId = priceIdFor(priceArm.arm, interval)
+    const priceId = await priceIdFor(priceArm.arm, interval)
     const testMetadata: Record<string, string> = priceArm.running
       ? { priceTest: PRICE_TEST_ID, priceArm: priceArm.arm }
       : {}

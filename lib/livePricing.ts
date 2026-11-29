@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import type { LivePrices } from './pricing';
-import { CONTROL_ARM, stripePriceIdFor, type PriceArmId } from './priceTest';
+import { CONTROL_ARM, type PriceArmId } from './priceTest';
+import { resolveArmPriceId } from './priceTestStripe';
 
 /**
  * The prices Stripe actually charges, read from the two configured Price
@@ -18,7 +19,7 @@ async function readPrices(arm: PriceArmId = CONTROL_ARM): Promise<LivePrices> {
   try {
     const { default: stripe } = await import('./stripe');
     for (const interval of ['monthly', 'annual'] as const) {
-      const id = stripePriceIdFor(arm, interval);
+      const id = await resolveArmPriceId(arm, interval);
       if (!id) continue;
       try {
         const price = await stripe.prices.retrieve(id);

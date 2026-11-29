@@ -5,7 +5,6 @@ import mongoose from "mongoose"
 import connectMongoDB from "./mongodb"
 import User from "../models/User"
 import {
-  armReadyOnWeb,
   assignPriceArm,
   CONTROL_ARM,
   effectivePriceArm,
@@ -18,6 +17,7 @@ import {
   type PriceArmId,
   type PriceTestSurface,
 } from "./priceTest"
+import { armSellableOnWeb } from "./priceTestStripe"
 
 /**
  * Which price arm a reader is in (lib/priceTest.ts). Order: the arm stored on
@@ -65,8 +65,14 @@ export async function resolvePriceArm(input: AccountRef & {
   const config = readPriceTestConfig()
   const running = priceTestRunning(config, surface)
   const fromCookie = readPriceArmCookie(input.cookie)
-  const allowed = PRICE_ARM_IDS.filter((arm) => surface === "app" || armReadyOnWeb(arm))
   const mayAssign = running && input.assign !== false
+  // On the website only arms whose Stripe prices exist (or could be created)
+  // are handed out; only looked up when assigning is possible at all.
+  const sellable =
+    surface === "web" && mayAssign
+      ? await Promise.all(PRICE_ARM_IDS.map(async (arm) => [arm, await armSellableOnWeb(arm)] as const))
+      : PRICE_ARM_IDS.map((arm) => [arm, true] as const)
+  const allowed = sellable.filter(([, ok]) => ok).map(([arm]) => arm)
 
   let assigned: PriceArmId | null = null
   const filter = accountFilter(input)
@@ -102,7 +108,9 @@ export async function resolvePriceArm(input: AccountRef & {
   }
 
   let arm = effectivePriceArm(assigned, config, surface)
-  if (surface === "web" && !armReadyOnWeb(arm)) arm = CONTROL_ARM
+  // A test arm whose Stripe price cannot be read right now: control, never a
+  // price checkout could not charge.
+  if (surface === "web" && arm !== CONTROL_ARM && input.assign !== false && !(await armSellableOnWeb(arm))) arm = CONTROL_ARM
 
   return { arm, assigned, running, cookie: assigned && assigned !== fromCookie ? assigned : null }
 }

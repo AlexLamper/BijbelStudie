@@ -12,7 +12,6 @@ import {
 } from "../../../components/admin/adminSurface"
 import { euro } from "../../../lib/pricing"
 import {
-  armReadyOnWeb,
   CONTROL_ARM,
   PRICE_ARM_IDS,
   PRICE_ARMS,
@@ -21,6 +20,7 @@ import {
   readPriceTestConfig,
 } from "../../../lib/priceTest"
 import { getPriceTestReport, type PriceArmRow } from "../../../lib/priceTestReport"
+import { armSellableOnWeb } from "../../../lib/priceTestStripe"
 
 export const dynamic = "force-dynamic"
 
@@ -31,7 +31,10 @@ export const dynamic = "force-dynamic"
  */
 export default async function PriceTestPage() {
   const config = readPriceTestConfig()
-  const report = await getPriceTestReport()
+  const [report, ready] = await Promise.all([
+    getPriceTestReport(),
+    Promise.all(PRICE_ARM_IDS.map(async (id) => [id, await armSellableOnWeb(id)] as const)).then((rows) => new Map(rows)),
+  ])
   const web = report.rows.filter((row) => row.platform === "web")
   const app = report.rows.filter((row) => row.platform === "app")
   const status = config.winner
@@ -95,7 +98,7 @@ export default async function PriceTestPage() {
                       <td className="py-2 pr-3 text-right tabular-nums">
                         {totalWeight > 0 ? `${Math.round((config.weights[id] / totalWeight) * 100)}%` : "-"}
                       </td>
-                      <td className="py-2 pr-3">{armReadyOnWeb(id) ? "Klaar" : "Prijzen ontbreken"}</td>
+                      <td className="py-2 pr-3">{ready.get(id) ? "Klaar" : "Niet bereikbaar"}</td>
                       <td className="py-2 font-mono text-[12px]">{arm.rcOffering ?? "huidige"}</td>
                     </tr>
                   )

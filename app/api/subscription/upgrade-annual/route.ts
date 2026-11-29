@@ -5,7 +5,8 @@ import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import AnalyticsEvent from "../../../../models/AnalyticsEvent"
 import stripe from "../../../../lib/stripe"
-import { armForStripePrice, stripePriceIdFor } from "../../../../lib/priceTest"
+import { armForStripePrice, readPriceArm } from "../../../../lib/priceTest"
+import { PRICE_ARM_METADATA, resolveArmPriceId } from "../../../../lib/priceTestStripe"
 
 /**
  * Switches an existing monthly subscription to annual, crediting the unused
@@ -59,8 +60,9 @@ export async function POST() {
 
     // A monthly subscriber from the price test (lib/priceTest.ts) moves to
     // the annual price of their own arm, not to the control price.
-    const arm = armForStripePrice(currentItem.price?.id)
-    const targetPriceId = (arm ? stripePriceIdFor(arm, "annual") : undefined) ?? annualPriceId
+    const arm =
+      armForStripePrice(currentItem.price?.id) ?? readPriceArm(currentItem.price?.metadata?.[PRICE_ARM_METADATA])
+    const targetPriceId = (arm && arm !== "controle" ? await resolveArmPriceId(arm, "annual") : null) ?? annualPriceId
 
     await stripe.subscriptions.update(user.stripeSubscriptionId, {
       items: [{ id: currentItem.id, price: targetPriceId }],

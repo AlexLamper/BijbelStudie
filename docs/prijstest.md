@@ -25,16 +25,12 @@ aantallen lezers niet van toeval te onderscheiden.
 
 ## Aanzetten - website
 
-1. Stripe (account BijbelStudie), product BijbelStudie Pro
-   (`prod_S0c3528EdTZI6H`): twee prijzen toevoegen, €7,99 per maand en
-   €69,99 per jaar.
-2. Vercel (Production):
-
-   ```
-   STRIPE_PRICE_ID_LAGER=price_...
-   STRIPE_ANNUAL_PRICE_ID_LAGER=price_...
-   PRICE_TEST=on
-   ```
+Alleen `PRICE_TEST=on` in Vercel (Production). De Stripe-prijzen van `lager`
+maakt de site zelf aan bij het eerste gebruik (lib/priceTestStripe.ts): op het
+product van de prijs van vandaag, vaste lookup key
+(`bijbelstudie_pro_monthly_lager`, `bijbelstudie_pro_annual_lager`). Een
+`STRIPE_PRICE_ID_LAGER` / `STRIPE_ANNUAL_PRICE_ID_LAGER` in de omgeving gaat
+altijd voor.
 
 ## Aanzetten - app
 

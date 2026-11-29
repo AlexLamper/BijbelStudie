@@ -5,7 +5,7 @@ import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import { isAdminEmail } from "../../../../lib/adminEmails"
 import { resolveIsPro, resolveProSource } from "../../../../lib/mobilePremium"
-import { armForStripePrice } from "../../../../lib/priceTest"
+import { armForStripePrice, PRICE_TEST_ID, readPriceArm } from "../../../../lib/priceTest"
 
 /**
  * Everything the in-app billing surfaces need, in one call: whether there is a
@@ -41,7 +41,7 @@ export async function GET() {
     await connectMongoDB()
     const user = await User.findOne({ email: session.user.email })
       .select(
-        "subscribed subscriptionStatus subscriptionInterval currentPeriodEnd cancelAtPeriodEnd billingIssueSince pausedUntil subscriptionStartedAt annualUpsellDismissedAt createdAt isAdmin storePremium storePremiumPlatform storePremiumExpiresAt stripePriceId"
+        "subscribed subscriptionStatus subscriptionInterval currentPeriodEnd cancelAtPeriodEnd billingIssueSince pausedUntil subscriptionStartedAt annualUpsellDismissedAt createdAt isAdmin storePremium storePremiumPlatform storePremiumExpiresAt stripePriceId priceTests"
       )
       .lean<{
         subscribed?: boolean
@@ -59,6 +59,7 @@ export async function GET() {
         annualUpsellDismissedAt?: Date | null
         createdAt?: Date
         stripePriceId?: string | null
+        priceTests?: Record<string, string> | null
       }>()
 
     if (!user) {
@@ -105,7 +106,11 @@ export async function GET() {
       interval: user.subscriptionInterval ?? null,
       // The price-test arm of the price they pay (lib/priceTest.ts), so the
       // amounts on /instellingen are theirs. Null: not a test price.
-      priceArm: armForStripePrice(user.stripePriceId),
+      // A price the site created itself is in no environment variable: then
+      // it is the account's own arm (the only one it could have bought).
+      priceArm:
+        armForStripePrice(user.stripePriceId) ??
+        (user.stripePriceId ? readPriceArm(user.priceTests?.[PRICE_TEST_ID]) : null),
       currentPeriodEnd: user.currentPeriodEnd ?? null,
       cancelAtPeriodEnd: !!user.cancelAtPeriodEnd,
       // Drives the dunning banner. Present means an invoice has failed and
