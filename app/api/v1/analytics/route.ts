@@ -3,6 +3,8 @@ import { corsPreflight, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
 import AnalyticsEvent from '../../../../models/AnalyticsEvent';
 import { isEventName, sanitizeProps } from '../../../../lib/analyticsSchema';
+import { isPriceTestEvent, priceTestProps } from '../../../../lib/priceTest';
+import { resolvePriceArm } from '../../../../lib/priceTestServer';
 
 /**
  * Funnel events from the mobile app.
@@ -45,6 +47,15 @@ export async function POST(req: Request) {
     const now = new Date();
     const docs = [];
 
+    // The price test in the app (lib/priceTest.ts): the account's arm, only
+    // while the test runs in the app. An arm the app sent itself is replaced,
+    // so a client can never file a purchase under another arm.
+    let testStamp: Record<string, string> = {};
+    if (incoming.some((item) => typeof item === 'object' && item !== null && isPriceTestEvent(String((item as Record<string, unknown>).name)))) {
+      const resolved = await resolvePriceArm({ userId: auth.id, surface: 'app', assign: false });
+      if (resolved.running && resolved.assigned) testStamp = priceTestProps(resolved.arm);
+    }
+
     for (const item of incoming) {
       if (typeof item !== 'object' || item === null) continue;
       const { name, props } = item as Record<string, unknown>;
@@ -55,7 +66,14 @@ export async function POST(req: Request) {
         // Identity comes from the verified token, never from the payload.
         userId: auth.id,
         anonId: null,
-        props: sanitizeProps(name, props),
+        props: sanitizeProps(
+          name,
+          isPriceTestEvent(name) && typeof props === 'object' && props !== null && !Array.isArray(props)
+            ? { ...(props as Record<string, unknown>), arm: undefined, price_test: undefined, ...testStamp }
+            : isPriceTestEvent(name)
+              ? testStamp
+              : props,
+        ),
         occurredAt: now,
       });
     }

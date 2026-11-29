@@ -164,6 +164,10 @@ const UserSchema = new mongoose.Schema(
     },
     subscriptionInterval: { type: String, enum: ["monthly", "annual", null], default: null },
     stripePriceId: { type: String },
+    // Price-test arms this account was put in, by test id (lib/priceTest.ts).
+    // Written once per test and never changed, so the reader sees the same
+    // price on the website and in the app on every visit.
+    priceTests: { type: mongoose.Schema.Types.Mixed, default: undefined },
     currentPeriodEnd: { type: Date, default: null },
     cancelAtPeriodEnd: { type: Boolean, default: false },
     // Set when an invoice first fails, cleared on the next successful payment.

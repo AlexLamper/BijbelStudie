@@ -25,7 +25,7 @@ import {
   type AnnualDeal,
   type BillingInterval,
 } from "../../lib/pricing"
-import { useLivePrices } from "../../hooks/useLivePrices"
+import { useLivePricesState } from "../../hooks/useLivePrices"
 import AnnualDealLine from "../../components/pricing/AnnualDealLine"
 import { signupForCheckoutHref, startCheckout as requestCheckout } from "../../lib/startCheckout"
 import { track, trackNow } from "../../lib/analytics"
@@ -191,8 +191,10 @@ export default function PricingPlans() {
   const inReverseTrial = Boolean(session?.user?.proIsTrial)
   const sessionPro = Boolean(session?.user?.isSubscribed) && !inReverseTrial
 
-  // The live Stripe prices; the constants only stand in until they arrive.
-  const live = useLivePrices()
+  // The live Stripe prices of this reader's price-test arm (lib/priceTest.ts).
+  // The cards wait for them, so no reader sees the control price flash by;
+  // the constants only stand in when the request fails.
+  const { prices: live, loaded: pricesLoaded } = useLivePricesState()
   const amounts: Record<BillingInterval, number> = {
     annual: live?.annual?.amountCents ?? PLANS.annual.amountCents,
     monthly: live?.monthly?.amountCents ?? PLANS.monthly.amountCents,
@@ -235,7 +237,9 @@ export default function PricingPlans() {
   const offersTrial = !isPro && signedIn && Boolean(trial?.eligible)
 
   useEffect(() => {
-    if (status === "loading") return
+    // Wait for the prices too: /api/pricing assigns the price-test arm (and
+    // sets its cookie) that the ingest route stamps on this event.
+    if (status === "loading" || !pricesLoaded) return
     const allowed = [
       "sidebar_cta", "paywall_commentary", "paywall_ai", "paywall_plan", "nav", "direct", "landing",
       "personal_limit", "trial_recap",
@@ -244,7 +248,7 @@ export default function PricingPlans() {
       source: sourceParam && allowed.includes(sourceParam) ? sourceParam : "direct",
       logged_in: session ? "yes" : "no",
     })
-  }, [session, status, sourceParam])
+  }, [session, status, sourceParam, pricesLoaded])
 
   const startCheckout = useCallback(async (interval: BillingInterval) => {
     setBusy(true)
@@ -287,7 +291,7 @@ export default function PricingPlans() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, checking, isPro, resumePlan])
 
-  if (status === "loading" || checking) return <PricingSkeleton />
+  if (status === "loading" || checking || !pricesLoaded) return <PricingSkeleton />
   if (isPro) return <CurrentPlan />
 
   return (

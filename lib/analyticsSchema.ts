@@ -1,4 +1,5 @@
 import { CLICK_TARGETS, ROUTE_KEYS } from "./analyticsRoutes";
+import { PRICE_ARM_IDS, PRICE_TEST_ID } from "./priceTest";
 
 /**
  * The complete set of events the funnel accepts, with the exact properties each
@@ -72,6 +73,9 @@ export const EVENTS = {
     platform: PLATFORM,
   },
   pricing_viewed: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     source: [
       "sidebar_cta", "paywall_commentary", "paywall_ai", "paywall_plan",
       "nav", "direct", "landing", "unknown",
@@ -98,31 +102,49 @@ export const EVENTS = {
     platform: PLATFORM,
   },
   plan_selected: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     interval: ["monthly", "annual"],
     logged_in: ["yes", "no"],
     platform: PLATFORM,
   },
   checkout_started: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     interval: ["monthly", "annual"],
     // Whether the store offered this purchase with a free trial.
     trial: ["yes", "no"],
     platform: PLATFORM,
   },
   checkout_completed: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     interval: ["monthly", "annual"],
     trial: ["yes", "no"],
     platform: PLATFORM,
   },
   checkout_abandoned: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     interval: ["monthly", "annual"],
     platform: PLATFORM,
   },
   /** Store purchase the user backed out of. iOS only - the web has no equivalent. */
   purchase_cancelled: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     interval: ["monthly", "annual"],
     platform: PLATFORM,
   },
   purchase_failed: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     interval: ["monthly", "annual"],
     platform: PLATFORM,
   },
@@ -146,6 +168,9 @@ export const EVENTS = {
    * was on offer at the time.
    */
   paywall_dismissed: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     source: [
       "app_profile", "app_resources", "app_study", "app_ai", "app_levensboom",
       "app_groups", "app_notes", "app_funnel",
@@ -178,6 +203,9 @@ export const EVENTS = {
   },
   /** A store purchase that started a free trial rather than a paid period. */
   trial_started: {
+    // The price test (lib/priceTest.ts): which arm's price was on screen.
+    arm: PRICE_ARM_IDS,
+    price_test: [PRICE_TEST_ID],
     interval: ["monthly", "annual"],
     platform: PLATFORM,
   },

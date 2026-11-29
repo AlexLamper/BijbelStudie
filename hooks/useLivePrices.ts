@@ -12,7 +12,7 @@ let pricesPromise: Promise<LivePrices | null> | null = null;
 
 function fetchPrices(): Promise<LivePrices | null> {
   if (!pricesPromise) {
-    pricesPromise = fetch('/api/pricing')
+    pricesPromise = fetch('/api/pricing', { cache: 'no-store' })
       .then((res) => (res.ok ? (res.json() as Promise<LivePrices>) : null))
       .catch(() => null)
       .then((prices) => {
@@ -24,15 +24,26 @@ function fetchPrices(): Promise<LivePrices | null> {
 }
 
 export function useLivePrices(): LivePrices | null {
-  const [prices, setPrices] = useState<LivePrices | null>(null);
+  return useLivePricesState().prices;
+}
+
+/**
+ * The same, plus whether the answer is in. Since the price test
+ * (lib/priceTest.ts) the prices differ per reader, so a surface that leads
+ * with a price waits for `loaded` rather than flashing the control price
+ * first. `loaded` with `prices: null` is a failed request: show the
+ * constants then, as before.
+ */
+export function useLivePricesState(): { prices: LivePrices | null; loaded: boolean } {
+  const [state, setState] = useState<{ prices: LivePrices | null; loaded: boolean }>({ prices: null, loaded: false });
   useEffect(() => {
     let cancelled = false;
     void fetchPrices().then((next) => {
-      if (!cancelled) setPrices(next);
+      if (!cancelled) setState({ prices: next, loaded: true });
     });
     return () => {
       cancelled = true;
     };
   }, []);
-  return prices;
+  return state;
 }

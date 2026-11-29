@@ -5,6 +5,7 @@ import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import { isAdminEmail } from "../../../../lib/adminEmails"
 import { resolveIsPro, resolveProSource } from "../../../../lib/mobilePremium"
+import { armForStripePrice } from "../../../../lib/priceTest"
 
 /**
  * Everything the in-app billing surfaces need, in one call: whether there is a
@@ -40,7 +41,7 @@ export async function GET() {
     await connectMongoDB()
     const user = await User.findOne({ email: session.user.email })
       .select(
-        "subscribed subscriptionStatus subscriptionInterval currentPeriodEnd cancelAtPeriodEnd billingIssueSince pausedUntil subscriptionStartedAt annualUpsellDismissedAt createdAt isAdmin storePremium storePremiumPlatform storePremiumExpiresAt"
+        "subscribed subscriptionStatus subscriptionInterval currentPeriodEnd cancelAtPeriodEnd billingIssueSince pausedUntil subscriptionStartedAt annualUpsellDismissedAt createdAt isAdmin storePremium storePremiumPlatform storePremiumExpiresAt stripePriceId"
       )
       .lean<{
         subscribed?: boolean
@@ -57,6 +58,7 @@ export async function GET() {
         subscriptionStartedAt?: Date | null
         annualUpsellDismissedAt?: Date | null
         createdAt?: Date
+        stripePriceId?: string | null
       }>()
 
     if (!user) {
@@ -101,6 +103,9 @@ export async function GET() {
       storeExpiresAt: user.storePremium ? user.storePremiumExpiresAt ?? null : null,
       status: user.subscriptionStatus ?? null,
       interval: user.subscriptionInterval ?? null,
+      // The price-test arm of the price they pay (lib/priceTest.ts), so the
+      // amounts on /instellingen are theirs. Null: not a test price.
+      priceArm: armForStripePrice(user.stripePriceId),
       currentPeriodEnd: user.currentPeriodEnd ?? null,
       cancelAtPeriodEnd: !!user.cancelAtPeriodEnd,
       // Drives the dunning banner. Present means an invoice has failed and

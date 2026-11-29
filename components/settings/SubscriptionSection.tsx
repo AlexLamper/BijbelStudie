@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import { Loader2, CreditCard, PauseCircle, ArrowRight } from "lucide-react"
 import { SkeletonBlock } from "../ui/skeletons"
-import { PLANS, effectivePerMonth, annualSaving } from "../../lib/pricing"
+import { effectivePerMonth, euro } from "../../lib/pricing"
+import { CONTROL_ARM, plansForArm, readPriceArm } from "../../lib/priceTest"
 import { track, trackNow } from "../../lib/analytics"
 
 /**
@@ -41,6 +42,8 @@ interface BillingState {
   storeExpiresAt: string | null
   status: string | null
   interval: "monthly" | "annual" | null
+  /** Price-test arm of the price they pay (lib/priceTest.ts); null = today's price. */
+  priceArm?: string | null
   currentPeriodEnd: string | null
   cancelAtPeriodEnd: boolean
   hasBillingIssue: boolean
@@ -246,7 +249,8 @@ export function SubscriptionSection() {
     )
   }
 
-  const plan = state.interval === "annual" ? PLANS.annual : PLANS.monthly
+  const plans = plansForArm(readPriceArm(state.priceArm) ?? CONTROL_ARM)
+  const plan = state.interval === "annual" ? plans.annual : plans.monthly
 
   return (
     <div className="content-in">
@@ -387,8 +391,8 @@ export function SubscriptionSection() {
 
                   {state.interval === "monthly" && (
                     <p className="text-[12px] text-ink-muted">
-                      Te duur? Op het jaarplan betaal je {effectivePerMonth(PLANS.annual)} per maand
-                      en bespaar je {annualSaving()} per jaar.
+                      Te duur? Op het jaarplan betaal je {effectivePerMonth(plans.annual)} per maand
+                      en bespaar je {euro(plans.monthly.amountCents * 12 - plans.annual.amountCents)} per jaar.
                     </p>
                   )}
                 </div>

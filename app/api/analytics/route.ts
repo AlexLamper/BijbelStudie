@@ -6,6 +6,8 @@ import User from "../../../models/User";
 import AnalyticsEvent from "../../../models/AnalyticsEvent";
 import { isEventName, sanitizeProps } from "../../../lib/analyticsSchema";
 import { toRouteKey } from "../../../lib/analyticsRoutes";
+import { isPriceTestEvent, PRICE_ARM_COOKIE, priceTestProps } from "../../../lib/priceTest";
+import { resolvePriceArm } from "../../../lib/priceTestServer";
 
 /**
  * Funnel event sink. Necessarily reachable while logged out, because the
@@ -103,6 +105,19 @@ export async function POST(req: NextRequest) {
     const now = new Date();
     const docs = [];
 
+    // The price test (lib/priceTest.ts): pricing events get the reader's arm
+    // from the account or the guest cookie - never a new assignment, never
+    // from the body - so every paywall surface is split by the price it showed.
+    let testStamp: Record<string, string> = {};
+    if (incoming.some((item) => typeof item === "object" && item !== null && isPriceTestEvent(String((item as Record<string, unknown>).name)))) {
+      const resolved = await resolvePriceArm({
+        email: session?.user?.email ?? null,
+        cookie: req.cookies.get(PRICE_ARM_COOKIE)?.value ?? null,
+        assign: false,
+      });
+      if (resolved.running && resolved.assigned) testStamp = priceTestProps(resolved.arm);
+    }
+
     for (const item of incoming) {
       if (typeof item !== "object" || item === null) continue;
 
@@ -132,6 +147,8 @@ export async function POST(req: NextRequest) {
           ...(rawPath !== undefined ? { path: toRouteKey(rawPath) } : {}),
           logged_in: userId ? "yes" : "no",
           platform: "web",
+          // Never a client-chosen arm: only the one resolved above.
+          ...(isPriceTestEvent(name) ? { arm: undefined, price_test: undefined, ...testStamp } : {}),
         }),
         occurredAt: now,
       });

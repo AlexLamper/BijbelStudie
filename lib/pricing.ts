@@ -209,4 +209,11 @@ export function annualDeal(
 export interface LivePrices {
   monthly: { amountCents: number; currency: string } | null;
   annual: { amountCents: number; currency: string } | null;
+  /**
+   * The price-test arm these prices belong to (lib/priceTest.ts), and whether
+   * the test is running - only then do events carry the arm. Absent on old
+   * cached answers, which are the control prices.
+   */
+  arm?: string;
+  priceTest?: string | null;
 }

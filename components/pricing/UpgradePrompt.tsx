@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { PLANS, perWeek } from "../../lib/pricing"
+import { CONTROL_ARM, plansForArm, readPriceArm } from "../../lib/priceTest"
+import { useLivePricesState } from "../../hooks/useLivePrices"
 import { track, trackNow } from "../../lib/analytics"
 import { openProOffer } from "../../lib/proOffer"
 import type { SerialisedPrompt } from "../../lib/feedbackPrompts"
@@ -38,6 +40,16 @@ export function UpgradePrompt({
   compact?: boolean
 }) {
   const pathname = usePathname()
+  // The reader's own price (the price test, lib/priceTest.ts). The line waits
+  // for it rather than show the control price first; a failed request falls
+  // back to the constants, as before.
+  const { prices: live, loaded: pricesLoaded } = useLivePricesState()
+  const annual = live
+    ? plansForArm(readPriceArm(live.arm) ?? CONTROL_ARM, {
+        monthly: live.monthly?.amountCents,
+        annual: live.annual?.amountCents,
+      }).annual
+    : PLANS.annual
   const reported = useRef(false)
   const [declined, setDeclined] = useState(false)
   const [whyPrompt, setWhyPrompt] = useState<SerialisedPrompt | null>(null)
@@ -92,14 +104,14 @@ export function UpgradePrompt({
 
       {/* The price, answered here. The billed amount stays attached to the
           per-week figure wherever that figure appears. */}
-      <p className="mb-3.5 text-xs text-ink-muted">
+      <p className={`mb-3.5 text-xs text-ink-muted ${pricesLoaded ? "" : "invisible"}`}>
         Vanaf{" "}
         <span className="font-bold text-ink tabular-nums">
-          {perWeek(PLANS.annual)}
+          {perWeek(annual)}
         </span>{" "}
         per week
         <span className="mt-0.5 block text-[11px] text-ink-faint">
-          {PLANS.annual.billedLabel}
+          {annual.billedLabel}
         </span>
       </p>
 

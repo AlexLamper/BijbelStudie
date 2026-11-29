@@ -6,6 +6,8 @@ import connectMongoDB from "../../../lib/mongodb"
 import User from "../../../models/User"
 import { PRO_TRIAL_DAYS } from "../../../lib/promo"
 import { resolveTrialEligibility } from "../../../lib/trialEligibility"
+import { CONTROL_ARM, PRICE_ARM_COOKIE, PRICE_TEST_ID, stripePriceIdFor, type PriceArmId } from "../../../lib/priceTest"
+import { resolvePriceArm } from "../../../lib/priceTestServer"
 
 /**
  * Creates a Stripe Checkout session for the signed-in user.
@@ -43,14 +45,12 @@ function isInterval(value: unknown): value is Interval {
 }
 
 /**
- * Server-side price resolution. Prefers the non-public variables; falls back to
- * the NEXT_PUBLIC_ ones the pricing page already uses so existing deployments
- * keep working without a config change.
+ * Server-side price resolution, per price-test arm (lib/priceTest.ts). The
+ * control arm prefers the non-public variables and falls back to the
+ * NEXT_PUBLIC_ ones the pricing page already uses, as before.
  */
-function priceIdFor(interval: Interval): string | undefined {
-  return interval === "annual"
-    ? process.env.STRIPE_ANNUAL_PRICE_ID || process.env.NEXT_PUBLIC_STRIPE_ANNUAL_PRICE_ID
-    : process.env.STRIPE_PRICE_ID || process.env.NEXT_PUBLIC_STRIPE_PRICE_ID
+function priceIdFor(arm: PriceArmId, interval: Interval): string | undefined {
+  return stripePriceIdFor(arm, interval) ?? stripePriceIdFor(CONTROL_ARM, interval)
 }
 
 function json(body: unknown, status = 200) {
@@ -75,7 +75,16 @@ export async function POST(req: NextRequest) {
       return json({ error: "Ongeldig abonnement", code: "bad_interval" }, 400)
     }
 
-    const priceId = priceIdFor(interval)
+    // The price test: the arm comes from the account (or the guest cookie it
+    // adopts), never from the request body - nobody can pick the cheaper arm.
+    const priceArm = await resolvePriceArm({
+      email: session.user.email,
+      cookie: req.cookies.get(PRICE_ARM_COOKIE)?.value ?? null,
+    })
+    const priceId = priceIdFor(priceArm.arm, interval)
+    const testMetadata: Record<string, string> = priceArm.running
+      ? { priceTest: PRICE_TEST_ID, priceArm: priceArm.arm }
+      : {}
     if (!priceId) {
       console.error(`[checkout] No price configured for interval "${interval}"`)
       return json({ error: "Configuratiefout", code: "no_price" }, 500)
@@ -162,7 +171,7 @@ export async function POST(req: NextRequest) {
       // Carried into the subscription so the webhook can resolve the account
       // even before stripeCustomerId has been written locally.
       subscription_data: {
-        metadata: { userId: user._id.toString(), interval },
+        metadata: { userId: user._id.toString(), interval, ...testMetadata },
         // No `trial_period_days`. While trials were on, this is where the
         // "7 dagen gratis" promise was actually kept; now nothing is free and
         // Stripe charges the full amount at checkout. `trialEligible` is always
@@ -170,7 +179,7 @@ export async function POST(req: NextRequest) {
         // switching trials back on in lib/promo.ts needs no change here.
         ...(trialEligible ? { trial_period_days: PRO_TRIAL_DAYS } : {}),
       },
-      metadata: { userId: user._id.toString(), interval },
+      metadata: { userId: user._id.toString(), interval, ...testMetadata },
       // Supports the 14-day withdrawal right: the customer actively agrees to
       // the terms, and Stripe stores the acceptance against the session, which
       // is where that evidence needs to live.

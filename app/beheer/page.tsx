@@ -598,6 +598,7 @@ export default function AdminDashboardPage() {
                 { href: "/beheer/gebruikers", label: "Gebruikersbeheer", icon: Users },
                 { href: "/beheer/inzichten", label: "Inzichten & analytics", icon: BarChart3 },
                 { href: "/beheer/feedback", label: "Feedback", icon: MessageSquare },
+                { href: "/beheer/prijstest", label: "Prijstest", icon: CreditCard },
                 { href: "/abonnement", label: "Abonnementen", icon: CreditCard },
                 { href: "/instellingen", label: "Mijn instellingen", icon: Settings },
               ].map(({ href, label, icon: Icon }) => (

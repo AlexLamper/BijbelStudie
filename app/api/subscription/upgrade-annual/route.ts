@@ -5,6 +5,7 @@ import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import AnalyticsEvent from "../../../../models/AnalyticsEvent"
 import stripe from "../../../../lib/stripe"
+import { armForStripePrice, stripePriceIdFor } from "../../../../lib/priceTest"
 
 /**
  * Switches an existing monthly subscription to annual, crediting the unused
@@ -56,8 +57,13 @@ export async function POST() {
       return NextResponse.json({ error: "Abonnement onvolledig" }, { status: 400 })
     }
 
+    // A monthly subscriber from the price test (lib/priceTest.ts) moves to
+    // the annual price of their own arm, not to the control price.
+    const arm = armForStripePrice(currentItem.price?.id)
+    const targetPriceId = (arm ? stripePriceIdFor(arm, "annual") : undefined) ?? annualPriceId
+
     await stripe.subscriptions.update(user.stripeSubscriptionId, {
-      items: [{ id: currentItem.id, price: annualPriceId }],
+      items: [{ id: currentItem.id, price: targetPriceId }],
       // Credits the unused remainder of the current month against the annual
       // charge, and bills the difference now.
       proration_behavior: "always_invoice",
