@@ -173,22 +173,20 @@ const STUDY_NUDGE: Variant[] = [
 ];
 
 /**
- * The ProgressTree nudge, fired at exactly two days away - before the tree
- * visibly wilts, never after.
+ * The two-days-away nudge (type `tree_wilting`, a name kept for analytics and
+ * the app's prefs), fired at exactly two days away.
  *
- * The plan's draft copy carried a seedling emoji; the house rules above forbid
- * emoji, so it is gone. What survives is the useful half: the tree is a thing
- * of the reader's own that responds to them, and one short sitting is enough.
- * No variant says the tree could die, because it cannot - health floors at 0.3
- * (lib/progressTree/health.ts) precisely so this copy never has to threaten.
+ * The copy never mentions the progress tree: it is about the Bible and the
+ * reader's own place in it, and one short sitting is enough. The ids stay so
+ * push analytics keep lining up.
  */
 const TREE_WILTING: Variant[] = [
-  { id: 'b06', title: 'Je boom heeft dorst', body: 'Hij laat zijn blaadjes wat hangen. Even lezen en hij staat weer recht.', needs: [] },
-  { id: 'b01', title: 'Je boom mist wat licht', body: 'Twee dagen zonder lezen. Een paar verzen en hij staat er weer fris bij.', needs: [] },
-  { id: 'b02', title: 'Je boom wacht op je', body: 'Eén kort stuk laat hem weer opveren.', needs: [] },
-  { id: 'b03', title: 'Even water geven', body: 'Je boom hangt wat slap. Tien minuten lezen is genoeg.', needs: [] },
-  { id: 'b04', title: 'Je boom op niveau {niveau}', body: 'Hij staat er wat stil bij. Lees {boek} {hoofdstuk} en hij groeit verder.', needs: ['niveau', 'boek', 'hoofdstuk'] },
-  { id: 'b05', title: 'Terug naar {boek}', body: 'Je boom veert op zodra je weer leest. Geen haast.', needs: ['boek'] },
+  { id: 'b06', title: 'Even tijd voor de Bijbel?', body: 'Twee dagen zonder lezen. Een paar verzen is genoeg om weer te beginnen.', needs: [] },
+  { id: 'b01', title: 'Een paar verzen vandaag?', body: 'Twee dagen niet gelezen. Even een rustig moment met het Woord.', needs: [] },
+  { id: 'b02', title: 'Gods Woord ligt klaar', body: 'Eén kort stuk is genoeg om de draad weer op te pakken.', needs: [] },
+  { id: 'b03', title: 'Even tien minuten', body: 'Tien minuten lezen is genoeg. Geen haast.', needs: [] },
+  { id: 'b04', title: 'Verder met {boek} {hoofdstuk}?', body: 'Je bent niveau {niveau}. Ga verder waar je was gebleven.', needs: ['niveau', 'boek', 'hoofdstuk'] },
+  { id: 'b05', title: 'Terug naar {boek}', body: 'Je pakt het op waar je was. Geen haast.', needs: ['boek'] },
 ];
 
 /**
@@ -390,8 +388,6 @@ export function deepLinkFor(type: NotificationType, tokens: CopyTokens): string 
   // (`isAllowedNotificationRoute` in the app's notification_service.dart), so
   // the tap lands where it says it will on every version out there.
   if (type === 'announcement') return '/dashboard';
-  // The nudge is about the tree, so it opens the tree rather than a chapter.
-  if (type === 'tree_wilting') return '/profiel/boom';
   if (tokens.boek && tokens.hoofdstuk) {
     return `/lezen?book=${encodeURIComponent(tokens.boek)}&chapter=${tokens.hoofdstuk}`;
   }
@@ -493,7 +489,6 @@ export function isSocialNotificationType(value: string): value is SocialNotifica
 export function apnsThreadId(type: NotificationType): string {
   if (isSocialNotificationType(type)) return 'vriendenkring';
   if (type === 'study_nudge') return 'studie';
-  if (type === 'tree_wilting') return 'boom';
   // Its own stack: an announcement that lands under "lezen" reads as a reading
   // reminder, and swiping the reminder away would take it with it.
   if (type === 'announcement') return 'bijbelstudie';
