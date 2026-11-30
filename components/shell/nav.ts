@@ -38,8 +38,8 @@ export const NAV_GROUPS: { label: string; items: NavItem[]; adminOnly?: boolean 
     label: "Studeren",
     items: [
       { title: "Dashboard", url: "/dashboard", icon: House, trackId: "sidebar_dashboard" },
-      { title: "Studies", url: "/studies", icon: GraduationCap, trackId: "sidebar_studies" },
       { title: "Lezen", url: "/lezen", icon: BookMarked, trackId: "sidebar_lezen" },
+      { title: "Studies", url: "/studies", icon: GraduationCap, trackId: "sidebar_studies" },
       { title: "Notities", url: "/notities", icon: NotebookPen, trackId: "sidebar_notities" },
       { title: "Bronnen", url: "/bronnen", icon: Library, trackId: "sidebar_bronnen", noTab: true },
       // The phone tab bar has room for five tabs and no more, so Vriendenkring

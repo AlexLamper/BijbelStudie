@@ -7,7 +7,6 @@ import {
   BookMarked, BookOpen, LayoutDashboard, MessageSquareText,
   Settings, ShieldCheck, StickyNote, User,
 } from "lucide-react"
-import { useStudyStyle } from "../providers/study-style-provider"
 import { RAIL_W, TEAL_ON_DARK } from "./tokens"
 
 /**
@@ -56,8 +55,8 @@ import { RAIL_W, TEAL_ON_DARK } from "./tokens"
  * horizontally scrollable strip of pills that sticks under the navbar. One list
  * of links, two shapes.
  *
- * The items and the links are the real ones, in the order `useStudyStyle`
- * puts them in.
+ * The items and the links are the real ones, in the same order as the
+ * sidebar (components/shell/nav.ts): Lezen before Studies.
  */
 
 interface NavItem {
@@ -68,13 +67,10 @@ interface NavItem {
 
 const MAIN_NAV: NavItem[] = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Studies",   url: "/studies",   icon: BookMarked },
   { title: "Lezen",     url: "/lezen",     icon: BookOpen },
+  { title: "Studies",   url: "/studies",   icon: BookMarked },
   { title: "Notities",  url: "/notities",  icon: StickyNote },
 ]
-
-/** "Zelf lezen" swaps Lezen and Studies, exactly as the real sidebar does. */
-const MAIN_NAV_SELF: NavItem[] = [MAIN_NAV[0], MAIN_NAV[2], MAIN_NAV[1], MAIN_NAV[3]]
 
 const BOTTOM_NAV: NavItem[] = [
   { title: "Profiel",      url: "/profiel",      icon: User },
@@ -93,9 +89,8 @@ function useIsActive() {
 }
 
 function useNav(): NavItem[] {
-  const { studyStyle } = useStudyStyle()
   const { data: session } = useSession()
-  const main = studyStyle === "self" ? MAIN_NAV_SELF : MAIN_NAV
+  const main = MAIN_NAV
   return session?.user?.isAdmin
     ? [...main, { title: "Beheer", url: "/beheer", icon: ShieldCheck }]
     : main
