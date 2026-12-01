@@ -119,7 +119,13 @@ export async function GET() {
     // out to have Pro of its own), so it is not a trial anyone had.
     if (reverseStart && reverseStart >= since && !reverse?.voidedAt) {
       const ends = reverse?.endsAt ? new Date(reverse.endsAt) : (u.compedProUntil ? new Date(u.compedProUntil) : null);
-      const inTrial = !reverse?.endedAt && (!ends || ends.getTime() > now.getTime());
+      // Only "running" while the account really has Pro from it right now. The
+      // reverse trial is switched off, so a trial that never reached its third
+      // day has no end date and used to read "running" forever (39 of them on
+      // 1 Dec 2026, most already free).
+      const comp = u.compedProUntil ? new Date(u.compedProUntil) : null;
+      const inTrial =
+        !reverse?.endedAt && !!ends && ends.getTime() > now.getTime() && !!u.subscribed && !!comp && comp.getTime() > now.getTime();
       // Paid after the free days: a Stripe subscription or a store purchase
       // that began once the trial had started.
       const paying = !inTrial && !!u.firstPaidAt && u.firstPaidAt >= reverseStart;

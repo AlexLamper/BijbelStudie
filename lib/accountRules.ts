@@ -28,6 +28,8 @@ export type AccountRulesResult = {
   owners: number;
   forever: number;
   referralsLabelled: number;
+  /** Open reverse trials closed now that the trial is switched off. */
+  reverseTrialsClosed: number;
   /** Listed addresses with no account behind them, so a typo is visible. */
   notFound: string[];
 };
@@ -35,7 +37,7 @@ export type AccountRulesResult = {
 export async function applyAccountRules(now: Date = new Date()): Promise<AccountRulesResult> {
   const owners = emailList(process.env.OWNER_EMAILS);
   const forever = Array.from(new Set([...owners, ...emailList(process.env.FOREVER_PRO_EMAILS)]));
-  const result: AccountRulesResult = { owners: 0, forever: 0, referralsLabelled: 0, notFound: [] };
+  const result: AccountRulesResult = { owners: 0, forever: 0, referralsLabelled: 0, reverseTrialsClosed: 0, notFound: [] };
 
   if (owners.length > 0) {
     const r = await User.updateMany({ email: { $in: owners }, isAdmin: { $ne: true } }, { $set: { isAdmin: true } });
@@ -83,6 +85,21 @@ export async function applyAccountRules(now: Date = new Date()): Promise<Account
       result.referralsLabelled = r.modifiedCount ?? 0;
     }
   }
+
+  // The reverse trial is switched off (lib/reverseTrialRules.ts), so a trial
+  // that never reached its third active day can no longer end by itself, and
+  // `trialSummary` kept reporting it to the clients as "active". Void every one
+  // that no longer gives Pro: no trial UI, no recap, off the /beheer list.
+  const closed = await User.updateMany(
+    {
+      "reverseTrial.startedAt": { $exists: true },
+      "reverseTrial.endedAt": { $exists: false },
+      "reverseTrial.voidedAt": { $exists: false },
+      $or: [{ compedProUntil: null }, { compedProUntil: { $lte: now } }, { compSource: { $in: ["forever", "referral", "admin_month"] } }],
+    },
+    { $set: { "reverseTrial.voidedAt": now } },
+  );
+  result.reverseTrialsClosed = closed.modifiedCount ?? 0;
 
   return result;
 }

@@ -380,7 +380,9 @@ function issuesOf(account: JourneyAccount, stage: BillingStage, now: Date): Bill
     });
   }
 
-  if (account.billingIssueSince) {
+  // A failed payment matters while the subscription can still be saved. Once
+  // Stripe has cancelled it the problem is over: the account is simply free.
+  if (account.billingIssueSince && stage !== "stripe_canceled" && stage !== "free") {
     issues.push({
       code: "payment_failed",
       level: "error",
