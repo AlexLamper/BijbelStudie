@@ -101,6 +101,7 @@ export async function adminUsersPayload(params: {
       isComped: !!u.subscribed && !u.storePremium && !u.stripeSubscriptionId && !u.subscriptionStatus,
       // Set only on a time-limited grant; lib/compedPro.ts ends it on this date.
       compedProUntil: u.compedProUntil ?? null,
+      compSource: u.compSource ?? null,
       storePremiumPlatform: u.storePremiumPlatform ?? null,
       subscriptionStatus: u.subscriptionStatus ?? null,
       subscriptionInterval: u.subscriptionInterval ?? null,
@@ -154,6 +155,7 @@ export async function updateAdminUserPayload(
   // A time-limited Pro grant. It is `subscribed: true` like the manual toggle,
   // plus the end date the daily sweep in lib/compedPro.ts acts on.
   let compedProUntil: Date | null | undefined;
+  let compSource: "forever" | "admin_month" | null | undefined;
   if (body.compMonths !== undefined) {
     const months = Number(body.compMonths);
     if (!Number.isInteger(months) || months < 1 || months > MAX_COMP_MONTHS) {
@@ -161,10 +163,13 @@ export async function updateAdminUserPayload(
     }
     update.subscribed = true;
     compedProUntil = compedProExpiry(months);
+    compSource = "admin_month";
   } else if (update.subscribed !== undefined) {
     // Both plain toggles end the grant: switching Pro off revokes it, switching
-    // it on by hand is the open-ended grant it has always been.
+    // it on by hand is the open-ended grant it has always been - "Pro voor
+    // altijd" for friends and family, on purpose, so /beheer stops warning.
     compedProUntil = null;
+    compSource = update.subscribed ? "forever" : null;
   }
 
   if (Object.keys(update).length === 0) {
@@ -197,10 +202,18 @@ export async function updateAdminUserPayload(
   const ring = proRingGrant(before, { ...before, ...update });
   if (ring) Object.assign(set, ring);
   if (compedProUntil !== undefined) set.compedProUntil = compedProUntil;
+  const unset: Record<string, ""> = {};
+  if (compSource) set.compSource = compSource;
+  else if (compSource === null) unset.compSource = "";
   // Pro switched on or off by hand, or a month granted: a gift either way, so
   // this account never gets the older-account reverse trial afterwards.
   if (update.subscribed !== undefined) set.proGiftedAt = new Date();
-  if (Object.keys(set).length > 0) await User.updateOne({ _id: target._id }, { $set: set });
+  if (Object.keys(set).length > 0 || Object.keys(unset).length > 0) {
+    await User.updateOne(
+      { _id: target._id },
+      { ...(Object.keys(set).length > 0 ? { $set: set } : {}), ...(Object.keys(unset).length > 0 ? { $unset: unset } : {}) },
+    );
+  }
 
   return {
     status: 200,
@@ -210,6 +223,7 @@ export async function updateAdminUserPayload(
         isAdmin: !!target.isAdmin,
         subscribed: !!target.subscribed,
         compedProUntil: compedProUntil !== undefined ? compedProUntil : (target.compedProUntil ?? null),
+        ...(compSource !== undefined ? { compSource } : {}),
       },
     },
   };

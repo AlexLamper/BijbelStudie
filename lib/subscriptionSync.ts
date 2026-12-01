@@ -2,6 +2,8 @@ import type Stripe from "stripe";
 import stripe from "./stripe";
 import connectMongoDB from "./mongodb";
 import User from "../models/User";
+import { sendEmail, SITE_ORIGIN } from "./channels/email";
+import { renderPaymentFailedEmail } from "./emailTemplates/paymentFailed";
 import { LEVENSBOOM_RING_PATH, proRingGrant } from "./progressTree/proRing";
 
 /**
@@ -475,8 +477,8 @@ export async function markBillingIssue(invoice: Stripe.Invoice): Promise<void> {
 
   await connectMongoDB();
   const local = await User.findOne({ stripeCustomerId: customerId })
-    .select("billingIssueSince")
-    .lean<{ _id: unknown; billingIssueSince?: Date | null }>();
+    .select("billingIssueSince name email")
+    .lean<{ _id: unknown; billingIssueSince?: Date | null; name?: string; email?: string }>();
   if (!local || local.billingIssueSince) return;
 
   // Access is deliberately NOT revoked here. Stripe retries for days and most
@@ -484,6 +486,27 @@ export async function markBillingIssue(invoice: Stripe.Invoice): Promise<void> {
   // immediately converts a recoverable payment into a cancellation. The status
   // change (past_due -> canceled/unpaid) is what revokes it, via syncSubscription.
   await User.updateOne({ _id: local._id }, { $set: { billingIssueSince: new Date() } });
+
+  // One mail per billing problem: `billingIssueSince` above is set only on the
+  // first failure, and Stripe's retries return early. Never throws - a mail
+  // that did not leave must not make Stripe redeliver the webhook.
+  if (local.email) {
+    const cents = typeof invoice.amount_due === "number" ? invoice.amount_due : null;
+    const amount = cents ? `EUR ${(cents / 100).toFixed(2).replace(".", ",")}` : null;
+    const mail = renderPaymentFailedEmail({
+      name: local.name ?? "",
+      payUrl: invoice.hosted_invoice_url || `${SITE_ORIGIN}/abonnement`,
+      amount,
+    });
+    const sent = await sendEmail({
+      to: local.email,
+      ...mail,
+      replyTo: "info@bijbelstudie.io",
+    }).catch((error) => ({ status: "failed" as const, error: String(error) }));
+    if (sent.status === "failed") {
+      console.warn(`[stripe-webhook] payment-failed mail not sent to ${String(local._id)}: ${sent.error}`);
+    }
+  }
 }
 
 /** Clears a recorded payment problem after a successful invoice. */

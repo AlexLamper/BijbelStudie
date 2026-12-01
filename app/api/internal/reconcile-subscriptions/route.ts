@@ -3,6 +3,7 @@ import connectMongoDB from "../../../../lib/mongodb";
 import User from "../../../../models/User";
 import { reconcileUserFromStripe } from "../../../../lib/subscriptionSync";
 import { expireCompedPro } from "../../../../lib/compedPro";
+import { reconcileStorePremium } from "../../../../lib/revenuecatSync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,6 +64,13 @@ export async function GET(req: NextRequest) {
   // customer, so it never appears in `targetFilter`.
   const comped = await expireCompedPro();
 
+  // App Store / Play Store Pro has no Stripe customer either. Without this pass
+  // an ended store period is only ever cleared by a RevenueCat webhook, and a
+  // missed one left the account Pro (and its trial "running") for good.
+  const store = process.env.REVENUECAT_REST_API_KEY
+    ? await reconcileStorePremium().catch((error) => ({ error: error instanceof Error ? error.message : String(error) }))
+    : { skipped: "REVENUECAT_REST_API_KEY is not set" };
+
   let scanned = 0;
   let repaired = 0;
   let missing = 0;
@@ -116,6 +124,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     compedProExpired: comped,
+    store,
     scanned,
     repaired,
     missing,

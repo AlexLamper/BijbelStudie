@@ -100,6 +100,11 @@ const UserSchema = new mongoose.Schema(
     // is open-ended (the App Store review account, the plain "Pro activeren"
     // toggle), which is why expiry is opt-in rather than derived from a duration.
     compedProUntil: { type: Date, default: null },
+    // Why a comped account has Pro (Alex, Dec 2026): "forever" (friends and
+    // family, set by hand - no end date and no warning on /beheer), "admin_month"
+    // (the "1 maand Pro cadeau" grant) or "referral" (a week through an invite
+    // link). Cleared when the gift ends. No default: absent = unknown/older grant.
+    compSource: { type: String, enum: ['forever', 'admin_month', 'referral'] },
     // Set when Pro was gifted - an admin grant or toggle, a referral week - and
     // again when such a gift lapses in the sweep, because the sweep clears
     // `compedProUntil`. An account with this date never gets the one-time

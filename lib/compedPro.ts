@@ -49,7 +49,7 @@ export async function expireCompedPro(now: Date = new Date()): Promise<CompExpir
       compedProUntil: { $ne: null },
       $or: [{ storePremium: true }, ...STRIPE_GRANTED_FILTER.$or],
     },
-    { $set: { compedProUntil: null } },
+    { $set: { compedProUntil: null }, $unset: { compSource: "" } },
   );
 
   // `proGiftedAt` survives the cleared date: a reader whose gift ended goes
@@ -58,7 +58,7 @@ export async function expireCompedPro(now: Date = new Date()): Promise<CompExpir
   // reverse-trial comp - that account already had its trial.
   const lapsed = await User.updateMany(
     { ...COMPED_ACCESS_FILTER, compedProUntil: { $ne: null, $lte: now } },
-    { $set: { subscribed: false, compedProUntil: null, proGiftedAt: now } },
+    { $set: { subscribed: false, compedProUntil: null, proGiftedAt: now }, $unset: { compSource: "" } },
   );
 
   return {

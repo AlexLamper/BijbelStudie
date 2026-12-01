@@ -272,3 +272,70 @@ export async function syncStorePremiumForAppUser(
     if (inferred) await applyStorePremium(appUserId, inferred);
   }
 }
+
+export type StoreReconcileResult = {
+  scanned: number;
+  /** Accounts whose stored store state no longer matched RevenueCat. */
+  repaired: number;
+  failed: number;
+  changes: { userId: string; email: string; before: string; after: string }[];
+  errors: { userId: string; error: string }[];
+};
+
+function describeStore(state: { storePremium?: boolean | null; storeTrial?: boolean | null; storePremiumExpiresAt?: Date | null }): string {
+  if (!state.storePremium) return 'geen store-Pro';
+  const end = state.storePremiumExpiresAt ? new Date(state.storePremiumExpiresAt).toISOString().slice(0, 10) : 'zonder einddatum';
+  return `${state.storeTrial ? 'proef' : 'betaald'} tot ${end}`;
+}
+
+/**
+ * Store-side twin of the nightly Stripe reconcile (Alex, Dec 2026: Marcel's
+ * Play trial ended on 15 Nov and the account was still Pro on 1 Dec, because a
+ * missed RevenueCat webhook was the only thing that could ever clear it).
+ *
+ * Re-reads RevenueCat for every account the database still holds as store-Pro
+ * whose period has passed, or that is still marked as a trial - a trial whose
+ * conversion webhook went missing would otherwise read "running" forever.
+ * `all` re-reads every store-Pro account, for the manual button on /beheer.
+ */
+export async function reconcileStorePremium(
+  opts: { all?: boolean; now?: Date; max?: number } = {},
+): Promise<StoreReconcileResult> {
+  const now = opts.now ?? new Date();
+  const max = opts.max ?? 500;
+  const filter = opts.all
+    ? { storePremium: true }
+    : {
+        storePremium: true,
+        $or: [{ storePremiumExpiresAt: { $lt: now } }, { storeTrial: true }],
+      };
+
+  const users = await User.find(filter)
+    .select('_id email storePremium storeTrial storePremiumExpiresAt')
+    .limit(max)
+    .lean<{ _id: unknown; email?: string; storePremium?: boolean; storeTrial?: boolean; storePremiumExpiresAt?: Date | null }[]>();
+
+  const result: StoreReconcileResult = { scanned: 0, repaired: 0, failed: 0, changes: [], errors: [] };
+  for (const u of users) {
+    const userId = String(u._id);
+    result.scanned += 1;
+    try {
+      const patch = await fetchStorePremiumFromRevenueCat(userId);
+      const before = describeStore(u);
+      const after = describeStore({ ...patch, storeTrial: patch.storePremium && patch.storeTrial === true });
+      const sameEnd =
+        (u.storePremiumExpiresAt ? new Date(u.storePremiumExpiresAt).getTime() : null) ===
+        (patch.storePremiumExpiresAt ? patch.storePremiumExpiresAt.getTime() : null);
+      if (before === after && sameEnd) continue;
+      await applyStorePremium(userId, patch);
+      result.repaired += 1;
+      if (result.changes.length < 50) result.changes.push({ userId, email: u.email ?? '', before, after });
+    } catch (error) {
+      result.failed += 1;
+      if (result.errors.length < 25) {
+        result.errors.push({ userId, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  }
+  return result;
+}

@@ -44,6 +44,8 @@ interface AdminUser {
   isComped: boolean
   /** End of a time-limited grant; null when the grant is open-ended. */
   compedProUntil: string | null
+  /** Why a comp has Pro: "forever" (friends/family), "admin_month", "referral". */
+  compSource?: "forever" | "admin_month" | "referral" | null
   storePremium: boolean
   storePremiumPlatform: "apple" | "google" | null
   subscriptionStatus: string | null
@@ -746,6 +748,12 @@ function UserActions({
         {u.hasStripe && (
           <DropdownMenuItem onClick={() => onReconcile(u)}>
             <RefreshCw className="mr-2 h-4 w-4" /> Synchroniseren met Stripe
+          </DropdownMenuItem>
+        )}
+        {/* Friends and family: Pro on purpose, no end date, no warnings. */}
+        {!u.storePremium && !u.subscriptionStatus && !u.isAdmin && !(u.isComped && !u.compedProUntil && u.compSource === "forever") && (
+          <DropdownMenuItem onClick={() => onPatch(u._id, { subscribed: true })}>
+            <Gift className="mr-2 h-4 w-4" /> Altijd gratis Pro (vrienden/familie)
           </DropdownMenuItem>
         )}
         {u.subscribed ? (

@@ -136,6 +136,15 @@ export function compWeekUpdate(now: Date, days = REFERRAL_REWARD_DAYS) {
         compedProUntil: {
           $add: [{ $max: [{ $ifNull: ['$compedProUntil', now] }, now] }, days * DAY_MS],
         },
+        // A week stacked on a running admin month keeps that label; anything
+        // else is now invite-link Pro (the card on /beheer lists these).
+        compSource: {
+          $cond: [
+            { $and: [{ $eq: ['$compSource', 'admin_month'] }, { $gt: [{ $ifNull: ['$compedProUntil', now] }, now] }] },
+            'admin_month',
+            'referral',
+          ],
+        },
         // A gift: never the older-account reverse trial afterwards.
         proGiftedAt: now,
       },

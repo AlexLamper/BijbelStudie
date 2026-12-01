@@ -86,7 +86,11 @@ export async function GET() {
   for (const u of users) {
     const base = { id: String(u._id), name: u.name ?? "", email: u.email ?? "" };
     if (u.storeTrialStartedAt && u.storeTrialStartedAt >= since) {
-      const inTrial = !!(u.storePremium && u.storeTrial);
+      // The end date counts too: the flags only move on a RevenueCat webhook,
+      // and a missed one left trials "running" weeks after they ended (Marcel,
+      // Play trial 8-15 Nov, still listed on 1 Dec).
+      const storeEnd = u.storePremiumExpiresAt ? new Date(u.storePremiumExpiresAt) : null;
+      const inTrial = !!(u.storePremium && u.storeTrial) && (!storeEnd || storeEnd.getTime() > now.getTime());
       const paying = !inTrial && !!u.storePremium && !!u.firstPaidAt && u.firstPaidAt >= u.storeTrialStartedAt;
       rows.push({
         ...base,
@@ -98,7 +102,8 @@ export async function GET() {
       });
     }
     if (u.proTrialUsedAt && u.proTrialUsedAt >= since) {
-      const inTrial = u.subscriptionStatus === "trialing";
+      const inTrial =
+        u.subscriptionStatus === "trialing" && (!u.currentPeriodEnd || new Date(u.currentPeriodEnd).getTime() > now.getTime());
       rows.push({
         ...base,
         kind: "stripe",
@@ -130,15 +135,34 @@ export async function GET() {
   }
   rows.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 
+  // Trials are switched off (lib/promo.ts, lib/reverseTrialRules.ts), so only
+  // the ones still running are listed: the list empties itself as they end.
+  const running = rows.filter((r) => r.status === "trial");
+
+  // What takes the card's place: Pro through a friend's invite link.
+  const invited = await User.find({
+    subscribed: true,
+    compSource: "referral",
+    compedProUntil: { $gt: now },
+  })
+    .select("name email compedProUntil proGiftedAt")
+    .sort({ compedProUntil: 1 })
+    .limit(200)
+    .lean<{ _id: unknown; name?: string; email?: string; compedProUntil?: Date | null; proGiftedAt?: Date | null }[]>();
+  const invites = invited.map((u) => ({
+    id: String(u._id),
+    name: u.name ?? "",
+    email: u.email ?? "",
+    since: u.proGiftedAt ? new Date(u.proGiftedAt).toISOString() : null,
+    endsAt: u.compedProUntil ? new Date(u.compedProUntil).toISOString() : null,
+  }));
+
   return NextResponse.json({
-    rows,
+    rows: running,
+    invites,
     counts: {
-      last7d: rows.filter((r) => Date.now() - Date.parse(r.startedAt) < 7 * DAY).length,
-      running: rows.filter((r) => r.status === "trial").length,
-      paying: rows.filter((r) => r.status === "paying").length,
-      // Trials that can still become revenue, so the two numbers above are not
-      // read as a conversion rate the reverse trial was never part of.
-      withCard: rows.filter((r) => r.kind !== "reverse").length,
+      running: running.length,
+      invites: invites.length,
     },
   });
 }

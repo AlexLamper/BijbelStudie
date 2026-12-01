@@ -150,6 +150,8 @@ export interface JourneyAccount {
   // Comps and the reverse trial
   compedProUntil?: Date | string | null;
   proGiftedAt?: Date | string | null;
+  /** Why a comp has Pro: forever (friends/family), admin_month or referral. */
+  compSource?: "forever" | "admin_month" | "referral" | string | null;
   reverseTrial?: {
     startedAt?: Date | string | null;
     endsAt?: Date | string | null;
@@ -170,7 +172,7 @@ export const JOURNEY_FIELDS =
   "subscriptionInterval stripePriceId currentPeriodEnd cancelAtPeriodEnd pausedUntil " +
   "subscriptionStartedAt proTrialUsedAt billingIssueSince storePremium storePremiumPlatform " +
   "storePremiumExpiresAt storePremiumInterval storeTrial storeTrialStartedAt compedProUntil " +
-  "proGiftedAt reverseTrial firstPaidAt";
+  "proGiftedAt compSource reverseTrial firstPaidAt";
 
 function toDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
@@ -282,8 +284,14 @@ function explain(stage: BillingStage, account: JourneyAccount, now: Date, amount
     case "free_after_reverse_trial":
       return "De gratis Pro-dagen zijn voorbij. Dit account is gratis en heeft nooit betaald.";
     case "comped_until":
+      if (account.compSource === "referral") {
+        return `Een week Pro via een uitnodigingslink, tot ${dutchDate(comp)}. Hier wordt niets afgeschreven; daarna gratis.`;
+      }
       return `Pro cadeau tot ${dutchDate(comp)}. Hier wordt niets afgeschreven; daarna gratis, tenzij hij zelf een abonnement neemt.`;
     case "comped_open":
+      if (account.compSource === "forever") {
+        return "Altijd gratis Pro, door jou gegeven (vrienden en familie). Er wordt niets afgeschreven en het loopt niet af.";
+      }
       return "Pro handmatig aangezet, zonder einddatum. Er wordt niets afgeschreven.";
     case "admin":
       return "Pro omdat dit een beheerdersaccount is. Geen abonnement, geen betaling.";
@@ -360,12 +368,13 @@ function issuesOf(account: JourneyAccount, stage: BillingStage, now: Date): Bill
     });
   }
 
-  if (account.subscribed && !account.isAdmin && isCompOnly(account) && !comp && stage === "comped_open") {
+  // "forever" is the deliberate friends-and-family grant: nothing to warn about.
+  if (account.subscribed && !account.isAdmin && isCompOnly(account) && !comp && stage === "comped_open" && account.compSource !== "forever") {
     issues.push({
       code: "pro_without_known_source",
       level: "warn",
       message:
-        "Pro staat aan zonder abonnement en zonder einddatum. Dit blijft gratis Pro tot je het zelf uitzet.",
+        "Pro staat aan zonder abonnement en zonder einddatum. Bedoeld voor vrienden of familie? Kies 'Altijd gratis Pro'. Anders: 1 maand cadeau of Pro uitzetten.",
     });
   }
 
@@ -495,7 +504,12 @@ export function billingJourney(
 
   return {
     stage,
-    label: LABELS[stage],
+    label:
+      stage === "comped_open" && account.compSource === "forever"
+        ? "ALTIJD GRATIS"
+        : stage === "comped_until" && account.compSource === "referral"
+          ? "UITNODIGING"
+          : LABELS[stage],
     explanation: explain(stage, account, now, amountCents),
     channel: channelOf(stage, account),
     isPro: Boolean(account.subscribed || account.storePremium || account.isAdmin),
