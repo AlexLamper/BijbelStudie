@@ -20,17 +20,10 @@ interface NotesLayoutProps {
 /**
  * Providers only - no chrome.
  *
- * /notities now sits in the shared immersive shell
- * (components/scene/SceneShell.tsx), which draws its own navbar and its own
- * rail. A layout in the App Router can only ADD chrome, never replace what a
- * parent rendered, so the `Header` and the `AppSidebar` had to leave this file;
- * the page renders `<SceneShell header rail>` itself.
- *
- * Just as load-bearing: the wrapper this used to have was a `h-screen
- * overflow-hidden` box with the page scrolling inside it, and the scene's depth
- * engine measures `window.scrollY`. Inside such a box the landscape never
- * moves. The DOCUMENT has to scroll, which is why this is providers only - the
- * same shape as app/dashboard/layout.tsx and app/beheer/layout.tsx.
+ * /notities renders `<AppShell title="Notities" fit>` itself (sidebar, top bar
+ * and the scroll area), so this layout only adds providers. With `fit` the
+ * document never scrolls: on md and up the notes list and the rail scroll
+ * inside their own panes.
  *
  * `authOptions` is still required, not optional. Without it NextAuth returns
  * only the default session ({name, email, image}) and skips the `session`

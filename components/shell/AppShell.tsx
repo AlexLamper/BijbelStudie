@@ -64,9 +64,9 @@ export default function AppShell({
         {fit ? (
           <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain px-[28px] py-[26px] max-md:px-4 max-md:py-5 md:flex md:flex-col md:overflow-hidden">{children}</div>
         ) : padded ? (
-          <div className="flex-1 overflow-auto px-[28px] py-[26px] max-md:px-4 max-md:py-5">{children}</div>
+          <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain px-[28px] py-[26px] max-md:px-4 max-md:py-5">{children}</div>
         ) : (
-          <div className="flex min-h-0 flex-1 overflow-hidden">{children}</div>
+          <div className="relative flex min-h-0 flex-1 overflow-hidden">{children}</div>
         )}
         <MobileTabBar />
       </main>
