@@ -460,6 +460,16 @@ export async function reconcileUserFromStripe(userId: string): Promise<SyncResul
   const snapshot = primary ? snapshotOf(primary) : emptySnapshot();
   const changed = await writeSnapshot(local, snapshot, { customerId: local.stripeCustomerId });
 
+  // A Stripe customer with no subscription at all: the checkout page was opened
+  // and never finished (Floep, Aug 2026). Recorded once so /beheer stops asking
+  // to "synchronise" an account that simply never paid.
+  if (list.data.length === 0) {
+    await User.updateOne(
+      { _id: local._id, checkoutAbandonedAt: { $exists: false } },
+      { $set: { checkoutAbandonedAt: new Date() } },
+    );
+  }
+
   return {
     matched: true,
     userId,

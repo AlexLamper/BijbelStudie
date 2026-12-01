@@ -152,6 +152,8 @@ export interface JourneyAccount {
   proGiftedAt?: Date | string | null;
   /** Why a comp has Pro: forever (friends/family), admin_month or referral. */
   compSource?: "forever" | "admin_month" | "referral" | string | null;
+  /** Checkout opened and never finished: nothing was ever paid. */
+  checkoutAbandonedAt?: Date | string | null;
   reverseTrial?: {
     startedAt?: Date | string | null;
     endsAt?: Date | string | null;
@@ -172,7 +174,7 @@ export const JOURNEY_FIELDS =
   "subscriptionInterval stripePriceId currentPeriodEnd cancelAtPeriodEnd pausedUntil " +
   "subscriptionStartedAt proTrialUsedAt billingIssueSince storePremium storePremiumPlatform " +
   "storePremiumExpiresAt storePremiumInterval storeTrial storeTrialStartedAt compedProUntil " +
-  "proGiftedAt compSource reverseTrial firstPaidAt";
+  "proGiftedAt compSource checkoutAbandonedAt reverseTrial firstPaidAt";
 
 function toDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
@@ -359,7 +361,7 @@ function issuesOf(account: JourneyAccount, stage: BillingStage, now: Date): Bill
 
   // Money may have changed hands without anything granting access: the signal
   // the missed-webhook incident was about.
-  if (account.stripeCustomerId && !account.subscriptionStatus && !account.subscribed) {
+  if (account.stripeCustomerId && !account.subscriptionStatus && !account.subscribed && !account.checkoutAbandonedAt) {
     issues.push({
       code: "stripe_customer_without_subscription",
       level: "warn",

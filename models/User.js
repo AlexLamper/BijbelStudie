@@ -105,6 +105,9 @@ const UserSchema = new mongoose.Schema(
     // (the "1 maand Pro cadeau" grant) or "referral" (a week through an invite
     // link). Cleared when the gift ends. No default: absent = unknown/older grant.
     compSource: { type: String, enum: ['forever', 'admin_month', 'referral'] },
+    // Set by the Stripe reconcile when the account's Stripe customer has no
+    // subscription at all: checkout opened, never finished, nothing paid.
+    checkoutAbandonedAt: { type: Date },
     // Set when Pro was gifted - an admin grant or toggle, a referral week - and
     // again when such a gift lapses in the sweep, because the sweep clears
     // `compedProUntil`. An account with this date never gets the one-time

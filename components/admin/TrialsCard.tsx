@@ -75,7 +75,11 @@ export default function TrialsCard() {
       } else {
         setSyncMsg(
           `${data.scanned} store-accounts gecontroleerd · ${data.repaired} bijgewerkt` +
-            (data.failed ? ` · ${data.failed} mislukt` : ""),
+            (data.failed ? ` · ${data.failed} mislukt` : "") +
+            (data.rules
+              ? ` · ${data.rules.forever} op altijd gratis gezet · ${data.rules.referralsLabelled} uitnodigingen herkend` +
+                (data.rules.notFound?.length ? ` · niet gevonden: ${data.rules.notFound.join(", ")}` : "")
+              : ""),
         )
         load()
       }
@@ -104,11 +108,11 @@ export default function TrialsCard() {
           type="button"
           onClick={syncStores}
           disabled={syncing}
-          title="Lees de App Store / Play Store-status van elk store-Pro-account opnieuw uit RevenueCat"
+          title="Leest elk store-Pro-account opnieuw uit RevenueCat en zet vrienden/familie op altijd gratis Pro"
           className="flex flex-none cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[12px] font-semibold text-ink-muted hover:text-ink disabled:opacity-60"
         >
           <RefreshCw size={13} className={syncing ? "animate-spin" : ""} aria-hidden />
-          RevenueCat
+          Synchroniseren
         </button>
       </div>
 

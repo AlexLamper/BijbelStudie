@@ -4,6 +4,7 @@ import User from "../../../../models/User";
 import { reconcileUserFromStripe } from "../../../../lib/subscriptionSync";
 import { expireCompedPro } from "../../../../lib/compedPro";
 import { reconcileStorePremium } from "../../../../lib/revenuecatSync";
+import { applyAccountRules } from "../../../../lib/accountRules";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -121,8 +122,13 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // Last, so a Stripe pass that rewrote `subscribed` on an owner's old
+  // cancelled subscription is put right again the same night.
+  const rules = await applyAccountRules().catch((error) => ({ error: error instanceof Error ? error.message : String(error) }));
+
   return NextResponse.json({
     ok: true,
+    rules,
     compedProExpired: comped,
     store,
     scanned,

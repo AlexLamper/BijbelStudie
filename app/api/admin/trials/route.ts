@@ -142,8 +142,13 @@ export async function GET() {
   // What takes the card's place: Pro through a friend's invite link.
   const invited = await User.find({
     subscribed: true,
-    compSource: "referral",
     compedProUntil: { $gt: now },
+    $or: [
+      { compSource: "referral" },
+      // Weeks granted before the label existed: no source and at most a week
+      // (plus a stacked week) to go - an admin month runs far longer.
+      { compSource: { $exists: false }, compedProUntil: { $gt: now, $lte: new Date(now.getTime() + 15 * DAY) } },
+    ],
   })
     .select("name email compedProUntil proGiftedAt")
     .sort({ compedProUntil: 1 })

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "../../../../lib/adminGuard";
 import connectMongoDB from "../../../../lib/mongodb";
 import { reconcileStorePremium } from "../../../../lib/revenuecatSync";
+import { applyAccountRules } from "../../../../lib/accountRules";
 
 /**
  * POST /api/admin/store-sync - re-read RevenueCat for every account the
@@ -20,5 +21,6 @@ export async function POST() {
   }
   await connectMongoDB();
   const result = await reconcileStorePremium({ all: true });
-  return NextResponse.json({ ok: true, ...result });
+  const rules = await applyAccountRules();
+  return NextResponse.json({ ok: true, ...result, rules });
 }
