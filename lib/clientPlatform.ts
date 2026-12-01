@@ -59,3 +59,24 @@ export async function recordPlatformSeen(
     console.error('recordPlatformSeen failed', error);
   }
 }
+
+/** `X-Bs-Platform`, sent by the app on every request since Dec 2026. */
+export const PLATFORM_HEADER = 'x-bs-platform';
+
+/**
+ * Which app a bearer request comes from. The header when the build sends it;
+ * otherwise the account's own app history (an older build), so "Laatst
+ * actief" still moves for readers who have not updated yet.
+ */
+export function appPlatformFor(
+  req: Request | null,
+  user: { signupPlatform?: string | null; platformsSeenAt?: { ios?: Date | null; android?: Date | null } | null },
+): SeenPlatform | null {
+  const header = req?.headers.get(PLATFORM_HEADER)?.trim().toLowerCase();
+  if (header === 'ios' || header === 'android') return header;
+  const ios = user.platformsSeenAt?.ios ? new Date(user.platformsSeenAt.ios).getTime() : 0;
+  const android = user.platformsSeenAt?.android ? new Date(user.platformsSeenAt.android).getTime() : 0;
+  if (ios || android) return ios >= android ? 'ios' : 'android';
+  if (user.signupPlatform === 'ios' || user.signupPlatform === 'android') return user.signupPlatform;
+  return null;
+}

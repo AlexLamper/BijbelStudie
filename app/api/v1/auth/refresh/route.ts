@@ -6,7 +6,7 @@ import { rotateRefreshToken } from '../../../../../lib/mobileTokens';
 import { signAccessToken } from '../../../../../lib/mobileJwt';
 import { serialiseUser } from '../../../../../lib/mobileAuthFlow';
 import { claimsStorePro, toAuthUser, touched } from '../../../../../lib/apiAuth';
-import { recordPlatformSeen } from '../../../../../lib/clientPlatform';
+import { appPlatformFor, recordPlatformSeen } from '../../../../../lib/clientPlatform';
 
 export const runtime = 'nodejs';
 
@@ -43,7 +43,12 @@ export async function POST(req: NextRequest) {
 
     // A refresh is the app being opened or kept in use, so it counts as "seen"
     // on the platform the login was made from.
-    await recordPlatformSeen(result.userId, result.platform);
+    // A token from before the platform was stored says 'unknown': fall back to
+    // the app's header or the account's own app history.
+    await recordPlatformSeen(
+      result.userId,
+      result.platform === 'unknown' ? appPlatformFor(req, doc) : result.platform,
+    );
 
     // Also the first request of a day for most app sessions: count the trial day here.
     const user = toAuthUser(await touched(doc, () => User.findById(result.userId), null, claimsStorePro(req)));

@@ -116,6 +116,8 @@ interface RecentUser {
   isAdmin: boolean
   streak?: number
   lastStreakDate?: string | null
+  /** Newest sign of use on any client (lib/winback.ts lastActiveAt). */
+  lastActiveAt?: string | null
   createdAt: string
   signupPlatform?: string | null
 }
@@ -491,11 +493,11 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center gap-[6px]">
                     <span
                       className="h-[7px] w-[7px] flex-none rounded-full"
-                      style={{ backgroundColor: isRecentlyActive(u.lastStreakDate) ? "var(--success-fill)" : "var(--line-strong)" }}
+                      style={{ backgroundColor: isRecentlyActive(u.lastActiveAt ?? u.lastStreakDate) ? "var(--success-fill)" : "var(--line-strong)" }}
                       aria-hidden
                     />
                     <span className="truncate text-[12.5px] text-ink-muted">
-                      {u.lastStreakDate ? relativeTime(u.lastStreakDate) : "onbekend"}
+                      {(u.lastActiveAt ?? u.lastStreakDate) ? relativeTime((u.lastActiveAt ?? u.lastStreakDate)!) : "onbekend"}
                     </span>
                   </div>
                   <div className="text-[12.5px] text-ink-faint tabular-nums">

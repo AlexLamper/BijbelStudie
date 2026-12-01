@@ -58,6 +58,8 @@ interface AdminUser {
   streak: number
   createdAt: string
   lastStreakDate?: string | null
+  /** Newest sign of use on any client (lib/winback.ts lastActiveAt). */
+  lastActiveAt?: string | null
   hasStripe: boolean
   onboardingCompleted: boolean
   noteCount: number
@@ -479,7 +481,7 @@ export default function AdminUsersPage() {
                           {`${u.noteCount} notities · ${u.streak} dagen reeks · lid sinds ${formatDate(u.createdAt)}`}
                         </p>
                         <div className="mt-1">
-                          <LastActive iso={u.lastStreakDate} />
+                          <LastActive iso={u.lastActiveAt ?? u.lastStreakDate} />
                         </div>
                         <div className="mt-2">
                           <Platforms user={u} />
@@ -540,7 +542,7 @@ export default function AdminUsersPage() {
                           <td className="px-3 py-3 text-[12.5px] tabular-nums text-ink-body">{u.streak}</td>
                           <td className="whitespace-nowrap px-3 py-3 text-[12.5px] tabular-nums text-ink-muted">{formatDate(u.createdAt)}</td>
                           <td className="whitespace-nowrap px-3 py-3">
-                            <LastActive iso={u.lastStreakDate} />
+                            <LastActive iso={u.lastActiveAt ?? u.lastStreakDate} />
                           </td>
                           <td className="px-5 py-3 text-right">{actions(u)}</td>
                         </tr>

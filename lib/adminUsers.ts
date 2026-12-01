@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { lastActiveAt } from "./winback";
 import connectMongoDB from "./mongodb";
 import User from "../models/User";
 import Note from "../models/Note";
@@ -114,6 +115,15 @@ export async function adminUsersPayload(params: {
       streak: u.streak || 0,
       createdAt: u.createdAt,
       lastStreakDate: u.lastStreakDate,
+      // "Laatst actief": the newest sign of use on any client - the app or the
+      // website, not only a reading day (lastStreakDate moved only when a
+      // chapter counted towards the streak, so it lagged for most readers).
+      lastActiveAt:
+        lastActiveAt({
+          platformsSeenAt: u.platformsSeenAt ?? null,
+          lastStreakDate: u.lastStreakDate ?? null,
+          createdAt: u.createdAt ?? null,
+        })?.toISOString() ?? null,
       hasStripe: !!u.stripeCustomerId,
       onboardingCompleted: !!u.preferences?.onboardingCompleted,
       noteCount: noteMap.get(String(u._id)) || 0,

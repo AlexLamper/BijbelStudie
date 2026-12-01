@@ -1,4 +1,5 @@
 import { getServerSession } from 'next-auth';
+import { appPlatformFor, recordPlatformSeen } from './clientPlatform';
 import { authOptions } from './authOptions';
 import connectMongoDB from './mongodb';
 import User from '../models/User';
@@ -158,6 +159,11 @@ export async function resolveUser(req: Request): Promise<AuthUser | null> {
     await connectMongoDB();
     const doc = await User.findById(claims.sub);
     if (!doc) return null;
+    // Every app request counts as "seen" (throttled to one write an hour per
+    // platform). Before Dec 2026 only a token refresh did, and a refresh with
+    // an "unknown" platform did nothing - why "Laatst actief" lagged for app
+    // readers.
+    await recordPlatformSeen(doc._id, appPlatformFor(req, doc));
     return toAuthUser(await touched(doc, () => User.findById(claims.sub), null, claimsStorePro(req)));
   }
 
