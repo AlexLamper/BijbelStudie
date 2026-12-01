@@ -188,7 +188,7 @@ export default function Sidebar({
       )}
 
       {/* Navigation */}
-      <nav className="flex flex-1 flex-col gap-[2px] overflow-y-auto px-[10px] py-[12px]">
+      <nav className="flex min-h-0 flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain px-[10px] py-[12px]">
         {NAV_GROUPS.map((group) => {
           if (group.adminOnly && !isAdmin) return null;
           return (
@@ -212,7 +212,7 @@ export default function Sidebar({
                           : "font-medium text-ink-body hover:bg-line-soft",
                       ].join(" ")}
                     >
-                      ProgressTree
+                      Je boom
                     </Link>
                   )}
                 </Fragment>

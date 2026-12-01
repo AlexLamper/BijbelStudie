@@ -70,7 +70,7 @@ export default function SavedStudies() {
   }
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {error && (
         <div role="alert" className="border-b border-line px-[22px] py-4 text-[13.5px] text-danger max-md:px-4">
           {error}

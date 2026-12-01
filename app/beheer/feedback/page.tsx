@@ -6,15 +6,7 @@ import { ChevronLeft, RefreshCw } from "lucide-react"
 import AppShell from "../../../components/shell/AppShell"
 import FeedbackTriagePanel, { type TriageItem } from "../../../components/admin/FeedbackTriagePanel"
 import { Card, Skeleton } from "../../../components/kit/primitives"
-import {
-  ADMIN_BUTTON,
-  ADMIN_FIELD,
-  BACK_LINK,
-  CARD_SUBTITLE,
-  CARD_TITLE,
-  ROW_LINE,
-  TABLE_HEAD,
-} from "../../../components/admin/adminSurface"
+import { ADMIN_BUTTON, ADMIN_FIELD, BACK_LINK } from "../../../components/admin/adminSurface"
 
 
 interface FeedbackRow {
@@ -49,16 +41,6 @@ interface FeedbackRow {
   publishedAt?: string | null
 }
 
-/** One study/lesson row of view 2: where the prompted answers came from. */
-interface LessonRow {
-  studyId: string
-  lessonDay: number | null
-  total: number
-  prompts: Record<string, number>
-  choices: Record<string, number>
-  lastAt: string
-}
-
 interface FeedbackResponse {
   feedback: FeedbackRow[]
   total: number
@@ -80,6 +62,9 @@ const STATUS_LABELS: Record<string, string> = {
   resolved: "Afgehandeld",
   archived: "Gearchiveerd",
 }
+
+/** The bulk bar's buttons, most used first. "Nieuw" last, as the undo. */
+const BULK_STATUSES = ["reviewed", "resolved", "planned", "shipped", "archived", "new"] as const
 
 const CATEGORY_LABELS: Record<string, string> = {
   bug: "Er gaat iets mis",
@@ -164,13 +149,16 @@ export default function AdminFeedbackPage() {
   const [ready, setReady] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [publishPendingId, setPublishPendingId] = useState<string | null>(null)
+  /** Bulk triage: the ticked rows, and which status is being written to them. */
+  const [selected, setSelected] = useState<Set<string>>(() => new Set())
+  const [bulkPending, setBulkPending] = useState<string | null>(null)
+  const [bulkError, setBulkError] = useState<string | null>(null)
   /**
    * View 2: the same answers grouped per lesson. The list says what people
    * wrote; this says where. Loaded once, not per filter - it is a rollup of
    * everything, and re-running an aggregation on every dropdown change would
    * spend CPU to show the same numbers.
    */
-  const [lessonRows, setLessonRows] = useState<LessonRow[]>([])
 
   // Read from window rather than useSearchParams, which would need a Suspense
   // boundary around the whole page.
@@ -224,6 +212,10 @@ export default function AdminFeedbackPage() {
         return
       }
       setRows(data.feedback ?? [])
+      // A new list (other filters, refresh) starts without a selection, so a
+      // bulk action never hits rows that are no longer on screen.
+      setSelected(new Set())
+      setBulkError(null)
       setTotal(data.total ?? 0)
       setCounts(data.counts ?? null)
       setNextCursor(data.nextCursor ?? null)
@@ -258,15 +250,6 @@ export default function AdminFeedbackPage() {
     setRows((prev) => prev.map((r) => (r._id === id ? { ...r, ...patch } : r)))
   }, [])
 
-  useEffect(() => {
-    fetch("/api/admin/feedback/by-lesson", { cache: "no-store", credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data?.rows)) setLessonRows(data.rows)
-      })
-      .catch(() => {})
-  }, [])
-
   const setStatus = useCallback(async (id: string, status: string) => {
     setPendingId(id)
     try {
@@ -283,6 +266,82 @@ export default function AdminFeedbackPage() {
       setPendingId(null)
     }
   }, [])
+
+  const toggleSelected = useCallback((id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }, [])
+
+  const allSelected = rows.length > 0 && rows.every((r) => selected.has(r._id))
+  const someSelected = selected.size > 0 && !allSelected
+
+  /** Every loaded row under the current filters, or none again. */
+  const toggleSelectAll = useCallback(() => {
+    setSelected(allSelected ? new Set() : new Set(rows.map((r) => r._id)))
+  }, [allSelected, rows])
+
+  /**
+   * One status for every ticked row, in one request. Optimistic: the rows and
+   * the status counts change at once and go back if the server says no.
+   */
+  const setBulkStatus = useCallback(
+    async (status: string) => {
+      const ids = rows.filter((r) => selected.has(r._id)).map((r) => r._id)
+      if (ids.length === 0) return
+      const previous = new Map(rows.filter((r) => selected.has(r._id)).map((r) => [r._id, r.status]))
+
+      const shiftCounts = (from: Map<string, string>, to: (id: string) => string) =>
+        setCounts((prev) => {
+          if (!prev) return prev
+          const status = { ...prev.status }
+          for (const [id, old] of from) {
+            const next = to(id)
+            if (old === next) continue
+            status[old] = Math.max((status[old] ?? 0) - 1, 0)
+            status[next] = (status[next] ?? 0) + 1
+          }
+          return { ...prev, status }
+        })
+
+      setBulkPending(status)
+      setBulkError(null)
+      setRows((prev) => prev.map((r) => (previous.has(r._id) ? { ...r, status } : r)))
+      shiftCounts(previous, () => status)
+      try {
+        const res = await fetch("/api/admin/feedback/bulk", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ ids, status }),
+        })
+        if (!res.ok) {
+          const data = await res.json().catch(() => null)
+          throw new Error(typeof data?.error === "string" ? data.error : `Kon status niet bijwerken (${res.status})`)
+        }
+        setSelected(new Set())
+      } catch (err) {
+        // Roll back to what each row had before.
+        setRows((prev) => prev.map((r) => (previous.has(r._id) ? { ...r, status: previous.get(r._id)! } : r)))
+        shiftCounts(
+          new Map([...previous.keys()].map((id) => [id, status])),
+          (id) => previous.get(id)!,
+        )
+        setBulkError(
+          // fetch itself throws a TypeError when the server is unreachable.
+          err instanceof Error && !(err instanceof TypeError)
+            ? err.message
+            : "Kon status niet bijwerken: server niet bereikbaar",
+        )
+      } finally {
+        setBulkPending(null)
+      }
+    },
+    [rows, selected],
+  )
 
   /**
    * Put a consented note on the site, or take it back down. Nothing here is
@@ -433,57 +492,59 @@ export default function AdminFeedbackPage() {
           </Card>
         )}
 
-        {lessonRows.length > 0 && (
-          <Card className="flex-none overflow-hidden">
-            <section aria-labelledby="feedback-per-les">
-              <div className="px-4 pb-3 pt-[14px] sm:px-5">
-                <h2 id="feedback-per-les" className={CARD_TITLE}>Per les</h2>
-                <p className={CARD_SUBTITLE}>
-                  Waar de antwoorden vandaan komen. Veel &quot;nee&quot; op &quot;ging deze quiz over wat
-                  je net gelezen had&quot; betekent dat de quizkoppeling van die les niet klopt.
-                </p>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-[12.5px]">
-                  <thead>
-                    <tr className={`border-t ${ROW_LINE} ${TABLE_HEAD}`}>
-                      <th scope="col" className="px-4 py-[10px] font-semibold sm:px-5">Studie</th>
-                      <th scope="col" className="px-3 py-[10px] font-semibold">Les</th>
-                      <th scope="col" className="px-3 py-[10px] font-semibold tabular-nums">Antwoorden</th>
-                      <th scope="col" className="px-3 py-[10px] font-semibold">Vragen</th>
-                      <th scope="col" className="px-3 py-[10px] font-semibold">Keuzes</th>
-                      <th scope="col" className="px-4 py-[10px] font-semibold sm:px-5">Laatste</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lessonRows.map((row) => (
-                      <tr key={`${row.studyId}-${row.lessonDay ?? "x"}`} className={`border-t align-top ${ROW_LINE}`}>
-                        <td className="px-4 py-2.5 font-semibold text-ink sm:px-5">{row.studyId}</td>
-                        <td className="px-3 py-2.5 tabular-nums text-ink-body">{row.lessonDay ?? "-"}</td>
-                        <td className="px-3 py-2.5 tabular-nums text-ink-body">{row.total}</td>
-                        <td className="px-3 py-2.5 text-ink-muted">
-                          {Object.entries(row.prompts)
-                            .map(([id, n]) => `${id} (${n})`)
-                            .join(", ")}
-                        </td>
-                        <td className="px-3 py-2.5 text-ink-muted">
-                          {Object.entries(row.choices)
-                            .map(([key, n]) => `${key} (${n})`)
-                            .join(", ") || "-"}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-ink-muted sm:px-5">{formatDate(row.lastAt)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </Card>
-        )}
-
         {error && (
           <div role="alert" className="flex-none rounded-card border border-danger/40 bg-surface p-4">
             <p className="text-[13.5px] leading-relaxed text-danger dark:text-red-400">{error}</p>
+          </div>
+        )}
+
+        {!loading && rows.length > 0 && (
+          <Card className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 p-3">
+            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-ink-body">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                ref={(el) => {
+                  if (el) el.indeterminate = someSelected
+                }}
+                onChange={toggleSelectAll}
+                disabled={bulkPending !== null}
+                className="h-4 w-4 accent-[#0D9488]"
+              />
+              Alles selecteren <span className="text-ink-faint tabular-nums">({rows.length})</span>
+            </label>
+            {selected.size > 0 && (
+              <>
+                <span className="text-[12.5px] font-semibold text-ink tabular-nums">{selected.size} geselecteerd</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {BULK_STATUSES.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      disabled={bulkPending !== null}
+                      onClick={() => void setBulkStatus(value)}
+                      className={ADMIN_BUTTON}
+                    >
+                      {bulkPending === value ? "Bezig..." : STATUS_LABELS[value]}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={bulkPending !== null}
+                  onClick={() => setSelected(new Set())}
+                  className="ml-auto text-[12.5px] font-semibold text-teal hover:underline disabled:opacity-50 dark:text-teal-400"
+                >
+                  Selectie wissen
+                </button>
+              </>
+            )}
+          </Card>
+        )}
+
+        {bulkError && (
+          <div role="alert" className="flex-none rounded-card border border-danger/40 bg-surface p-4">
+            <p className="text-[13.5px] leading-relaxed text-danger dark:text-red-400">{bulkError}</p>
           </div>
         )}
 
@@ -502,9 +563,17 @@ export default function AdminFeedbackPage() {
             {rows.map((row) => (
               <Card
                 key={row._id}
-                className={`flex-none p-4 sm:p-[17px] ${focusId === row._id ? "ring-2 ring-[#0D9488]" : ""}`}
+                className={`flex-none p-4 sm:p-[17px] ${focusId === row._id || selected.has(row._id) ? "ring-2 ring-[#0D9488]" : ""}`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(row._id)}
+                    onChange={() => toggleSelected(row._id)}
+                    disabled={bulkPending !== null}
+                    aria-label="Selecteer deze melding"
+                    className="mt-0.5 h-4 w-4 flex-shrink-0 cursor-pointer accent-[#0D9488]"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="mb-[6px] flex flex-wrap items-center gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-teal-dark dark:text-teal-400">

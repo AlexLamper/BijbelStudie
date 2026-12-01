@@ -261,10 +261,12 @@ export default function NotesPage() {
   const rowLabel = `${counts.noteCount} ${counts.noteCount === 1 ? "notitie" : "notities"} · ${counts.highlightCount} ${counts.highlightCount === 1 ? "markering" : "markeringen"}`
 
   return (
-    <AppShell title="Notities">
-      <div className="flex min-h-full gap-5 max-md:flex-col">
+    <AppShell title="Notities" fit>
+      {/* md and up: exactly the shell body's height. The list card and the
+          rail each scroll on their own; the document never does. */}
+      <div className="flex min-h-full gap-5 max-md:flex-col md:min-h-0 md:flex-1">
         {/* ── The list ─────────────────────────────────────────────── */}
-        <Card className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <Card className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {/* Tabs. Same filter, same values - only the shape changed. */}
           <div className="flex flex-none items-center gap-[22px] border-b border-line px-[22px] max-md:flex-wrap max-md:gap-x-5 max-md:gap-y-0 max-md:px-4">
             {TABS.map(tab => {
@@ -334,7 +336,7 @@ export default function NotesPage() {
               </button>
             </div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {filtered.map(note => {
                 const swatch = note.type === "note" ? null : HIGHLIGHT_HEX[note.highlightColor] || null
                 return (
@@ -464,11 +466,11 @@ export default function NotesPage() {
         </Card>
 
         {/* ── The rail ─────────────────────────────────────────────── */}
-        <aside className="flex w-[300px] flex-none flex-col gap-[14px] max-md:order-first max-md:w-full">
+        <aside className="flex w-[300px] flex-none flex-col gap-[14px] max-md:order-first max-md:w-full md:min-h-0 md:overflow-y-auto md:overscroll-contain">
           <button
             type="button"
             onClick={() => router.push("/studie")}
-            className="flex h-11 items-center justify-center gap-2 rounded-[12px] bg-teal text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
+            className="flex h-11 flex-none items-center justify-center gap-2 rounded-[12px] bg-teal text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
           >
             <Plus size={18} strokeWidth={2.2} />
             Nieuwe notitie

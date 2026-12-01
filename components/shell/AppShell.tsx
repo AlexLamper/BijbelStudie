@@ -20,6 +20,7 @@ export default function AppShell({
   active,
   padded = true,
   ownHeading = false,
+  fit = false,
   children,
 }: {
   title: string;
@@ -28,6 +29,19 @@ export default function AppShell({
   padded?: boolean;
   /** The page renders its own <h1>, so the top-bar title must not be one too. */
   ownHeading?: boolean;
+  /**
+   * md and up: the padded body does not scroll itself - it is exactly the
+   * height left under the top bar (a flex column, `min-h-0 overflow-hidden`)
+   * and the page puts `overflow-y-auto` on its own inner panes. Below md the
+   * body scrolls as usual, because there the page stacks. Used by /notities.
+   *
+   * `relative` is load-bearing: without a positioned ancestor, an
+   * `absolute` descendant (every `sr-only` label in a long list) takes the
+   * viewport as its containing block, is NOT clipped by the scrolling body,
+   * and stretches the DOCUMENT - so a wheel over the sidebar scrolled the whole
+   * shell off the screen.
+   */
+  fit?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -47,7 +61,9 @@ export default function AppShell({
       <Sidebar active={active} />
       <main className="flex min-w-0 flex-1 flex-col">
         <TopBar title={title} ownHeading={ownHeading} />
-        {padded ? (
+        {fit ? (
+          <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain px-[28px] py-[26px] max-md:px-4 max-md:py-5 md:flex md:flex-col md:overflow-hidden">{children}</div>
+        ) : padded ? (
           <div className="flex-1 overflow-auto px-[28px] py-[26px] max-md:px-4 max-md:py-5">{children}</div>
         ) : (
           <div className="flex min-h-0 flex-1 overflow-hidden">{children}</div>
