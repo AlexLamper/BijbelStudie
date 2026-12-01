@@ -66,3 +66,39 @@ export async function expireCompedPro(now: Date = new Date()): Promise<CompExpir
     cleared: paidInTheMeantime.modifiedCount ?? 0,
   };
 }
+
+type CompFields = {
+  _id: unknown;
+  subscribed?: boolean | null;
+  compedProUntil?: Date | string | null;
+  storePremium?: boolean | null;
+  stripeSubscriptionId?: string | null;
+  subscriptionStatus?: string | null;
+};
+
+/**
+ * Ends this one account's gift the moment it is read after its end date
+ * (Alex, Dec 2026: no daily job for this). Called where the account is loaded
+ * anyway - the website's session and every app request - so a reader never
+ * keeps Pro a minute past the gift. Returns true when it ended something, so
+ * the caller can use the account as free for this very request.
+ *
+ * Only a pure gift ends: an account that started paying in the meantime keeps
+ * its Pro and just loses the stale date, as in [expireCompedPro].
+ */
+export async function expireOwnCompIfDue(user: CompFields, now: Date = new Date()): Promise<boolean> {
+  if (!user.subscribed || !user.compedProUntil) return false;
+  const until = new Date(user.compedProUntil);
+  if (Number.isNaN(until.getTime()) || until.getTime() > now.getTime()) return false;
+
+  const paid = !!user.storePremium || !!user.stripeSubscriptionId || !!user.subscriptionStatus;
+  if (paid) {
+    await User.updateOne({ _id: user._id }, { $set: { compedProUntil: null }, $unset: { compSource: "" } });
+    return false;
+  }
+  const res = await User.updateOne(
+    { _id: user._id, ...COMPED_ACCESS_FILTER, compedProUntil: { $ne: null, $lte: now } },
+    { $set: { subscribed: false, compedProUntil: null, proGiftedAt: now }, $unset: { compSource: "" } },
+  );
+  return (res.modifiedCount ?? 0) > 0;
+}

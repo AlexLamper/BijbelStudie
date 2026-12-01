@@ -3,6 +3,7 @@ import { requireAdmin } from "../../../../lib/adminGuard";
 import connectMongoDB from "../../../../lib/mongodb";
 import { reconcileStorePremium } from "../../../../lib/revenuecatSync";
 import { applyAccountRules } from "../../../../lib/accountRules";
+import { expireCompedPro } from "../../../../lib/compedPro";
 import User from "../../../../models/User";
 import { reconcileUserFromStripe } from "../../../../lib/subscriptionSync";
 
@@ -24,6 +25,8 @@ export async function POST() {
   await connectMongoDB();
   const result = await reconcileStorePremium({ all: true });
   const rules = await applyAccountRules();
+  // Gifts past their end date on accounts that have not been back since.
+  const gifts = await expireCompedPro();
 
   // Stripe customers with no status written back ("Betaald, geen Pro"): ask
   // Stripe once, which either repairs a missed webhook or marks the checkout
@@ -43,5 +46,5 @@ export async function POST() {
     stripeChecked += 1;
   }
 
-  return NextResponse.json({ ok: true, ...result, rules, stripeChecked });
+  return NextResponse.json({ ok: true, ...result, rules, gifts, stripeChecked });
 }

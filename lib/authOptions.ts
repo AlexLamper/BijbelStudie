@@ -1,4 +1,5 @@
 ﻿import type { NextAuthOptions } from "next-auth";
+import { expireOwnCompIfDue } from "./compedPro";
 import { decode as defaultDecode, encode as defaultEncode } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -138,6 +139,11 @@ export const authOptions: NextAuthOptions = {
           let user =
             (await User.findOne(exactFilter).select(fields).lean<SessionUserRow>()) ??
             (await User.findOne(insensitiveFilter).select(fields).lean<SessionUserRow>());
+          // A gift ("1 maand Pro cadeau", an invite week) past its end date
+          // ends here, on read, instead of in a daily job.
+          if (user && (await expireOwnCompIfDue(user))) {
+            user = { ...user, subscribed: false, compedProUntil: null };
+          }
           if (user) {
             // The reverse trial counts website visits as active days. Almost
             // always a no-op; on the first visit of a day it records the day

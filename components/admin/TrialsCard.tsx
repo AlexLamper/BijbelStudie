@@ -76,6 +76,7 @@ export default function TrialsCard() {
         setSyncMsg(
           `${data.scanned} store-accounts gecontroleerd · ${data.repaired} bijgewerkt` +
             (data.failed ? ` · ${data.failed} mislukt` : "") +
+            (data.gifts?.revoked ? ` · ${data.gifts.revoked} verlopen cadeaus beëindigd` : "") +
             (data.rules
               ? ` · ${data.rules.forever} op altijd gratis gezet · ${data.rules.referralsLabelled} uitnodigingen herkend` +
                 (data.rules.notFound?.length ? ` · niet gevonden: ${data.rules.notFound.join(", ")}` : "")

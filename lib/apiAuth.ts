@@ -1,4 +1,5 @@
 import { getServerSession } from 'next-auth';
+import { expireOwnCompIfDue } from './compedPro';
 import { appPlatformFor, recordPlatformSeen } from './clientPlatform';
 import { authOptions } from './authOptions';
 import connectMongoDB from './mongodb';
@@ -157,8 +158,10 @@ export async function resolveUser(req: Request): Promise<AuthUser | null> {
     const claims = await verifyAccessToken(token);
     if (!claims) return null;
     await connectMongoDB();
-    const doc = await User.findById(claims.sub);
+    let doc = await User.findById(claims.sub);
     if (!doc) return null;
+    // An ended gift stops here, on read (no daily job for it).
+    if (await expireOwnCompIfDue(doc)) doc = (await User.findById(claims.sub)) ?? doc;
     // Every app request counts as "seen" (throttled to one write an hour per
     // platform). Before Dec 2026 only a token refresh did, and a refresh with
     // an "unknown" platform did nothing - why "Laatst actief" lagged for app
@@ -173,7 +176,8 @@ export async function resolveUser(req: Request): Promise<AuthUser | null> {
   await connectMongoDB();
   // The session callback (lib/authOptions.ts) has already touched the trial
   // for this website visit.
-  const doc = await User.findOne({ email: session.user.email });
+  let doc = await User.findOne({ email: session.user.email });
+  if (doc && (await expireOwnCompIfDue(doc))) doc = (await User.findById(doc._id)) ?? doc;
   return doc ? toAuthUser(doc) : null;
 }
 
