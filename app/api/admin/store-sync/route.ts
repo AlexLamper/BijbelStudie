@@ -9,8 +9,8 @@ import { reconcileUserFromStripe } from "../../../../lib/subscriptionSync";
 /**
  * POST /api/admin/store-sync - re-read RevenueCat for every account the
  * database holds as App Store / Play Store Pro and write back what is true.
- * The "Synchroniseer met RevenueCat" button on /beheer. The nightly cron on
- * /api/internal/reconcile-subscriptions does the same for ended periods.
+ * The "Synchroniseren" button on /beheer. Runs only when Alex presses it
+ * (Dec 2026: no automatic nightly store/account pass).
  */
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

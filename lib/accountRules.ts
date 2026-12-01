@@ -1,7 +1,7 @@
 import User from "../models/User";
 
 /**
- * Standing account rules, applied by the nightly cron and the "Synchroniseren"
+ * Standing account rules, applied only by the "Synchroniseren"
  * button on /beheer (Alex, Dec 2026). The lists live in Vercel env vars, not
  * in this public repo, because they are friends' and family's email addresses.
  *

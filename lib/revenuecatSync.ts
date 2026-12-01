@@ -289,7 +289,7 @@ function describeStore(state: { storePremium?: boolean | null; storeTrial?: bool
 }
 
 /**
- * Store-side twin of the nightly Stripe reconcile (Alex, Dec 2026: Marcel's
+ * Store-side twin of the Stripe reconcile, run from the /beheer button (Alex, Dec 2026: Marcel's
  * Play trial ended on 15 Nov and the account was still Pro on 1 Dec, because a
  * missed RevenueCat webhook was the only thing that could ever clear it).
  *
