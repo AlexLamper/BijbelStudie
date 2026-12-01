@@ -156,6 +156,8 @@ export function pickPrimary(subscriptions: Stripe.Subscription[]): Stripe.Subscr
 
 export interface LocalBilling {
   _id: unknown;
+  /** "forever" = friends/family Pro (lib/accountRules.ts); Pro for a reason Stripe does not know. */
+  compSource?: string | null;
   email?: string;
   subscribed?: boolean;
   subscriptionStatus?: string | null;
@@ -184,7 +186,7 @@ export interface LocalBilling {
 export const BILLING_SELECT =
   "email subscribed subscriptionStatus stripeSubscriptionId stripePriceId " +
   "subscriptionInterval cancelAtPeriodEnd currentPeriodEnd pausedUntil " +
-  "subscriptionStartedAt proTrialUsedAt firstPaidAt billingIssueSince stripeCustomerId storePremium isAdmin";
+  "subscriptionStartedAt proTrialUsedAt firstPaidAt billingIssueSince stripeCustomerId storePremium isAdmin compSource";
 
 function sameDate(a: Date | null | undefined, b: Date | null | undefined): boolean {
   const ta = a ? new Date(a).getTime() : null;

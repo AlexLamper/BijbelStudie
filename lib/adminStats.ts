@@ -213,7 +213,13 @@ async function buildStats(): Promise<AdminPayload> {
       User.countDocuments({ ...PAYING_STRIPE_FILTER, subscriptionInterval: "monthly" })),
     q("Jaarabonnees", () =>
       User.countDocuments({ ...PAYING_STRIPE_FILTER, subscriptionInterval: "annual" })),
-    q("Betaalproblemen", () => User.countDocuments({ billingIssueSince: { $ne: null } })),
+    // Only while the subscription can still be saved: once Stripe cancelled it
+    // the account is simply free (lib/billingJourney.ts says the same).
+    q("Betaalproblemen", () =>
+      User.countDocuments({
+        billingIssueSince: { $ne: null },
+        subscriptionStatus: { $nin: ["canceled", "incomplete_expired"] },
+      })),
     q("Opzeggingen", () =>
       User.countDocuments({ ...PAYING_STRIPE_FILTER, cancelAtPeriodEnd: true })),
     q("Gepauzeerd", () => User.countDocuments({ pausedUntil: { $gt: now } })),
@@ -224,6 +230,8 @@ async function buildStats(): Promise<AdminPayload> {
         stripeCustomerId: { $exists: true, $ne: null },
         subscribed: { $ne: true },
         subscriptionStatus: null,
+        // Checkout opened and never finished: Stripe has no subscription at all.
+        checkoutAbandonedAt: { $exists: false },
       })),
     q("Abonnementsstatussen", () =>
       User.aggregate<{ _id: string | null; count: number }>([

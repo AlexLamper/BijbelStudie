@@ -318,6 +318,12 @@ async function buildReport(): Promise<Report> {
     const primary = pickPrimary(customerSubs);
     if (!primary || primary.id !== subscription.id) continue;
 
+    // An old, cancelled subscription on an account that is Pro for another
+    // reason - an admin, or "altijd gratis" (lib/accountRules.ts) - is history,
+    // not a mismatch. Repairing it would only flip Pro off until the next
+    // account-rules pass put it back (aplamper06, Dec 2026).
+    if (!snapshot.subscribed && (local.isAdmin || local.compSource === "forever")) continue;
+
     const { changed } = diffSnapshot(local, snapshot, { customerId });
     if (changed.length === 0) continue;
 
@@ -353,6 +359,7 @@ async function buildReport(): Promise<Report> {
 
   for (const local of locals) {
     if (seenUserIds.has(String(local._id))) continue;
+    if (local.isAdmin || local.compSource === "forever") continue;
 
     const { changed } = diffSnapshot(local, emptySnapshot());
     if (changed.length === 0) continue;

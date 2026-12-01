@@ -101,5 +101,11 @@ export async function applyAccountRules(now: Date = new Date()): Promise<Account
   );
   result.reverseTrialsClosed = closed.modifiedCount ?? 0;
 
+  // A payment problem on a subscription Stripe has since cancelled is over.
+  await User.updateMany(
+    { billingIssueSince: { $ne: null }, subscriptionStatus: { $in: ["canceled", "incomplete_expired"] } },
+    { $set: { billingIssueSince: null } },
+  );
+
   return result;
 }

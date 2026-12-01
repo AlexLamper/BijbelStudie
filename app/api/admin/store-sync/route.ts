@@ -3,6 +3,8 @@ import { requireAdmin } from "../../../../lib/adminGuard";
 import connectMongoDB from "../../../../lib/mongodb";
 import { reconcileStorePremium } from "../../../../lib/revenuecatSync";
 import { applyAccountRules } from "../../../../lib/accountRules";
+import User from "../../../../models/User";
+import { reconcileUserFromStripe } from "../../../../lib/subscriptionSync";
 
 /**
  * POST /api/admin/store-sync - re-read RevenueCat for every account the
@@ -22,5 +24,24 @@ export async function POST() {
   await connectMongoDB();
   const result = await reconcileStorePremium({ all: true });
   const rules = await applyAccountRules();
-  return NextResponse.json({ ok: true, ...result, rules });
+
+  // Stripe customers with no status written back ("Betaald, geen Pro"): ask
+  // Stripe once, which either repairs a missed webhook or marks the checkout
+  // as abandoned (lib/subscriptionSync.ts).
+  const open = await User.find({
+    stripeCustomerId: { $exists: true, $ne: null },
+    subscribed: { $ne: true },
+    subscriptionStatus: null,
+    checkoutAbandonedAt: { $exists: false },
+  })
+    .select("_id")
+    .limit(25)
+    .lean<{ _id: unknown }[]>();
+  let stripeChecked = 0;
+  for (const u of open) {
+    await reconcileUserFromStripe(String(u._id)).catch(() => null);
+    stripeChecked += 1;
+  }
+
+  return NextResponse.json({ ok: true, ...result, rules, stripeChecked });
 }
