@@ -119,3 +119,6 @@ design/progressTree/sheets/
 # Marketing/strategy documents exported into docs/ - local only.
 docs/*.docx
 docs/*.pdf
+
+# Backfill undo files - contain user ids, never commit
+backfill-discoverable-*.json
