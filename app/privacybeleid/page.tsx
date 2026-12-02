@@ -20,7 +20,7 @@ export const metadata: Metadata = generatePageMetadata("privacyPolicy");
 /** Prerendered: the text is the same for everyone. See app/bijbelstudie/[slug]/page.tsx. */
 export const dynamic = "force-static";
 
-const LAST_UPDATED = "9 november 2026";
+const LAST_UPDATED = "2 december 2026";
 const SUPPORT_EMAIL = "info@bijbelstudie.io";
 
 type Item = { title: string; body: string };
@@ -28,7 +28,11 @@ type Item = { title: string; body: string };
 const DATA: Item[] = [
   {
     title: "Account",
-    body: "Je naam, e-mailadres en wachtwoord. Het wachtwoord slaan we alleen versleuteld op (als bcrypt-hash), nooit leesbaar. Log je in met Google of Apple, dan ontvangen we van hen een account-ID, je naam en je e-mailadres; bij Apple kan dat een privé-relayadres zijn. Optioneel: een profielfoto (bij inloggen met Google de foto van je Google-account) en een korte bio.",
+    body: "Je naam, e-mailadres en wachtwoord. Het wachtwoord slaan we alleen versleuteld op (als bcrypt-hash), nooit leesbaar. Log je in met Google of Apple, dan ontvangen we van hen een account-ID, je naam en je e-mailadres; bij Apple kan dat een privé-relayadres zijn. Optioneel: een profielfoto en een korte bio.",
+  },
+  {
+    title: "Profielfoto",
+    body: "Een profielfoto uploaden is optioneel. Upload je er een, dan slaan we die zelf op, in onze eigen database. Andere lezers zien je profielfoto overal waar je in BijbelStudie voorkomt, zoals in zoekresultaten, vriendenlijsten en berichten. Log je in met Google en upload je zelf niets, dan gebruiken we de foto van je Google-account. Je kunt je foto altijd weghalen met Foto verwijderen; daarna zien anderen weer een standaardplaatje. Verwijder je je account, dan wissen we je foto ook.",
   },
   {
     title: "Instellingen",
@@ -48,11 +52,11 @@ const DATA: Item[] = [
   },
   {
     title: "Vriendenkring",
-    body: "Je vrienden, verzoeken die je stuurt en krijgt, berichten en reacties die je deelt, wie je blokkeert of meldt en je instellingen voor de kring. Je vrienden zien je naam, profielfoto, reeks en wat je met de kring deelt. Ben je vindbaar voor je contacten, dan bewaren we een versleutelde code (een hash) van je e-mailadres en, als je dat invult, van je telefoonnummer, zodat iemand die jou in zijn contacten heeft je kan vinden. Het nummer en adres zelf zijn voor niemand te zien.",
+    body: "Je vrienden, verzoeken die je stuurt en krijgt, berichten en reacties die je deelt, wie je blokkeert of meldt en je instellingen voor de kring. Je vrienden zien je naam, profielfoto, reeks en wat je met de kring deelt. Standaard is elk account vindbaar: andere ingelogde lezers kunnen je vinden door op je naam te zoeken, of door de lijst met mensen in de Vriendenkring te bekijken. Zij zien dan alleen je naam, je profielfoto en het aantal vrienden dat jullie gemeen hebben, en kunnen je een vriendschapsverzoek sturen. Je kunt dit uitzetten bij Instellingen > Vriendenkring, onder Vindbaar voor andere lezers. Staat het uit, dan vindt niemand je meer op naam, in de lijst of via contacten; via een uitnodigingslink of code kun je dan nog steeds vrienden worden. Zolang je vindbaar bent, bewaren we ook een versleutelde code (een hash) van je e-mailadres en, als je dat invult, van je telefoonnummer, zodat iemand die jou in zijn contacten heeft je kan vinden. Het nummer en adres zelf zijn voor niemand te zien.",
   },
   {
     title: "Contacten (alleen in de app)",
-    body: "Als je in de app je contacten verbindt, leest de app namen, telefoonnummers en e-mailadressen uit je adresboek. Namen blijven op je telefoon en gaan nooit naar ons. Van de nummers en e-mailadressen maakt de app eerst versleutelde codes (een hash met een geheime sleutel die alleen onze server kent); alleen die codes gaan naar onze server, om te zien wie van je contacten BijbelStudie gebruikt en vindbaar is. Staat Melding als een contact lid wordt aan, dan bewaren we die codes, gekoppeld aan jouw account, om je te laten weten als iemand uit je contacten later lid wordt en vindbaar is (hooguit één melding per dag). Zet je die melding uit of kies je Contacten vergeten, dan gooien we de codes direct weg. Nodig je iemand uit via WhatsApp of sms, dan verstuur je dat zelf vanuit die app; wij zien dat bericht niet.",
+    body: "Als je in de app je contacten verbindt, leest de app namen, telefoonnummers en e-mailadressen uit je adresboek. Namen blijven op je telefoon en gaan nooit naar ons. Van de nummers en e-mailadressen maakt de app eerst versleutelde codes (een hash met een geheime sleutel die alleen onze server kent); alleen die codes gaan naar onze server, om te zien wie van je contacten BijbelStudie gebruikt en vindbaar is. Dit staat los van zoeken op naam: ook als je je contacten niet verbindt, kunnen andere lezers je op naam vinden zolang je vindbaar bent. Staat Melding als een contact lid wordt aan, dan bewaren we die codes, gekoppeld aan jouw account, om je te laten weten als iemand uit je contacten later lid wordt en vindbaar is (hooguit één melding per dag). Zet je die melding uit of kies je Contacten vergeten, dan gooien we de codes direct weg. Nodig je iemand uit via WhatsApp of sms, dan verstuur je dat zelf vanuit die app; wij zien dat bericht niet.",
   },
   {
     title: "AI-assistent",
@@ -90,6 +94,10 @@ const DEVICE_ONLY = [
   "Instellingen die alleen voor dit apparaat gelden, zoals het thema, en of we je al eens vroegen de app te beoordelen",
 ];
 
+// TODO: vindbaar zijn (op naam, in de lijst en via contacten) staat sinds 2 december 2026
+// standaard aan en valt daarom niet meer onder "Toestemming". Welke grondslag hier hoort
+// (uitvoering van de overeenkomst of gerechtvaardigd belang) en of een profielfoto daarbij
+// een eigen vermelding nodig heeft, moet een jurist bepalen; hier is niets verzonnen.
 const BASES: Item[] = [
   {
     title: "Uitvoering van de overeenkomst",
@@ -101,7 +109,7 @@ const BASES: Item[] = [
   },
   {
     title: "Toestemming",
-    body: "De gebruiksstatistieken van de website, inclusief Google Analytics, waar we in de cookiebanner toestemming voor vragen; meldingen en herinneringen op je apparaat (via de toestemming van iOS of Android), een openbaar voortgangsprofiel, contactgegevens die je vrijwillig bij feedback invult, het verbinden van je contacten in de app (en het bewaren van de versleutelde codes voor meldingen als een contact lid wordt) en vindbaar zijn voor je contacten. Je kunt je toestemming altijd intrekken, bijvoorbeeld door meldingen of je openbare profiel uit te zetten, of via Cookie-instellingen op de website.",
+    body: "De gebruiksstatistieken van de website, inclusief Google Analytics, waar we in de cookiebanner toestemming voor vragen; meldingen en herinneringen op je apparaat (via de toestemming van iOS of Android), een openbaar voortgangsprofiel, contactgegevens die je vrijwillig bij feedback invult, het verbinden van je contacten in de app (en het bewaren van de versleutelde codes voor meldingen als een contact lid wordt). Je kunt je toestemming altijd intrekken, bijvoorbeeld door meldingen of je openbare profiel uit te zetten, of via Cookie-instellingen op de website.",
   },
   {
     title: "Wettelijke plicht",
@@ -172,6 +180,10 @@ const RETENTION: Item[] = [
   {
     title: "Account, profiel, instellingen, notities, markeringen, bladwijzers, leesgeschiedenis, voortgang, je boom en groepsberichten",
     body: "Zolang je account bestaat. Verwijder je je account, dan wissen we ze direct.",
+  },
+  {
+    title: "Profielfoto",
+    body: "Zolang je account bestaat, of tot je Foto verwijderen kiest. Verwijder je je account, dan wissen we de foto direct.",
   },
   {
     title: "Versleutelde codes uit je contacten",
@@ -285,6 +297,10 @@ export default function PrivacyPolicyPage() {
         <CardTitle>In het kort</CardTitle>
         <ul className={`${bodyClass} mt-2 list-disc space-y-1 pl-5`}>
           <li>We verkopen je gegevens niet en tonen geen advertenties.</li>
+          <li>
+            Elk account is standaard vindbaar op naam voor andere ingelogde lezers, met je naam, profielfoto en aantal
+            gemeenschappelijke vrienden. Uitzetten kan bij Instellingen &gt; Vriendenkring.
+          </li>
           <li>Geen advertentiecookies. Op de website meten we het gebruik, ook met Google Analytics, alleen als je daarmee akkoord gaat.</li>
           <li>Je vragen aan de AI-assistent gaan naar Google (Gemini) om een antwoord te maken, zonder je naam of e-mailadres.</li>
           <li>
@@ -383,8 +399,9 @@ export default function PrivacyPolicyPage() {
             Wikimedia Commons. Wikimedia ziet daarbij je IP-adres, zoals bij elke website.
           </li>
           <li>
-            <strong>Andere gebruikers</strong>: leden van je groepen, en iedereen met de link als je een openbaar
-            ProgressTree-profiel aanzet.
+            <strong>Andere gebruikers</strong>: leden van je groepen, andere ingelogde lezers die je naam, profielfoto
+            en aantal gemeenschappelijke vrienden zien zolang je vindbaar bent, en iedereen met de link als je een
+            openbaar ProgressTree-profiel aanzet.
           </li>
           <li>
             <strong>Overheidsinstanties</strong>, alleen als de wet ons daartoe verplicht.

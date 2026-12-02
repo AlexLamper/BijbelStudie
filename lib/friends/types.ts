@@ -299,11 +299,18 @@ export type PeopleResponse = {
 
 /** The reader's own Vriendenkring settings. */
 export type FriendSettings = {
+  /**
+   * May other signed-in readers find the reader? Covers name search and browse
+   * (`GET /api/v1/friends/people`) and hashed contact matching. On by default,
+   * and a profile that lacks the field counts as on. Off hides the reader from
+   * all three; invite links and codes still work.
+   */
   discoverable: boolean;
   /**
    * May what the reader shares also appear on Ontdek, to people who are not in
    * their kring? Off until explicitly set, and deliberately NOT the same thing
-   * as `discoverable`, which is only about being found by a contact hash.
+   * as `discoverable`, which is about who can find the reader (name search,
+   * browse and contact hashes), not about who sees their posts.
    *
    * Optional and additive: a client that predates the switch, or a deployed
    * API that does, reads it as absent, and absent must render as off - the

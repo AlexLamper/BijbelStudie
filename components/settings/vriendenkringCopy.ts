@@ -8,6 +8,14 @@
  * (tests/vriendenkringSettingsCopy.test.ts) without rendering React, which
  * this repo's vitest setup (environment: node) cannot do.
  *
+ * On findability. `discoverable` defaults to ON: every account can be found by
+ * name by any signed-in reader (GET /api/v1/friends/people, search and browse)
+ * and, separately, through hashed contact matching. A person in those results
+ * shows name, profile photo and mutual-friend count, nothing else. Switching it
+ * off hides the account from search, browse and contact matching alike;
+ * invite links and codes keep working. The privacy policy
+ * (app/privacybeleid/page.tsx) says the same - change both together.
+ *
  * On the three autoShare switches. Only `milestones` is read by the server
  * today (`postMilestone` in lib/friends/service.ts); `createPost` - the share
  * actions on the daily verse and on a note - checks nothing, because those are
