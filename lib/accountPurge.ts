@@ -18,6 +18,7 @@ import FriendProfile from '../models/FriendProfile';
 import FriendPost from '../models/FriendPost';
 import FriendPostComment from '../models/FriendPostComment';
 import FriendContactBook from '../models/FriendContactBook';
+import UserAvatar from '../models/UserAvatar';
 import Report from '../models/Report';
 import StudyGroup from '../models/StudyGroup';
 import BiblePlan from '../models/BiblePlan';
@@ -61,6 +62,8 @@ export async function deleteAccountData(userId: mongoose.Types.ObjectId): Promis
     // Vriendenkring. The posts have to go with the account: leaving them would
     // keep a deleted reader's words in other people's feeds. The vriendschap
     // and the verzoek are keyed on a pair, so both sides are matched.
+    // The uploaded profile photo (bytes live in Mongo, see models/UserAvatar.js).
+    await UserAvatar.deleteMany({ userId }, opts);
     await FriendProfile.deleteMany({ userId }, opts);
     await FriendPost.deleteMany({ userId }, opts);
     await FriendPostComment.deleteMany({ userId }, opts);

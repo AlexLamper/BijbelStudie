@@ -34,6 +34,9 @@ import type {
   FriendSettings,
   FriendSource,
   FriendSuggestionsResponse,
+  PeopleResponse,
+  PersonRelation,
+  PersonResult,
   FriendSummary,
   FriendsDiscover,
   FriendsFeed,
@@ -312,17 +315,14 @@ async function requestsInFlight(userId: string): Promise<Set<string>> {
  * Excluded: the caller, existing friends, a pending request in either
  * direction, and anyone blocked in either direction.
  */
-export async function getSuggestions(
-  userId: string,
-  limit = SUGGESTIONS_LIMIT,
-): Promise<FriendSuggestionsResponse> {
-  await connectMongoDB();
-  const me = String(userId);
-  const myFriends = await friendIdsFor(me);
-  // No friends, no friends-of-friends. Contact matching and the invite code are
-  // how a kring starts; this list only ever grows one.
-  if (myFriends.length === 0) return { suggestions: [] };
-
+/**
+ * Friend-of-friend candidates with their mutual count, for readers who have
+ * friends. The caller and existing friends are not in the map; blocks and
+ * pending requests are the caller's to filter.
+ */
+async function friendsOfFriendsCounts(me: string, myFriends: string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (myFriends.length === 0) return counts;
   const friendSet = new Set(myFriends);
   const rows = await Friendship.find({
     $or: [
@@ -334,7 +334,6 @@ export async function getSuggestions(
     .limit(GRAPH_SCAN_LIMIT)
     .lean<PairRow[]>();
 
-  const counts = new Map<string, number>();
   for (const row of rows) {
     const a = String(row.userAId);
     const b = String(row.userBId);
@@ -347,19 +346,86 @@ export async function getSuggestions(
     if (candidate === me || friendSet.has(candidate)) continue;
     counts.set(candidate, (counts.get(candidate) ?? 0) + 1);
   }
-  if (counts.size === 0) return { suggestions: [] };
+  return counts;
+}
 
-  const [blocked, inFlight] = await Promise.all([blockedBetween(me), requestsInFlight(me)]);
+/**
+ * Accounts that opted OUT of being found: an explicit `discoverable: false`.
+ * A user with no FriendProfile row, or a legacy row without the field, is NOT
+ * in this set - they are findable, same as the schema default.
+ */
+async function hiddenUserIds(): Promise<Set<string>> {
+  await connectMongoDB();
+  const rows = await FriendProfile.find({ discoverable: false })
+    .select('userId')
+    .limit(HIDDEN_SCAN_LIMIT)
+    .lean<{ userId: mongoose.Types.ObjectId }[]>();
+  return new Set(rows.map((row) => String(row.userId)));
+}
+
+/**
+ * Findable users nobody asked for by name: most recently active first
+ * (`lastStreakDate`, the one stored "read something" day; accounts without one
+ * sort last), then id for a stable order. `exclude` is every id that must not
+ * appear (self, blocked, hidden, already ranked, ...).
+ */
+async function discoverableByActivity(exclude: Set<string>, skip: number, limit: number): Promise<string[]> {
+  if (limit <= 0) return [];
+  const rows = await User.find({ _id: { $nin: [...exclude].map((value) => oid(value)) } })
+    .select('_id')
+    .sort({ lastStreakDate: -1, _id: 1 })
+    .skip(skip)
+    .limit(limit)
+    .lean<{ _id: mongoose.Types.ObjectId }[]>();
+  return rows.map((row) => String(row._id));
+}
+
+/**
+ * `GET /api/v1/friends/suggestions` - friend-of-friend candidates, most shared
+ * friends first, topped up with findable users.
+ *
+ * Friends of friends stay the primary source: one indexed scan over the
+ * caller's friends' pairs, where the number of the caller's friends pointing
+ * at the same person IS the mutual count. When that yields fewer than the cap
+ * (always, for a reader with no friends), the rest is filled with findable
+ * users, most recently active first, `mutualCount: 0`, so the list is not
+ * silently empty.
+ *
+ * Excluded: the caller, existing friends, a pending request in either
+ * direction, anyone blocked in either direction, and anyone who switched
+ * `discoverable` off.
+ */
+export async function getSuggestions(
+  userId: string,
+  limit = SUGGESTIONS_LIMIT,
+): Promise<FriendSuggestionsResponse> {
+  await connectMongoDB();
+  const me = String(userId);
+  const cap = Math.min(Math.max(limit, 1), SUGGESTIONS_LIMIT);
+  const myFriends = await friendIdsFor(me);
+  const [counts, blocked, inFlight, hidden] = await Promise.all([
+    friendsOfFriendsCounts(me, myFriends),
+    blockedBetween(me),
+    requestsInFlight(me),
+    hiddenUserIds(),
+  ]);
 
   const ranked = [...counts.entries()]
-    .filter(([id]) => !blocked.has(id) && !inFlight.has(id))
+    .filter(([id]) => !blocked.has(id) && !inFlight.has(id) && !hidden.has(id))
     // Most shared friends first, then by id so the order is stable between
     // two calls that find the same ties.
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-    .slice(0, Math.min(Math.max(limit, 1), SUGGESTIONS_LIMIT));
+    .slice(0, cap);
 
-  const summaries = await summariesFor(ranked.map(([id]) => id));
   const byCount = new Map(ranked);
+  if (ranked.length < cap) {
+    const exclude = new Set<string>([me, ...myFriends, ...blocked, ...inFlight, ...hidden, ...byCount.keys()]);
+    for (const id of await discoverableByActivity(exclude, 0, cap - ranked.length)) byCount.set(id, 0);
+  }
+  if (byCount.size === 0) return { suggestions: [] };
+
+  const ids = [...byCount.keys()];
+  const summaries = await summariesFor(ids);
   return {
     suggestions: summaries.map((summary) => ({
       ...summary,
@@ -368,6 +434,195 @@ export async function getSuggestions(
       mutualCount: byCount.get(summary.userId) ?? 0,
     })),
   };
+}
+
+// ------------------------------------------------------------------- people
+
+export const PEOPLE_DEFAULT_LIMIT = 25;
+export const PEOPLE_MAX_LIMIT = 50;
+export const PEOPLE_MAX_QUERY = 80;
+/** Runaway guards: how many candidate rows one people call reads. */
+const PEOPLE_SCAN_LIMIT = 400;
+const HIDDEN_SCAN_LIMIT = 20_000;
+
+/** Escape every regex metacharacter, so user input is only ever literal text. */
+export function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&');
+}
+
+export function cleanPeopleQuery(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw.trim().slice(0, PEOPLE_MAX_QUERY).trim();
+}
+
+function encodeCursor(offset: number): string {
+  return Buffer.from(JSON.stringify({ o: offset }), 'utf8').toString('base64url');
+}
+
+function decodeCursor(raw: string | null | undefined): number {
+  if (!raw) return 0;
+  try {
+    const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as { o?: unknown };
+    const value = Number(parsed.o);
+    return Number.isInteger(value) && value >= 0 && value <= 100_000 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Mutual-friend counts and the relation for one page of ids, in two queries. */
+async function decoratePeople(me: string, myFriends: string[], ids: string[]): Promise<PersonResult[]> {
+  if (ids.length === 0) return [];
+  const friendSet = new Set(myFriends);
+  const pageIds = ids.map((value) => oid(value));
+  const mine = myFriends.map((value) => oid(value));
+
+  const [pairs, requests, users] = await Promise.all([
+    mine.length === 0
+      ? Promise.resolve([] as PairRow[])
+      : Friendship.find({
+          $or: [
+            { userAId: { $in: pageIds }, userBId: { $in: mine } },
+            { userBId: { $in: pageIds }, userAId: { $in: mine } },
+          ],
+        })
+          .select('userAId userBId')
+          .limit(GRAPH_SCAN_LIMIT)
+          .lean<PairRow[]>(),
+    FriendRequest.find({
+      status: 'pending',
+      $or: [
+        { fromUserId: oid(me), toUserId: { $in: pageIds } },
+        { toUserId: oid(me), fromUserId: { $in: pageIds } },
+      ],
+    })
+      .select('fromUserId toUserId')
+      .lean<RequestSideRow[]>(),
+    User.find({ _id: { $in: pageIds } })
+      .select('_id name image')
+      .lean<{ _id: mongoose.Types.ObjectId; name?: string; image?: string }[]>(),
+  ]);
+
+  const mutual = new Map<string, number>();
+  for (const row of pairs) {
+    const a = String(row.userAId);
+    const b = String(row.userBId);
+    const candidate = friendSet.has(a) ? b : a;
+    mutual.set(candidate, (mutual.get(candidate) ?? 0) + 1);
+  }
+  const sent = new Set<string>();
+  const received = new Set<string>();
+  for (const row of requests) {
+    if (String(row.fromUserId) === me) sent.add(String(row.toUserId));
+    else received.add(String(row.fromUserId));
+  }
+  const byId = new Map(users.map((user) => [String(user._id), user]));
+
+  const out: PersonResult[] = [];
+  for (const id of ids) {
+    const user = byId.get(id);
+    if (!user) continue;
+    const relation: PersonRelation = friendSet.has(id)
+      ? 'friend'
+      : sent.has(id)
+        ? 'requestSent'
+        : received.has(id)
+          ? 'requestReceived'
+          : 'none';
+    out.push({ id, name: user.name ?? '', image: user.image ?? null, mutualCount: mutual.get(id) ?? 0, relation });
+  }
+  return out;
+}
+
+/**
+ * `GET /api/v1/friends/people` - find people by name, or browse.
+ *
+ * Never returned: the caller, anyone blocked in either direction, anyone whose
+ * profile says `discoverable: false`. A user with no profile row IS returned
+ * (see `hiddenUserIds`).
+ *
+ * With `q`: case-insensitive name match, literal text only (metacharacters
+ * escaped). Names that START with `q` rank above names that merely contain it;
+ * inside each group by name, then id. Existing friends are included, with
+ * `relation: 'friend'`.
+ *
+ * Without `q` (browse): friends of friends first, most mutual friends first,
+ * then other findable users most recently active first. Existing friends are
+ * left out - they are already in the kring - but pending requests stay, with
+ * their relation.
+ *
+ * Pagination is an opaque offset cursor over that ranking. Each call reads a
+ * bounded candidate window (PEOPLE_SCAN_LIMIT per match tier), so a very broad
+ * `q` pages through its first few hundred hits, not the whole user table.
+ */
+export async function searchPeople(
+  userId: string,
+  input: { q?: unknown; limit?: unknown; cursor?: unknown } = {},
+): Promise<PeopleResponse> {
+  await connectMongoDB();
+  const me = String(userId);
+  const q = cleanPeopleQuery(input.q);
+  const parsedLimit = Number(input.limit);
+  const limit = Number.isFinite(parsedLimit) && parsedLimit >= 1
+    ? Math.min(Math.floor(parsedLimit), PEOPLE_MAX_LIMIT)
+    : PEOPLE_DEFAULT_LIMIT;
+  const offset = decodeCursor(typeof input.cursor === 'string' ? input.cursor : null);
+
+  const [myFriends, blocked, hidden] = await Promise.all([friendIdsFor(me), blockedBetween(me), hiddenUserIds()]);
+  const never = new Set<string>([me, ...blocked, ...hidden]);
+  const neverIds = () => [...never].map((value) => oid(value));
+
+  // One more than a page, to know whether there is a next one.
+  let combined: string[];
+
+  if (q) {
+    const want = Math.min(offset + limit + 1, PEOPLE_SCAN_LIMIT);
+    const escaped = escapeRegex(q);
+    const prefix = new RegExp(`^${escaped}`, 'i');
+    const contains = new RegExp(escaped, 'i');
+    const byName = { name: 1, _id: 1 } as const;
+    const starts = await User.find({ name: prefix, _id: { $nin: neverIds() } })
+      .select('_id')
+      .sort(byName)
+      .limit(want)
+      .lean<{ _id: mongoose.Types.ObjectId }[]>();
+    const ordered = starts.map((row) => String(row._id));
+    if (ordered.length < want) {
+      const inside = await User.find({
+        $and: [{ name: contains }, { name: { $not: prefix } }],
+        _id: { $nin: neverIds() },
+      })
+        .select('_id')
+        .sort(byName)
+        .limit(want - ordered.length)
+        .lean<{ _id: mongoose.Types.ObjectId }[]>();
+      ordered.push(...inside.map((row) => String(row._id)));
+    }
+    combined = ordered.slice(offset, offset + limit + 1);
+  } else {
+    const friendSet = new Set(myFriends);
+    const counts = await friendsOfFriendsCounts(me, myFriends);
+    const fof = [...counts.entries()]
+      .filter(([id]) => !never.has(id))
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .map(([id]) => id);
+    const head = fof.slice(offset, offset + limit + 1);
+    const need = limit + 1 - head.length;
+    // The "others" part starts where the friends of friends end.
+    const others = need > 0
+      ? await discoverableByActivity(
+          new Set<string>([...never, ...friendSet, ...fof]),
+          Math.max(0, offset - fof.length),
+          need,
+        )
+      : [];
+    combined = [...head, ...others];
+  }
+
+  const page = combined.slice(0, limit);
+  const hasMore = combined.length > limit;
+  const people = await decoratePeople(me, myFriends, page);
+  return { people, nextCursor: hasMore ? encodeCursor(offset + limit) : null };
 }
 
 /**
@@ -1124,7 +1379,8 @@ async function blockedUsers(ids: mongoose.Types.ObjectId[]): Promise<BlockedUser
 export async function getSettings(userId: string): Promise<FriendSettings> {
   const profile = await profileFor(userId);
   return {
-    discoverable: Boolean(profile?.discoverable),
+    // Only an explicit false is off: a legacy row without the field reads as findable.
+    discoverable: profile?.discoverable !== false,
     // Absent reads as off: a publishing permission is never assumed.
     publicPosts: Boolean(profile?.publicPosts),
     autoShare: {

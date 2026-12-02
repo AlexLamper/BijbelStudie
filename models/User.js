@@ -11,6 +11,10 @@ const UserSchema = new mongoose.Schema(
     resetTokenExpires: { type: Date },
     bio: { type: String },
     image: { type: String },
+    // The picture the sign-in provider (Google) reported, kept apart from
+    // `image` so an uploaded avatar (UserAvatar) is never overwritten by a
+    // login and deleting the upload can fall back to it.
+    providerImage: { type: String },
     streak: { type: Number, default: 0 },
     // The longest streak ever, kept by `$max` wherever `streak` is written.
     // Streak-gated ProgressTree items (lib/progressTree/catalog.ts) read this, so

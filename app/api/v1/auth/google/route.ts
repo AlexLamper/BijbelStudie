@@ -5,6 +5,7 @@ import { checkRateLimit, clientIp } from '../../../../../lib/mobileRateLimit';
 import { issueSession } from '../../../../../lib/mobileAuthFlow';
 import { normalisePlatform } from '../../../../../lib/mobileTokens';
 import { verifyGoogleIdToken } from '../../../../../lib/oauthVerify';
+import User from '../../../../../models/User';
 import { provisionOAuthUser } from '../../../../../lib/oauthUsers';
 
 export const runtime = 'nodejs';
@@ -44,9 +45,26 @@ export async function POST(req: NextRequest) {
       providerId: identity.sub,
       email: identity.email,
       name: identity.name || identity.email.split('@')[0],
-      image: identity.picture,
       signupPlatform: normalisePlatform(platform),
     });
+
+    // The Google picture lives in `providerImage`. It only becomes `image` when
+    // the user has no photo of their own: `image` empty, or still equal to the
+    // previous Google picture. An uploaded avatar (UserAvatar) makes `image` a
+    // /api/v1/avatars URL, which matches neither, so it is never overwritten.
+    // Targeted, best-effort update: a failure here must not block the login.
+    if (identity.picture && user.providerImage !== identity.picture) {
+      try {
+        await User.updateOne({ _id: user._id }, { $set: { providerImage: identity.picture } });
+        if (!user.image || user.image === user.providerImage) {
+          await User.updateOne({ _id: user._id }, { $set: { image: identity.picture } });
+          user.image = identity.picture;
+        }
+        user.providerImage = identity.picture;
+      } catch (error) {
+        console.error('google providerImage update failed', error);
+      }
+    }
 
     return jsonV1(await issueSession(user, { platform, deviceName }));
   } catch (error) {

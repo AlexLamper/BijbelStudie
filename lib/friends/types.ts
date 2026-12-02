@@ -277,6 +277,26 @@ export type ContactMatchResponse = {
   knownHashes?: string[];
 };
 
+/** How the reader and a person in a people list stand to each other. */
+export type PersonRelation = 'none' | 'friend' | 'requestSent' | 'requestReceived';
+
+/** One row of `GET /api/v1/friends/people`. No e-mail, no streak, nothing private. */
+export type PersonResult = {
+  id: string;
+  name: string;
+  image: string | null;
+  /** Number of friends the reader and this person have in common. */
+  mutualCount: number;
+  relation: PersonRelation;
+};
+
+/** `GET /api/v1/friends/people?q=&limit=&cursor=`. */
+export type PeopleResponse = {
+  people: PersonResult[];
+  /** Opaque. Pass back as `cursor` for the next page; null on the last page. */
+  nextCursor: string | null;
+};
+
 /** The reader's own Vriendenkring settings. */
 export type FriendSettings = {
   discoverable: boolean;

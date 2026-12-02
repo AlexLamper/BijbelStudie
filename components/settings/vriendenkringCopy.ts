@@ -24,12 +24,14 @@ export const VRIENDENKRING_SECTION = {
 } as const;
 
 export const DISCOVERABLE_COPY = {
-  label: 'Vindbaar voor je contacten',
+  label: 'Vindbaar voor andere lezers',
   hint:
-    'Hiermee kan iemand die je telefoonnummer of e-mailadres al heeft je in BijbelStudie vinden ' +
-    'en je een vriendschapsverzoek sturen. Staat dit uit, dan vindt niemand je zo; via een ' +
-    'uitnodigingslink of een code kun je altijd vrienden worden. Dit staat los van het lezen van ' +
-    'je contacten: een browser kan geen adresboek lezen, contacten zoeken kan alleen in de app.',
+    'Hiermee kunnen andere BijbelStudie-lezers je vinden door op je naam te zoeken, en kan ' +
+    'iemand die je telefoonnummer of e-mailadres al heeft je vinden. Ze zien je naam en ' +
+    'profielfoto en kunnen je een vriendschapsverzoek sturen, meer niet. Staat dit uit, dan ' +
+    'vindt niemand je zo; via een uitnodigingslink of een code kun je altijd vrienden worden. ' +
+    'Dit staat los van het lezen van je contacten: een browser kan geen adresboek lezen, ' +
+    'contacten zoeken kan alleen in de app.',
 } as const;
 
 export const PUBLIC_POSTS_COPY = {

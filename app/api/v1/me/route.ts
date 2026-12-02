@@ -4,6 +4,7 @@ import User from '../../../../models/User';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import { requireUser, toAuthUser } from '../../../../lib/apiAuth';
 import { serialiseUser } from '../../../../lib/mobileAuthFlow';
+import { ALLOWED_PREFERENCE_KEYS, pickPreferences } from '../../../../lib/mePreferences';
 
 export const runtime = 'nodejs';
 
@@ -63,33 +64,6 @@ export async function PATCH(req: NextRequest) {
   } catch (error) {
     return handleV1Error(error);
   }
-}
-
-/**
- * Explicit list, not a spread of whatever the client sent: `preferences` sits
- * on the same document as `subscribed` and `isAdmin`, and a blind $set of a
- * caller-supplied object is how a user grants themselves Pro.
- */
-const ALLOWED_PREFERENCE_KEYS = [
-  'translation',
-  'commentary',
-  'fontSize',
-  'fontFamily',
-  'lineHeight',
-  'letterSpacing',
-  'highContrast',
-  'showVerseNumbers',
-  'ttsVoice',
-  'onboardingCompleted',
-] as const;
-
-type Preferences = Record<string, unknown> | null | undefined;
-
-function pickPreferences(prefs: Preferences) {
-  const source = (prefs ?? {}) as Record<string, unknown>;
-  const out: Record<string, unknown> = {};
-  for (const key of ALLOWED_PREFERENCE_KEYS) out[key] = source[key] ?? null;
-  return out;
 }
 
 async function loadPreferences(userId: string) {

@@ -25,8 +25,16 @@ const FriendProfileSchema = new mongoose.Schema(
       unique: true,
     },
 
-    /** May others find me by a contact hash? Off until explicitly set. */
-    discoverable: { type: Boolean, default: false },
+    /**
+     * May others find me - by name (GET /api/v1/friends/people) and by a
+     * contact hash? ON by default since 2026-12; a reader switches it off in
+     * their settings. Only an explicit `false` hides anyone: a user with no
+     * profile row, or a legacy row without the field, is findable by name.
+     * scripts/backfill-friend-discoverable.mjs flips the old `false` defaults.
+     * A contact-hash match still needs hashes on file, which only exist once
+     * the reader gave their own number or e-mail.
+     */
+    discoverable: { type: Boolean, default: true },
 
     /**
      * May what I share also be shown on Ontdek, to people outside my kring?

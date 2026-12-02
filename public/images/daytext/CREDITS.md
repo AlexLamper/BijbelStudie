@@ -365,7 +365,7 @@ roads or animals, and at most four photos by one photographer.
 | 347.jpg | [Nothing Ahead](https://www.pexels.com/@ian-panelo) | https://www.pexels.com/photo/clear-blue-sky-with-fluffy-white-clouds-33072120/ |
 | 348.jpg | [with cloudd](https://www.pexels.com/@with-cloudd-521356380) | https://www.pexels.com/photo/pink-and-blue-cloudscape-16475310/ |
 | 349.jpg | [neslihan ໒꒱](https://www.pexels.com/@neslihan-97164342) | https://www.pexels.com/photo/clouds-over-sea-coast-with-island-20216412/ |
-| 350.jpg | [Hert Niks](https://www.pexels.com/@hert) | https://www.pexels.com/photo/sunny-beachfront-with-palm-trees-and-umbrellas-33561762/ |
+| 350.jpg | [Carla Schizzi](https://www.pexels.com/@carlaschizzi) | https://www.pexels.com/photo/white-cloud-on-sky-15649037/ |
 | 351.jpg | [Alexander Mass](https://www.pexels.com/@rebornfilmes) | https://www.pexels.com/photo/sky-at-dusk-25392043/ |
 | 352.jpg | [Richard REVEL](https://www.pexels.com/@hermaion) | https://www.pexels.com/photo/dramatic-black-and-white-ocean-horizon-28915987/ |
 | 353.jpg | [David Kanigan](https://www.pexels.com/@david-kanigan-239927285) | https://www.pexels.com/photo/lake-with-a-small-island-in-a-fog-25185015/ |
