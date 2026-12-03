@@ -676,7 +676,7 @@ export default function DailyVerseCard({
         ) : verse ? (
           <p
             ref={verseRef}
-            className="content-in mt-3 max-w-[680px] font-serif text-[21px] font-normal leading-[1.45] text-white sm:text-[25px]"
+            className="content-in mt-3 max-w-[680px] font-serif text-[21px] font-normal leading-[1.45] text-white sm:text-[25px] lg:text-[22px]"
             style={{ textShadow: "0 1px 3px rgba(0,0,0,.28)", overflowWrap: "break-word" }}
           >
             {verse.text}
