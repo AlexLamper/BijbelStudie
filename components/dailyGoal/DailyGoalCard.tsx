@@ -50,13 +50,21 @@ export default function DailyGoalCard({
   return (
     <Card className="flex-none p-[18px]">
       <div className="flex items-center gap-[14px]">
-        <GoalRing progress={goal?.progress ?? 0}>
-          {goal?.reached ? (
-            <Check size={22} strokeWidth={3} className="text-gold" aria-hidden />
-          ) : (
-            <span className="text-[13px] font-bold tabular-nums text-ink">{loading ? "" : read}</span>
-          )}
-        </GoalRing>
+        <button
+          type="button"
+          onClick={() => setPicking(v => !v)}
+          aria-label={goal?.chosen ? "Doel aanpassen" : "Kies je doel"}
+          aria-expanded={picking}
+          className="flex-none cursor-pointer rounded-full transition hover:scale-105 hover:bg-teal-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          <GoalRing progress={goal?.progress ?? 0}>
+            {goal?.reached ? (
+              <Check size={22} strokeWidth={3} className="text-gold" aria-hidden />
+            ) : (
+              <span className="text-[13px] font-bold tabular-nums text-ink">{loading ? "" : read}</span>
+            )}
+          </GoalRing>
+        </button>
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-bold text-ink">Dagdoel</div>
           <div className="mt-[2px] text-[13px] text-ink-muted tabular-nums">
