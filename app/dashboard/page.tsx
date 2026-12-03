@@ -14,6 +14,7 @@ import ResumeCard, { ResumeCardSkeleton } from "../../components/dashboard/Resum
 import BillingNotices from "../../components/pricing/BillingNotices"
 import DailyVerseCard from "../../components/dashboard/DailyVerseCard"
 import DashboardFeedbackSlot from "../../components/feedback/DashboardFeedbackSlot"
+import StoreReviewPopup from "../../components/feedback/StoreReviewPopup"
 import { FriendsDashboardSection } from "../../components/friends/FriendsDashboardSection"
 import { useTreeSummary } from "../../components/dashboard/ProgressTree"
 import DailyGoalCard from "../../components/dailyGoal/DailyGoalCard"
@@ -132,6 +133,7 @@ export default function DashboardPage() {
 
   return (
     <AppShell title="Dashboard">
+      <StoreReviewPopup />
       <div className="flex min-h-full gap-5 max-md:flex-col">
         {/* ── The work ─────────────────────────────────────────────── */}
         {/* Below md the page stacks: this column first at its own height, the
