@@ -35,7 +35,7 @@ export default function TreeAvatar({
   /**
    * `pill` - white pill, number in gold-badge (sidebar foot).
    * `gold` - gold pill with a white rim (dashboard rail).
-   * `dot`  - filled gold disc, 31 % of the avatar (profile header and rail).
+   * `dot`  - filled teal disc, 31 % of the avatar (profile header and rail).
    */
   levelStyle?: "pill" | "gold" | "dot";
   className?: string;
@@ -53,7 +53,7 @@ export default function TreeAvatar({
       </span>
     ) : levelStyle === "dot" ? (
       <span
-        className="absolute bottom-0 right-0 inline-flex items-center justify-center rounded-full bg-gold font-bold text-gold-ink tabular-nums"
+        className="absolute bottom-0 right-0 inline-flex items-center justify-center rounded-full bg-teal-dark font-bold text-white tabular-nums"
         style={{
           width: dot,
           height: dot,
