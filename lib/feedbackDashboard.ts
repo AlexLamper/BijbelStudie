@@ -3,13 +3,12 @@
  *
  * Order, most deserved first:
  *   1. an answer from the maker the reader has not seen yet (closing the loop),
- *   2. "hoe vond je die studie?" on the visit after a study was finished,
- *   3. "welkom terug" for an enrolled reader back after 14+ quiet days.
+ *   2. "welkom terug" for an enrolled reader back after 14+ quiet days.
  *
  * The decision is split the usual way: `pickDashboardTouchpoint` is pure and
  * tested; `dashboardFeedbackSlot` does the reads. On a normal visit that is two
  * indexed reads (one Feedback, one StudyEnrollment) and no write - a prompt is
- * only served, and its budget only spent, when one of the touchpoints applies.
+ * only served, and its budget only spent, when the touchpoint applies.
  */
 
 import connectMongoDB from './mongodb';
@@ -19,26 +18,15 @@ import { nextPrompt } from './feedbackService';
 import type { SerialisedPrompt } from './feedbackPrompts';
 
 const DAY_MS = 86_400_000;
-const HOUR_MS = 3_600_000;
 
 /** A reader back after this many quiet days gets the "welkom terug" question. */
 export const DORMANT_DAYS = 14;
-/** A finished study is asked about only within this window... */
-export const STUDY_COMPLETE_MAX_AGE_DAYS = 30;
-/** ...and not in the same sitting as the finish itself: "the NEXT visit". */
-export const STUDY_COMPLETE_MIN_AGE_MS = HOUR_MS;
 
 export interface EnrollmentLike {
-  studyId: string;
-  status?: string | null;
-  completedAt?: Date | string | null;
   lastActivityAt?: Date | string | null;
 }
 
-export type DashboardTouchpoint =
-  | { touchpoint: 'study_complete'; studyId: string }
-  | { touchpoint: 'dormant_return'; studyId: null }
-  | null;
+export type DashboardTouchpoint = { touchpoint: 'dormant_return'; studyId: null } | null;
 
 function toTime(value: Date | string | null | undefined): number | null {
   if (!value) return null;
@@ -49,18 +37,6 @@ function toTime(value: Date | string | null | undefined): number | null {
 export function pickDashboardTouchpoint(enrollments: EnrollmentLike[], now: Date): DashboardTouchpoint {
   if (enrollments.length === 0) return null;
   const nowMs = now.getTime();
-
-  const finished = enrollments
-    .map((row) => ({ row, at: toTime(row.completedAt) }))
-    .filter(
-      (entry): entry is { row: EnrollmentLike; at: number } =>
-        entry.at !== null &&
-        (entry.row.status === 'completed' || entry.row.status == null) &&
-        nowMs - entry.at >= STUDY_COMPLETE_MIN_AGE_MS &&
-        nowMs - entry.at <= STUDY_COMPLETE_MAX_AGE_DAYS * DAY_MS,
-    )
-    .sort((a, b) => b.at - a.at)[0];
-  if (finished) return { touchpoint: 'study_complete', studyId: finished.row.studyId };
 
   const lastActivity = Math.max(...enrollments.map((row) => toTime(row.lastActivityAt) ?? 0));
   if (lastActivity > 0 && nowMs - lastActivity >= DORMANT_DAYS * DAY_MS) {
@@ -121,7 +97,7 @@ export async function dashboardFeedbackSlot(userId: string, now: Date = new Date
   }
 
   const enrollments = await StudyEnrollment.find({ userId })
-    .select('studyId status completedAt lastActivityAt')
+    .select('lastActivityAt')
     .lean<EnrollmentLike[]>();
   const picked = pickDashboardTouchpoint(enrollments ?? [], now);
   if (!picked) return { kind: 'none' };

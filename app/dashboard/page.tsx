@@ -150,8 +150,8 @@ export default function DashboardPage() {
 
           <DailyVerseCard verse={d.verse} loading={d.verseLoading} />
 
-          {/* At most one feedback card: an unseen answer, a finished-study
-              rating or a welcome-back question. Usually nothing. */}
+          {/* At most one feedback card: an unseen answer or a welcome-back
+              question. Usually nothing. */}
           <DashboardFeedbackSlot />
 
           {/* Verder waar je was: the original minimal one-row card (eyebrow,

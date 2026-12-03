@@ -243,9 +243,9 @@ export const PROMPTS: Record<string, PromptDef> = {
   },
 
   /**
-   * S1 - a whole study finished. Asked on the next dashboard visit rather
-   * than on the reward screen itself, so the finish stays a finish. A rating
-   * first (one tap), then an optional line.
+   * S1 - a whole study finished. No longer asked anywhere (the dashboard card
+   * was removed). The definition stays so that stored answers keep their
+   * meaning and an already open page can still submit or skip it.
    */
   s1_study_rating: {
     touchpoint: 'study_complete',

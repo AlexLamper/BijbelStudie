@@ -8,7 +8,7 @@ import PromptCard from "./PromptCard"
 
 /**
  * The dashboard's single feedback slot (lib/feedbackDashboard.ts decides):
- * an unseen answer, else the "studie afgerond" rating, else "welkom terug".
+ * an unseen answer, else "welkom terug".
  * Renders nothing at all on the usual visit.
  *
  * One GET per mount. Serving a prompt spends its budget on the server, so
