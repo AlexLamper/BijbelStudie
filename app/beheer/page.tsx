@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { BarChart3, CreditCard, MessageSquare, RefreshCw, Search, Settings, Users } from "lucide-react"
+import { BarChart3, CreditCard, MessageSquare, Receipt, RefreshCw, Search, Settings, Users } from "lucide-react"
 import BillingHealthCard, { type BillingStats } from "../../components/admin/BillingHealthCard"
 import NewFeedbackCard from "../../components/admin/NewFeedbackCard"
 import TrialsCard from "../../components/admin/TrialsCard"
@@ -601,6 +601,7 @@ export default function AdminDashboardPage() {
             <h2 className="text-[14.5px] font-bold text-ink">Snel naar</h2>
             <div className="mt-[11px] flex flex-col gap-[6px]">
               {[
+                { href: "/beheer/betalingen", label: "Betalingen", icon: Receipt },
                 { href: "/beheer/gebruikers", label: "Gebruikersbeheer", icon: Users },
                 { href: "/beheer/inzichten", label: "Inzichten & analytics", icon: BarChart3 },
                 { href: "/beheer/feedback", label: "Feedback", icon: MessageSquare },

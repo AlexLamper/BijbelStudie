@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import connectMongoDB from '../../../../lib/mongodb';
 import WebhookEvent from '../../../../models/WebhookEvent';
-import { syncStorePremiumForAppUser } from '../../../../lib/revenuecatSync';
+import { recordStorePayment, syncStorePremiumForAppUser } from '../../../../lib/revenuecatSync';
 
 export const runtime = 'nodejs';
 // The raw body is needed byte-for-byte for the optional HMAC check, so the
@@ -87,6 +87,12 @@ export async function POST(req: NextRequest) {
     }
     throw e;
   }
+
+  // The amount a store charged reaches this server here and nowhere else:
+  // nothing in `User` keeps it, and RevenueCat's metrics endpoint reports
+  // totals rather than transactions. Written down before the entitlement sync
+  // and never allowed to fail the delivery - see recordStorePayment.
+  await recordStorePayment(event);
 
   try {
     await syncStorePremiumForAppUser(event.app_user_id, event);

@@ -339,3 +339,80 @@ export async function reconcileStorePremium(
   }
   return result;
 }
+
+/**
+ * Writes one store payment into the log (models/Payment).
+ *
+ * Only the events that move money are recorded: a first purchase, a renewal
+ * and a one-off. Cancellations, expirations and billing-issue notices change
+ * access, not the ledger, and the entitlement sync above already handles them.
+ *
+ * Deliberately total: every failure is swallowed after being logged. A payment
+ * that cannot be written down must never cost the reader their entitlement -
+ * the sync is what unlocks Pro, this is bookkeeping for the admin screen, and
+ * returning 500 here would have RevenueCat retry a delivery whose entitlement
+ * half already succeeded.
+ *
+ * `price_in_purchased_currency` is preferred over `price`: the first is what
+ * the store actually charged, the second is RevenueCat's conversion into the
+ * project's display currency.
+ */
+export async function recordStorePayment(event: {
+  id?: string;
+  type?: string;
+  app_user_id?: string;
+  original_app_user_id?: string;
+  product_id?: string | null;
+  store?: string | null;
+  period_type?: string | null;
+  environment?: string | null;
+  currency?: string | null;
+  price?: number | null;
+  price_in_purchased_currency?: number | null;
+  purchased_at_ms?: number | null;
+  event_timestamp_ms?: number | null;
+}): Promise<void> {
+  const PAID_EVENTS = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'NON_RENEWING_PURCHASE']);
+  if (!event.id || !PAID_EVENTS.has(String(event.type ?? ''))) return;
+
+  try {
+    const { default: Payment } = await import('../models/Payment');
+
+    const appUserId = event.app_user_id ?? event.original_app_user_id ?? '';
+    let userName = '';
+    let userEmail = '';
+    let userId: mongoose.Types.ObjectId | null = null;
+    if (mongoose.Types.ObjectId.isValid(appUserId)) {
+      userId = new mongoose.Types.ObjectId(appUserId);
+      const user = await User.findById(userId)
+        .select('name email')
+        .lean<{ name?: string; email?: string } | null>();
+      userName = user?.name ?? '';
+      userEmail = user?.email ?? '';
+    }
+
+    const amount = event.price_in_purchased_currency ?? event.price ?? null;
+    const paidAtMs = event.purchased_at_ms ?? event.event_timestamp_ms ?? Date.now();
+
+    await Payment.create({
+      provider: 'revenuecat',
+      eventId: event.id,
+      paidAt: new Date(paidAtMs),
+      amountCents: typeof amount === 'number' ? Math.round(amount * 100) : null,
+      currency: event.currency ?? null,
+      eventType: event.type ?? '',
+      store: event.store ?? '',
+      productId: event.product_id ?? '',
+      periodType: event.period_type ?? '',
+      environment: event.environment ?? '',
+      appUserId,
+      userId,
+      userName,
+      userEmail,
+    });
+  } catch (error) {
+    // A duplicate is the normal case on a retried delivery, not a problem.
+    if ((error as { code?: number }).code === 11000) return;
+    console.error('[revenuecat] payment could not be recorded', error);
+  }
+}
