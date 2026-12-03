@@ -332,7 +332,7 @@ export default function AdminDashboardPage() {
         )}
 
         {/* ── Six figures, MRR and ARR first ────────────────────────── */}
-        <div className="grid flex-none grid-cols-2 gap-[13px] sm:grid-cols-3 xl:grid-cols-6">
+        <div className="grid flex-none grid-cols-2 gap-[13px] sm:grid-cols-3 2xl:grid-cols-6">
           {/* Every channel, not Stripe alone - the app stores earn real money
               and used to be missing from these tiles entirely. The label says
               so only when there is a second channel wired up to say it about.
@@ -789,9 +789,9 @@ function RevenueCard({
         type="button"
         onClick={() => setOpen((wasOpen) => !wasOpen)}
         aria-expanded={open}
-        className="w-full text-left"
+        className="flex h-full w-full flex-col text-left"
       >
-        <StatCard className="min-w-0" label={label} value={value} />
+        <StatCard className="w-full min-w-0 flex-1" label={label} value={value} />
       </button>
 
       <div

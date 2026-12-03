@@ -74,8 +74,8 @@ export function StatCard({
         <span className="flex-1 text-[12px] text-ink-muted">{label}</span>
         {icon}
       </div>
-      <div className="mt-[6px] flex items-baseline gap-2">
-        <span className="text-[25px] font-bold tracking-[-0.5px] text-ink tabular-nums">{value}</span>
+      <div className="mt-[6px] flex flex-wrap items-baseline gap-x-2">
+        <span className="whitespace-nowrap text-[25px] font-bold tracking-[-0.5px] text-ink tabular-nums">{value}</span>
         {delta && (
           <span
             className={`text-[11.5px] font-semibold tabular-nums ${
