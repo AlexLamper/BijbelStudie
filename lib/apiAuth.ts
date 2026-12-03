@@ -5,6 +5,7 @@ import { authOptions } from './authOptions';
 import connectMongoDB from './mongodb';
 import User from '../models/User';
 import { isAdminEmail } from './adminEmails';
+import { findUserByEmail } from './userLookup';
 import { verifyAccessToken } from './mobileJwt';
 import { resolveIsPro, resolveProSource, resolveProExpiresAt, type ProSource } from './mobilePremium';
 import type { Limits } from './entitlements';
@@ -176,7 +177,9 @@ export async function resolveUser(req: Request): Promise<AuthUser | null> {
   await connectMongoDB();
   // The session callback (lib/authOptions.ts) has already touched the trial
   // for this website visit.
-  let doc = await User.findOne({ email: session.user.email });
+  // Case-insensitive, like the session callback: a Google sign-in may differ in
+  // casing from the stored address.
+  let doc = await findUserByEmail(session.user.email);
   if (doc && (await expireOwnCompIfDue(doc))) doc = (await User.findById(doc._id)) ?? doc;
   return doc ? toAuthUser(doc) : null;
 }

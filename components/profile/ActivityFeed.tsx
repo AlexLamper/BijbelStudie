@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Lock } from "lucide-react"
-import TreeAvatar from "../kit/TreeAvatar"
+import { useSession } from "next-auth/react"
+import UserPhoto from "../kit/UserPhoto"
 import { Skeleton } from "../kit/primitives"
 
 /**
@@ -73,6 +74,7 @@ export default function ActivityFeed({
   /** The reader's own name - every row is theirs. */
   name?: string | null
 }) {
+  const { data: session } = useSession()
   const [notes, setNotes] = useState<ActivityNote[]>([])
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -158,7 +160,7 @@ export default function ActivityFeed({
         const quoted = note.type !== "highlight" ? note.verseText : null
         return (
           <li key={note._id} className="flex gap-[11px] border-b border-line px-[18px] py-[15px] last:border-b-0">
-            <TreeAvatar size={32} />
+            <UserPhoto name={who} image={session?.user?.image} size={32} />
             <div className="min-w-0 flex-1">
               <p className="text-[13.5px] leading-[1.5] text-ink-body">
                 <span className="font-bold text-ink">{who}</span> {whatHappened(note.type)}

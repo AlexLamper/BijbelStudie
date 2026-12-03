@@ -1,7 +1,9 @@
 "use client";
 
 import { Flame } from "lucide-react";
+import { useSession } from "next-auth/react";
 import NavTreeAvatar from "../progressTree/NavTreeAvatar";
+import UserPhoto from "./UserPhoto";
 import { useIsPro } from "../../hooks/useIsPro";
 import { useProgressTree } from "../../hooks/useProgressTree";
 import { ringColors } from "../../lib/progressTree/ring";
@@ -110,7 +112,7 @@ function StreakMark({ size, streak }: { size: number; streak: number }) {
 }
 
 /**
- * The frame every account avatar shares: the tree disc, a gap in the surface
+ * The frame every account avatar shares: the disc (photo or tree), a gap in the surface
  * colour, and the ring. Pro draws a thin teal-to-emerald ring with a barely
  * visible teal glow and a second hairline on the disc itself - or the same ring
  * in gold when the studio ring (`avatar.ring`) is `goud`; a free account
@@ -126,6 +128,7 @@ export function AvatarFrame({
   mark = false,
   streak = null,
   className = "",
+  face,
   children,
 }: {
   size: number;
@@ -135,6 +138,8 @@ export function AvatarFrame({
   /** Streak count for the top-right mark; hidden when null or 0. */
   streak?: number | null;
   className?: string;
+  /** What fills the disc, given its diameter. The tree when left out. */
+  face?: (inner: number) => React.ReactNode;
   /** Extra corner content, e.g. a level marker. */
   children?: React.ReactNode;
 }) {
@@ -176,12 +181,12 @@ export function AvatarFrame({
         className="absolute rounded-full"
         style={{ inset: ringed ? stroke : 1, backgroundColor: "var(--surface, #fff)" }}
       />
-      {/* The tree. NavTreeAvatar's own studio rim is clipped by this disc. */}
+      {/* The disc. NavTreeAvatar's own studio rim is clipped by it. */}
       <span
         className="absolute overflow-hidden rounded-full bg-sky"
         style={{ top: inset, left: inset, width: inner, height: inner }}
       >
-        <NavTreeAvatar size={inner} showLevel={false} fallback={null} />
+        {face ? face(inner) : <NavTreeAvatar size={inner} showLevel={false} fallback={null} />}
       </span>
       <span
         aria-hidden
@@ -202,7 +207,7 @@ export function AvatarFrame({
 }
 
 /**
- * The account's face: the reader's tree, the Pro ring, the streak and the PRO
+ * The account's face: the reader's photo (or initial), the Pro ring, the streak and the PRO
  * mark. The top bar, the sidebar foot and the profile header all draw this one
  * component, from one source each - Pro from `useIsPro` (the session's resolved
  * entitlement), the streak from `useProgressTree().data.streak` (the
@@ -220,8 +225,10 @@ export default function AccountAvatar({
 }) {
   const pro = useIsPro();
   const { data } = useProgressTree();
+  const { data: session } = useSession();
   return (
     <AvatarFrame
+      face={(inner) => <UserPhoto name={session?.user?.name} image={session?.user?.image} size={inner} />}
       size={size}
       pro={pro}
       mark

@@ -13,7 +13,7 @@ import { Card, Pill, ProgressBar, Skeleton, StatCard } from "../../components/ki
 import { useProgressTree } from "../../hooks/useProgressTree"
 import { useIsPro } from "../../hooks/useIsPro"
 import { INTENT_EVENT, PROFIEL_ACTIES, consumeIntent, readIntent } from "../../lib/commands/deepLink"
-import AccountAvatar from "../../components/kit/AccountAvatar"
+import AvatarEditor from "../../components/profile/AvatarEditor"
 import TreeAvatar from "../../components/kit/TreeAvatar"
 import { FreeMembershipPanel, ProMembershipPanel, type BillingInfo } from "../../components/profile/MembershipPanel"
 import InviteCard from "../../components/profile/InviteCard"
@@ -239,7 +239,7 @@ export default function ProfilePage() {
           {/* ── The work ─────────────────────────────────────────────── */}
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <Card className="flex flex-none flex-col items-start gap-5 p-5 sm:flex-row">
-              <AccountAvatar size={96} />
+              <AvatarEditor />
 
               <div className="min-w-0 w-full flex-1">
                 {waiting ? (

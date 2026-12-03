@@ -122,13 +122,14 @@ export const authOptions: NextAuthOptions = {
           type SessionUserRow = {
             _id: unknown;
             name?: string;
+            image?: string | null;
             isAdmin?: boolean;
             subscribed?: boolean;
             storePremium?: boolean;
             preferences?: { onboardingCompleted?: boolean; studyStyle?: string };
           } & TrialAccountFields;
           const fields =
-            "name isAdmin subscribed storePremium preferences.onboardingCompleted preferences.studyStyle " +
+            "name image isAdmin subscribed storePremium preferences.onboardingCompleted preferences.studyStyle " +
             TRIAL_ACCOUNT_FIELDS;
           // Case-insensitive, the same two filters findUserByEmail tries. A
           // plain `{ email: session.user.email }` is case-SENSITIVE, so an
@@ -168,6 +169,9 @@ export const authOptions: NextAuthOptions = {
             // whatever the name was at sign-in - until the user signed out and
             // back in. This is one more field on a query that already runs.
             if (user.name) session.user.name = user.name;
+            // Likewise the photo: it changes on an upload or a removal, here or
+            // in the app, and the JWT's `picture` claim never would.
+            session.user.image = user.image || null;
             const isAdmin = user.isAdmin || isAdminEmail(session.user.email) || false;
             session.user.isAdmin = isAdmin;
             // Store purchases count here too. `subscribed` alone is the Stripe

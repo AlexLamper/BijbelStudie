@@ -7,7 +7,7 @@ import { LogOut, User, Settings } from "lucide-react"
 import { Button } from "../ui/button"
 import { motion, AnimatePresence } from "framer-motion"
 import { ModeToggle } from "../dark-mode-toggle"
-import { Avatar, AvatarImage, AvatarFallback } from "@radix-ui/react-avatar"
+import UserPhoto from "../kit/UserPhoto"
 import { SubscriptionBadge } from "../subscription-badge"
 import Link from "next/link"
 import { BrandIcon } from "../ui/BrandIcon"
@@ -125,20 +125,18 @@ export function Header({ title, variant = "default" }: HeaderProps) {
   const pathname = usePathname()
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
-  const [userImage, setUserImage] = useState<string | null>(null)
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => { setMounted(true) }, [])
 
-  // Authoritative subscription/image state from /api/user (same source as the
+  // Authoritative subscription state from /api/user (same source as the
   // sidebar Pro CTA). Seeded below by the session flag for an instant first paint.
   useEffect(() => {
     if (!mounted || !session?.user?.email) return
     fetch("/api/user")
       .then(r => r.ok ? r.json() : null)
       .then(data => {
-        if (data?.user?.image) setUserImage(data.user.image)
         if (typeof data?.user?.subscribed === "boolean") setIsSubscribed(data.user.subscribed)
       })
       .catch(() => {})
@@ -256,24 +254,7 @@ export function Header({ title, variant = "default" }: HeaderProps) {
             className="flex items-center gap-2 h-9 px-2 hover:bg-secondary rounded-md"
             onClick={() => setIsProfileOpen(!isProfileOpen)}
           >
-            {/* The face of the account is the ProgressTree, not a photo. The
-                initials/photo circle only stands in while the tree loads or
-                when the reader has switched it off. */}
-            <NavTreeAvatar
-              size={28}
-              fallback={
-                <Avatar className="h-7 w-7 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-border">
-                  <AvatarImage
-                    src={userImage || session.user?.image || ""}
-                    alt={session.user?.name || "Gebruiker"}
-                    className="object-cover"
-                  />
-                  <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
-                    {session.user?.name?.[0]?.toUpperCase() || "G"}
-                  </AvatarFallback>
-                </Avatar>
-              }
-            />
+            <UserPhoto name={session.user?.name} image={session.user?.image} size={28} className="ring-2 ring-border" />
             <div className="text-sm text-left hidden lg:block">
               <p className="font-medium text-foreground leading-none">{session.user?.name}</p>
               {/* `text-muted-foreground` on this line sat at roughly 3:1 - fine
@@ -343,14 +324,14 @@ export function Header({ title, variant = "default" }: HeaderProps) {
         </div>
       </div>
 
-      {/* Mobile: the wordmark and the tree. The menu is the drawer button on
+      {/* Mobile: the wordmark and the account photo. The menu is the drawer button on
           the left of the bar (components/shell/MobileNav.tsx). */}
       <div className="md:hidden relative flex flex-none items-center gap-1">
         <span className="contents max-sm:hidden">
           <Wordmark />
         </span>
-        <Link href="/profiel/boom" aria-label="Mijn voortgang" className="inline-flex items-center p-1">
-          <NavTreeAvatar size={26} fallback={null} />
+        <Link href="/profiel" aria-label="Profiel" className="inline-flex items-center p-1">
+          <UserPhoto name={session?.user?.name} image={session?.user?.image} size={26} />
         </Link>
       </div>
     </header>

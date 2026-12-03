@@ -6,7 +6,7 @@ import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../li
 import { requireUser, toAuthUser } from '../../../../../lib/apiAuth';
 import { serialiseUser } from '../../../../../lib/mobileAuthFlow';
 import { checkRateLimit } from '../../../../../lib/mobileRateLimit';
-import { avatarUrl, MAX_AVATAR_BYTES, sniffImageType } from '../../../../../lib/userAvatar';
+import { avatarUrl, isUploadedAvatarUrl, MAX_AVATAR_BYTES, sniffImageType } from '../../../../../lib/userAvatar';
 import { pickPreferences } from '../../../../../lib/mePreferences';
 
 export const runtime = 'nodejs';
@@ -66,9 +66,16 @@ export async function POST(req: NextRequest) {
       { $set: { contentType, data: buf, bytes: buf.length, updatedAt } },
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
+    // A website Google sign-up has its Google picture only in `image`. Keep it,
+    // so removing the upload can fall back to it.
+    const before = await User.findById(caller.id).select('image providerImage');
+    const keep =
+      before?.image && !before.providerImage && !isUploadedAvatarUrl(before.image)
+        ? { providerImage: before.image }
+        : {};
     const doc = await User.findByIdAndUpdate(
       caller.id,
-      { $set: { image: avatarUrl(caller.id, updatedAt) } },
+      { $set: { ...keep, image: avatarUrl(caller.id, updatedAt) } },
       { new: true },
     );
     if (!doc) return errorV1('NOT_FOUND', 404);
