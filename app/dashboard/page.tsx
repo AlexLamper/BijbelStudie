@@ -16,7 +16,6 @@ import DailyVerseCard from "../../components/dashboard/DailyVerseCard"
 import DashboardFeedbackSlot from "../../components/feedback/DashboardFeedbackSlot"
 import { FriendsDashboardSection } from "../../components/friends/FriendsDashboardSection"
 import { useTreeSummary } from "../../components/dashboard/ProgressTree"
-import TreeCard from "../../components/dashboard/TreeCard"
 import DailyGoalCard from "../../components/dailyGoal/DailyGoalCard"
 import AppShell from "../../components/shell/AppShell"
 import StreakPill from "../../components/kit/StreakPill"
@@ -32,7 +31,7 @@ import {
  *
  * Two columns: the work at `flex-1` and a 320 px rail, 20 px apart. The work
  * column is the verse, the one thing to carry on with (ResumeCard) and the
- * friends block; the rail is the tree, the week and the 66 books.
+ * friends block; the rail is today's goal, the week and the 66 books.
  *
  * Every number on this screen comes from the hooks that were already here -
  * `useDashboardData` and `useTreeSummary` are untouched. The one addition is
@@ -124,7 +123,6 @@ export default function DashboardPage() {
   const { resume, loading: resumeLoading } = useDashboardResume()
 
   const level = d.level?.level ?? tree.level
-  const pct = Math.min(100, d.level?.progressPercentage ?? tree.progressPercentage)
   const remainingXp = d.level ? Math.max(0, d.level.xpForNextLevel - d.level.xpIntoLevel) : tree.remainingXp
 
   const todayIndex = Math.max(0, d.weekDays.findIndex(day => day.isToday))
@@ -166,13 +164,8 @@ export default function DashboardPage() {
 
         {/* ── The rail ─────────────────────────────────────────────── */}
         <aside className="flex w-[320px] flex-none flex-col gap-4 max-md:w-full">
-          {/* Je boom (design 41b): one low row - the tree in a ring with the
-              level on it, three lines of text, a chevron. The card is the link;
-              the progress is the ring, so there is no bar and no "Bekijken →".
-              components/dashboard/TreeCard.tsx owns the lay-out. */}
-          {/* Vandaag: the daily goal ring and the level with its XP bar,
-              above the tree it feeds. Signed in only - a guest has no goal to
-              keep. The tree's thirst is TreeCard's third line. */}
+          {/* Vandaag: the daily goal ring and the level with its XP bar.
+              Signed in only - a guest has no goal to keep. */}
           {!isGuest && (
             <DailyGoalCard
               level={level}
@@ -180,8 +173,6 @@ export default function DashboardPage() {
               xpForNextLevel={d.level?.xpForNextLevel ?? Math.max(1, remainingXp)}
             />
           )}
-
-          <TreeCard level={level} pct={pct} remainingXp={remainingXp} />
 
           {/* Deze week */}
           <Card className="flex-none p-[18px]">
