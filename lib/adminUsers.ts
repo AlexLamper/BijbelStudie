@@ -11,6 +11,7 @@ import { archiveAndDeleteAccount } from "./accountDeletion";
 import { normaliseEmail } from "./userLookup";
 import { MAX_COMP_MONTHS, compedProExpiry } from "./compedPro";
 import { JOURNEY_FIELDS, billingJourney } from "./billingJourney";
+import { isSegment, segmentFilter } from "./adminSegments";
 
 /**
  * The user list behind /beheer/gebruikers and /api/v1/admin/users.
@@ -21,6 +22,10 @@ import { JOURNEY_FIELDS, billingJourney } from "./billingJourney";
 export async function adminUsersPayload(params: {
   search?: string | null;
   limit?: string | number | null;
+  /** One of lib/adminSegments; unknown values are ignored. */
+  segment?: string | null;
+  /** Just this account. */
+  id?: string | null;
 }): Promise<AdminPayload> {
   await connectMongoDB();
 
@@ -32,10 +37,16 @@ export async function adminUsersPayload(params: {
     500,
   );
 
-  const filter: Record<string, unknown> = {};
+  if (params.id && !mongoose.isValidObjectId(params.id)) {
+    return { status: 400, body: { error: "Ongeldig ID" } };
+  }
+
+  // The segment first: it may carry its own $or, so the search goes in $and.
+  const filter: Record<string, unknown> = isSegment(params.segment) ? { ...segmentFilter(params.segment) } : {};
+  if (params.id) filter._id = params.id;
   if (search) {
     const safe = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    filter.$or = [{ name: { $regex: safe, $options: "i" } }, { email: { $regex: safe, $options: "i" } }];
+    filter.$and = [{ $or: [{ name: { $regex: safe, $options: "i" } }, { email: { $regex: safe, $options: "i" } }] }];
   }
 
   const users = await User.find(filter)

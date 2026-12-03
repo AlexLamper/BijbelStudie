@@ -40,7 +40,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "n
  * Pro right now through a friend's invite link. The RevenueCat button re-reads
  * every store-Pro account, for when a store webhook went missing.
  */
-export default function TrialsCard() {
+export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string) => void }) {
   const [rows, setRows] = useState<TrialRow[] | null>(null)
   const [invites, setInvites] = useState<InviteRow[] | null>(null)
   const [all, setAll] = useState(false)
@@ -126,13 +126,15 @@ export default function TrialsCard() {
           </p>
           <ul className="mt-1 divide-y divide-line">
             {rows.map((r) => (
-              <li key={`${r.id}-${r.kind}`} className="py-2">
-                <p className="truncate text-[13.5px] font-semibold text-ink">{r.name || r.email}</p>
-                <p className="truncate text-[12px] text-ink-muted">
+              <li key={`${r.id}-${r.kind}`}>
+              <button type="button" onClick={() => onSelectUser(r.id)} className="block w-full cursor-pointer py-2 text-left hover:bg-line-soft">
+                <span className="block truncate text-[13.5px] font-semibold text-ink">{r.name || r.email}</span>
+                <span className="block truncate text-[12px] text-ink-muted">
                   {r.email} · {PLATFORM[r.platform]} · {KIND[r.kind]} · gestart {day(r.startedAt)}
                   {r.endsAt ? ` · eindigt ${day(r.endsAt)}` : ""}
-                </p>
-              </li>
+                </span>
+              </button>
+            </li>
             ))}
           </ul>
         </>
@@ -145,13 +147,15 @@ export default function TrialsCard() {
       {shownInvites.length > 0 && (
         <ul className="mt-3 divide-y divide-line">
           {shownInvites.map((r) => (
-            <li key={r.id} className="py-2.5">
-              <p className="truncate text-[13.5px] font-semibold text-ink">{r.name || r.email}</p>
-              <p className="truncate text-[12px] text-ink-muted">
+            <li key={r.id}>
+              <button type="button" onClick={() => onSelectUser(r.id)} className="block w-full cursor-pointer py-2.5 text-left hover:bg-line-soft">
+              <span className="block truncate text-[13.5px] font-semibold text-ink">{r.name || r.email}</span>
+              <span className="block truncate text-[12px] text-ink-muted">
                 {r.email}
                 {r.since ? ` · sinds ${day(r.since)} (${relativeTime(r.since)})` : ""}
                 {r.endsAt ? ` · tot ${day(r.endsAt)}` : ""}
-              </p>
+              </span>
+            </button>
             </li>
           ))}
         </ul>

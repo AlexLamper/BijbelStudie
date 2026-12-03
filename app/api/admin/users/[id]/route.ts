@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "../../../../../lib/adminGuard";
-import { deleteAdminUserPayload, updateAdminUserPayload } from "../../../../../lib/adminUsers";
+import { adminUsersPayload, deleteAdminUserPayload, updateAdminUserPayload } from "../../../../../lib/adminUsers";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
+}
+
+export async function GET(_req: Request, { params }: RouteContext) {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
+  const { id } = await params;
+  const { status, body } = await adminUsersPayload({ id, limit: 1 });
+  return NextResponse.json(body, { status });
 }
 
 export async function PATCH(req: Request, { params }: RouteContext) {

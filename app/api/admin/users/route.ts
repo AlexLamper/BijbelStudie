@@ -10,6 +10,7 @@ export async function GET(req: Request) {
   const { status, body } = await adminUsersPayload({
     search: url.searchParams.get("q"),
     limit: url.searchParams.get("limit"),
+    segment: url.searchParams.get("segment"),
   });
   return NextResponse.json(body, { status });
 }

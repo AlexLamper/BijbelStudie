@@ -6,7 +6,7 @@ import {
   Search, ShieldCheck, MoreVertical,
   Trash2, ShieldOff, ShieldPlus, UserCheck, UserX, X,
   AlertTriangle, RefreshCw, Apple, Smartphone, ChevronLeft, Gift, Globe,
-  ChevronDown, ChevronUp, CreditCard, Receipt, Clock, Info,
+  ChevronDown, ChevronUp, Receipt,
 } from "lucide-react"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -26,115 +26,15 @@ import {
   TABLE_HEAD,
   WARN,
   GOOD,
-  INSET,
   isRecentlyActive,
   relativeTime,
   tint,
 } from "../../../components/admin/adminSurface"
-
-interface AdminUser {
-  _id: string
-  name: string
-  email: string
-  image?: string
-  isAdmin: boolean
-  subscribed: boolean
-  isPro: boolean
-  /** Pro without payment - review account or admin grant. Not a subscriber. */
-  isComped: boolean
-  /** End of a time-limited grant; null when the grant is open-ended. */
-  compedProUntil: string | null
-  /** Why a comp has Pro: "forever" (friends/family), "admin_month", "referral". */
-  compSource?: "forever" | "admin_month" | "referral" | null
-  storePremium: boolean
-  storePremiumPlatform: "apple" | "google" | null
-  subscriptionStatus: string | null
-  subscriptionInterval: "monthly" | "annual" | null
-  currentPeriodEnd: string | null
-  cancelAtPeriodEnd: boolean
-  hasBillingIssue: boolean
-  /** Stripe customer exists but no subscription state was ever written back. */
-  needsReconcile: boolean
-  streak: number
-  createdAt: string
-  lastStreakDate?: string | null
-  /** Newest sign of use on any client (lib/winback.ts lastActiveAt). */
-  lastActiveAt?: string | null
-  hasStripe: boolean
-  onboardingCompleted: boolean
-  noteCount: number
-  /** Null on accounts made before this was recorded. */
-  signupPlatform: ClientPlatform | "unknown" | null
-  /** Last use per client; null = never seen there. */
-  platformsSeenAt?: Record<ClientPlatform, string | null>
-  /** The step this account is on, from lib/billingJourney. */
-  journey: JourneySummary
-}
-
-type BillingStage =
-  | "free" | "reverse_trial" | "free_after_reverse_trial" | "comped_until" | "comped_open" | "admin"
-  | "stripe_trial" | "stripe_active" | "stripe_canceling" | "stripe_paused" | "stripe_past_due"
-  | "stripe_payment_failed" | "stripe_canceled" | "store_trial" | "store_active" | "store_lapsed"
-
-interface BillingIssue {
-  code: string
-  level: "warn" | "error"
-  message: string
-}
-
-interface JourneySummary {
-  stage: BillingStage
-  label: string
-  explanation: string
-  channel: "stripe" | "apple" | "google" | "comp" | "reverse_trial" | "admin" | null
-  hasPaid: boolean
-  willCharge: boolean
-  nextChargeAt: string | null
-  accessUntil: string | null
-  interval: "monthly" | "annual" | null
-  trialKind: "reverse" | "stripe" | "store" | null
-  trialEndsAt: string | null
-  issues: BillingIssue[]
-}
-
-interface InvoiceLine {
-  id: string
-  status: string | null
-  amountPaidCents: number
-  amountDueCents: number
-  currency: string
-  createdAt: string
-  isTrialInvoice: boolean
-  hostedUrl: string | null
-}
-
-interface BillingReport {
-  user: { id: string; name: string | null; email: string | null; createdAt: string | null }
-  journey: JourneySummary & { plan: { interval: "monthly" | "annual" | null; priceId: string | null; biller: string | null }; trial: { kind: string | null; startedAt: string | null; endsAt: string | null; over: boolean; daysUsed: number | null }; firstPaidAt: string | null }
-  fields: Record<string, unknown>
-  stripe: {
-    configured: boolean
-    mode: string
-    customerId: string | null
-    subscription: {
-      id: string
-      status: string
-      priceId: string | null
-      amountCents: number | null
-      currency: string | null
-      interval: "monthly" | "annual" | null
-      trialStart: string | null
-      trialEnd: string | null
-      currentPeriodEnd: string | null
-      cancelAtPeriodEnd: boolean
-      hasPaymentMethod: boolean
-      collectionPaused: boolean
-    } | null
-    invoices: InvoiceLine[]
-    totalPaidCents: number | null
-    error: string | null
-  }
-}
+import {
+  BillingPanel, FLAG, INTERVAL_LABEL, PLATFORM_LABEL, UserDetailDialog, formatDate, shortDate,
+  type AdminUser, type BillingStage, type ClientPlatform, type JourneySummary,
+} from "../../../components/admin/UserDetail"
+import { SEGMENT_LABELS, isSegment, type Segment } from "../../../lib/adminSegments"
 
 /**
  * How each step reads on screen. `tone` is the hue, not the wording:
@@ -162,37 +62,10 @@ const STAGE_TONE: Record<BillingStage, "good" | "info" | "warn" | "bad" | "flat"
   store_lapsed: "flat",
 }
 
-function euros(cents: number | null | undefined, currency = "EUR"): string {
-  if (cents === null || cents === undefined) return "-"
-  return `${currency === "EUR" ? "€" : `${currency} `}${(cents / 100).toFixed(2).replace(".", ",")}`
-}
-
-const INTERVAL_LABEL: Record<"monthly" | "annual", string> = { monthly: "Maandelijks", annual: "Jaarlijks" }
-
-type ClientPlatform = "ios" | "android" | "web"
-
-const PLATFORM_LABEL: Record<ClientPlatform, string> = { ios: "iOS", android: "Android", web: "Web" }
-
 type Filter = "all" | "pro" | "free" | "paying" | "issues" | "admin"
 
 /** `compMonths` is an action, not a field: it grants Pro for that many months. */
 type UserPatch = Partial<Pick<AdminUser, "isAdmin" | "subscribed">> & { compMonths?: number }
-
-/** A neutral chip: GRATIS, ZEGT OP, the store a Pro came from. */
-const FLAG =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-line-soft px-[7px] py-[2px] text-[10.5px] font-semibold text-ink-muted"
-
-function formatDate(d?: string): string {
-  if (!d) return "-"
-  const date = new Date(d)
-  const datePart = date.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
-  const timePart = date.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })
-  return `${datePart}, ${timePart}`
-}
-
-function shortDate(d: string): string {
-  return new Date(d).toLocaleDateString("nl-NL", { day: "numeric", month: "short" }).toUpperCase()
-}
 
 /**
  * Gebruikersbeheer, in the AppShell.
@@ -219,9 +92,33 @@ export default function AdminUsersPage() {
   /** The account whose billing panel is open; one at a time, it costs a Stripe call. */
   const [openBillingId, setOpenBillingId] = useState<string | null>(null)
 
+  const [detailId, setDetailId] = useState<string | null>(null)
+  /** The selection a figure on /beheer linked to; undefined until the URL is read. */
+  const [segment, setSegment] = useState<Segment | null | undefined>(undefined)
+
   useEffect(() => {
-    fetchUsers()
+    const params = new URLSearchParams(window.location.search)
+    const wanted = params.get("segment")
+    setSearch(params.get("q") ?? "")
+    setSegment(isSegment(wanted) ? wanted : null)
   }, [])
+
+  useEffect(() => {
+    if (segment !== undefined) fetchUsers()
+  }, [segment])
+
+  function clearSegment() {
+    window.history.replaceState(null, "", "/beheer/gebruikers")
+    setSegment(null)
+  }
+
+  /** A click anywhere on a row opens the account, except on its own controls. */
+  function openFromRow(e: React.MouseEvent<HTMLElement>, id: string) {
+    const target = e.target as Element
+    // Menus render in a portal but their clicks still bubble here through React.
+    if (!e.currentTarget.contains(target) || target.closest("button, a")) return
+    setDetailId(id)
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -232,7 +129,7 @@ export default function AdminUsersPage() {
   async function fetchUsers() {
     setLoading(true)
     try {
-      const res = await fetch("/api/admin/users?limit=500")
+      const res = await fetch(`/api/admin/users?limit=500${segment ? `&segment=${segment}` : ""}`)
       if (res.ok) {
         const data = await res.json()
         setUsers(data.users || [])
@@ -401,6 +298,18 @@ export default function AdminUsersPage() {
               <p className="mt-1 text-[12.5px] text-ink-muted">Zoek, filter en beheer rechten en abonnementen</p>
             </div>
 
+            {segment && (
+              <div className="px-4 pt-3 sm:px-5">
+                <button
+                  type="button"
+                  onClick={clearSegment}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--teal-wash)] px-3 py-1 text-[12px] font-semibold text-teal-dark dark:text-teal-400"
+                >
+                  {SEGMENT_LABELS[segment]} <X size={13} aria-label="Selectie wissen" />
+                </button>
+              </div>
+            )}
+
             {/* Filters bar */}
             <div className="flex flex-col items-stretch gap-3 px-4 py-[14px] sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
               <div className="flex h-[34px] w-full items-center gap-2 rounded-[9px] bg-line-soft px-[11px] sm:w-[260px]">
@@ -457,10 +366,10 @@ export default function AdminUsersPage() {
                 {/* -- Below md: stacked rows ------------------------------- */}
                 <ul className="md:hidden">
                   {filtered.map(u => (
-                    <li key={u._id} className={`flex items-start gap-3 border-t px-4 py-3 ${ROW_LINE}`}>
+                    <li key={u._id} onClick={e => openFromRow(e, u._id)} className={`flex cursor-pointer items-start gap-3 border-t px-4 py-3 ${ROW_LINE}`}>
                       <Initial user={u} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-semibold text-ink">{u.name || "Naamloos"}</p>
+                        <button type="button" onClick={() => setDetailId(u._id)} className="block max-w-full truncate text-left text-[13px] font-semibold text-ink hover:underline">{u.name || "Naamloos"}</button>
                         <p className="mt-[2px] truncate text-[11.5px] text-ink-faint">{u.email}</p>
                         <div className="mt-2">
                           <StatusFlags user={u} />
@@ -514,13 +423,14 @@ export default function AdminUsersPage() {
                       {filtered.map(u => (
                         <Fragment key={u._id}>
                         <tr
-                          className={`border-t transition-colors hover:bg-sunken ${ROW_LINE}`}
+                          onClick={e => openFromRow(e, u._id)}
+                          className={`cursor-pointer border-t transition-colors hover:bg-sunken ${ROW_LINE}`}
                         >
                           <td className="max-w-[280px] px-5 py-3">
                             <div className="flex min-w-0 items-center gap-[11px]">
                               <Initial user={u} />
                               <div className="min-w-0">
-                                <p className="truncate text-[13px] font-semibold text-ink">{u.name || "Naamloos"}</p>
+                                <button type="button" onClick={() => setDetailId(u._id)} className="block max-w-full truncate text-left text-[13px] font-semibold text-ink hover:underline">{u.name || "Naamloos"}</button>
                                 <p className="mt-[2px] truncate text-[11.5px] text-ink-faint">{u.email}</p>
                               </div>
                             </div>
@@ -563,6 +473,8 @@ export default function AdminUsersPage() {
           </section>
         </Card>
       </div>
+
+      <UserDetailDialog userId={detailId} onClose={() => setDetailId(null)} />
 
       {/* Toast */}
       {toast && (
@@ -872,175 +784,3 @@ function BillingToggle({ open, onClick }: { open: boolean; onClick: () => void }
   )
 }
 
-/**
- * Everything about one account's money, fetched on open.
- *
- * The Stripe half is a live read, which is why it is not in the list: it
- * confirms what the derived step claims against the invoices Stripe actually
- * issued. A missing Stripe key or an unreachable Stripe shows as a line of
- * text, never as an empty panel.
- */
-function BillingPanel({ userId }: { userId: string }) {
-  const [report, setReport] = useState<BillingReport | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let alive = true
-    setReport(null)
-    setError(null)
-    fetch(`/api/admin/users/${userId}/billing`)
-      .then(async res => {
-        const data = await res.json().catch(() => ({}))
-        if (!alive) return
-        if (!res.ok) setError(data?.error || "Kon de betaalgegevens niet laden")
-        else setReport(data as BillingReport)
-      })
-      .catch(() => alive && setError("Netwerkfout"))
-    return () => {
-      alive = false
-    }
-  }, [userId])
-
-  if (error) {
-    return <p className="text-[12.5px]" style={{ color: DANGER }}>{error}</p>
-  }
-  if (!report) {
-    return (
-      <div className="space-y-2">
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-4 w-1/2" />
-      </div>
-    )
-  }
-
-  const j = report.journey
-  const sub = report.stripe.subscription
-  const paidInvoices = report.stripe.invoices.filter(i => i.amountPaidCents > 0)
-
-  return (
-    <div className="flex flex-col gap-3">
-      {/* What is happening, in one sentence. The answer to the question an
-          admin actually opened this for. */}
-      <div className={`${INSET} flex items-start gap-2 px-3 py-2.5`}>
-        <Info size={14} className="mt-[2px] flex-none text-ink-muted" aria-hidden />
-        <p className="text-[12.5px] leading-relaxed text-ink-body">{j.explanation}</p>
-      </div>
-
-      {j.issues.length > 0 && (
-        <ul className="flex flex-col gap-1.5">
-          {j.issues.map(issue => (
-            <li
-              key={issue.code}
-              className="flex items-start gap-2 rounded-[10px] px-3 py-2 text-[12.5px] leading-relaxed"
-              style={{
-                backgroundColor: tint(issue.level === "error" ? DANGER : WARN, 10),
-                color: issue.level === "error" ? DANGER : WARN,
-              }}
-            >
-              <AlertTriangle size={13} className="mt-[2px] flex-none" aria-hidden />
-              <span>{issue.message}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-        <Field label="Stap" value={j.label} />
-        <Field
-          label="Gekozen abonnement"
-          value={
-            j.plan.interval
-              ? `${INTERVAL_LABEL[j.plan.interval]}${sub?.amountCents != null ? ` · ${euros(sub.amountCents, sub.currency ?? "EUR")}` : ""}`
-              : "geen"
-          }
-        />
-        <Field
-          label="Betaald"
-          value={
-            j.firstPaidAt
-              ? `ja, sinds ${shortDate(j.firstPaidAt)}`
-              : report.stripe.totalPaidCents
-                ? `ja, ${euros(report.stripe.totalPaidCents)}`
-                : "nee"
-          }
-        />
-        <Field
-          label={j.willCharge ? "Volgende afschrijving" : "Toegang tot"}
-          value={
-            j.willCharge
-              ? j.nextChargeAt
-                ? formatDate(j.nextChargeAt)
-                : "onbekend"
-              : j.accessUntil
-                ? formatDate(j.accessUntil)
-                : "-"
-          }
-        />
-        <Field label="Kanaal" value={j.channel ?? "geen"} />
-        <Field
-          label="Proefperiode"
-          value={
-            j.trial.kind
-              ? `${j.trial.kind === "reverse" ? "gratis dagen" : j.trial.kind === "stripe" ? "Stripe" : "store"}${
-                  j.trial.startedAt ? ` vanaf ${shortDate(j.trial.startedAt)}` : ""
-                }${j.trial.over ? " (voorbij)" : j.trial.endsAt ? ` tot ${shortDate(j.trial.endsAt)}` : ""}`
-              : "geen"
-          }
-        />
-        <Field
-          label="Kaart/mandaat"
-          value={sub ? (sub.hasPaymentMethod ? "ja" : "nee - er kan niets worden afgeschreven") : "n.v.t."}
-        />
-        <Field label="Stripe-status" value={sub ? `${sub.status} (${report.stripe.mode})` : "geen abonnement"} />
-      </dl>
-
-      {/* The money itself. A trial's EUR 0,00 invoice is marked, because it is
-          what makes "heeft betaald" look true when nothing was collected. */}
-      <div>
-        <h4 className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
-          <CreditCard size={13} aria-hidden /> Facturen in Stripe
-        </h4>
-        {report.stripe.error ? (
-          <p className="mt-1 text-[12px]" style={{ color: WARN }}>{report.stripe.error}</p>
-        ) : report.stripe.invoices.length === 0 ? (
-          <p className="mt-1 text-[12px] text-ink-muted">
-            {report.stripe.customerId
-              ? "Stripe heeft geen facturen voor deze klant."
-              : "Dit account is nooit een Stripe-klant geworden - er is dus ook nooit iets afgeschreven."}
-          </p>
-        ) : (
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {report.stripe.invoices.map(inv => (
-              <li key={inv.id} className="flex flex-wrap items-center gap-2 text-[12px] tabular-nums text-ink-body">
-                <Clock size={11} className="flex-none text-ink-faint" aria-hidden />
-                <span className="text-ink-muted">{shortDate(inv.createdAt)}</span>
-                <span className="font-semibold">{euros(inv.amountPaidCents, inv.currency)}</span>
-                <span className={FLAG}>{(inv.status ?? "?").toUpperCase()}</span>
-                {inv.isTrialInvoice && <span className={FLAG}>PROEF, GEEN BEDRAG</span>}
-                {inv.hostedUrl && (
-                  <a href={inv.hostedUrl} target="_blank" rel="noreferrer" className="text-teal hover:underline">
-                    bekijk
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {paidInvoices.length === 0 && report.stripe.invoices.length > 0 && (
-          <p className="mt-1.5 text-[12px] text-ink-muted">
-            Geen enkele factuur is met een bedrag betaald - er is tot nu toe niets geïnd.
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[10.5px] font-semibold uppercase tracking-wide text-ink-faint">{label}</dt>
-      <dd className="mt-[2px] break-words text-[12.5px] text-ink-body">{value}</dd>
-    </div>
-  )
-}

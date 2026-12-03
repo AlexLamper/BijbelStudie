@@ -9,6 +9,7 @@ import TrialsCard from "../../components/admin/TrialsCard"
 import { ADMIN_BUTTON, ADMIN_FIELD, ADMIN_PRIMARY, isRecentlyActive, relativeTime } from "../../components/admin/adminSurface"
 import OnboardingPreviewButton from "../../components/admin/OnboardingPreviewButton"
 import AppShell from "../../components/shell/AppShell"
+import { UserDetailDialog } from "../../components/admin/UserDetail"
 import { Card, Skeleton, StatCard } from "../../components/kit/primitives"
 
 /**
@@ -213,6 +214,7 @@ export default function AdminDashboardPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [userQuery, setUserQuery] = useState("")
   const [planFilter, setPlanFilter] = useState<"all" | "pro" | "free">("all")
+  const [detailId, setDetailId] = useState<string | null>(null)
 
   const loadData = useCallback(async () => {
     const fetchJson = async (url: string): Promise<FetchResult> => {
@@ -360,29 +362,37 @@ export default function AdminDashboardPage() {
             multiplier={12}
             periodLabel="per jaar"
           />
-          <StatCard className="min-w-0" label="Betalende gebruikers" value={formatNumber(stats?.users.paying)} />
+          <TileLink href={users("paying")}>
+            <StatCard className="w-full min-w-0" label="Betalende gebruikers" value={formatNumber(stats?.users.paying)} />
+          </TileLink>
+          <TileLink href={"/beheer/gebruikers"}>
           <StatCard
-            className="min-w-0"
+            className="w-full min-w-0"
             label="Gebruikers totaal"
             value={formatNumber(stats?.users.total)}
             delta={stats?.users.newLast7d != null ? `+${formatNumber(stats.users.newLast7d)}` : undefined}
           />
+          </TileLink>
           {/* Signup-to-paid within 35 days over the last four finished signup
               weeks - the figure the 7% target is about. The all-time ratio
               (everyone paying / every account ever) barely moves when new users
               convert better, so it is kept only as the small print. */}
+          <TileLink href={"/beheer/inzichten"}>
           <StatCard
-            className="min-w-0"
+            className="w-full min-w-0"
             label="Conversie nieuwe accounts (35 d)"
             value={formatPercent(stats?.cohorts?.recentD35Percent ?? stats?.cohorts?.recentD7Percent)}
             delta={stats?.users.premiumPercent != null ? `alle accounts ${formatPercent(stats.users.premiumPercent)}` : undefined}
           />
-          <StatCard className="min-w-0" label="Actieve reeksen" value={formatNumber(stats?.users.activeStreak)} />
+          </TileLink>
+          <TileLink href={users("streak")}>
+            <StatCard className="w-full min-w-0" label="Actieve reeksen" value={formatNumber(stats?.users.activeStreak)} />
+          </TileLink>
         </div>
 
         <NewFeedbackCard />
 
-        <TrialsCard />
+        <TrialsCard onSelectUser={setDetailId} />
 
         {/* ── The users table ───────────────────────────────────────── */}
         <Card className="flex-none overflow-hidden">
@@ -455,7 +465,12 @@ export default function AdminDashboardPage() {
             tableRows.map(u => {
               const pro = Boolean(u.isPro ?? (u.subscribed || u.isAdmin))
               return (
-                <div key={u._id} className={`${GRID} items-center border-t border-line-soft px-5 py-3`}>
+                <button
+                  key={u._id}
+                  type="button"
+                  onClick={() => setDetailId(u._id)}
+                  className={`${GRID} w-full cursor-pointer items-center border-t border-line-soft px-5 py-3 text-left transition-colors hover:bg-line-soft`}
+                >
                   <div className="flex min-w-0 items-center gap-[11px]">
                     <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-line-soft text-[12px] font-semibold text-ink-muted">
                       {(u.name || u.email).slice(0, 1).toUpperCase()}
@@ -490,7 +505,7 @@ export default function AdminDashboardPage() {
                   <div className="text-[12.5px] text-ink-faint tabular-nums">
                     {u.streak ? `${u.streak} dagen reeks` : "-"}
                   </div>
-                </div>
+                </button>
               )
             })
           )}
@@ -522,25 +537,25 @@ export default function AdminDashboardPage() {
                 split by channel; the third is access nobody pays for, which is
                 why it is reported here and kept out of every money figure. */}
             <dl className="mt-3 grid grid-cols-1 gap-[13px] min-[420px]:grid-cols-3">
-              <MiniStat label="Via Stripe" value={formatNumber(stats?.users.stripeSubscribers)} loading={loading} />
-              <MiniStat label="Via de app" value={formatNumber(stats?.users.storeSubscribers)} loading={loading} />
-              <MiniStat label="Gratis toegang" value={formatNumber(stats?.users.comped)} loading={loading} />
+              <MiniStat href={users("stripe")} label="Via Stripe" value={formatNumber(stats?.users.stripeSubscribers)} loading={loading} />
+              <MiniStat href={users("store")} label="Via de app" value={formatNumber(stats?.users.storeSubscribers)} loading={loading} />
+              <MiniStat href={users("comped")} label="Gratis toegang" value={formatNumber(stats?.users.comped)} loading={loading} />
             </dl>
 
             {/* The interval counts come from the Stripe filter only, never from
                 the app stores, so the label says so - otherwise month + year
                 reads as if it should add up to every paying account. */}
             <dl className="mt-[14px]">
-              <FunnelRow label="Stripe: maandelijks" value={stats?.billing.monthlySubscribers} loading={loading} />
-              <FunnelRow label="Stripe: jaarlijks" value={stats?.billing.annualSubscribers} loading={loading} />
+              <FunnelRow href={users("monthly")} label="Stripe: maandelijks" value={stats?.billing.monthlySubscribers} loading={loading} />
+              <FunnelRow href={users("annual")} label="Stripe: jaarlijks" value={stats?.billing.annualSubscribers} loading={loading} />
               {/* Shown only when it is not zero: a Stripe subscriber whose interval
                   was never recorded is priced as monthly in the MRR above, so any
                   count here is a data gap worth chasing. A row that permanently
                   reads "0" is noise. */}
               {(stats?.billing.unknownInterval ?? 0) > 0 && (
-                <FunnelRow label="Stripe: termijn onbekend" value={stats?.billing.unknownInterval} loading={loading} />
+                <FunnelRow href={users("unknown_interval")} label="Stripe: termijn onbekend" value={stats?.billing.unknownInterval} loading={loading} />
               )}
-              <FunnelRow label="Beheerders" value={stats?.users.admins} loading={loading} last />
+              <FunnelRow href={users("admins")} label="Beheerders" value={stats?.users.admins} loading={loading} last />
             </dl>
 
             {/* Where the MRR at the top splits. The Stripe line is modelled from
@@ -553,14 +568,16 @@ export default function AdminDashboardPage() {
             {stats?.revenue.store.configured && (
               <>
                 <dl className="mt-[14px] border-t border-line pt-[10px]">
-                  <FunnelRow label="MRR via Stripe" display={formatEuro(stats.revenue.mrrEur)} loading={loading} />
+                  <FunnelRow href={users("stripe")} label="MRR via Stripe" display={formatEuro(stats.revenue.mrrEur)} loading={loading} />
                   <FunnelRow
+                    href={users("store")}
                     label="MRR via de apps"
                     display={formatEuro(stats.revenue.store.mrrEur)}
                     loading={loading}
                   />
                   {stats.revenue.store.activeTrials != null && stats.revenue.store.activeTrials > 0 && (
                     <FunnelRow
+                      href={users("store_trial")}
                       label="Proefperiodes in de apps"
                       value={stats.revenue.store.activeTrials}
                       loading={loading}
@@ -612,12 +629,14 @@ export default function AdminDashboardPage() {
 
         <div className="flex flex-none flex-col gap-4 lg:flex-row">
           <ChartCard
+            href="/beheer/inzichten"
             title="Nieuwe gebruikers"
             subtitle="Aanmeldingen per dag (laatste 30 dagen)"
             chart={signupChart}
             loading={loading}
           />
           <ChartCard
+            href="/beheer/inzichten"
             title="Leessessies"
             subtitle="Activiteit per dag (laatste 30 dagen)"
             chart={activityChart}
@@ -632,25 +651,26 @@ export default function AdminDashboardPage() {
             <h2 className="text-[14.5px] font-bold text-ink">Content &amp; engagement</h2>
             <p className="mt-1 text-[12.5px] text-ink-muted">Door gebruikers gegenereerde data</p>
             <div className="mt-3 grid grid-cols-2 gap-[13px] md:grid-cols-4">
-              <MiniStat label="Notities" value={formatNumber(stats?.content.notes)} delta={stats ? `+${stats.content.notesLast7d}` : ""} loading={loading} />
-              <MiniStat label="Leessessies" value={formatNumber(stats?.content.readingSessions)} delta={stats ? `+${stats.content.sessionsLast7d}` : ""} loading={loading} />
-              <MiniStat label="Studiegroepen" value={formatNumber(stats?.content.groups)} loading={loading} />
-              <MiniStat label="Leesplannen" value={formatNumber(stats?.content.plans)} loading={loading} />
+              <MiniStat href="/beheer/inzichten" label="Notities" value={formatNumber(stats?.content.notes)} delta={stats ? `+${stats.content.notesLast7d}` : ""} loading={loading} />
+              <MiniStat href="/beheer/inzichten" label="Leessessies" value={formatNumber(stats?.content.readingSessions)} delta={stats ? `+${stats.content.sessionsLast7d}` : ""} loading={loading} />
+              <MiniStat href="/beheer/inzichten" label="Studiegroepen" value={formatNumber(stats?.content.groups)} loading={loading} />
+              <MiniStat href="/beheer/inzichten" label="Leesplannen" value={formatNumber(stats?.content.plans)} loading={loading} />
             </div>
           </Card>
 
           <Card className="w-full flex-none p-4 sm:p-[17px] lg:w-[340px]">
             <h2 className="text-[14.5px] font-bold text-ink">Vandaag</h2>
             <dl className="mt-2">
-              <FunnelRow label="Nieuwe aanmeldingen" value={stats?.users.newLast24h} loading={loading} />
-              <FunnelRow label="Nieuw in 7 dagen" value={stats?.users.newLast7d} loading={loading} />
-              <FunnelRow label="Nieuw in 30 dagen" value={stats?.users.newLast30d} loading={loading} />
-              <FunnelRow label="Notities deze week" value={stats?.content.notesLast7d} loading={loading} />
-              <FunnelRow label="Sessies deze week" value={stats?.content.sessionsLast7d} loading={loading} last />
+              <FunnelRow href={users("new24h")} label="Nieuwe aanmeldingen" value={stats?.users.newLast24h} loading={loading} />
+              <FunnelRow href={users("new7d")} label="Nieuw in 7 dagen" value={stats?.users.newLast7d} loading={loading} />
+              <FunnelRow href={users("new30d")} label="Nieuw in 30 dagen" value={stats?.users.newLast30d} loading={loading} />
+              <FunnelRow href="/beheer/inzichten" label="Notities deze week" value={stats?.content.notesLast7d} loading={loading} />
+              <FunnelRow href="/beheer/inzichten" label="Sessies deze week" value={stats?.content.sessionsLast7d} loading={loading} last />
             </dl>
           </Card>
         </div>
       </div>
+      <UserDetailDialog userId={detailId} onClose={() => setDetailId(null)} />
     </AppShell>
   )
 }
@@ -682,8 +702,9 @@ function exportUsers(rows: RecentUser[]) {
 }
 
 function ChartCard({
-  title, subtitle, chart, loading,
+  title, subtitle, chart, loading, href,
 }: {
+  href: string
   title: string
   subtitle: string
   chart: { data: { date: string; count: number }[]; max: number }
@@ -691,7 +712,8 @@ function ChartCard({
 }) {
   const total = chart.data.reduce((s, d) => s + d.count, 0)
   return (
-    <Card className="min-w-0 flex-1 p-4 sm:p-[17px]">
+    <Link href={href} className="group flex min-w-0 flex-1 flex-col no-underline">
+    <Card className="min-w-0 flex-1 p-4 transition-colors group-hover:border-line-strong sm:p-[17px]">
       <div className="flex items-baseline gap-3">
         <h2 className="text-[14.5px] font-bold text-ink">{title}</h2>
         <div className="flex-1" />
@@ -730,6 +752,7 @@ function ChartCard({
         </div>
       )}
     </Card>
+    </Link>
   )
 }
 
@@ -772,7 +795,11 @@ function RevenueCard({
     )
 
   if (!store?.configured) {
-    return <StatCard className="col-span-2 min-w-0 sm:col-span-1" label={label} value={value} />
+    return (
+      <TileLink href={users("paying")} className="col-span-2 sm:col-span-1">
+        <StatCard className="w-full min-w-0" label={label} value={value} />
+      </TileLink>
+    )
   }
 
   // Both channels are stored as monthly amounts, so the yearly tile scales each
@@ -795,7 +822,7 @@ function RevenueCard({
       </button>
 
       <div
-        className={`absolute left-0 top-full z-20 mt-1 w-full min-w-[232px] rounded-card border border-line bg-surface p-[14px] shadow-lg sm:w-[262px] ${
+        className={`absolute left-0 top-full z-20 w-full min-w-[232px] rounded-card border border-line bg-surface p-[14px] shadow-lg sm:w-[262px] ${
           open ? "block" : "hidden group-hover:block"
         }`}
       >
@@ -816,8 +843,9 @@ function RevenueCard({
           App-abonnees per store
         </p>
         <dl className="mt-[6px]">
-          <FunnelRow label="iPhone (App Store)" value={store.subscribersApple} loading={false} />
+          <FunnelRow href={users("apple")} label="iPhone (App Store)" value={store.subscribersApple} loading={false} />
           <FunnelRow
+            href={users("google")}
             label="Android (Play Store)"
             value={store.subscribersGoogle}
             loading={false}
@@ -826,9 +854,13 @@ function RevenueCard({
           {/* Only when it happens: a purchase recorded before the platform was
               stored, or a webhook that set storePremium without one. */}
           {unknownStore && (
-            <FunnelRow label="Store onbekend" value={store.unknownPlatform} loading={false} last />
+            <FunnelRow href={users("store_unknown")} label="Store onbekend" value={store.unknownPlatform} loading={false} last />
           )}
         </dl>
+
+        <Link href={users("paying")} className="mt-[10px] block text-[12.5px] font-semibold text-teal hover:underline">
+          Bekijk betalende gebruikers →
+        </Link>
 
         <p className="mt-[10px] text-[11px] leading-relaxed text-ink-faint">
           RevenueCat rapporteert één bedrag voor beide stores, dus het geld is niet per store te
@@ -839,9 +871,23 @@ function RevenueCard({
   )
 }
 
-function MiniStat({ label, value, delta, loading }: { label: string; value: string; delta?: string; loading: boolean }) {
+/** The list on /beheer/gebruikers behind a figure. */
+function users(segment: string): string {
+  return `/beheer/gebruikers?segment=${segment}`
+}
+
+/** A top tile that leads somewhere. */
+function TileLink({ href, className = "", children }: { href: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-[10px] border border-line bg-sunken p-3">
+    <Link href={href} className={`flex min-w-0 rounded-card no-underline outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-teal ${className}`}>
+      {children}
+    </Link>
+  )
+}
+
+function MiniStat({ label, value, delta, loading, href }: { label: string; value: string; delta?: string; loading: boolean; href: string }) {
+  return (
+    <div className="relative rounded-[10px] border border-line bg-sunken p-3 transition-colors hover:border-line-strong">
       <dt className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.8px] text-ink-faint">{label}</dt>
       {loading ? (
         <dd><Skeleton className="h-5 w-2/3" /></dd>
@@ -851,6 +897,8 @@ function MiniStat({ label, value, delta, loading }: { label: string; value: stri
           {delta && <span className="text-[11px] font-semibold text-success tabular-nums dark:text-emerald-400">{delta}</span>}
         </dd>
       )}
+      {/* Stretched over the tile, so the dl keeps its dt/dd structure. */}
+      <Link href={href} aria-label={`${label} bekijken`} className="absolute inset-0 rounded-[10px]" />
     </div>
   )
 }
@@ -890,6 +938,7 @@ function PlatformsCard({
           {rows.map(r => (
             <MiniStat
               key={r.key}
+              href={users(`signup_${r.key}`)}
               label={r.label}
               value={signups ? formatNumber(signups[r.key]) : "-"}
               delta={recent && recent[r.key] > 0 ? `+${formatNumber(recent[r.key])}` : ""}
@@ -908,11 +957,11 @@ function PlatformsCard({
       <Card className="w-full flex-none p-4 sm:p-[17px] lg:w-[340px]">
         <h2 className="text-[14.5px] font-bold text-ink">Actief in 30 dagen</h2>
         <dl className="mt-2">
-          <FunnelRow label="iOS-app" value={active?.ios} loading={loading} />
-          <FunnelRow label="Android-app" value={active?.android} loading={loading} />
-          <FunnelRow label="Website" value={active?.web} loading={loading} />
-          <FunnelRow label="Op meerdere platforms" value={active?.multi} loading={loading} />
-          <FunnelRow label="Actieve accounts" value={active?.any} loading={loading} last />
+          <FunnelRow label="iOS-app" value={active?.ios} href={users("seen_ios")} loading={loading} />
+          <FunnelRow label="Android-app" value={active?.android} href={users("seen_android")} loading={loading} />
+          <FunnelRow label="Website" value={active?.web} href={users("seen_web")} loading={loading} />
+          <FunnelRow href={users("seen_multi")} label="Op meerdere platforms" value={active?.multi} loading={loading} />
+          <FunnelRow href={users("seen_any")} label="Actieve accounts" value={active?.any} loading={loading} last />
         </dl>
       </Card>
     </div>
@@ -920,15 +969,16 @@ function PlatformsCard({
 }
 
 /** `display` replaces the formatted count, for rows that hold an amount. */
-function FunnelRow({ label, value, display, loading, last }: { label: string; value?: number | null; display?: string; loading: boolean; last?: boolean }) {
+function FunnelRow({ label, value, display, loading, last, href }: { href?: string; label: string; value?: number | null; display?: string; loading: boolean; last?: boolean }) {
   return (
-    <div className={`flex items-center justify-between gap-3 py-2 ${last ? "" : "border-b border-line-soft"}`}>
+    <div className={`relative flex items-center justify-between gap-3 py-2 ${last ? "" : "border-b border-line-soft"} ${href ? "transition-colors hover:bg-line-soft" : ""}`}>
       <dt className="text-[12.5px] text-ink-muted">{label}</dt>
       {loading ? (
         <dd><Skeleton className="h-3 w-8" /></dd>
       ) : (
         <dd className="text-[13px] font-bold text-ink tabular-nums">{display ?? formatNumber(value)}</dd>
       )}
+      {href && <Link href={href} aria-label={`${label} bekijken`} className="absolute inset-0" />}
     </div>
   )
 }

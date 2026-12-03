@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { AlertTriangle, CheckCircle2, RefreshCw, Wrench } from "lucide-react"
 import { Skeleton } from "../kit/primitives"
@@ -185,24 +186,28 @@ export default function BillingHealthCard({
       {/* Always-on cheap signals, straight from the stats endpoint. */}
       <dl className="mb-4 mt-4 grid grid-cols-2 gap-[13px] md:grid-cols-4">
         <Stat
+          href="/beheer/gebruikers?segment=stripe_active"
           label="Actief"
           value={billing?.byStatus?.active}
           loading={loading}
           color={GOOD}
         />
         <Stat
+          href="/beheer/gebruikers?segment=billing_issue"
           label="Betaalprobleem"
           value={billing?.withBillingIssue}
           loading={loading}
           color={billing?.withBillingIssue ? AMBER : undefined}
         />
         <Stat
+          href="/beheer/gebruikers?segment=canceling"
           label="Zegt op"
           value={billing?.cancelAtPeriodEnd}
           loading={loading}
           color={billing?.cancelAtPeriodEnd ? AMBER : undefined}
         />
         <Stat
+          href="/beheer/gebruikers?segment=missed"
           label="Betaald, geen Pro"
           value={missed}
           loading={loading}
@@ -384,7 +389,9 @@ function Stat({
   loading,
   color,
   hint,
+  href,
 }: {
+  href: string
   label: string
   value?: number
   loading: boolean
@@ -392,7 +399,7 @@ function Stat({
   hint?: string
 }) {
   return (
-    <div className={`p-3 ${DATA_INSET}`} title={hint}>
+    <div className={`relative p-3 transition-colors hover:border-line-strong ${DATA_INSET}`}>
       <dt className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.8px] text-ink-faint">
         {label}
       </dt>
@@ -408,6 +415,7 @@ function Stat({
           {(value ?? 0).toLocaleString("nl-NL")}
         </dd>
       )}
+      <Link href={href} title={hint} aria-label={`${label} bekijken`} className="absolute inset-0" />
     </div>
   )
 }
