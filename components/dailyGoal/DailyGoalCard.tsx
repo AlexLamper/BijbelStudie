@@ -111,9 +111,6 @@ export default function DailyGoalCard({
 
       <Link href="/profiel/boom" className="mt-4 block border-t border-line-soft pt-[13px] no-underline">
         <div className="flex items-center gap-[10px]">
-          <span className="inline-flex h-[24px] min-w-[24px] items-center justify-center rounded-full bg-gold px-[7px] text-[12px] font-bold text-gold-ink tabular-nums">
-            {level}
-          </span>
           <span className="text-[13.5px] font-semibold text-ink">Niveau {level}</span>
           <span className="ml-auto text-[12px] text-ink-faint tabular-nums">
             {xpIntoLevel} / {xpForNextLevel} XP
