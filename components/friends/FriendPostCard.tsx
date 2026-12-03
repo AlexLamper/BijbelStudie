@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Flame, Heart, MessageCircle } from "lucide-react"
+import { Award, Flame, Heart, MessageCircle, Trophy, type LucideIcon } from "lucide-react"
 import { bannerGradient } from "../kit/primitives"
 import { friendsClient, postWhen, type PublicProfileFlag } from "../../lib/friends/client"
 import type { FriendPost } from "../../lib/friends/types"
@@ -33,6 +33,23 @@ function studyIdOf(post: FriendPost): string | null {
   if (post.kind !== "milestone" || !source.startsWith(STUDY_PREFIX)) return null
   const id = source.slice(STUDY_PREFIX.length).trim()
   return id || null
+}
+
+/**
+ * What a milestone block shows, read off the `sourceId` prefix that
+ * lib/friends/milestones.ts writes. A badge leads with its own name; the body
+ * ("Nieuwe badge verdiend: ...") would only repeat the eyebrow.
+ */
+function milestoneOf(post: FriendPost): { icon: LucideIcon; eyebrow: string; title: string; detail: string | null } {
+  const source = post.sourceId ?? ""
+  if (source.startsWith("badge:") && post.reference) {
+    return { icon: Award, eyebrow: "Nieuwe badge", title: post.reference, detail: null }
+  }
+  if (source.startsWith("streak:")) {
+    return { icon: Flame, eyebrow: "Reeks", title: post.body, detail: null }
+  }
+  const detail = post.reference && post.reference !== post.body ? post.reference : null
+  return { icon: Trophy, eyebrow: "Mijlpaal", title: post.body || "Een mijlpaal", detail }
 }
 
 /**
@@ -87,6 +104,7 @@ export function FriendPostCard({
   const authorName = post.authorName || "Een vriend"
   const author = { userId: post.authorId, publicProfile: post.publicProfile }
   const studyId = studyIdOf(post)
+  const milestone = milestoneOf(post)
 
   async function toggleLike() {
     const next = !liked
@@ -167,15 +185,16 @@ export function FriendPostCard({
           </Link>
         </div>
       ) : post.kind === "milestone" ? (
-        <div className="flex items-center gap-3 rounded-[12px] border border-warn/30 bg-warn-wash px-[14px] py-3">
-          <span className="grid h-10 w-10 flex-none place-items-center rounded-btn bg-warn text-white">
-            <Flame size={20} aria-hidden="true" />
+        <div className="flex items-center gap-3 rounded-[12px] border border-teal/20 bg-teal-tint px-[14px] py-3">
+          <span className="grid h-10 w-10 flex-none place-items-center rounded-btn bg-teal-dark text-white">
+            <milestone.icon size={20} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-[15px] font-bold leading-[1.3] text-ink">{post.body || "Een mijlpaal"}</p>
-            {post.reference && post.reference !== post.body && (
-              <p className="mt-[2px] truncate text-[12.5px] text-ink-faint">{post.reference}</p>
-            )}
+            <p className="text-[10.5px] font-semibold uppercase tracking-[1.2px] text-teal-dark dark:text-teal-400">
+              {milestone.eyebrow}
+            </p>
+            <p className="mt-[2px] text-[15px] font-bold leading-[1.3] text-ink">{milestone.title}</p>
+            {milestone.detail && <p className="mt-[2px] truncate text-[12.5px] text-ink-muted">{milestone.detail}</p>}
           </div>
         </div>
       ) : (
