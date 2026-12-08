@@ -13,8 +13,11 @@ import { DAILY_GOAL_OPTIONS, useDailyGoal } from "./useDailyGoal"
  *
  * The goal is picked right here (5 / 10 / 15 / 20) as well as in
  * Instellingen; it is one stored value for web and app (lib/dailyGoal.ts).
- * When the goal is met the ring turns gold and a short line celebrates it,
- * once per day per browser.
+ * When the goal is met the ring and its check turn `--success-fill` - the
+ * same green the app paints (AppTheme.positive) - and a short line celebrates
+ * it, once per day per browser. Not gold: gold is the Pro plate here and the
+ * Pro avatar ring in the app, so a gold ring read as something bought rather
+ * than something done.
  */
 
 const CELEBRATED_KEY = "bs_goal_celebrated"
@@ -59,7 +62,7 @@ export default function DailyGoalCard({
         >
           <GoalRing progress={goal?.progress ?? 0}>
             {goal?.reached ? (
-              <Check size={22} strokeWidth={3} className="text-gold" aria-hidden />
+              <Check size={22} strokeWidth={3} className="text-success-fill" aria-hidden />
             ) : (
               <span className="text-[13px] font-bold tabular-nums text-ink">{loading ? "" : read}</span>
             )}

@@ -2,6 +2,11 @@
  * Today's goal as a ring: a light track, a teal arc from twelve o'clock, and
  * a check in the middle once the goal is in. The same drawing as the app's
  * DailyGoalRing (lib/features/daily_goal/present/daily_goal_ring.dart).
+ *
+ * Done is `--success-fill`, not the `--gold` it used to be. Gold is the Pro
+ * plate here and the Pro avatar ring in the app, so a gold ring read as
+ * something bought rather than something done; finishing today's reading is
+ * not a tier. The app paints the same green (AppTheme.positive, #059669).
  */
 export default function GoalRing({
   progress,
@@ -29,7 +34,7 @@ export default function GoalRing({
             cy={size / 2}
             r={r}
             fill="none"
-            stroke={done ? "var(--gold)" : "var(--teal)"}
+            stroke={done ? "var(--success-fill)" : "var(--teal)"}
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
