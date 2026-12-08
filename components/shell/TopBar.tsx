@@ -6,16 +6,19 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Bell, User, Settings, LogOut } from "lucide-react";
 import AccountAvatar from "../kit/AccountAvatar";
+import StreakPill from "../kit/StreakPill";
 import { MobileMenuButton } from "./MobileNav";
 import CommandTrigger from "../search/CommandTrigger";
+import { useProgressTree } from "../../hooks/useProgressTree";
 
 /**
  * The top bar, identical on all nine routes.
  *
  * Spec: design_handoff_web/SHELL.md. 64 px, white, one hairline underneath, and
- * exactly five things in it: the page title, a spacer, the 260 px search field,
- * the bell, and the account circle. No subtitle, no breadcrumb, no date - the
- * page's own first block says what the reader is looking at.
+ * exactly six things in it: the page title, a spacer, the 260 px search field,
+ * the streak pill, the bell, and the account circle. No subtitle, no
+ * breadcrumb, no date - the page's own first block says what the reader is
+ * looking at.
  *
  * The search field opens the command palette (components/search/): pages,
  * settings, actions and help, all client-side. It deliberately does not search
@@ -58,8 +61,8 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
       {/* 3. Search: the command palette. Hidden below md, like before. */}
       <CommandTrigger />
 
-      {/* 4 + 5, for a visitor without an account: /studies and /lezen are open,
-             and a bell and a tree are both meaningless there. */}
+      {/* 4-6, for a visitor without an account: /studies and /lezen are open,
+             and a streak, a bell and a tree are all meaningless there. */}
       {status !== "loading" && !session?.user && (
         <Link
           href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}
@@ -71,7 +74,12 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
 
       {session?.user && (
         <>
-          {/* 4. Notifications */}
+          {/* 4. The reading streak, beside the bell rather than squeezed into
+                 the avatar's corner, where a flame and a number had no room to
+                 say what they counted. */}
+          <StreakBar />
+
+          {/* 5. Notifications */}
           <div className="relative flex-none max-md:hidden" ref={bellRef}>
             <button
               type="button"
@@ -89,15 +97,48 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
             )}
           </div>
 
-          {/* 5. Account. The same AccountAvatar as the profile header - one component, one Pro source (useIsPro), one
-                 streak source (useProgressTree) - so they can never disagree.
-                 38 px is the old 34 px circle plus the 2 px ring it drew
-                 outside itself. Streak top-right, PRO bottom-right; both are
-                 drawn as siblings of the clipped disc, so neither is cut off. */}
+          {/* 6. Account. The same AccountAvatar as the profile header - one
+                 component, one Pro source (useIsPro) - so they can never
+                 disagree. 38 px is the old 34 px circle plus the 2 px ring it
+                 drew outside itself. The PRO mark sits bottom-right, drawn as a
+                 sibling of the clipped disc so it is not cut off. */}
           <AccountMenu />
         </>
       )}
     </header>
+  );
+}
+
+/**
+ * The streak pill in the bar, beside the bell.
+ *
+ * Its own component so the top bar reads the tree state only where it is used,
+ * and so a signed-in reader without a streak costs nothing but a null render.
+ *
+ * It is the same `StreakPill` the dashboard draws, in its compact form (flame
+ * plus count) so the bar stays quiet, with its own metrics left alone: at about
+ * 25 px tall it already sits level with the 38 px bell button, and the
+ * dashboard carries those same defaults. The count comes from
+ * `useProgressTree`, the source the account avatar reads too, so the bar and
+ * the avatar can never disagree.
+ *
+ * Hidden at 0 - there is no reeks to name yet - and below md, like the bell:
+ * the mobile bar has no room for it.
+ *
+ * `frozen` is deliberately not passed. The dashboard reads it from
+ * `useDashboardData` (`freezeHolding`); the gamification summary behind
+ * `useProgressTree` carries `streak` and `freezes` but not whether a freeze is
+ * holding the run, so the bar shows the flame rather than invent a frost state.
+ */
+function StreakBar() {
+  const { data } = useProgressTree();
+  const streak = data?.streak ?? 0;
+  if (streak <= 0) return null;
+  return (
+    <StreakPill
+      streak={streak}
+      className="flex-none max-md:hidden"
+    />
   );
 }
 

@@ -15,14 +15,15 @@ const SIZES = {
 export type ProBadgeSize = keyof typeof SIZES
 
 /**
- * `solid` - "Midnight": slate-900 plate, teal-200 type, teal hairline border.
- *           The default, and the one that works on every ground: white cards,
- *           the dark /abonnement hero, dark admin cards.
+ * `solid` - `--teal-dark` plate, white type, and a border in the same teal so
+ *           the plate reads as one flat shape. The default, and the one that
+ *           works on every ground: white cards, the dark /abonnement hero,
+ *           dark admin cards.
  * `soft`  - teal-faint plate, deep teal type, hairline teal border. For a Pro
  *           marker that stands in a row of quiet chips.
  */
 const TONES = {
-  solid: { backgroundColor: "#0F172A", borderColor: "rgba(45,212,191,.45)", color: "#99F6E4" },
+  solid: { backgroundColor: "var(--teal-dark)", borderColor: "var(--teal-dark)", color: "#FFFFFF" },
   soft: {},
 } as const
 
@@ -43,9 +44,10 @@ export type ProBadgeTone = keyof typeof TONES
  * The one Pro badge in the web app, and the same mark as the PRO pill on the
  * account avatar (components/kit/AccountAvatar).
  *
- * Slate-and-teal, no gold, no gradient, no glow, no icon: a compact small-caps
- * word is the whole mark. Teal-200 on slate-900 holds well above 4.5:1 for
- * these 10-11 px words. The soft tone's ink is #0F766E on #F0FDFA.
+ * Teal, no gold, no gradient, no glow, no icon: a compact small-caps word is
+ * the whole mark. White on `--teal-dark` (#0F766E) is 5.5:1, well above 4.5:1
+ * for these 10-11 px words - plain `--teal` (#0D9488) would be 3.4:1, so the
+ * plate is the darker teal. The soft tone's ink is #0F766E on #F0FDFA.
  */
 export function ProBadge({
   size = "sm",
