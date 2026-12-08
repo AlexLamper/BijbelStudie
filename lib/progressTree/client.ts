@@ -15,6 +15,12 @@ export type GamificationSummary = {
   badges: string[];
   streak: number;
   freezes: number;
+  /**
+   * True when the streak is standing on a banked freeze rather than on a read.
+   * The clients draw a snowflake instead of a flame for it - see
+   * `components/kit/StreakPill` and the app's `StreakFlamePill`.
+   */
+  freezeHolding: boolean;
   lessonsCompleted: number;
   studiesCompleted: number;
   plansCompleted: number;

@@ -51,8 +51,8 @@ export function isAlwaysFreeCommentary(commentaryId: string): boolean {
 
 /**
  * Whether a commentary sits behind the Pro gate. Default-deny: every source is
- * Pro (Matthew Henry, Dachsel, Calvijn, and any source added to the
- * manifest later) unless it is explicitly always-free. The one place this
+ * Pro (Matthew Henry, Dachsel, Calvijn, the kanttekeningen, and any source
+ * added to the manifest later) unless it is explicitly always-free. The one place this
  * decision is made; `gateCommentary` and any client label should use it.
  */
 export function isProCommentary(commentaryId: string): boolean {

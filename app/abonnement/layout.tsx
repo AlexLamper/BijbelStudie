@@ -40,7 +40,7 @@ function pricingGraph() {
       path: "/abonnement",
       name: "Prijzen en abonnement",
       description:
-        `Wat gratis blijft en wat BijbelStudie Pro toevoegt: KingComments, begeleide studies en ${FREE_AI_DAILY_CAP} AI-vragen per dag zijn gratis. Pro ontgrendelt Matthew Henry, Calvijn en Dachsel, de grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag en onbeperkt notities.`,
+        `Wat gratis blijft en wat BijbelStudie Pro toevoegt: KingComments, begeleide studies en ${FREE_AI_DAILY_CAP} AI-vragen per dag zijn gratis. Pro ontgrendelt Matthew Henry, Calvijn, Dachsel en de kanttekeningen van de Statenvertaling, de grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag en onbeperkt notities.`,
       breadcrumbId: `${url}#breadcrumb`,
     }),
     breadcrumbNode(CRUMBS, url),
@@ -49,7 +49,7 @@ function pricingGraph() {
       "@id": `${url}#product`,
       name: "BijbelStudie Pro",
       description:
-        `De commentaren van Matthew Henry, Calvijn en Dachsel, ${PRO_AI_DAILY_CAP} AI-vragen per dag, onbeperkt notities en de volledige Hebreeuwse en Griekse grondtekst, boven op alles wat gratis blijft - inclusief KingComments.`,
+        `De commentaren van Matthew Henry, Calvijn en Dachsel, de kanttekeningen van de Statenvertaling, ${PRO_AI_DAILY_CAP} AI-vragen per dag, onbeperkt notities en de volledige Hebreeuwse en Griekse grondtekst, boven op alles wat gratis blijft - inclusief KingComments.`,
       brand: { "@id": ORG_ID },
       url,
       offers: [

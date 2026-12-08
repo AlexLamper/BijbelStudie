@@ -447,15 +447,16 @@ const ENGLISH_TRANSLATIONS = 6
  *  every row - and it is the source of the group's closing line. */
 const COMMENTARIES = [
   { name: "KingComments",        author: "Ger de Koning", note: "Eigentijds Nederlandstalig commentaar op de hele Bijbel, vers voor vers",  free: true  },
+  { name: "Kanttekeningen",      author: "1637",          note: "De aantekeningen van de statenvertalers zelf, bij het woord waar ze over gaan", free: false },
   { name: "Matthew Henry",       author: "1662-1714",     note: "Het bekendste commentaar op de hele Bijbel, in Nederlandse vertaling",     free: false },
   { name: "Johannes Calvijn",    author: "1509-1564",     note: "Het commentaar van de reformator op de meeste bijbelboeken, in Nederlandse vertaling", free: false },
   { name: "Karl August Dachsel", author: "1818-1893",     note: "Uitvoerig vers-voor-vers commentaar met veel aandacht voor de grondtekst", free: false },
 ]
 
 /**
- * One group in the library: an eyebrow, four named sources, one closing line.
+ * One group in the library: an eyebrow, the named sources, one closing line.
  * Rows are separated by space instead of by a rule - the ledger this replaced
- * drew a border under all eight of them, which is what turned two short lists
+ * drew a border under every one of them, which is what turned two short lists
  * into a wall.
  */
 function LibraryGroup({
@@ -506,8 +507,7 @@ function LibraryGroup({
  * tabs, a quoted verse, four commentary chips, eight bordered rows, four access
  * badges and four captions, all competing in one section - and the pane named
  * every source the ledger next to it already named. What is left is the heading,
- * one supporting line, the eight sources grouped and spaced, and the licence
- * note. The reader's own screen is already shown by the lesson demo
+ * one supporting line, the sources grouped and spaced, and the licence note. The reader's own screen is already shown by the lesson demo
  * further up the page, so nothing is lost by not mocking it twice.
  *
  * Only the source names carry teal, so the section has one accent and no
@@ -520,7 +520,7 @@ function BibleLibrary() {
         <SectionHeader
           label="Bibliotheek"
           title="Vertalingen en commentaren op één plek"
-          subtitle="Vier Nederlandse vertalingen, en bij elk vers de uitleg van vier commentaren."
+          subtitle="Vijf Nederlandse vertalingen, en bij elk vers de uitleg van vijf commentaren."
         />
 
         <FadeUp className="mx-auto max-w-4xl">
@@ -531,7 +531,7 @@ function BibleLibrary() {
             <LibraryGroup
               label="Vertalingen"
               items={TRANSLATIONS.map(({ name, year, note }) => ({ name, meta: year, note }))}
-              footnote={`Plus ${ENGLISH_TRANSLATIONS} Engelse vertalingen: King James Version, American Standard Version, World English Bible, Geneva Bible en Coverdale Bible.`}
+              footnote={`Plus ${ENGLISH_TRANSLATIONS} Engelse vertalingen: King James Version, American Standard Version, NET Bible, World English Bible, Geneva Bible en Coverdale Bible.`}
             />
             <LibraryGroup
               label="Commentaren"
@@ -541,7 +541,7 @@ function BibleLibrary() {
                 note,
                 tag: free ? "Gratis te lezen" : undefined,
               }))}
-              footnote="KingComments is voor iedereen gratis en volledig te lezen, zonder abonnement; de overige drie horen bij Pro."
+              footnote="KingComments is voor iedereen gratis en volledig te lezen, zonder abonnement; de overige vier horen bij Pro."
             />
           </div>
 
@@ -699,7 +699,7 @@ function Pricing() {
     `${PRO_AI_DAILY_CAP} AI-vragen per dag, i.p.v. ${FREE_AI_DAILY_CAP}`,
     "Onbeperkt notities, op de website en in de app",
     "Matthew Henry commentaar (NL)",
-    "Calvijn en Dachsel",
+    "Calvijn, Dachsel en de kanttekeningen",
     "Grondtekst: Hebreeuws en Grieks bij elk vers",
     "Voorlezen met natuurlijke stemmen",
     "Zoveel studiegroepen leiden als je wilt",

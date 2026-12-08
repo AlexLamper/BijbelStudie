@@ -434,3 +434,31 @@ export function pendingStreakLoss(
 
   return { days, at };
 }
+
+/* ── Which mark the clients draw ──────────────────────────────────────────── */
+
+/**
+ * The three states of the streak mark, named once so the website and the app
+ * cannot drift apart over them.
+ *
+ *  - `live`    an orange flame and the count: a run earned by reading.
+ *  - `frozen`  a frost snowflake and the count: the run is standing on a banked
+ *              freeze rather than on a read (`streakHeldByFreeze`).
+ *  - `dormant` the same pill, muted: nothing going yet. The mark keeps its
+ *              place so the row it sits in does not change shape the day a
+ *              reader's first run starts.
+ *
+ * `freezeHolding` is ignored at 0: a freeze cannot be holding a run that does
+ * not exist, and a snowflake there would say it was.
+ *
+ * Mirrors the app's `StreakFlamePill`
+ * (features/dashboard/present/widgets/home_header_actions.dart), which takes
+ * the same two inputs and makes the same choice.
+ */
+export type StreakMark = 'live' | 'frozen' | 'dormant';
+
+export function streakMark(streak: number, freezeHolding: boolean): StreakMark {
+  const days = Math.max(0, Math.floor(streak || 0));
+  if (days === 0) return 'dormant';
+  return freezeHolding ? 'frozen' : 'live';
+}

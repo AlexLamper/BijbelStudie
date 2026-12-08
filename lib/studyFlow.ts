@@ -151,7 +151,7 @@ export function resolvePassage(lesson: Lesson, content?: LessonContent): Passage
  * The commentary shown when nothing else is chosen.
  *
  * KingComments is in Dutch, written in plain language, and present for all 66
- * books - and, unlike Matthew Henry, Calvijn and Dachsel, free in full to every
+ * books - and, unlike Matthew Henry, Calvijn, Dachsel and the kanttekeningen, free in full to every
  * reader (see `isAlwaysFreeCommentary` in lib/proContent.ts), so the default can
  * never drop a free reader onto a gated panel. Dachsel is deliberately NOT a
  * default: it is a 19th-century exegetical commentary that is missing for many

@@ -6,7 +6,7 @@ import PlanEnrollment from '../models/PlanEnrollment.js';
 import BibleYearEnrollment from '../models/BibleYearEnrollment.js';
 import { creditReferrerIfActivated } from './referral';
 import { announceBadges, announceStreak } from './friends/milestones';
-import { availableFreezes, currentStreak } from './streak';
+import { availableFreezes, currentStreak, streakHeldByFreeze } from './streak';
 import { recordServerEvent } from './serverAnalytics';
 
 /**
@@ -341,6 +341,12 @@ export async function readProgressSummary(userId: string, isPro: boolean) {
     streak: currentStreak(streakState),
     // The spendable bank, derived from the run - see lib/streak `earnedFreezes`.
     freezes: availableFreezes(streakState),
+    // True when the run is standing on a banked freeze rather than on a read:
+    // the state both clients paint as a snowflake instead of a flame. Derived
+    // here, from the state this function already holds, so every surface that
+    // reads this summary agrees with /api/v1/dashboard and /api/v1/streak
+    // instead of each deciding for itself.
+    freezeHolding: streakHeldByFreeze(streakState),
     lessonsCompleted,
     studiesCompleted,
     plansCompleted,

@@ -23,7 +23,7 @@ export const GUIDE_EXPLAINED: Guide = {
   intro:
     "Welke soorten uitleg er bij de Bijbel bestaan, waar elk goed voor is, hoe je een bijbelverklaring gebruikt zonder dat die je eigen lezen vervangt - en wat je hier gratis en met Pro kunt lezen.",
   datePublished: "2026-09-23",
-  dateModified: "2026-09-23",
+  dateModified: "2026-12-08",
   readingMinutes: 9,
   sections: [
     {
@@ -69,8 +69,8 @@ export const GUIDE_EXPLAINED: Guide = {
       heading: "Niet elk commentaar doet hetzelfde",
       body: [
         "Binnen de commentaren is er nog een onderscheid dat bepaalt of een commentaar je helpt of frustreert. Grofweg zijn er stichtelijke commentaren, die de tekst uitleggen met het oog op geloof en leven, en exegetische commentaren, die vooral vragen wat er staat en waarom: grammatica, achtergrond, samenhang.",
-        "Matthew Henry is het bekendste voorbeeld van de eerste soort: warm, verhalend en steeds gericht op toepassing. Karl August Dachsel hoort meer bij de tweede, met veel aandacht voor de grondtekst. Johannes Calvijn combineert beide: nauwkeurig bij de tekst, en toch steeds met de lezer voor ogen. KingComments van Ger de Koning is hedendaags en in gewone taal geschreven, en volgt de tekst vers voor vers.",
-        "Houd bij elk commentaar twee dingen in gedachten. Een commentaar is van zijn tijd: wie in de zeventiende of negentiende eeuw schreef, kende de archeologische vondsten van later niet. En elke uitlegger staat in een traditie. Dat is geen bezwaar, zolang je weet welke. De vier commentaren op deze site komen uit verschillende protestantse tradities, maar lezen de Bijbel alle vier als Gods Woord.",
+        "Matthew Henry is het bekendste voorbeeld van de eerste soort: warm, verhalend en steeds gericht op toepassing. Karl August Dachsel hoort meer bij de tweede, met veel aandacht voor de grondtekst. Johannes Calvijn combineert beide: nauwkeurig bij de tekst, en toch steeds met de lezer voor ogen. KingComments van Ger de Koning is hedendaags en in gewone taal geschreven, en volgt de tekst vers voor vers. De kanttekeningen van de Statenvertaling zijn de kortste van allemaal: een halve regel bij een woord, van de vertalers zelf, die zeggen waarom er staat wat er staat.",
+        "Houd bij elk commentaar twee dingen in gedachten. Een commentaar is van zijn tijd: wie in de zeventiende of negentiende eeuw schreef, kende de archeologische vondsten van later niet. En elke uitlegger staat in een traditie. Dat is geen bezwaar, zolang je weet welke. De vijf commentaren op deze site komen uit verschillende protestantse tradities, maar lezen de Bijbel alle vijf als Gods Woord.",
       ],
       callout:
         "Lees bij een gedeelte dat ertoe doet twee commentaren van verschillende soort. Waar ze het eens zijn, sta je op vaste grond. Waar ze verschillen, zit meestal de vraag die je studie verder brengt.",
@@ -166,7 +166,7 @@ export const GUIDE_EXPLAINED: Guide = {
           text: "Voor alle 66 boeken een pagina met schrijver, ontstaanstijd, thema, hoofdlijn, kernverzen en studievragen. Daarvoor heb je geen account nodig.",
         },
         {
-          title: "Pro: Matthew Henry, Calvijn en Dachsel",
+          title: "Pro: Matthew Henry, Calvijn, Dachsel en de kanttekeningen",
           text: "De drie klassieke commentaren, in Nederlandse vertaling. Zonder abonnement lees je per hoofdstuk het begin van hun uitleg. Calvijn schreef niet over elk bijbelboek, dus zijn commentaar is er niet bij elk hoofdstuk.",
         },
         {
@@ -179,13 +179,13 @@ export const GUIDE_EXPLAINED: Guide = {
         },
       ],
       callout:
-        "Wat er niet is: de aantekeningen van moderne studiebijbels. Die vallen onder auteursrecht. De uitleg hier komt uit de vier commentaren, de verwijzingen en de inleidingen per bijbelboek.",
+        "Wat er niet is: de aantekeningen van moderne studiebijbels. Die vallen onder auteursrecht. De uitleg hier komt uit de vijf commentaren, de verwijzingen en de inleidingen per bijbelboek.",
     },
   ],
   faqs: [
     {
       q: "Waar kan ik de Bijbel met uitleg online lezen?",
-      a: "Op BijbelStudie staan de bijbeltekst en de uitleg naast elkaar. Het KingComments-commentaar van Ger de Koning is bij elk hoofdstuk gratis en volledig te lezen; de commentaren van Matthew Henry, Calvijn en Dachsel horen bij Pro. Daarnaast heeft elk van de 66 bijbelboeken een eigen inleiding met hoofdlijn en studievragen, zonder account te lezen.",
+      a: "Op BijbelStudie staan de bijbeltekst en de uitleg naast elkaar. Het KingComments-commentaar van Ger de Koning is bij elk hoofdstuk gratis en volledig te lezen; Matthew Henry, Calvijn, Dachsel en de kanttekeningen van de Statenvertaling horen bij Pro. Daarnaast heeft elk van de 66 bijbelboeken een eigen inleiding met hoofdlijn en studievragen, zonder account te lezen.",
     },
     {
       q: "Wat is het verschil tussen een studiebijbel en een bijbelverklaring?",

@@ -76,7 +76,8 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
         <>
           {/* 4. The reading streak, beside the bell rather than squeezed into
                  the avatar's corner, where a flame and a number had no room to
-                 say what they counted. */}
+                 say what they counted. Flame, frost snowflake or quiet zero -
+                 the same three states as the app's own header pill. */}
           <StreakBar />
 
           {/* 5. Notifications */}
@@ -122,21 +123,24 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
  * `useProgressTree`, the source the account avatar reads too, so the bar and
  * the avatar can never disagree.
  *
- * Hidden at 0 - there is no reeks to name yet - and below md, like the bell:
- * the mobile bar has no room for it.
+ * `frozen` comes from the same summary (`freezeHolding`, derived server-side by
+ * `readProgressSummary`), so a run standing on a banked freeze shows the frost
+ * snowflake here exactly as it does in the app's header and on the dashboard,
+ * instead of a flame the reader has not earned today.
  *
- * `frozen` is deliberately not passed. The dashboard reads it from
- * `useDashboardData` (`freezeHolding`); the gamification summary behind
- * `useProgressTree` carries `streak` and `freezes` but not whether a freeze is
- * holding the run, so the bar shows the flame rather than invent a frost state.
+ * At 0 the pill stays, quiet: that is the app's dormant state, and it keeps the
+ * bar from changing shape the day a reader's first streak starts. It is hidden
+ * below md, like the bell, because the mobile bar has no room for it - and it
+ * renders nothing at all until the summary has loaded, so it does not flash a
+ * dormant 0 at a reader who has a run going.
  */
 function StreakBar() {
   const { data } = useProgressTree();
-  const streak = data?.streak ?? 0;
-  if (streak <= 0) return null;
+  if (!data) return null;
   return (
     <StreakPill
-      streak={streak}
+      streak={data.streak}
+      frozen={data.freezeHolding}
       className="flex-none max-md:hidden"
     />
   );

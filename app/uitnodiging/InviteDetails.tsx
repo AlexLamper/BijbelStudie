@@ -101,8 +101,8 @@ export default function InviteDetails() {
       <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">Je bent uitgenodigd</h1>
       <p className="mx-auto mt-2 text-sm leading-relaxed text-ink-muted">
         Maak een gratis account aan bij Bijbel<span style={{ color: TEAL }}>Studie</span> en krijg{" "}
-        {REFERRAL_REWARD_DAYS === 7 ? "een week" : `${REFERRAL_REWARD_DAYS} dagen`} Pro cadeau: Matthew Henry,
-        Calvijn en Dachsel, de grondtekst en tot 200 AI-vragen per dag. Wie je uitnodigde krijgt er ook een week bij,
+        {REFERRAL_REWARD_DAYS === 7 ? "een week" : `${REFERRAL_REWARD_DAYS} dagen`} Pro cadeau: alle vijf de
+        commentaren, de grondtekst en tot 200 AI-vragen per dag. Wie je uitnodigde krijgt er ook een week bij,
         zodra je account er is.
       </p>
 

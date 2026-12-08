@@ -62,7 +62,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "Welke bijbelcommentaren zijn beschikbaar?",
-        a: "KingComments (Ger de Koning), Matthew Henry in Nederlandse vertaling, Johannes Calvijn en Karl August Dachsel, allemaal per vers te raadplegen naast de bijbeltekst. KingComments is gratis en volledig te lezen; de overige commentaren horen bij het Pro-abonnement.",
+        a: "KingComments (Ger de Koning), Matthew Henry in Nederlandse vertaling, Johannes Calvijn, Karl August Dachsel en de kanttekeningen van de Statenvertaling, allemaal per vers te raadplegen naast de bijbeltekst. KingComments is gratis en volledig te lezen; de overige commentaren horen bij het Pro-abonnement.",
       },
       {
         q: "Kan ik naar de gesproken tekst luisteren?",
@@ -142,7 +142,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "Wat krijg ik met Pro?",
-        a: `Toegang tot de overige bijbelcommentaren - Matthew Henry, Calvijn en Dachsel - naast het gratis KingComments, de Hebreeuwse en Griekse grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag in plaats van ${FREE_AI_DAILY_CAP}, onbeperkt notities, zoveel studiegroepen leiden als je wilt, voorlezen met natuurlijke stemmen, streakbescherming en extra bomen en landschappen voor je boom.`,
+        a: `Toegang tot de overige bijbelcommentaren - Matthew Henry, Calvijn, Dachsel en de kanttekeningen van de Statenvertaling - naast het gratis KingComments, de Hebreeuwse en Griekse grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag in plaats van ${FREE_AI_DAILY_CAP}, onbeperkt notities, zoveel studiegroepen leiden als je wilt, voorlezen met natuurlijke stemmen, streakbescherming en extra bomen en landschappen voor je boom.`,
       },
       {
         q: "Hoe zeg ik mijn abonnement op?",

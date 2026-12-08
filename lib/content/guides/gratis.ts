@@ -15,7 +15,7 @@ export const GUIDE_FREE: Guide = {
   intro:
     "Een eerlijk overzicht van wat je zonder te betalen kunt gebruiken voor bijbelstudie in het Nederlands: vertalingen, commentaren, de grondtekst, begeleide studies en publiek-domein bibliotheken.",
   datePublished: "2026-08-21",
-  dateModified: "2026-09-23",
+  dateModified: "2026-12-08",
   readingMinutes: 9,
   sections: [
     {
@@ -58,9 +58,13 @@ export const GUIDE_FREE: Guide = {
       id: "gratis-commentaren",
       heading: "Gratis bijbelcommentaren",
       body: [
-        "Een commentaar vertelt je wat je zelf niet kon weten: historische achtergrond, parallellen, en hoe anderen het gedeelte door de eeuwen heen hebben uitgelegd. De eerste twee hieronder zijn publiek domein; KingComments is hedendaags en door de auteur vrij beschikbaar gesteld.",
+        "Een commentaar vertelt je wat je zelf niet kon weten: historische achtergrond, parallellen, en hoe anderen het gedeelte door de eeuwen heen hebben uitgelegd. De eerste drie hieronder zijn publiek domein; KingComments is hedendaags en door de auteur vrij beschikbaar gesteld.",
       ],
       list: [
+        {
+          title: "De kanttekeningen van de Statenvertaling (1637)",
+          text: "De aantekeningen die de statenvertalers zelf bij hun vertaling schreven: kort, bij een enkel woord, en vaak met de reden waarom er staat wat er staat. Geen doorlopend betoog, maar de oudste Nederlandse uitleg bij de tekst - en de enige van de hand van de vertalers.",
+        },
         {
           title: "Matthew Henry (1662-1714)",
           text: "Het bekendste commentaar op de hele Bijbel, ook in Nederlandse vertaling. Toegankelijk, verhalend en sterk op toepassing gericht. Minder geschikt voor technische exegese.",
@@ -154,7 +158,7 @@ export const GUIDE_FREE: Guide = {
     },
     {
       q: "Zijn gratis bijbelcommentaren betrouwbaar?",
-      a: "Ze zijn gratis omdat het auteursrecht is vervallen of omdat de auteur ze zelf vrijgeeft, niet omdat ze van mindere kwaliteit zijn. Matthew Henry en Dachsel worden nog altijd geraadpleegd, en KingComments is een hedendaags commentaar dat de auteur vrij beschikbaar stelt. Wel zijn het commentaren van hun eigen tijd: ze kennen archeologische en tekstkritische vondsten van na hun overlijden niet. Lees ze als een goed geïnformeerde gesprekspartner, niet als het laatste woord.",
+      a: "Ze zijn gratis omdat het auteursrecht is vervallen of omdat de auteur ze zelf vrijgeeft, niet omdat ze van mindere kwaliteit zijn. De kanttekeningen van de Statenvertaling, Matthew Henry en Dachsel worden nog altijd geraadpleegd, en KingComments is een hedendaags commentaar dat de auteur vrij beschikbaar stelt. Wel zijn het commentaren van hun eigen tijd: ze kennen archeologische en tekstkritische vondsten van na hun overlijden niet. Lees ze als een goed geïnformeerde gesprekspartner, niet als het laatste woord.",
     },
     {
       q: "Heb ik een account nodig om gratis te beginnen?",

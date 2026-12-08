@@ -8,7 +8,7 @@ import { PRO_AI_DAILY_CAP, REVERSE_TRIAL_DAYS } from "../../lib/entitlements"
 
 /** What there is to try, kept to four lines. Each one is Pro on the website. */
 const TRY = [
-  "Matthew Henry, Calvijn en Dachsel bij elk hoofdstuk",
+  "Alle vijf de commentaren bij elk hoofdstuk",
   "De grondtekst in het Hebreeuws en Grieks",
   `Tot ${PRO_AI_DAILY_CAP} vragen per dag aan de AI-assistent`,
   "Voorlezen met natuurlijke stemmen",

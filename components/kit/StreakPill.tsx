@@ -1,6 +1,7 @@
 "use client";
 
 import { Flame, Snowflake } from "lucide-react";
+import { streakMark } from "../../lib/streak";
 
 /**
  * The reading streak as an object instead of a bare number.
@@ -23,6 +24,14 @@ import { Flame, Snowflake } from "lucide-react";
  * than on today's reading (`streakHeldByFreeze`): the flame becomes a frost
  * snowflake, the same swap the app's own pill makes, so the reader can see that
  * the streak is being held and not earned today.
+ *
+ * At 0 the pill goes quiet instead of disappearing - flame and number in
+ * `ink-muted`, the plate unchanged. That is the app's `dormant` state
+ * (`StreakFlamePill`, `features/dashboard/present/widgets/home_header_actions.dart`):
+ * nothing is going yet, so the mark stops claiming a run, but it keeps its
+ * place rather than letting the row it sits in change shape. It is derived from
+ * the count instead of passed in, so a caller cannot show a dormant 3 or a
+ * live 0.
  */
 export default function StreakPill({
   streak,
@@ -37,16 +46,23 @@ export default function StreakPill({
 }) {
   const days = Math.max(0, Math.floor(streak));
   const word = days === 1 ? "dag" : "dagen";
-  const label = frozen
-    ? `Reeks van ${days} ${word}, bevroren met een vriesdag`
-    : `Reeks van ${days} ${word}`;
+  // Which of the three marks to draw is decided in lib/streak, so this pill and
+  // the app's own make the same choice from the same two inputs.
+  const mark = streakMark(days, frozen);
+  const dormant = mark === "dormant";
+  const frost = mark === "frozen";
+  const label = dormant
+    ? "Nog geen reeks"
+    : frost
+      ? `Reeks van ${days} ${word}, bevroren met een vriesdag`
+      : `Reeks van ${days} ${word}`;
   return (
     <span
       aria-label={label}
       title={label}
-      className={`inline-flex items-center gap-[5px] whitespace-nowrap rounded-full border border-line bg-surface py-[5px] pl-[8px] pr-[10px] text-[13px] font-bold leading-none text-ink ${className}`}
+      className={`inline-flex items-center gap-[5px] whitespace-nowrap rounded-full border border-line bg-surface py-[5px] pl-[8px] pr-[10px] text-[13px] font-bold leading-none ${dormant ? "text-ink-muted" : "text-ink"} ${className}`}
     >
-      {frozen ? (
+      {frost ? (
         <Snowflake
           size={15}
           strokeWidth={2.1}
@@ -55,7 +71,12 @@ export default function StreakPill({
           aria-hidden
         />
       ) : (
-        <Flame size={15} strokeWidth={2.1} className="flex-none text-warn" aria-hidden />
+        <Flame
+          size={15}
+          strokeWidth={2.1}
+          className={`flex-none ${dormant ? "text-ink-muted" : "text-warn"}`}
+          aria-hidden
+        />
       )}
       <span className="tabular-nums">{days}</span>
       {withLabel && <span className="font-semibold text-ink-muted">{word} op rij</span>}

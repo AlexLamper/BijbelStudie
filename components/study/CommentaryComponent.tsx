@@ -558,13 +558,13 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
                   Pro-commentaar
                 </h3>
                 <p className="text-muted-foreground text-sm">
-                  Matthew Henry, Johannes Calvijn en Karl August Dachsel horen bij Pro. KingComments blijft voor iedereen gratis.
+                  Matthew Henry, Johannes Calvijn, Karl August Dachsel en de kanttekeningen van de Statenvertaling horen bij Pro. KingComments blijft voor iedereen gratis.
                 </p>
               </div>
               <UpgradePrompt
                 surface="commentary"
                 title="Pro-commentaar"
-                body="Matthew Henry, Calvijn en Dachsel zijn onderdeel van Pro. KingComments leest u gratis, volledig."
+                body="Matthew Henry, Calvijn, Dachsel en de kanttekeningen zijn onderdeel van Pro. KingComments leest u gratis, volledig."
                 cta="Commentaren ontgrendelen"
                 compact
               />
@@ -608,7 +608,7 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
                 <UpgradePrompt
                   surface="commentary"
                   title="Elk hoofdstuk, elk commentaar"
-                  body="Met Pro lees je Matthew Henry, Calvijn, Dachsel en de grondtekst bij elk hoofdstuk volledig. KingComments blijft gratis."
+                  body="Met Pro lees je Matthew Henry, Calvijn, Dachsel, de kanttekeningen en de grondtekst bij elk hoofdstuk volledig. KingComments blijft gratis."
                   cta="Verder lezen met Pro"
                   compact
                 />

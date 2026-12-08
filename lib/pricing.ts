@@ -132,7 +132,7 @@ export function freeMonthsOnAnnual(): number {
  * in the code or the support process gives Pro a queue of its own.
  */
 export const PRO_FEATURES = [
-  "Matthew Henry, Calvijn en Dachsel volledig",
+  "Matthew Henry, Calvijn, Dachsel en de kanttekeningen",
   "Grondtekst: Hebreeuws en Grieks bij elk vers",
   `${PRO_AI_DAILY_CAP} AI-vragen per dag, i.p.v. ${FREE_AI_DAILY_CAP}`,
   "Onbeperkt notities, op de website en in de app",
@@ -151,7 +151,7 @@ export const PRO_FEATURES = [
  * (tests/abonnementContent.test.ts keeps the two the same length).
  */
 export const PRO_FEATURES_SHORT = [
-  "Matthew Henry, Calvijn en Dachsel",
+  "Alle vijf de commentaren",
   "Grondtekst bij elk vers",
   `${PRO_AI_DAILY_CAP} AI-vragen per dag`,
   "Onbeperkt notities",

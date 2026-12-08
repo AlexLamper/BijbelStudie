@@ -76,8 +76,8 @@ export const REVERSE_TRIAL_DAYS = 3;
  * personal limit.
  *  - ai: questions to the AI-assistent;
  *  - notes: notes written (and verses highlighted, at half weight);
- *  - study: Pro study material opened - a Matthew Henry / Calvijn / Dachsel
- *    chapter, the grondtekst, the cross-references;
+ *  - study: Pro study material opened - a Matthew Henry / Calvijn / Dachsel /
+ *    kanttekeningen chapter, the grondtekst, the cross-references;
  *  - audio: background music, a chapter read aloud with a natural voice, a
  *    book downloaded for offline reading;
  *  - studies: the guided lessons - steps worked through (quiz and reflection
