@@ -64,7 +64,7 @@ export default async function SectionPage({ params }: PageProps) {
 
   const path = sectionPath(work.slug, section.id);
   const trail = [
-    { name: "Bronnen", path: BRONNEN_PATH },
+    { name: "Bibliotheek", path: BRONNEN_PATH },
     { name: work.title, path: workPath(work.slug) },
     { name: section.label, path },
   ];
@@ -93,7 +93,7 @@ export default async function SectionPage({ params }: PageProps) {
   const nextHref = next ? sectionPath(work.slug, next.id) : undefined;
 
   return (
-    <AppShell title="Bronnen" ownHeading>
+    <AppShell title="Bibliotheek" ownHeading>
       <JsonLd data={pageGraph} />
       <div className="w-full">
         <BackLink href={workPath(work.slug)} label={work.title} />

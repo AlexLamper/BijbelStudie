@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: work.seoDescription,
     path: workPath(work.slug),
     type: "article",
-    ogEyebrow: "Bronnen",
+    ogEyebrow: "Bibliotheek",
   });
 }
 
@@ -47,7 +47,7 @@ export default async function WorkPage({ params }: PageProps) {
 
   const path = workPath(work.slug);
   const trail = [
-    { name: "Bronnen", path: BRONNEN_PATH },
+    { name: "Bibliotheek", path: BRONNEN_PATH },
     { name: work.title, path },
   ];
   const pageGraph = graph(
@@ -56,10 +56,10 @@ export default async function WorkPage({ params }: PageProps) {
   );
 
   return (
-    <AppShell title="Bronnen" ownHeading>
+    <AppShell title="Bibliotheek" ownHeading>
       <JsonLd data={pageGraph} />
       <div className="w-full">
-        <BackLink href={BRONNEN_PATH} label="Bronnen" />
+        <BackLink href={BRONNEN_PATH} label="Bibliotheek" />
         <WorkView work={workCard(work)} themes={workThemes(work)} />
         <p className="mt-8 max-w-[60rem] text-[12px] leading-[1.6] text-ink-faint">
           {work.rights} Tekst: {work.source.edition ? `${work.source.edition}, ` : ""}via{" "}

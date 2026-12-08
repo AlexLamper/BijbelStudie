@@ -55,13 +55,16 @@ export const PAGE_COMMANDS: CommandItem[] = [
   {
     id: "pagina-bronnen",
     group: "pagina",
-    title: "Bronnen",
-    subtitle: "Belijdenisgeschriften, catechismus en formulieren",
+    title: "Bibliotheek",
+    subtitle: "Belijdenisgeschriften, catechismus, formulieren en de kerkorde",
     keywords: [
       "heidelbergse catechismus", "catechismus", "zondag", "nederlandse geloofsbelijdenis", "geloofsbelijdenis",
       "dordtse leerregels", "drie formulieren van enigheid", "belijdenis", "apostolische geloofsbelijdenis",
       "formulieren", "doopformulier", "avondmaalsformulier", "kort begrip", "hellenbroek", "ledeboer",
-      "ziekentroost", "gebeden",
+      "ziekentroost", "gebeden", "kerkorde", "dordtse kerkorde",
+      // The old name stays searchable: a reader who knows it as Bronnen still
+      // has to be able to find it.
+      "bronnen",
     ],
     icon: "document",
     visibility: "iedereen",

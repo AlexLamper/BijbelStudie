@@ -269,7 +269,7 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
     description: 'De Heidelbergse Catechismus, de Nederlandse Geloofsbelijdenis, de Dordtse Leerregels, de formulieren en de catechismusboekjes, met de Schriftplaatsen uit de Statenvertaling.',
     path: '/bronnen',
     type: 'website',
-    ogEyebrow: 'Bronnen',
+    ogEyebrow: 'Bibliotheek',
   },
   bibleBooks: {
     title: 'De 66 bijbelboeken op een rij',

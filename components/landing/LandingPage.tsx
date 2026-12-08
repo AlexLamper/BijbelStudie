@@ -518,7 +518,7 @@ function BibleLibrary() {
     <section id="bibliotheek" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.page, ...EDGE }}>
       <div className={SHELL}>
         <SectionHeader
-          label="Bibliotheek"
+          label="Wat je leest"
           title="Vertalingen en commentaren op één plek"
           subtitle="Vijf Nederlandse vertalingen, en bij elk vers de uitleg van vijf commentaren."
         />

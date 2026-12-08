@@ -36,14 +36,14 @@ export default async function BronnenPage() {
   const pageGraph = graph(
     webPageNode({
       path: BRONNEN_PATH,
-      name: "Bronnen",
+      name: "Bibliotheek",
       description:
         "Belijdenisgeschriften, formulieren en catechismusboekjes van de gereformeerde kerken, met de Schriftplaatsen uit de Statenvertaling.",
       type: "CollectionPage",
     }),
     itemListNode({
       pageUrl: absoluteUrl(BRONNEN_PATH),
-      name: "Bronnen",
+      name: "Bibliotheek",
       items: works.map(work => ({ name: work.title, path: workPath(work.slug), description: work.description })),
     }),
   );
@@ -52,12 +52,12 @@ export default async function BronnenPage() {
   const groups = BRON_GROUPS.map(group => ({ ...group, chip: CHIP_LABEL[group.id] }));
 
   return (
-    <AppShell title="Bronnen" ownHeading>
+    <AppShell title="Bibliotheek" ownHeading>
       <JsonLd data={pageGraph} />
       <div className="w-full min-w-0">
         <header className="mb-6">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[1.4px] text-teal-dark dark:text-teal-400">
-            Bronnen
+            Bibliotheek
           </p>
           <h1 className="text-[26px] font-bold leading-tight tracking-[-0.5px] text-ink sm:text-[30px]">
             Belijdenis, catechismus en formulieren
@@ -70,7 +70,7 @@ export default async function BronnenPage() {
 
         {works.length === 0 ? (
           <p className="rounded-card border border-line bg-surface p-6 text-[14px] text-ink-muted">
-            De bronnen worden op dit moment toegevoegd.
+            De bibliotheek wordt op dit moment gevuld.
           </p>
         ) : (
           <BronnenOverview groups={groups} works={cards} />
