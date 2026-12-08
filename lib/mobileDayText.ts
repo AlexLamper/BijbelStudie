@@ -117,7 +117,15 @@ export async function readDayTextHistory(limit = 60): Promise<(DayText & { date:
       .sort({ date: -1 })
       .limit(Math.min(Math.max(limit, 1), 120))
       .lean();
-    return rows as unknown as (DayText & { date: string })[];
+    // Rows are written once and never updated ($setOnInsert), so a day filed
+    // before the corpus swap above still holds whatever upstream said that
+    // morning - appended verse and all. Cleaned here rather than migrated:
+    // it is a string fix, it costs no round trip, and the row keeps the text
+    // that was actually served apart from the part that was never this verse.
+    return (rows as unknown as (DayText & { date: string })[]).map((row) => ({
+      ...row,
+      text: stripAppendedVerse(row.text),
+    }));
   } catch {
     return [];
   }
@@ -137,25 +145,31 @@ export async function readDayTextHistory(limit = 60): Promise<(DayText & { date:
  * just to read one verse. A miss THROWS so it is not cached - a chapter that is
  * "not synced yet" must not stay missing for a week.
  */
-const cachedVerseText = unstable_cache(
-  async (versionId: string, book: string, chapter: number, verse: number, verseEnd?: number): Promise<string> => {
-    const [{ getChapter }, { CANONICAL_NL }] = await Promise.all([
-      import('./local-data'),
-      import('./book-mapping'),
-    ]);
-    // Upstream's English name first, then the canonical Dutch one; getChapter
-    // tries each name's own variants as well.
-    const names = Array.from(new Set([book, CANONICAL_NL[book]].filter(Boolean) as string[]));
-    for (const name of names) {
-      const data = await getChapter(versionId, name, chapter);
-      const text = passageFromChapter(data?.verses, verse, verseEnd);
-      if (text) return text;
-    }
-    throw new Error('DAYTEXT_VERSE_MISSING');
-  },
-  ['daytext-verse-text-v3'],
-  { revalidate: 604_800 },
-);
+export async function resolveVerseText(
+  versionId: string,
+  book: string,
+  chapter: number,
+  verse: number,
+  verseEnd?: number,
+): Promise<string> {
+  const [{ getChapter }, { CANONICAL_NL }] = await Promise.all([
+    import('./local-data'),
+    import('./book-mapping'),
+  ]);
+  // Upstream's English name first, then the canonical Dutch one; getChapter
+  // tries each name's own variants as well.
+  const names = Array.from(new Set([book, CANONICAL_NL[book]].filter(Boolean) as string[]));
+  for (const name of names) {
+    const data = await getChapter(versionId, name, chapter);
+    const text = passageFromChapter(data?.verses, verse, verseEnd);
+    if (text) return text;
+  }
+  throw new Error('DAYTEXT_VERSE_MISSING');
+}
+
+const cachedVerseText = unstable_cache(resolveVerseText, ['daytext-verse-text-v3'], {
+  revalidate: 604_800,
+});
 
 /**
  * Today's verse in the translation the reader asked for.
@@ -195,7 +209,55 @@ export async function fetchUpstreamDayText(date = dayKeyNL()): Promise<DayText |
     { next: { revalidate: 86400 } }, // one verse per day, and one URL per day
   );
   if (!res.ok) return null;
-  return parseUpstreamDayText(await res.json());
+  const verse = parseUpstreamDayText(await res.json());
+  return verse ? await withCorpusText(verse) : null;
+}
+
+/**
+ * Upstream's reference, our own corpus's text for it.
+ *
+ * BijbelAPI is a separate product with a separate corpus, and its
+ * Statenvertaling still carries the versification defect this one was cleaned
+ * of: 80 verses with the chapter's next verse appended inside
+ * "[ (Psalms 55:24) ... ]". That is what reached the card. So upstream decides
+ * WHICH verse the day is - the thing it is for - and this decides what it
+ * says, which also makes the card agree with the chapter it taps through to.
+ *
+ * Falls back to upstream's text whenever our corpus cannot resolve the
+ * reference: the card must render, and a verse we do not have is still a verse.
+ */
+async function withCorpusText(verse: DayText): Promise<DayText> {
+  try {
+    const text = await cachedVerseText(
+      DAYTEXT_DEFAULT_VERSION,
+      verse.book,
+      verse.chapter,
+      verse.verse,
+      verse.verseEnd,
+    );
+    return text ? { ...verse, text } : verse;
+  } catch {
+    return { ...verse, text: stripAppendedVerse(verse.text) };
+  }
+}
+
+/**
+ * Drops a verse that an import appended to the end of another one, as
+ * "[ (Psalms 55:24) ... ]".
+ *
+ * The last resort, for text no corpus of ours can replace - a reference we do
+ * not have, or an archive row written before the swap above existed. What it
+ * removes is the NEXT verse, so what is left is exactly the verse the row's
+ * own reference names.
+ *
+ * It requires a chapter:verse reference inside the bracket, which is what
+ * makes it safe: translators' own square brackets around supplied words (the
+ * KJV's "[(but) he that acknowledgeth the Son]" in 1 John 2:23) carry no such
+ * reference and are left alone.
+ */
+export function stripAppendedVerse(text: string): string {
+  if (typeof text !== 'string') return text;
+  return text.replace(/\s*\[\s*\([^()]+?\s+\d+:\d+\)[\s\S]*$/, '').trim();
 }
 
 /**
