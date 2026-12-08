@@ -128,7 +128,10 @@ export async function readDayTextHistory(limit = 60): Promise<(DayText & { date:
  * instances.
  *
  * A (translation, book, chapter, verse range) text never changes, so the Data Cache
- * entry is safe for a week; the args are part of the key, so translations can
+ * entry is safe for a week - the key carries a version for the day it does,
+ * which is why it is at v3: the Statenvertaling's 80 merged verses were split
+ * into real ones and a week-old cache entry would have gone on serving
+ * "[ (Psalms 55:24) ... ]" to every reader; the args are part of the key, so translations can
  * never bleed into each other. This matters for CPU: NBG51 is a single-file
  * source, and a cold instance would otherwise re-parse the whole translation
  * just to read one verse. A miss THROWS so it is not cached - a chapter that is
@@ -150,7 +153,7 @@ const cachedVerseText = unstable_cache(
     }
     throw new Error('DAYTEXT_VERSE_MISSING');
   },
-  ['daytext-verse-text-v2'],
+  ['daytext-verse-text-v3'],
   { revalidate: 604_800 },
 );
 

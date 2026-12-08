@@ -133,9 +133,12 @@ export function cachedJsonV1(
   const etag = contentEtag(payload);
   const maxAge = options?.maxAge ?? 60 * 60 * 24 * 365;
   const scope = options?.private ? 'private' : 'public';
-  // `immutable` promises the body will never change for this URL. That is true
-  // of scripture and false of anything gated, which changes the moment the
-  // reader subscribes.
+  // `immutable` promises the body will never change for this URL, and a client
+  // told that will not ask again for a year, whatever its ETag says. False for
+  // anything gated, which changes the moment the reader subscribes - and false
+  // for scripture too, which reads as fixed but is served from a corpus that
+  // can need correcting; /api/v1/bibles passes `immutable: false` for that
+  // reason. Use it only where the URL names the bytes.
   const immutable = options?.immutable ?? !options?.private;
   const shared =
     !options?.private && typeof options?.cdnMaxAge === 'number' && options.cdnMaxAge > 0

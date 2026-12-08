@@ -69,7 +69,20 @@ export async function GET(
         }),
       );
     }
-    return cachedJsonV1(req, payload);
+    // NOT `immutable`. The default says a scripture URL's body never changes,
+    // and that was true until the corpus itself had to be corrected: the
+    // Statenvertaling import had 80 verses with another verse merged into them
+    // ("[ (Psalms 55:24) ... ]"), and under a year of `immutable` every reader
+    // who had already opened one of those chapters would have kept the broken
+    // text for a year - the app revalidates with its stored ETag, but a client
+    // that was told `immutable` never asks. A day, then revalidate: the ETag
+    // makes the common answer a 304, and the shared cache still holds it for a
+    // year because a deployment clears that one.
+    return cachedJsonV1(req, payload, {
+      maxAge: 60 * 60 * 24,
+      immutable: false,
+      cdnMaxAge: 60 * 60 * 24 * 365,
+    });
   } catch (error) {
     return handleV1Error(error);
   }
