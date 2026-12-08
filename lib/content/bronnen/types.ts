@@ -14,7 +14,7 @@
  * builds.
  */
 
-export type BronGroup = "belijdenis" | "catechese" | "liturgie";
+export type BronGroup = "belijdenis" | "catechese" | "liturgie" | "kerkorde";
 
 export interface RawBlockHeading {
   type: "heading";

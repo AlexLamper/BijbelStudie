@@ -33,6 +33,9 @@ const MOBILE_BIBLE_ATTRIBUTION: Record<string, string> = {
 };
 
 const MOBILE_COMMENTARY_ATTRIBUTION: Record<string, string> = {
+  kanttekeningen:
+    'Kanttekeningen van de Statenvertaling (1637), tekst van de uitgave 1888 - '
+    + 'publiek domein; digitalisering OpenVertaling (openvertaling.nl), CC0 1.0',
   matthew_henry_nl: 'Matthew Henry (1662–1714) - publiek domein',
   dachsel: 'Karl August Dachsel (1818–1893) - publiek domein',
   calvijn_nl:

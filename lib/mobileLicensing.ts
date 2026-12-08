@@ -52,6 +52,12 @@ export const MOBILE_ALLOWED_BIBLES: ReadonlySet<string> = new Set([
  * Commentary ids as they appear in `public/data/manifest.json`.
  */
 export const MOBILE_ALLOWED_COMMENTARIES: ReadonlySet<string> = new Set([
+  // The kanttekeningen of the Statenvertaling (1637), in the wording of the
+  // 1888 printing. Public domain twice over: the annotations are from 1637,
+  // and the digitisation this is built from - OpenVertaling (openvertaling.nl)
+  // - is released under CC0 1.0. The text is shipped exactly as printed; see
+  // scripts/kanttekeningen/build_kanttekeningen.py in the data repo.
+  'kanttekeningen',
   'matthew_henry_nl', // Matthew Henry, d. 1714 - public domain
   'dachsel', // Karl August Dachsel, d. 1893 - public domain
   // John Calvin, d. 1564. Dutch text is translated from the public-domain

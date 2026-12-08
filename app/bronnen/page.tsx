@@ -27,6 +27,7 @@ const CHIP_LABEL: Record<BronGroup, string> = {
   belijdenis: "Belijdenissen",
   catechese: "Catechese",
   liturgie: "Formulieren en gebeden",
+  kerkorde: "Kerkorde",
 };
 
 export default async function BronnenPage() {

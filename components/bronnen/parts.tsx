@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircleQuestion, ScrollText, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Gavel, MessageCircleQuestion, ScrollText, type LucideIcon } from "lucide-react";
 import type { BronGroup } from "../../lib/content/bronnen/types";
 
 /**
@@ -12,6 +12,7 @@ export const GROUP_ICON: Record<BronGroup, LucideIcon> = {
   belijdenis: ScrollText,
   catechese: MessageCircleQuestion,
   liturgie: BookOpen,
+  kerkorde: Gavel,
 };
 
 export const LABEL = "text-[11px] font-semibold uppercase tracking-[1.2px] text-ink-faint";

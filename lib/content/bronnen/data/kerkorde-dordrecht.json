@@ -1,0 +1,1258 @@
+{
+  "slug": "kerkorde-dordrecht",
+  "title": "Kerkorde van Dordrecht",
+  "author": null,
+  "year": "1618-1619",
+  "sectionNoun": "Artikel",
+  "source": {
+    "name": "P. Biesterveld en H.H. Kuyper (red.), Kerkelijk Handboekje, bevattende de bepalingen der Nederlandsche synoden en andere stukken van beteekenis voor de regeering der kerken (Kampen: J.H. Bos, 1905), blz. 225-250; scan Internet Archive",
+    "url": "https://archive.org/details/kerkelijkhandboe00bies",
+    "edition": "De tekst van de Nationale Synode van Dordrecht 1618-1619 in de oorspronkelijke spelling, zoals Biesterveld en Kuyper die in 1905 naar de oudste drukken uitgaven; artikelnummers I-LXXXVI zoals gedrukt, hier in Arabische cijfers; de vier tussenkopjes staan cursief in de uitgave",
+    "retrieved": "2026-12-08",
+    "note": "Overgenomen van de transcriptie van deze uitgave op kerkrecht.nl (https://kerkrecht.nl/node/2149/) en woord voor woord vergeleken met de OCR van de scan; elk verschil is beslist door de scanpagina zelf te lezen, waarbij dertien lezingen van de transcriptie zijn gecorrigeerd. De cursivering van losse woorden in de uitgave (Verkiesinghe, Examinatie, Attestatie, de facto) is niet overgenomen: het gegevensformaat kent geen cursief. 'ter conrtarie' in artikel 78 staat zo in de uitgave gedrukt en is niet stilzwijgend verbeterd."
+  },
+  "rights": "Tekst van de Nationale Synode van Dordrecht (1618-1619), hier naar de uitgave van P. Biesterveld (overl. 1908) en H.H. Kuyper (overl. 1945) uit 1905; publiek domein.",
+  "sections": [
+    {
+      "id": "artikel-1",
+      "number": 1,
+      "label": "Artikel 1",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 1,
+          "text": "Om goede ordre in der Ghemeente Christi te onderhouden, zijn daer inne noodigh de Diensten, t’Samenkomsten, Opsicht der Leere, Sacramenten ende Ceremonien, ende Christelijcke straffe. Waer van hier na ordentlijck zal ghehandelt worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-2",
+      "number": 2,
+      "label": "Artikel 2",
+      "title": null,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Van de Diensten."
+        },
+        {
+          "type": "paragraph",
+          "number": 2,
+          "text": "De Diensten zijn vierderley: der Dienaren des Woordts, der Doctoren, der Ouderlinghen, ende der Diaconen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-3",
+      "number": 3,
+      "label": "Artikel 3",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 3,
+          "text": "Het zal niemant, al-hoe-wel hy een Doctor, Ouderlingh ofte Diaken is, geoorloft zijn den dienst des Woordts ende der Sacramenten te betreden, sonder wettelijck daer toe beroepen te zijn: Ende wanneer yemant daer teghen doet, ende meermael vermaent zijnde niet af en staet, zoo zal de Classe oordeelen, of men hem voor eenen scheurmaker verklaren, ofte op eenighe ander wijse straffen zal."
+        }
+      ]
+    },
+    {
+      "id": "artikel-4",
+      "number": 4,
+      "label": "Artikel 4",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 4,
+          "text": "De Wettelijcke Beroepinghe der ghener die te voren in den Dienst niet gheweest en zijn, zoo wel in de Steden als ten platten Lande, bestaet. Ten eersten in de Verkiesinghe, de welcke na voor-gaende vasten ende bidden gheschieden zal door den Kercken-Raedt ende Diaconen, ende dat niet sonder goede correspondentie met de Christelijcke Overheyt der plaetse respectivelijck, ende voor-weten ofte advijs van den Classe, daer’t selve tot noch toe ghebruyckelijck is gheweest. Ten anderen, in de Examinatie ofte ondersoeckinge beyde der Leere ende des Levens, de welcke staen zal by de Classe ten over-staen van de Ghedeputeerde des Synodi ofte eenighe der selver. Ten derden, in de Approbatie, ende goet-kenninghe van de Overheyt, ende daer nae oock van de lidtmaten der Ghereformeerde Gemeente van de plaetse, wanneer den name des Dienaers den tijt van veerthien dagen inder Kercken verkondicht zijnde, geen hindernisse daer teghen en comt. Ten laetsten, inde opentlijcke Bevestinghe voor de Ghemeynte, dewelcke met behoorlijcke stipulatie ende af-vraginghen, vermaninghen, Ghebedt ende oplegginghe der handen vanden Dienaer die de bevestinghe doet (ofte eenighen anderen, daer meer Dienaren zijn) toegaen sal, naer het formulier daer van zijnde. Welverstaende, dat de"
+        },
+        {
+          "type": "paragraph",
+          "number": 4,
+          "text": "oplegghinghe der handen sal moghen ghedaen worden inde Classicale vergaderinge aenden nieuwen gepromoveerden Dienaer, die ghesonden wordt inde Kercken onder t’Cruyce."
+        }
+      ]
+    },
+    {
+      "id": "artikel-5",
+      "number": 5,
+      "label": "Artikel 5",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 5,
+          "text": "Nopende die Dienaers die nu alreede in den Dienst des Woorts zijnde, tot een ander Gemeente beroepen werden, sal desghelijcks soodanighe beroepinghe met correspondentie als voren, gheschieden, soo wel inde Steden, als ten platte Lande, by den Kercken-Raet ende Diaconen met advijs ofte approbatie vanden Classe: alwaer de voorsz. beroepene verthoonen sullen goede Kerckelijcke Attestatie van Leere ende Leven: Ende alsoo by den Magistraet vande plaetse respectivelijc gheapprobeert, ende der Ghemeynte den tijdt van veerthien daghen voorghestelt zijnde, als boven, sullen met voorgaende Stipulatien ende Ghebeden bevesticht werden. Onvercort in ’t ghene vooren gheseydt is yemanden zijn deughdelijck recht van presentatie, ofte eenigh ander recht, voor soo veel ’t selve stichtelijck kan worden ghebruyckt, sonder nadeel van Godes Kercke, ende goede Kercken ordre; waerop de Hooge Overheden ende Synoden der respective Provintien, wel ghelieve te letten, ende ten besten vande Kercken noodige ordre te stellen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-6",
+      "number": 6,
+      "label": "Artikel 6",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 6,
+          "text": "Sal oock gheen Dienaer dienst moghen aennemen in eenighe particuliere Heerlijckheden, Gasthuysen, ofte andersins, ten zy dat hy voorhenen gheadmitteert, ende toeghelaten zy, volghende de voorgaende Articulen: ende sal oock niet min als andere de Kercken-ordeninghe onderworpen zijn."
+        }
+      ]
+    },
+    {
+      "id": "artikel-7",
+      "number": 7,
+      "label": "Artikel 7",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 7,
+          "text": "Niemandt en sal tot den Dienst des Woordts beroepen"
+        },
+        {
+          "type": "paragraph",
+          "number": 7,
+          "text": "werden, sonder hem in een seker plaetse te stellen, ten waer dat hy gesonden worde om hier oft daer te predicken inde Gemeente onder t’cruyce, ofte andersins om Kercken te vergaderen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-8",
+      "number": 8,
+      "label": "Artikel 8",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 8,
+          "text": "Men zal gheen School-meesters, Handwercksluyden ofte andere die niet ghestudeert en hebben, tot het Predick-ambt toelaten, ten zy datmen versekert is van hare singuliere gaven, Godsalicheyt, ootmoedicheyt, zedicheyt, goet verstandt ende discretie, mitsgaders gaven van welsprekentheydt. Soo wanneer dan soodanighe persoonen sich tot den dienst presenteren, sal de Classis de selve (indient de Synodus goet vint) eerst examineren, ende na datse de selve int examen bevint, haer een tijt langh laten int prive proponeren, ende dan voorts met hen handelen, als sy oordeelen sal stichtelijck te wesen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-9",
+      "number": 9,
+      "label": "Artikel 9",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 9,
+          "text": "Nieuwelingen, Mis-priesters, Monicken, ende die andersins eenige secte verlaten, sullen niet toeghelaten worden totten Kerckendienst, dan met groote sorghvuldigheyt ende voorsichtigheyt, na datse oock eenen sekeren tijt eerst wel beproeft zijn."
+        }
+      ]
+    },
+    {
+      "id": "artikel-10",
+      "number": 10,
+      "label": "Artikel 10",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 10,
+          "text": "Een Dienaer eens wettelijcken beroepen zijnde, mach de Ghemeente, daer hy sonder Conditie aenghenomen is, niet verlaten, om elders een beroepinghe aen te nemen, sonder bewilligingh des Kercken-Raedts met de Diaconen, ende die ghene die te vooren in dienst van Ouderling-schap ende Diaken-schap gheweest zijn, mitsgaders die van de Magistraet, ende met voorweten vande Classe, gelijk ooc geen ander kercke"
+        },
+        {
+          "type": "paragraph",
+          "number": 10,
+          "text": "hem sal mogen ontfanghen, eer hy wettelijcke ghetuyghenisse zijns afscheyts vande Kercke ende Classe, daer hy gedient heeft, verthoont hebbe."
+        }
+      ]
+    },
+    {
+      "id": "artikel-11",
+      "number": 11,
+      "label": "Artikel 11",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 11,
+          "text": "Op d’ander zijde sal den Kercken-Raet, als representerende de Ghemeynte, oock ghehouden zijn hare Dienaers van behoorlijck onderhoudt te versorgen, ende sonder kennisse ende oordeel des Classis niet te verlaten, de welcke oock by gebreck van onderhoudt, sal oordeelen of de voorschreven Dienaers te versetten zijn, off niet."
+        }
+      ]
+    },
+    {
+      "id": "artikel-12",
+      "number": 12,
+      "label": "Artikel 12",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 12,
+          "text": "Dewijle een Dienaer des Woordts eens wettelijck, als boven, beroepen zijnde, syn leven langh aenden Kercken-dienst verbonden is, soo sal hem niet geoorloft zijn hem tot eenen anderen staet des levens te begheven: ten zy om groote ende wightighe oorsaken, daer van de Classe kennisse nemen ende oordeelen sal."
+        }
+      ]
+    },
+    {
+      "id": "artikel-13",
+      "number": 13,
+      "label": "Artikel 13",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 13,
+          "text": "So het gheschiedt dat eenighe Dienaers door ouderdom, siecte, ofte andersins onbequaem worden tot oeffeninghe hares Dienstes, soo sullen sy nochtans des niet te min de eere ende den Name eens Dienaers behouden, ende van de Kercke die sy ghedient hebben, eerlijcken in haren nootdruft (gelijck oock de Weduwen ende Weesen der Dienaren int gemeen) versorcht worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-14",
+      "number": 14,
+      "label": "Artikel 14",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 14,
+          "text": "Soo eenighe Dienaers om de voorschreven ofte eenighe ander oorsaken, haren dienst voor eenen tijdt onderlaten moesten (’twelck sonder advijs des Kercken-Raedts niet gheschieden en sal) soo sullen sy nochtans tot"
+        },
+        {
+          "type": "paragraph",
+          "number": 14,
+          "text": "allen tijden de beroepinge der Gemeenten onderworpen zijn ende blijven."
+        }
+      ]
+    },
+    {
+      "id": "artikel-15",
+      "number": 15,
+      "label": "Artikel 15",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 15,
+          "text": "Het sal niemandt geoorloft zijn, den Dienst zijnder Kercken onderlatende, ofte in gheenen sekeren dienst zijnde, hier ende daer te gaen predicken buyten consent ende authoriteyt des Synodi ofte Classis: Ghelijck oock niemandt in een ander Kercke eenighe Predicatie sal moghen doen ofte Sacramenten bedienen, sonder bewilliginghe des Kercken-Raedts."
+        }
+      ]
+    },
+    {
+      "id": "artikel-16",
+      "number": 16,
+      "label": "Artikel 16",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 16,
+          "text": "Der dienaren Ampt is inde Gebeden ende bedieninghe des Woordts aen te houden, de Sacramenten uyt te reycken, op haer Mede-broeders, Ouderlinghen ende Diakenen, mitsgaders de Gemeenten goede acht te nemen, ende ten laetsten met de Ouderlinghen de Kerkelijcke discipline te oeffenen, ende te besorghen dat alles eerlijck ende met ordre gheschiede."
+        }
+      ]
+    },
+    {
+      "id": "artikel-17",
+      "number": 17,
+      "label": "Artikel 17",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 17,
+          "text": "Onder de Dienaren des Woordts sal ghelijckheyt gehouden worden, aengaende de lasten hares Dienstes, mitsgaders ooc in andere dingen soo veel moghelijcken is, volghende het oordeel des Kercken-Raets, ende (dies van noode zijnde) des Classis: het welcke oock in Ouderlinghen ende Diakenen te onderhouden is."
+        }
+      ]
+    },
+    {
+      "id": "artikel-18",
+      "number": 18,
+      "label": "Artikel 18",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 18,
+          "text": "Het Ampt der Doctoren ofte Professoren inder Theologie is, de Heylige Schrifture uyt te legghen, ende de suyvere Leere teghen de Ketterijen ende doolinghen voor te staen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-19",
+      "number": 19,
+      "label": "Artikel 19",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 19,
+          "text": "De Gemeynten sullen arbeyden datter Studenten inder Theologie zijn, die ex bonis publicis onderhouden werden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-20",
+      "number": 20,
+      "label": "Artikel 20",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 20,
+          "text": "Inde Kercken daer meer bequame Predicanten zijn, salmen ’t gebruyck der propositien aenstellen, om door sulcke oeffeninghen eenige tot den dienst des Woordts te bereyden, volghende in desen de ordre daer van by desen Synode specialijck ghestelt."
+        }
+      ]
+    },
+    {
+      "id": "artikel-21",
+      "number": 21,
+      "label": "Artikel 21",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 21,
+          "text": "De Kercken-Raden sullen allomme toesien datter goede Schoolmeesters zijn, die niet alleen de Kinderen leeren lesen, schrijven, spraken, ende vrije Consten, maer oock deselve inder Godsaligheyt ende inden Catechismo onderwijsen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-22",
+      "number": 22,
+      "label": "Artikel 22",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 22,
+          "text": "De Ouderlinghen sullen door het oordeel des Kercken-Raets ende der Diakenen vercoren worden: Soo dat het nae de gheleghentheydt van een yeder Kercke vry sal zijn, soo veel Ouderlinghen alsser van noode zijn de Ghemeente voor te stellen, om van die selve (ten ware datter eenigh beletsel voor-viele) gheapprobeert ende goet ghekent zijnde, met openbare Ghebeden ende Stipulatien bevestight te worden: ofte een dobbel ghetal, om het halve deel by der Ghemeente vercoren te worden, ende op de selve wijse inden Dienst te bevestighen, volghende het formulier daer van zijnde."
+        }
+      ]
+    },
+    {
+      "id": "artikel-23",
+      "number": 23,
+      "label": "Artikel 23",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 23,
+          "text": "Der Ouderlinghen Ampt is, behalven ’t ghene dat"
+        },
+        {
+          "type": "paragraph",
+          "number": 23,
+          "text": "boven, Artijckel sestien, gheseyt is, hen met den Dienaer des Woords ghemeyn te zijn, opsicht te hebben, dat de Dienaren, mitsgaders hare andere medehulpers ende Diakenen hare Ampt getrouwelijck bedienen, ende de besoeckinge te doen, naer dat de gheleghentheydt des tijdts ende der plaetsen, tot stichtinge der Gemeente, soo voor als naer het Nachtmael kan lijden, om bysonder de Lidtmaten der Gemeenten te vertroosten ende te onderwijsen, ende oock andere tot de Christelijcke Religie te vermanen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-24",
+      "number": 24,
+      "label": "Artikel 24",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 24,
+          "text": "De selve wijze die vande Ouderlinghen geseyt is, salmen oock onderhouden inde Verkiesinghe, approbatie ende bevestinghe, der Diakenen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-25",
+      "number": 25,
+      "label": "Artikel 25",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 25,
+          "text": "Der Diakenen eyghen Ampt is, de Aelmoessen ende ander Armen Goederen neerstelijck te versamelen, ende de selve ghetrouwelijcken ende vlijtighlijck naer den eysch der behoeftighen, beyde der Inghesetenen ende Vreemden met ghemeyn advijs uyt te deelen, de benauden te besoecken, ende te vertroosten, ende wel toe te sien dat de Aelmoessen niet misbruyckt en worden, waer van sy rekeninghe sullen doen inden Kercken-Raet, ende oock (soo yemandt daer by wil zijn) voor der Ghemeenten, tot sulcken tijdt als de Kercken-Raet het goet vinden sal."
+        }
+      ]
+    },
+    {
+      "id": "artikel-26",
+      "number": 26,
+      "label": "Artikel 26",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 26,
+          "text": "De Diakenen sullen ter plaetse daer Huys-zitte-meesters ofte andere Aalmoesseniers zijn, op de selve begeeren goede correspondentie met hen te willen houden, ten eynde de Aelmoessen te beter uytghedeelt moghen worden onder de ghene die meest ghebreck hebben."
+        }
+      ]
+    },
+    {
+      "id": "artikel-27",
+      "number": 27,
+      "label": "Artikel 27",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 27,
+          "text": "De Ouderlinghen ende Diakenen sullen twee Jaren dienen, ende alle Jaer sal het halve deel verandert, ende andere inde plaetse ghestelt werden, ten ware dat de gheleghentheyt ende ‘tprofijt van eenighe Kercken anders vereyschte."
+        }
+      ]
+    },
+    {
+      "id": "artikel-28",
+      "number": 28,
+      "label": "Artikel 28",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 28,
+          "text": "Ghelyck het Ampt der Christelijcke Overheden is, den H. Kerckendienst in alle manieren te bevorderen, den selven met haer exempel den onderdanen te recommanderen, ende den Predicanten, Ouderlingen ende Diaconen in alle voorvallende noot de handt te bieden, ende by hare goede ordeninge te beschermen; Alzoo zijn alle Predicanten, Ouderlinghen ende Diakonen schuldigh de gantsche Ghemeente vlijtelijck ende oprechtelick in te scherpen de ghehoorsaemheyt, liefde ende eerbiedinghe die sy den Magistraten schuldigh zijn: ende sullen alle Kerckelijcke persoonen met haer goet exempel in desen de Ghemeente voor gaen, ende door behoorlijck respect ende correspondentie, de gunst der Overheden tot de Kercken soecken te verwecken ende te behouden: ten eynde een yeder het zijne in des Heeren vreese, aen weder zijden doende, alle achterdencken ende wantrouwen moghe werden voorghecomen, ende goede eendracht tot der Kercken welstandt onderhouden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-29",
+      "number": 29,
+      "label": "Artikel 29",
+      "title": null,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Vande Kerckelijcke t’samen-komsten."
+        },
+        {
+          "type": "paragraph",
+          "number": 29,
+          "text": "Vierderley Kerckelijcke t’samen-comsten sullen onderhouden worden, de Kercken-Raet, de Classicale verghaderinghen, de particuliere Synodus, ende de Generale ofte Nationale."
+        }
+      ]
+    },
+    {
+      "id": "artikel-30",
+      "number": 30,
+      "label": "Artikel 30",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 30,
+          "text": "In dese t’samen-comsten sullen gheen ander dan Kerckelijcke saecken, ende t’selve op Kerckelijcke wijse ghehandelt worden. In meerder vergaderine salmen niet handelen, dan t’gene dat in mindere niet heeft afgehandelt konnen worden, ofte dat tot den Kercken der meerder vergaderinghe int ghemeyn behoort."
+        }
+      ]
+    },
+    {
+      "id": "artikel-31",
+      "number": 31,
+      "label": "Artikel 31",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 31,
+          "text": "Soo yemant hem beklaeght deur de uytsprake der minder Vergaderinghe verongelijckt te zijn, die selve sal hem tot een meerder Kerkelijcke vergaderinghe beroepen moghen: ende t’ ghene door de meeste stemmen goet gevonden is, sal voor vast ende bondich ghehouden worden. Ten zy dattet bewesen worde te strijden tegen het woordt Gods, ofte teghen de Artijckelen in desen Generalen Synodo besloten, soo langhe als de selve door gheen ander Generale Synode verandert zijn."
+        }
+      ]
+    },
+    {
+      "id": "artikel-32",
+      "number": 32,
+      "label": "Artikel 32",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 32,
+          "text": "De handelinghen aller t’samenkomsten sullen met aenroepinghe des Naems Gods aenghevanghen, ende met een dancksegginghe besloten worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-33",
+      "number": 33,
+      "label": "Artikel 33",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 33,
+          "text": "Die tot de t’samen-comste afghesonden worden, sullen hare Credentz-brieven ende instructien, onderteyckent zijnde vanden genen diese senden mede brenghen, ende dese sullen alleene keurstemmen hebben."
+        }
+      ]
+    },
+    {
+      "id": "artikel-34",
+      "number": 34,
+      "label": "Artikel 34",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 34,
+          "text": "In allen t’samen-comsten sal by den Praeses een"
+        },
+        {
+          "type": "paragraph",
+          "number": 34,
+          "text": "Scriba ghevoecht werden, om neerstelijck op te schrijven ’t ghene waerdich is opgheteyckent te zijn."
+        }
+      ]
+    },
+    {
+      "id": "artikel-35",
+      "number": 35,
+      "label": "Artikel 35",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 35,
+          "text": "Het Ampt vanden Praeses is, voor te stellen ende te verclaren t’ghene te verhandelen is, toe te sien dat een yeghelijck zijn Ordre houde in ‘tspreken: Den knibbelachtighen ende die te heftigh zijn int spreken, te bevelen datse swijghen. Ende over deselve geen ghehoor ghevende, de behoorlijcke Censure te laten gaen. Voort sal zijn Ampt uytgaen, wanneer de t’samen-komste scheydet."
+        }
+      ]
+    },
+    {
+      "id": "artikel-36",
+      "number": 36,
+      "label": "Artikel 36",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 36,
+          "text": "t’ Selfde seggen heeft de Classis, over den Kercken-Raedt, t’welck de particuliere Synode heeft over de Classe, ende de Generale Synode over de particuliere."
+        }
+      ]
+    },
+    {
+      "id": "artikel-37",
+      "number": 37,
+      "label": "Artikel 37",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 37,
+          "text": "In allen Kercken sal een Kercken-Raedt zijn, bestaende uyt Dienaren des Woorts ende Ouderlinghen, de welcke ten minsten alle weke eens t’samencomen sullen, alwaer den Dienaer des Woords (ofte Dienaren, soo daer meer zijn) by gebeurte presideren ende die actie regeren sal. Ende sal ooc de Magistraet vande plaetse respectivelijck, indient haer ghelieft, een ofte twee vanden haren, wesende Lidmaten der Ghemeente, by den Kercken-Raedt moghen hebben, om te aenhooren ende mede vande voorvallende saecken te delibereren."
+        }
+      ]
+    },
+    {
+      "id": "artikel-38",
+      "number": 38,
+      "label": "Artikel 38",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 38,
+          "text": "Wel verstaende dat inde plaetsen daer den Kercken-Raet van nieus is op te rechten, t’ selfde niet en gheschiede, dan met advijs vande Classe. Ende daer t’ ghetal"
+        },
+        {
+          "type": "paragraph",
+          "number": 38,
+          "text": "vanden Ouderlinghen seer cleyn is, sullen de Diakenen mede tot den Kercken-Raedt moghen ghenomen worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-39",
+      "number": 39,
+      "label": "Artikel 39",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 39,
+          "text": "In die plaetsen daer noch geen Kercken Raedt en is, sal middelertijdt by de Classe ghedaen werden t’ghene anders den Kercken Raedt nae uytwijsen deser Kercken Ordeninghe opgheleydt is te doen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-40",
+      "number": 40,
+      "label": "Artikel 40",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 40,
+          "text": "Insgelijcx sullen de Diakonen alle weken t’samen comen, om met aenroepinghe des Naems Gods vande saken haren Ampte betreffende, te handelen, daer toe de Dienaren goede opsicht sullen nemen, ende des noot zijnde, haer daer by laten vinden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-41",
+      "number": 41,
+      "label": "Artikel 41",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 41,
+          "text": "De Classicale Vergaderingen sullen bestaen uit genabuerde Kercken, de welcke elc eenen Dienaer ende eenen Ouderling ter plaetse ende tijt op hen int scheyden van elcke Vergaderinghe goet ghevonden (soo nochtans, datment boven de drie maenden niet uyt en stelle) daer henen met behoorlijcke Credentie afveerdighen sullen, in welcke t’ samencomsten de Dienaers by ghebeurte, ofte andersins die vande selfde Vergaderinghe vercoren wordt, presideren sullen, soo nochtans dat de selve tweemael aen een niet en sal moghen vercoren worden. Voort sal de Praeses onder anderen eenen yegelijcken afvraghen, of sy in hare Kercken hare Kercken Raedts vergaderinghe houden: Of de Kerckelijcke Discipline gheoeffent wordt: of de Armen ende Schoolen besorcht worden: Ten laetsten, ofter yet is, daerinne sy het oordeel ende hulpe der Classe tot rechte instellinghe harer Kercke behoeven. De"
+        },
+        {
+          "type": "paragraph",
+          "number": 41,
+          "text": "Dienaer dien ’t inde voorgaende Classe opgheleydt was, sal een corte Predicatie uyt Gods Woordt doen, van welcke die andere oordeelen, ende soo daer yet in ontbreect, aenwijsen sullen. Ten laetsten, sullen inde laetste vergaderinghe voor den particulieren Synode vercoren worden, die op den selven Synodum gaen sullen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-42",
+      "number": 42,
+      "label": "Artikel 42",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 42,
+          "text": "Daer in een plaetse meer Predicanten zijn als een, sullen die altesamen in de Classe moghen verschijnen ende keur stemmen hebben, ten ware in saken, die hare persoonen ofte Kercken int bysonder aengaen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-43",
+      "number": 43,
+      "label": "Artikel 43",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 43,
+          "text": "Int eynde vande Classicale, ende andere meerder t’samen-comsten, salmen Censure houden over de ghene die yet straf-waerdichs inde vergaderinghe ghedaen, ofte de vermaninge der minder t’samencomsten versmadet hebben."
+        }
+      ]
+    },
+    {
+      "id": "artikel-44",
+      "number": 44,
+      "label": "Artikel 44",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 44,
+          "text": "Sal oock de Classis eenighe harer Dienaren, ten minsten twee vande outste, ervarenste ende geschickste authoriseren, om in alle Kercken vande Steden soo wel als van het platte Lant, alle jaer visitatie te doen, ende toe te sien, oft de Leeraers, Kercken-Raden ende School-meesters haer ampt trouwelijck waernemen, by de suyverheidt der Leere verblijven, d’aengenomen ordre in alles onderhouden, ende de stichtinghe der Gemeente, mitsgaders der jongher jeught nae behooren, soo veel haer moghelijck is, met woorden ende wercken bevorderen, ten eynde sy die ghene die naelatigh in d’een oft d’ander bevonden worden in tijts mogen broederlijck vermanen, ende met raedt"
+        },
+        {
+          "type": "paragraph",
+          "number": 44,
+          "text": "ende daedt alles tot vrede, opbouwhinghe, ende t’meeste profijt der Kercken, ende Schoolen helpen dirigeren. Ende sal yeder Classis dese Visitatores moghen continueren in haer bedieninghe, soo langhe het haer sal goet duncken, ten ware dat de Visitatores selve om redenen, vande welcke de Classis oordeelen sal, versochten ontslaghen te werden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-45",
+      "number": 45,
+      "label": "Artikel 45",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 45,
+          "text": "De Kercke inde welcke de Classis, Item de particuliere ofte Generale Synode t’samen comt, sal sorghe draghen, datse de Acten der voorgaende vergaderinghe op de naest-comende bestelle."
+        }
+      ]
+    },
+    {
+      "id": "artikel-46",
+      "number": 46,
+      "label": "Artikel 46",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 46,
+          "text": "De instructien der dingen, die in meerdere vergaderinghen te handelen zijn, sullen niet eer gheschreven worden, voor dat die besluytinghen der voorgaende Synoden ghelesen zijn, op dat t’gene eens afghehandelt is, niet wederom voor ghestelt en worde, ten ware datmen het achtede verandert te moeten zijn."
+        }
+      ]
+    },
+    {
+      "id": "artikel-47",
+      "number": 47,
+      "label": "Artikel 47",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 47,
+          "text": "Alle Jaers (ten ware dat den noot eenen corteren tijdt vereyschte) sullen vier ofte vijf, ofte meer naghe-buerde Classis te samen comen, tot welcke particulieren Synode uyt yeder Classe twee Dienaers ende twee Ouderlinghen af-ghevaerdicht sullen werden. Int scheyden soo wel des particulieren als des Generalen Synode sal een Kercke verordent worden, die last hebben sal, om met advijs des Classis den tijdt ende plaetse des naesten Synodi te stellen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-48",
+      "number": 48,
+      "label": "Artikel 48",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 48,
+          "text": "Het sal yegelijcken Synodo vrystaen, correspondentie te versoecken enden te houden met synen Bena-buerden Synodo ofte Synodis, in sulcker forme, als sy meest profijtich achten sullen, voor de gemeene stichtinghe."
+        }
+      ]
+    },
+    {
+      "id": "artikel-49",
+      "number": 49,
+      "label": "Artikel 49",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 49,
+          "text": "Yeder Synodus sal oock eenighe deputeren, om alles wat de Synodus geordonneert heeft, te verrichten, soo wel byde Hooge Overicheydt, als by de respective Classen, onder haer sorterende, mede om t’samen oft in minder ghetal over alle examina der aencomender Predicanten te staen: ende voorts in alle andere voorvallende swaricheden den Classen de handt te bieden, op dat goede eenigheyt, ordre ende suyverheyt der leere behouden ende ghestabileert worden. Ende sullen dese van alle hare handelingen goede notitie houden, om den Synodo rapport daer van te doen, ende soo het ge-eyscht wort, redenen te geven. Ooc en sullen sy niet ontslaghen wesen van haren dienst, voor ende alleer de Synodus selfs haer daer van ontslaet."
+        }
+      ]
+    },
+    {
+      "id": "artikel-50",
+      "number": 50,
+      "label": "Artikel 50",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 50,
+          "text": "De Nationale Synode sal ordinaerlijc alle drie Jaren eens gehouden werden, ten ware datter eenighe dringhende noot ware om den tijdt corter te nemen. Totdese sullen twee Dienaeren ende twee Ouderlingen uyt elcke particuliere Synode, beyder Duytscher ende Walscher sprake afgesonden werden. Voorts sal de Kercke die last heeft om den tijdt ende plaetse des Generalen Synodi te benoemen (soo de selfde binnen de drie Jaren te beroepen ware) haer particuliere Synode vergaderen, ende t’selfde oock der naest gheleghener Kercke die van een ander Tale is laten weten, de welcke vier"
+        },
+        {
+          "type": "paragraph",
+          "number": 50,
+          "text": "persoonen daer henen senden sal, om met ghemeynen advijse vanden tijdt ende plaetse te besluyten. De selve Kercke die vercoren is om de Generale Synode te samen te beroepen, wanneer sy met de Classe van den tijt ende plaetse beraet-slaghen sal, sal t’selfde de hooghe Overheydt in tijdts te kennen gheven, op dat met haren weten, ende (soo het haer ghelieft mede eenighe te senden tot den Classe) vander sake in teghenwoordicheydt ende met advijs van hare Gedeputeerde besloten werde."
+        }
+      ]
+    },
+    {
+      "id": "artikel-51",
+      "number": 51,
+      "label": "Artikel 51",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 51,
+          "text": "Alsoo inde Nederlanden tweederley sprake gesproken wort, is voor goet gehouden, dat de Kercken der Duytscher ende Walscher Tale, op haer selven haren Kercken-raet, Classicale vergaderinghen ende particuliere Synoden hebben sullen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-52",
+      "number": 52,
+      "label": "Artikel 52",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 52,
+          "text": "Is niet te min goet gevonden, dat in de Steden, daer de voorsz. Walsche Kercken zijn, alle Maenden sommighe Dienaren ende Ouderlingen van beyde zijden vergaderen sullen om goede eendracht ende correspondentie met malcanderen te houden, ende soo veel moghelijck is na geleghentheyt des noodts met rade malcanderen by te staen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-53",
+      "number": 53,
+      "label": "Artikel 53",
+      "title": null,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Vande Leere, Sacramenten, ende andere Ceremonien."
+        },
+        {
+          "type": "paragraph",
+          "number": 53,
+          "text": "De Dienaren des Woordts Godts, Item die Professoren inde Theologie (‘twelck oock den anderen Professoren wel betaemt) sullen de belijdenissen des Geloofs der Nederlantscher Kercken onderteeckenen, ende de Dienaren die sulcks refuseren, sullen de facto van haren"
+        },
+        {
+          "type": "paragraph",
+          "number": 53,
+          "text": "Dienst by den Kercken-Raet, ofte Classe opgeschorst worden, ter tijdt toe sy haer daer inne geheelijcken verclaert sullen hebben: ende indien sy obstinatelijcken in weygeringe bleven, sullen sy van haren Dienst geheelijcken afghestelt worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-54",
+      "number": 54,
+      "label": "Artikel 54",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 54,
+          "text": "Insghelijcks sullen oock de School-Meesters ghehouden zijn de Artijckelen als boven, ofte inde plaetse van dien den Christelijcken Cathechismum te onderteeckenen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-55",
+      "number": 55,
+      "label": "Artikel 55",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 55,
+          "text": "Niemandt vande Ghereformeerde Religie sal hem onderstaen eenich boeck ofte schrift van hem, ofte van eenen anderen gemaeckt ofte overgheset, handelende van de Religie, te laten drucken ofte andersins uyt te gheven, dan t’selfde voor henen doorsien ende goet gekent zijnde vande Dienaren des Woordts zijns Classis, ofte particulieren Synodi ofte Professoren der Theologie van dese Provincien, doch met voorweten zijnes Classis."
+        }
+      ]
+    },
+    {
+      "id": "artikel-56",
+      "number": 56,
+      "label": "Artikel 56",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 56,
+          "text": "Het verbondt Gods sal aen den Kinderen der Christenen met den Doop, soo haest alsmen die bedieninghe des selven hebben kan, bezeghelt worden, ende dat in openbare versamelinghe, wanneer Gods Woordt gepredickt wordt. Doch ter plaetse daer niet soo veel Predicatien ghedaen worden, salmen eenen sekeren dach ter weke verordenen, om den Doop extraordinaerlijck te bedienen, soo nochtans, dat t’selve sonder Predicatie niet en gheschiede."
+        }
+      ]
+    },
+    {
+      "id": "artikel-57",
+      "number": 57,
+      "label": "Artikel 57",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 57,
+          "text": "De Dienaers sullen haer beste doen, ende daer toe arbeyden, dat de Vader zijn kint ten Doop presentere. Ende in de Ghemeenten daermen neffens den Vader oock Gevaders ofte ghetuyghen by den Doop neemt (welck ghebruyck, in hem selven vry zijnde, niet lichtelijck te veranderen en is) betaemt het datmen neme die de suyvere Leere toe gedaen ende vroom van wandel zijn."
+        }
+      ]
+    },
+    {
+      "id": "artikel-58",
+      "number": 58,
+      "label": "Artikel 58",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 58,
+          "text": "De Dienaers sullen int Doopen soo der jonger kinderen als der bejaerde persoonen, de formulieren vande instellinghe ende gebruyck des Doops, welck tot dien eynde onderscheydentlijck beschreven zijn, ghebruycken."
+        }
+      ]
+    },
+    {
+      "id": "artikel-59",
+      "number": 59,
+      "label": "Artikel 59",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 59,
+          "text": "De bejaerde worden door den Doop de Christelijcke ghemeente inghelijft, ende voor Lidtmaten der Gemeente aangenomen, ende zijn daerom schuldich het Avontmael des Heeren oock te ghebruyken, t’welck sy by haren Doop sullen beloven te doen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-60",
+      "number": 60,
+      "label": "Artikel 60",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 60,
+          "text": "De namen der gedoopten, mitsgaders der Ouderen ende Getuyghen, Item den tijt des Doops, sullen opgheteeckent worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-61",
+      "number": 61,
+      "label": "Artikel 61",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 61,
+          "text": "Men sal niemandt ten Avontmael des Heeren toelaten, dan die na der gewoonheyt der Kercken, tot de welck hy hem voecht, belijdenisse der Gereformeerde"
+        },
+        {
+          "type": "paragraph",
+          "number": 61,
+          "text": "Religie gedaen heeft, midtsgaders hebbende ghetuyghenisse eens vromen wandels, sonder welcke oock de ghene die uyt ander Kercken comen, niet sullen toegelaten worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-62",
+      "number": 62,
+      "label": "Artikel 62",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 62,
+          "text": "Een yeder Kercke sal sulcke maniere van bedieninghe des Avondtmaels houden, als sy oordeelt tot de meeste stichtinghe te dienen. Welverstaende nochtans dat de uytwendige Ceremonien in Gods Woordt voorgheschreven, niet verandert ende alle Superstitie vermijdet worde, ende dat na de voleyndinghe der predicatie ende der ghemeyne Gebeden op den Predick-stoel, het formulier des Avondtmaels, mitsgaders het Gebedt daer toe dienende, voor de Tafel sal worden gelesen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-63",
+      "number": 63,
+      "label": "Artikel 63",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 63,
+          "text": "Het Avondtmael des Heeren sal ten twee Maenden eens, soo veel het moghelijck is, gehouden werden: ende sal stichtelijck zijn daer het de gelegentheyt der Kercken lijden can, dat op den Paesdach, Pinxcterdach ende Christ-dagh het selve geschiede. Doch ter plaetsen daer noch geen Kerkelijcke ordre en is, salmen eerst Ouderlinghen ende Diakenen by provisie stellen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-64",
+      "number": 64,
+      "label": "Artikel 64",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 64,
+          "text": "Alsoo de Avondt-ghebeden in veel plaetsen vruchtbaer bevonden worden, zoo zal int ghebruyck der selver elcke Kercke volghen ‘tghene sy achtet tot hare meeste stichtinghe te dienen. Doch wanneer mense begheren soude wegh te nemen, sal t’selve niet sonder ’t oordeel der Classe, mitsgaders der Overheyt, de Gereformeerde Religie toeghedaen, gheschieden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-65",
+      "number": 65,
+      "label": "Artikel 65",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 65,
+          "text": "Daer de Lijck-Predicatien niet en zijn, zalmense niet in stellen: Ende daerse nu alreede zijn aenghenomen, zal neersticheyt ghedaen werden om de selve met de ghevoeghlijckste middelen af te doen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-66",
+      "number": 66,
+      "label": "Artikel 66",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 66,
+          "text": "In tijden van Oorloghe, Pestilentie, dieren tijt, sware Vervolginghe der Kercken ende andere alghemeyne swarigheden, zullen de Dienaers der Kercken de Overheyt bidden, dat door hare authoriteyt ende bevel, openbaer Vast ende Bid-daghen, aenghestelt ende gheheylight moghen werden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-67",
+      "number": 67,
+      "label": "Artikel 67",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 67,
+          "text": "De Gemeenten sullen onderhouden, beneffens den Sondagh, oock den Christ-dagh, Paesschen ende Pincxteren, met den navolghenden dagh: Ende dewijl in de meeste Steden ende Provintien van Nederlandt, daeren-boven noch ghehouden worden, den dach van de Besnijdinghe ende Hemelvaert Chrifti, sullen de Dienaers over al, daer dit noch int ghebruyck niet en is, by de Overheden arbeyden, datse sich met de andere mogen congformeren."
+        }
+      ]
+    },
+    {
+      "id": "artikel-68",
+      "number": 68,
+      "label": "Artikel 68",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 68,
+          "text": "De Dienaers sullen allomme des Sondaeghs ordinaerlijck inde namiddaechsche Predicatie, de Somma der Christelijcke Leer inden Cathechismo, die tegenwoordich inde Nederlandtsche Kercken aenghenomen is, vervattet, cortelijck uytlegghen, alsoo dat de selve jaerlijcks magh gheeyndicht worden, volghende de afdeelinge des Catechismi selfs daer op ghemaeckt."
+        }
+      ]
+    },
+    {
+      "id": "artikel-69",
+      "number": 69,
+      "label": "Artikel 69",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 69,
+          "text": "Inde Kercken sullen alleen de 150 Psalmen Davids, de thien Geboden, het Vader onse, de 12 Articulen des Geloofs, de Lofsanghen Mariae, Sachariae, Simeonis ghesonghen worden. t’Ghesangh, O God die onsen Vader bist, wordt inde vryheydt der Kercken ghestelt, om t’selve te gebruycken ofte naer te laten. Alle anderen gesanghen salmen uyt de Kercken weren, ende daerder eenighe albereets inghevoert zijn, salmen de selve, met de ghevoegelijckste middelen afstellen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-70",
+      "number": 70,
+      "label": "Artikel 70",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 70,
+          "text": "Alsoo bevonden wordt dat tot noch toe verscheyden ghebruycken in Houwelijcxsche saken alomme onderhouden zijn, ende nochtans wel oirbaer is ghelijckformicheyt daerinne gepleecht te worden : soo sullen de Kercken blijven by het gebruyck t’welck sy conform Gods Woordt ende voorgaende Kerckelijcke Ordinantien tot noch toe onderhouden hebben, tot dat by der hoogher Overichheydt (diemen daer toe met den eersten sal versoecken) een Generale Ordinantie, met advijs der Kercken-Dienaren, daer op ghemaeckt sal zijn, tot de welcke dese Kercken-ordeningh haer in dit stuck refereert."
+        }
+      ]
+    },
+    {
+      "id": "artikel-71",
+      "number": 71,
+      "label": "Artikel 71",
+      "title": null,
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Vande Censure ende Kerckelijcke vermaninghe."
+        },
+        {
+          "type": "paragraph",
+          "number": 71,
+          "text": "Gelijckerwijs de Christelijcke straffe Geestelick is, ende niemandt vanden Borgherlijcke gerichte ende straffe der Overheydt bevrijdt, alsoo worden oock beneffens de Borgerlijcke straffe de Kerckelijcke Censure nootsaeckelijck vereyst, om den sondaer met de Kercke ende synen naesten te versoenen, ende de erghernisse uyt de Gemeente Christi wegh te nemen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-72",
+      "number": 72,
+      "label": "Artikel 72",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 72,
+          "text": "Wanneer dan yemandt teghen de suyverheydt der Leere ofte vromicheyt des wandels sondicht: soo verre als het heymelijck is, ende geen openbare ergernisse ghegeven heeft, soo sal den reghel onderhouden worden, welck Christus duydelijcken voorschrijft. Matth. 18."
+        }
+      ]
+    },
+    {
+      "id": "artikel-73",
+      "number": 73,
+      "label": "Artikel 73",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 73,
+          "text": "De heymelijcke sonden waer van de sondaer by een ende int besonder ofte voor twee ofte drie getuyghen vermaendt zijnde, berouw heeft, sullen voor den Kercken-raedt niet ghebracht werden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-74",
+      "number": 74,
+      "label": "Artikel 74",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 74,
+          "text": "Soo yemandt van een heymelijcke sonde van twee ofte dry persoonen inder liefde vermaent zijnde, gheen ghehoor en gheeft, ofte andersins een openbare sonde bedreven heeft, sulcks sal den Kercken-Raet aenghegheven worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-75",
+      "number": 75,
+      "label": "Artikel 75",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 75,
+          "text": "Van alsulcke sonde die van haer natueren weghen openbaer, ofte door verachtinghe der Kerckelijcke vermaninghen int openbaer ghekomen zijn, sal de versoeninghe (wanneermen sekere teeckenen der boetvaerdicheydt ziet) openbaerlick geschieden, door het oordeel des Kercken-Raedts: Ende ten platten Lande, ofte in mindere Steden, daer maer eenen Dienaer en is, met advijs van twee ghenae-buerde Kercken, in sulcke forme ende maniere als tot stichtinge van een yder Kercke bequaem sal gheoordeelt worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-76",
+      "number": 76,
+      "label": "Artikel 76",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 76,
+          "text": "Soo wie hartneckelijck de vermaninghe des Kercken-Raets"
+        },
+        {
+          "type": "paragraph",
+          "number": 76,
+          "text": "verwerpt, Item die een openbare ofte andersins een grove sonde ghedaen heeft, sal vanden Avontmael des Heeren afghehouden worden. Ende indien hy afghehouden zijnde, na verscheyden vermaninghen gheen teecken der boetvaerdicheydt bewyst, soo zalmen ten lesten tot de uyterste remedie, namelick de af-snydinghe, komen, volghende de forme nae den Woorde Gods daertoe ghestelt: Doch sal niemant af-ghesneden werden, dan met voorgaende advijs der Classe."
+        }
+      ]
+    },
+    {
+      "id": "artikel-77",
+      "number": 77,
+      "label": "Artikel 77",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 77,
+          "text": "Al-eermen tot der afsnydinghe komt, salmen de hartneckicheyt des sondaers der Gemeente opentlick te kennen geven, de sonden verklarende, mitsgaders de neersticheydt aen hem bewesen int bestraffen, afhouden van den Avontmale, ende menighvuldige vermaningen: Ende sal de Gemeente vermaent worden hem aen te spreken ende voor hem te bidden. Soodanighe vermaningen sullender drie gheschieden. Inden eersten, sal den sondaer niet ghenoemt worden, op dat hy eenichsins verschoont werden. Inden tweeden sal met advijs der Classe sijnen naem uytghedruckt werden. Inden derden salmen de Gemeente te kennen geven, dat men hem, ten zy dat hy hem bekeere, vande ghemeenschap der Kercken uytsluyten sal, op dat syn afsnijdinghe, soo hy hartneckigh blijft, met stilswijghende bewilliginghe der Kercken geschiede. Den tijdt tusschen de vermaninghe sal int oordeel des Kercken Raedts staen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-78",
+      "number": 78,
+      "label": "Artikel 78",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 78,
+          "text": "Wanneer yemandt, die gheexcommuniceert is, hem wederom wil versoenen met de Ghemeente door boetvaerdicheyt: so sal het selfde voor de handelinghe des Avontmaels, ofte andersins na geleghentheyt, te voren de Gemeente aengeseydt werden, ten eynde hy ten naestcomenden Avondtmale (soo verre niemandt yet"
+        },
+        {
+          "type": "paragraph",
+          "number": 78,
+          "text": "weet voort te brengen ter conrtarie) openbaerlijck met professie zijner bekeeringhe weder opghenomen werde, volghende het formulier daer van zijnde."
+        }
+      ]
+    },
+    {
+      "id": "artikel-79",
+      "number": 79,
+      "label": "Artikel 79",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 79,
+          "text": "Wanneer de dienaers des Goddelijcken woorts, Ouderlinghen ofte Diakenen een openbare grove sonde bedrijven, die der Kercke schandelijck, ofte oock by der Overheydt straf-weerdich is, sullen wel de Ouderlingen ende Diakenen terstont door voorgaende oordeel des Kercken-Raets der selver ende der naest gheleghener Gemeente van haren dienst afgheset, maer de Dienaers opgheschorst worden. Maer of sy geheel vanden dienst af te setten zijn, sal int oordeel der Classe staen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-80",
+      "number": 80,
+      "label": "Artikel 80",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 80,
+          "text": "Voorts onder de grove sonden die weerdich zijn met opschortinghe ofte afstellinghe vanden dienst ghestraft te worden, zijn dese de voornaemste. Valsche Leere of Ketterije: openbare Scheur-makinghe: Opentlijcke Blasphemie: Symonie: trouloose verlatinghe sijns dienst, ofte indringinge in eens anders dienst: Meyneedicheyt: Ee-breuck: Hoererije, Dieverije, Gewelt, gewoonlijcke Dronckenschap, Vechterije, vuyl Gewin: Cortelijck alle desonden ende grove feyten, die den Autheur voor de Werelt eerloos maken, ende in een ander ghemeen Lidtmaet der Kercken der af-snijdinghe weerdich soude gherekent worden."
+        }
+      ]
+    },
+    {
+      "id": "artikel-81",
+      "number": 81,
+      "label": "Artikel 81",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 81,
+          "text": "De Dienaren des Woordts, Ouderlingen ende Diakenen sullen onder hen de Christelijcke Censure oeffenen, ende malkanderen vande bedieninghe hares Ampts vriendelijck vermanen."
+        }
+      ]
+    },
+    {
+      "id": "artikel-82",
+      "number": 82,
+      "label": "Artikel 82",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 82,
+          "text": "Den ghenen die uyt der Gemeente vertrecken, sal een attestatie ofte ghetuyghenisse hares wandels by advijs des Kercken-Raedts mede gegeven werden onder den Zeghel der Kercken, ofte daer geen Zeghel en is, van tween onderteyckent."
+        }
+      ]
+    },
+    {
+      "id": "artikel-83",
+      "number": 83,
+      "label": "Artikel 83",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 83,
+          "text": "Voorts sal den Armen, om ghenoechsaeme oorsaken vertreckende, vanden Diakenen bystandt gedaen worden, nae discretie, mits aenteeckenende op den rugghe van hare Attestatie de plaetsen daerse henen willen, ende de hulpe diemen haer sal ghedaen hebben."
+        }
+      ]
+    },
+    {
+      "id": "artikel-84",
+      "number": 84,
+      "label": "Artikel 84",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 84,
+          "text": "Gheen Kercke sal over andere Kercken, gheen Dienaer over andere Dienaren, geen Ouderlingh off Diaken over andere Ouderlinghen ofte Diakenen eenighe heerschappije voeren."
+        }
+      ]
+    },
+    {
+      "id": "artikel-85",
+      "number": 85,
+      "label": "Artikel 85",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 85,
+          "text": "In middelmatighe dinghen salmen de buiten-Landtsche Kercken niet verwerpen, die ander gebruyck hebben dan wy."
+        }
+      ]
+    },
+    {
+      "id": "artikel-86",
+      "number": 86,
+      "label": "Artikel 86",
+      "title": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "number": 86,
+          "text": "Dese Artijckelen, de wettelijcke Ordeninge der Kercken aengaende, zijn alsoo gestelt ende aenghenomen met ghemeyn accoordt, datse (soo het profijt der Kercken anders vereyschte) verandert, vermeerdert ofte vermindert moghen ende behooren te worden. Ten sal nochtans gheen bysondere Gemeente, Classe ofte Synode"
+        },
+        {
+          "type": "paragraph",
+          "number": 86,
+          "text": "toestaen sulcks te doen, maer sullen neersticheydt doen om die te onderhouden, tot dat anders vande Generale ofte Nationale Synode verordent wort."
+        }
+      ]
+    },
+    {
+      "id": "ondertekening",
+      "number": null,
+      "label": "Ondertekening",
+      "title": "Aldus gedaen ende besloten inde Nationale Synode binnen Dordrecht",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Aldus gedaen ende besloten inde Nationale Synode binnen Dordrecht den XXVIII May Anno XVIc negentien. In kennisse van ons ondersz. Ende was onderteeckent"
+        },
+        {
+          "type": "paragraph",
+          "text": "JOHANNES BOGERMANNUS Synodi Præses."
+        },
+        {
+          "type": "paragraph",
+          "text": "JACOBUS ROLANDUS Assessor."
+        },
+        {
+          "type": "paragraph",
+          "text": "HERMANNUS FAUKELIUS Præsidis Assessor."
+        },
+        {
+          "type": "paragraph",
+          "text": "SEBASTIANUS DAMMAN Synodi Scriba."
+        },
+        {
+          "type": "paragraph",
+          "text": "FESTUS HOMMIUS Synodi Scriba."
+        }
+      ]
+    }
+  ]
+}

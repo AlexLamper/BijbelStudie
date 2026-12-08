@@ -33,6 +33,11 @@ export const BRON_GROUPS: { id: BronGroup; label: string; description: string }[
     label: "Liturgie en troost",
     description: "De formulieren en gebeden van de eredienst, en troost voor zieken.",
   },
+  {
+    id: "kerkorde",
+    label: "Kerkorde",
+    description: "De orde waarnaar de gereformeerde kerken hun samenleven hebben ingericht.",
+  },
 ];
 
 export const BRONNEN: BronMeta[] = [
@@ -143,6 +148,18 @@ export const BRONNEN: BronMeta[] = [
       "De gebeden die van oudsher achter in het psalmboek staan: voor en na de prediking, 's morgens en 's avonds, en voor en na de maaltijd.",
     seoDescription:
       "De christelijke gebeden uit het psalmboek online lezen: morgengebed, avondgebed, gebeden voor en na de maaltijd en bij de prediking.",
+  },
+  {
+    slug: "kerkorde-dordrecht",
+    title: "Kerkorde van Dordrecht",
+    shortTitle: "Kerkorde",
+    group: "kerkorde",
+    author: null,
+    year: "1618-1619",
+    description:
+      "De kerkorde die de Synode van Dordrecht in 1619 vaststelde: 86 artikelen over de ambten, de kerkelijke vergaderingen, de leer en de sacramenten, en de christelijke tucht. Hier in de oorspronkelijke spelling, zoals de synode ze opstelde.",
+    seoDescription:
+      "De Kerkorde van Dordrecht (1618-1619) online lezen: alle 86 artikelen in de oorspronkelijke tekst, met de ondertekening door de synode.",
   },
   {
     slug: "ziekentroost",
