@@ -191,9 +191,10 @@ export async function promoteReflectionToNote(
 ): Promise<string | null> {
   const reflection = input.reflection.trim();
   const practices = (input.practices ?? []).map((entry) => entry.trim()).filter(Boolean);
-  // Either half is enough to be worth keeping: someone who ticked what they
-  // will do this week and wrote nothing still finished the step.
-  if (!reflection && practices.length === 0) return null;
+  // Only the reader's own words make a note. Ticked practices are text we
+  // wrote, so on their own they leave just our question and our suggestion
+  // behind; they ride along under a written answer and nowhere else.
+  if (!reflection) return null;
 
   await connectMongoDB();
 

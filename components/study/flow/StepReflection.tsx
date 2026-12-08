@@ -346,7 +346,7 @@ export default function StepReflection({
       ) : null}
 
       <p className={`mt-6 max-w-[30rem] text-[12px] leading-[1.55] ${INK_MUTED}`}>
-        Als je de les afrondt wordt dit bewaard als notitie, terug te vinden bij Notities.
+        Schrijf je iets op, dan wordt het bij het afronden bewaard als notitie, terug te vinden bij Notities.
       </p>
     </LessonLayout>
   );

@@ -342,10 +342,10 @@ export async function PATCH(req: Request) {
       // modes the completion itself does not have. Those must degrade, never
       // propagate. `noteId` stays null when it fails, which is the honest
       // answer for the client rather than a silent success.
-      // Ticked practices count as much as written text: someone who chose what
-      // to do this week and wrote nothing still has something worth keeping.
+      // No written answer, no note: ticked practices alone are not one. They
+      // stay on the lesson state either way.
       const practicesDone = current?.application?.practicesDone ?? [];
-      if (current?.reflection?.text?.trim() || practicesDone.length > 0) {
+      if (current?.reflection?.text?.trim()) {
         try {
           noteId = await promoteReflectionToNote({
             practices: practicesDone,
