@@ -9,7 +9,7 @@ export const GUIDE_HUB: Guide = {
   intro:
     "Wat bijbelstudie is, waarin het verschilt van bijbellezen, welke methoden er zijn en hoe je vandaag begint - zonder voorkennis, zonder theologische opleiding.",
   datePublished: "2026-08-21",
-  dateModified: "2026-09-23",
+  dateModified: "2026-12-10",
   readingMinutes: 12,
   sections: [
     {
@@ -107,6 +107,14 @@ export const GUIDE_HUB: Guide = {
       ],
     },
     {
+      id: "bijbelstudie-app",
+      heading: "Bijbelstudie doen met de BijbelStudie-app",
+      body: [
+        "De hulpmiddelen hierboven staan in BijbelStudie bij elkaar: meerdere vertalingen, bij elk vers de uitleg uit bijbelcommentaren, de Hebreeuwse en Griekse grondtekst woord voor woord onder de Nederlandse tekst, en notities die bij het hoofdstuk blijven staan. Je gebruikt het in de browser op bijbelstudie.io of in de app voor iPhone, iPad en Android, met dezelfde voortgang op elk apparaat.",
+        "Wie liever niet zelf een gedeelte kiest, volgt een begeleide studie. Elke les loopt in zes vaste stappen, van inleiding en bijbelse context via het lezen zelf naar verdieping, toetsing en toepassing. Het gratis plan bevat bijbellezen, de begeleide studies en een bijbelcommentaar; de grondtekst en de overige commentaren horen bij Pro.",
+      ],
+    },
+    {
       id: "stappenplan",
       heading: "Een stappenplan voor je eerste studie",
       body: [
@@ -200,6 +208,11 @@ export const GUIDE_HUB: Guide = {
     },
   ],
   related: [
+    {
+      href: "/",
+      label: "BijbelStudie: online en in de app",
+      description: "Het platform en de app voor bijbelstudie, met commentaren, grondtekst en begeleide studies.",
+    },
     {
       href: "/bijbelstudie/methoden",
       label: "Bijbelstudie methoden",

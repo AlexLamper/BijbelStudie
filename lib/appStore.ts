@@ -10,9 +10,16 @@
  * file is web → store only.
  */
 
-/** Live on the App Store since August 2026. */
+/**
+ * Live on the App Store since August 2026.
+ *
+ * The Dutch storefront (/nl/): the audience is Dutch, and this exact URL is
+ * also the App Store entry in the Organization's `sameAs` (lib/seo/constants),
+ * so it should be the listing a Dutch searcher actually sees. Apple still
+ * sends a visitor from another country to their own storefront.
+ */
 export const APP_STORE_URL =
-  'https://apps.apple.com/us/app/bijbelstudie-lees-leer/id6800668187';
+  'https://apps.apple.com/nl/app/bijbelstudie-lees-leer/id6800668187';
 
 /**
  * Live in Google Play since 17 October 2026.

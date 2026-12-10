@@ -15,8 +15,15 @@ import {
   WEBSITE_ID,
   ORG_LOGO,
   CONTACT_EMAIL,
+  SITE_ALTERNATE_NAMES,
+  INSTAGRAM_URL,
+  TIKTOK_URL,
+  WEBAPP_ID,
+  IOS_APP_ID,
+  ANDROID_APP_ID,
   absoluteUrl,
 } from "./constants";
+import { APP_STORE_URL, PLAY_STORE_URL } from "../appStore";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Node = Record<string, any>;
@@ -36,7 +43,7 @@ export function organizationNode(): Node {
     "@type": "Organization",
     "@id": ORG_ID,
     name: SITE_NAME,
-    alternateName: ["Bijbel Studie", "Bijbelstudie", "Bijbelstudie Online"],
+    alternateName: SITE_ALTERNATE_NAMES,
     url: `${BASE_URL}/`,
     logo: {
       "@type": "ImageObject",
@@ -49,8 +56,14 @@ export function organizationNode(): Node {
     },
     image: { "@id": `${BASE_URL}/#logo` },
     description:
-      "BijbelStudie is een Nederlands online bijbelstudieplatform met bijbelcommentaren, begeleide studies, de grondtekst en een AI-studieassistent.",
+      "BijbelStudie is het Nederlandse platform en de app voor bijbelstudie: bijbel lezen met bijbelcommentaren, begeleide studies, de grondtekst en een AI-studieassistent, op bijbelstudie.io en in de app voor iPhone en Android.",
     email: CONTACT_EMAIL,
+    // The brand's own profiles and store listings. This is what lets Google
+    // connect the website, the apps and the social accounts into one
+    // "BijbelStudie" entity (and, in time, a knowledge panel).
+    sameAs: [INSTAGRAM_URL, TIKTOK_URL, APP_STORE_URL, PLAY_STORE_URL].filter(
+      (url): url is string => Boolean(url)
+    ),
     foundingDate: "2025",
     knowsLanguage: ["nl-NL"],
     areaServed: [
@@ -74,10 +87,13 @@ export function websiteNode(): Node {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     url: `${BASE_URL}/`,
+    // `name` + `alternateName` on the WebSite node at the homepage is the
+    // first thing Google reads to choose the site name shown above a search
+    // result. Keep `name` identical to og:site_name and the brand in <title>.
     name: SITE_NAME,
-    alternateName: "Bijbel Studie",
+    alternateName: SITE_ALTERNATE_NAMES,
     description:
-      "Online bijbelstudie in het Nederlands: bijbel lezen, commentaren, grondtekst en een AI-assistent.",
+      "BijbelStudie: bijbelstudie online en in de app. Bijbel lezen met commentaren, grondtekst, begeleide studies en een AI-assistent.",
     publisher: { "@id": ORG_ID },
     inLanguage: "nl-NL",
     // No SearchAction: its target was the /hulpbronnen search, which is gone,
@@ -96,12 +112,15 @@ export function softwareApplicationNode(opts: {
 }): Node {
   return {
     "@type": "WebApplication",
-    "@id": `${BASE_URL}/#webapp`,
+    "@id": WEBAPP_ID,
     name: SITE_NAME,
     url: `${BASE_URL}/`,
     applicationCategory: "EducationalApplication",
     applicationSubCategory: "Bijbelstudie",
-    operatingSystem: "Web, iOS",
+    // The browser version only. The iOS and Android apps are their own
+    // MobileApplication nodes (mobileApplicationNodes below), each with its
+    // own store URL.
+    operatingSystem: "Web",
     browserRequirements: "Vereist JavaScript. Werkt in alle moderne browsers.",
     inLanguage: "nl-NL",
     publisher: { "@id": ORG_ID },
@@ -147,6 +166,47 @@ export function softwareApplicationNode(opts: {
       },
     ],
   };
+}
+
+/**
+ * The iPhone and Android apps, one MobileApplication node each. Only the
+ * facts the stores state: free to download, Dutch, educational. No
+ * aggregateRating - a rating in structured data must come from reviews this
+ * site can show, and copying store numbers in here would be exactly the kind
+ * of unverifiable rating Google penalises.
+ */
+export function mobileApplicationNodes(): Node[] {
+  const base = (opts: { id: string; os: string; url: string }): Node => ({
+    "@type": "MobileApplication",
+    "@id": opts.id,
+    name: SITE_NAME,
+    alternateName: "BijbelStudie app",
+    operatingSystem: opts.os,
+    applicationCategory: "EducationalApplication",
+    applicationSubCategory: "Bijbelstudie",
+    inLanguage: "nl-NL",
+    url: opts.url,
+    installUrl: opts.url,
+    downloadUrl: opts.url,
+    publisher: { "@id": ORG_ID },
+    image: ORG_LOGO,
+    description:
+      "De BijbelStudie-app: bijbelstudie op je telefoon met meerdere vertalingen, bijbelcommentaren, de grondtekst, begeleide studies en een AI-studieassistent.",
+    isAccessibleForFree: true,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "EUR",
+      category: "free",
+      availability: "https://schema.org/InStock",
+      url: opts.url,
+    },
+  });
+
+  return [
+    base({ id: IOS_APP_ID, os: "iOS", url: APP_STORE_URL }),
+    ...(PLAY_STORE_URL ? [base({ id: ANDROID_APP_ID, os: "Android", url: PLAY_STORE_URL })] : []),
+  ];
 }
 
 /* ─── Per-page nodes ─────────────────────────────────────────── */

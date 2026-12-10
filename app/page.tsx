@@ -4,18 +4,21 @@ import { reviewsDataFromSummary } from "../components/landing/ReviewsRow"
 import { getStoreReviewSummary } from "../lib/storeReviews"
 import { JsonLd } from "../components/seo/JsonLd"
 import { HOME_FAQS } from "../lib/content/homeFaq"
-import { BASE_URL, ogImageUrl, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, SITE_NAME, TWITTER_HANDLE, SITE_LOCALE } from "../lib/seo/constants"
+import { BASE_URL, HOME_TITLE, ogImageUrl, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, SITE_NAME, TWITTER_HANDLE, SITE_LOCALE } from "../lib/seo/constants"
 import { graph, webPageNode, faqNode } from "../lib/seo/structuredData"
 
-const HOME_TITLE = "Bijbelstudie Online - Gratis de Bijbel Bestuderen | BijbelStudie"
+// The title is the brand first ("BijbelStudie - Bijbelstudie online en in de
+// app", lib/seo/constants): this page is the brand's home and has to win the
+// query "bijbelstudie" itself. The informational intent ("hoe doe je een
+// bijbelstudie") belongs to /bijbelstudie, which links back here.
 // Kept under ~155 characters: Google cuts a longer snippet off mid-sentence.
 const HOME_DESCRIPTION =
-  "Online bijbelstudie in het Nederlands: vijf vertalingen, vijf bijbelcommentaren, grondtekst, begeleide studies en een AI-assistent. Gratis te gebruiken."
+  "BijbelStudie: bijbelstudie online en in de app. Lees de Bijbel met uitleg, commentaren, grondtekst, begeleide studies en een AI-assistent. Gratis beginnen."
 
 const HOME_OG = ogImageUrl({
-  title: "Bijbelstudie online",
+  title: "BijbelStudie",
   subtitle:
-    "Vertalingen, commentaren, grondtekst, begeleide studies en een AI-assistent. Gratis beginnen.",
+    "Bijbelstudie online en in de app: vertalingen, commentaren, grondtekst, begeleide studies en een AI-assistent.",
 })
 
 export const metadata: Metadata = {
@@ -41,7 +44,7 @@ export const metadata: Metadata = {
       url: HOME_OG,
       width: OG_IMAGE_WIDTH,
       height: OG_IMAGE_HEIGHT,
-      alt: "BijbelStudie - online bijbelstudie",
+      alt: "BijbelStudie - bijbelstudie online en in de app",
       type: "image/png",
     }],
   },

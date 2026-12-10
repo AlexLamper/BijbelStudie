@@ -35,6 +35,7 @@ import {
   TWITTER_HANDLE,
   OG_IMAGE_WIDTH,
   OG_IMAGE_HEIGHT,
+  HOME_TITLE,
   ogImageUrl,
 } from "../lib/seo/constants";
 import {
@@ -42,6 +43,7 @@ import {
   organizationNode,
   websiteNode,
   softwareApplicationNode,
+  mobileApplicationNodes,
 } from "../lib/seo/structuredData";
 import { PLANS } from "../lib/pricing";
 
@@ -71,9 +73,9 @@ const merriweather = Merriweather({
 const APP_STORE_ID = appStoreIdFromUrl(APP_STORE_URL);
 
 const ROOT_OG_IMAGE = ogImageUrl({
-  title: "Bijbelstudie online",
+  title: "BijbelStudie",
   subtitle:
-    "Lees en bestudeer de Bijbel met commentaren, grondtekst, begeleide studies en een AI-assistent.",
+    "Bijbelstudie online en in de app: de Bijbel lezen met uitleg, commentaren, grondtekst en begeleide studies.",
 });
 
 /**
@@ -129,11 +131,11 @@ export const metadata: Metadata = {
     },
   },
   title: {
-    default: "BijbelStudie - Online Bijbelstudie, Gratis Beginnen",
+    default: HOME_TITLE,
     template: "%s | BijbelStudie",
   },
   description:
-    "Bijbelstudie online in het Nederlands. Lees de Bijbel in meerdere vertalingen, bekijk bijbelcommentaren en de grondtekst, volg begeleide studies en stel je vragen aan een AI-assistent. Gratis te beginnen.",
+    "BijbelStudie is de plek voor bijbelstudie online en in de app. Lees de Bijbel in meerdere vertalingen, met bijbelcommentaren, de grondtekst, begeleide studies en een AI-assistent. Gratis te beginnen.",
   authors: [{ name: "BijbelStudie", url: BASE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -171,7 +173,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: SITE_LOCALE,
     url: `${BASE_URL}/`,
-    title: "BijbelStudie - Online Bijbelstudie, Gratis Beginnen",
+    title: HOME_TITLE,
     description:
       "Lees en bestudeer de Bijbel online: meerdere vertalingen, bijbelcommentaren, grondtekst, begeleide studies en een AI-assistent.",
     siteName: SITE_NAME,
@@ -179,7 +181,7 @@ export const metadata: Metadata = {
       url: ROOT_OG_IMAGE,
       width: OG_IMAGE_WIDTH,
       height: OG_IMAGE_HEIGHT,
-      alt: "BijbelStudie - online bijbelstudie",
+      alt: "BijbelStudie - bijbelstudie online en in de app",
       type: "image/png",
     }],
   },
@@ -187,7 +189,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: TWITTER_HANDLE,
     creator: TWITTER_HANDLE,
-    title: "BijbelStudie - Online Bijbelstudie",
+    title: HOME_TITLE,
     description:
       "Bijbelstudie online: vertalingen, commentaren, grondtekst, begeleide studies en een AI-assistent.",
     images: [ROOT_OG_IMAGE],
@@ -215,7 +217,8 @@ export default async function RootLayout({
       monthlyPrice: PLANS.monthly.amountCents / 100,
       annualPrice: PLANS.annual.amountCents / 100,
       currency: "EUR",
-    })
+    }),
+    ...mobileApplicationNodes()
   );
 
   return (

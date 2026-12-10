@@ -1,10 +1,15 @@
 {
-  "name": "BijbelStudie - Online bijbelstudie",
+  "id": "/",
+  "name": "BijbelStudie - Bijbelstudie online en in de app",
   "short_name": "BijbelStudie",
-  "description": "Lees en bestudeer de Bijbel online: meerdere vertalingen, bijbelcommentaren, grondtekst, begeleide studies, notities en een AI-assistent.",
+  "description": "BijbelStudie: bijbelstudie online en in de app. Lees de Bijbel met meerdere vertalingen, bijbelcommentaren, grondtekst, begeleide studies, notities en een AI-assistent.",
   "lang": "nl-NL",
   "dir": "ltr",
-  "categories": ["education", "books", "lifestyle"],
+  "categories": [
+    "education",
+    "books",
+    "lifestyle"
+  ],
   "start_url": "https://www.bijbelstudie.io/",
   "scope": "https://www.bijbelstudie.io/",
   "display": "standalone",
@@ -35,5 +40,17 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=com.bijbelstudie.app",
+      "id": "com.bijbelstudie.app"
+    },
+    {
+      "platform": "itunes",
+      "url": "https://apps.apple.com/nl/app/bijbelstudie-lees-leer/id6800668187"
+    }
+  ],
+  "prefer_related_applications": false
 }

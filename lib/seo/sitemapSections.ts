@@ -42,7 +42,7 @@ import { bronnenSitemapEntries } from "../content/bronnen/published";
 const PAGE_DATES = {
   // Landing copy and sections: links into the guides, the book pages and
   // every authored study (2026-09-23), shorter description the same day.
-  "/":                     "2026-09-23",
+  "/":                     "2026-12-10",
   // The "Bijbel in een jaar" row left the catalogue (2026-11-09).
   "/studies":              "2026-11-09",
   "/abonnement":           "2026-09-20",

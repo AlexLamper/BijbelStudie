@@ -22,6 +22,30 @@ export const BASE_URL = "https://www.bijbelstudie.io";
 
 export const SITE_NAME = "BijbelStudie";
 
+/**
+ * Other spellings people search the brand by. Fed into the WebSite and
+ * Organization nodes' `alternateName`, which is what Google reads (together
+ * with `name`, <title> and og:site_name) to pick the site name it shows above
+ * a search result - and what ties "bijbelstudie", "bijbel studie" and the bare
+ * domain to this one entity.
+ */
+export const SITE_ALTERNATE_NAMES = ["Bijbelstudie", "Bijbel Studie", "bijbelstudie.io"];
+
+/**
+ * The homepage <title>. Brand first, then the head term in the forms people
+ * search it ("bijbelstudie online", "bijbelstudie app"). Also the root
+ * layout's default title, so a page without its own title still carries it.
+ */
+export const HOME_TITLE = "BijbelStudie - Bijbelstudie online en in de app";
+
+/**
+ * The brand's own profiles elsewhere, for the Organization's `sameAs`. Only
+ * accounts that exist and are run by BijbelStudie: a wrong profile here
+ * merges someone else's entity into this one.
+ */
+export const INSTAGRAM_URL = "https://www.instagram.com/bijbelstudie.io";
+export const TIKTOK_URL = "https://www.tiktok.com/@bijbelstudie.io";
+
 export const SITE_LOCALE = "nl_NL";
 
 /**
@@ -40,6 +64,9 @@ export const CONTACT_EMAIL = "info@bijbelstudie.io";
  */
 export const ORG_ID = `${BASE_URL}/#organization`;
 export const WEBSITE_ID = `${BASE_URL}/#website`;
+export const WEBAPP_ID = `${BASE_URL}/#webapp`;
+export const IOS_APP_ID = `${BASE_URL}/#ios-app`;
+export const ANDROID_APP_ID = `${BASE_URL}/#android-app`;
 
 /** Size of the per-page OG card rendered by app/og/route.tsx. */
 export const OG_IMAGE_WIDTH = 1200;

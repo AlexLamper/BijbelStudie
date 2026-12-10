@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { BrandIcon, DARK_BRAND_ICON } from "../ui/BrandIcon"
 import CookieSettingsButton from "../ui/CookieSettingsButton"
+import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
 
 /**
  * Labels are inline rather than pulled through i18next. The site ships one
@@ -27,11 +28,11 @@ export function Footer({ frame }: { frame?: string } = {}) {
           lines up with every section above it instead of sitting 1rem wider. */}
       <div className={`${frame ?? "mx-auto w-full max-w-6xl xl:max-w-[76rem] px-5 sm:px-6 lg:px-8"} py-16 lg:py-20`}>
 
-        {/* Main grid. The reference pages (/bijbelstudie, /bijbelboeken)
-            are no longer advertised here - the footer sells the
-            product, not the reading material around it; they are linked
-            from the copy that is about them instead. One link into
-            /bijbelboeken survives on purpose: see the note beside it.
+        {/* Main grid. The footer mostly sells the product, not the reading
+            material around it; the reference pages are linked from the copy
+            that is about them. A few links into that material survive on
+            purpose (/bijbelstudie, /bijbelboeken, /bijbel-over): see the
+            notes beside them.
 
             The brand column is given more room than the three link columns:
             link lists are short words and read fine narrow, the sentence
@@ -62,7 +63,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
               </span>
             </Link>
             <p className="max-w-xs text-sm leading-relaxed" style={{ color: FOOTER_MUTED }}>
-              Online bijbelstudie met vertalingen, commentaren en begeleide lessen. Op één plek.
+              BijbelStudie: bijbelstudie online en in de app, met vertalingen, commentaren en begeleide lessen. Op één plek.
             </p>
           </div>
 
@@ -84,6 +85,11 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 { href: "/#prijzen",  label: "Prijzen" },
                 { href: "/#faq",      label: "FAQ" },
                 { href: "/studies",   label: "Begeleide studies" },
+                // The guide for the head term, from every page. The homepage
+                // is the brand's answer to "bijbelstudie"; /bijbelstudie is
+                // the "how do I do one" answer, and a sitewide link with a
+                // descriptive anchor is the floor of internal links it gets.
+                { href: "/bijbelstudie", label: "Hoe doe je een bijbelstudie?" },
                 // The footer's one link into the reference cluster. A sitemap
                 // entry only tells Google a URL exists; it passes no authority
                 // and no anchor text. The cluster's real links now come from
@@ -97,6 +103,10 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 // Same reasoning for the second reference cluster: the topic
                 // hub, whose question is itself a search ("wat zegt de Bijbel").
                 { href: "/bijbel-over", label: "Wat zegt de Bijbel?" },
+                // The store listings, so every page links the site to its two
+                // apps (the same URLs as the Organization's sameAs).
+                { href: APP_STORE_URL, label: "BijbelStudie-app voor iPhone" },
+                ...(PLAY_STORE_URL ? [{ href: PLAY_STORE_URL, label: "BijbelStudie-app voor Android" }] : []),
               ].map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href}

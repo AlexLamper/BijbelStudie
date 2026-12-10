@@ -286,30 +286,41 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-5 py-7 sm:px-6 lg:min-h-[calc(100vh-112px)] lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:py-0 lg:pl-8 lg:pr-6 xl:gap-12 xl:pl-16 min-[1440px]:gap-16 min-[1440px]:pl-[120px] min-[1440px]:pr-16">
         {/* Left column: 400px from 1024, 500px from 1280, 540px from 1440. */}
         <div className="flex flex-col items-start gap-[18px] lg:w-[400px] lg:flex-shrink-0 lg:gap-6 xl:w-[500px] min-[1440px]:w-[540px]">
-          <p
-            className="text-[11px] font-bold uppercase leading-normal lg:text-[13px]"
-            style={{ letterSpacing: "0.12em", color: "var(--lp-hero-eyebrow)" }}
-          >
-            Voor iedereen die de Bijbel beter wil leren begrijpen
-          </p>
-
           {/* The only h1 on the page - the LCP element, so it is never
               inside a `.reveal` and always painted from the served HTML.
 
-              Fluid below 1024px, where it has the full width. Beside the demo
-              the column is a fixed 400/500/540px, so the size steps with it:
-              45/54/56px keeps the headline on three lines at every width
-              ("Bijbellezen zonder" has to fit on one), where the old fluid
-              60px tipped into four at 1024-1279 and again around 1366. */}
-          <h1
-            className="text-balance text-[length:clamp(2.5rem,1.6rem_+_2.6vw,3.75rem)] font-extrabold lg:text-[2.8125rem] xl:text-[3.375rem] min-[1440px]:text-[3.5rem]"
-            style={{
-              lineHeight: 1.05,
-              letterSpacing: "-0.035em",
-              color: "var(--lp-hero-heading)",
-            }}
-          >
-            Stop met Bijbellezen zonder het te <span style={{ color: "var(--lp-hero-accent)" }}>begrijpen</span>
+              It holds two lines: the small uppercase kicker, which names the
+              brand's subject ("Bijbelstudie online en in de app") so the page's
+              one h1 carries the search term the homepage has to rank for, and
+              the headline itself. Both used to be siblings (the kicker a <p>);
+              the flex gap below is the column's own 18px / 24px, so nothing
+              moved. The sr-only colon keeps the two from running together as
+              one sentence for screen readers and crawlers.
+
+              Headline size: fluid below 1024px, where it has the full width.
+              Beside the demo the column is a fixed 400/500/540px, so the size
+              steps with it: 45/54/56px keeps the headline on three lines at
+              every width ("Bijbellezen zonder" has to fit on one), where the
+              old fluid 60px tipped into four at 1024-1279 and again around
+              1366. */}
+          <h1 className="flex flex-col gap-[18px] lg:gap-6">
+            <span
+              className="block text-[11px] font-bold uppercase leading-normal lg:text-[13px]"
+              style={{ letterSpacing: "0.12em", color: "var(--lp-hero-eyebrow)" }}
+            >
+              Bijbelstudie online en in de app
+            </span>
+            <span className="sr-only">: </span>
+            <span
+              className="block text-balance text-[length:clamp(2.5rem,1.6rem_+_2.6vw,3.75rem)] font-extrabold lg:text-[2.8125rem] xl:text-[3.375rem] min-[1440px]:text-[3.5rem]"
+              style={{
+                lineHeight: 1.05,
+                letterSpacing: "-0.035em",
+                color: "var(--lp-hero-heading)",
+              }}
+            >
+              Stop met Bijbellezen zonder het te <span style={{ color: "var(--lp-hero-accent)" }}>begrijpen</span>
+            </span>
           </h1>
 
           {/* 18px beside the demo: three lines in each column width. At 20px
@@ -318,7 +329,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
             className="text-pretty text-[17px] lg:max-w-[520px] lg:text-lg"
             style={{ lineHeight: 1.55, color: "var(--lp-hero-lead)" }}
           >
-            Lees elk hoofdstuk met uitleg, context en de grondtekst ernaast. Zo lees je niet alleen wat er staat, maar snap je ook wat het betekent.
+            Met BijbelStudie lees je elk hoofdstuk met uitleg, context en de grondtekst ernaast. Zo lees je niet alleen wat er staat, maar snap je ook wat het betekent.
           </p>
 
           {/* "Start gratis" keeps the first row; the two store badges share the
@@ -807,13 +818,57 @@ function Pricing() {
   )
 }
 
+/* ─── Over BijbelStudie ──────────────────────────────────────── */
+/**
+ * The page's plain-language answer to "wat is BijbelStudie?". Everything
+ * else on the landing page shows the product; this is the one block of
+ * running copy that says what it is, in the words people search for it by
+ * (bijbelstudie, online, app), and it carries the homepage's link into the
+ * /bijbelstudie guide. That guide owns the informational query ("hoe doe je
+ * een bijbelstudie") and links back here, so the two pages do not compete.
+ */
+function AboutSection() {
+  return (
+    <section id="over" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.page, ...EDGE }}>
+      <div className={SHELL}>
+        <div className="mx-auto max-w-3xl">
+          <SectionHeader label="Over BijbelStudie" title="Bijbelstudie, online en in de app" />
+          <FadeUp className="space-y-5 text-pretty">
+            <p style={{ color: T.muted, fontSize: TYPE.lead, lineHeight: 1.7 }}>
+              BijbelStudie is een Nederlands platform voor bijbelstudie. Je leest de Bijbel in
+              de vertaling die je kent, met bij elk vers de uitleg uit bijbelcommentaren en de
+              Hebreeuwse of Griekse grondtekst ernaast. Begeleide studies nemen je stap voor stap
+              mee door een bijbelboek, het leven van een persoon of een thema, en je notities
+              bewaar je bij het hoofdstuk waar ze bij horen.
+            </p>
+            <p style={{ color: T.muted, fontSize: TYPE.lead, lineHeight: 1.7 }}>
+              Je gebruikt BijbelStudie in de browser op bijbelstudie.io en in de app voor
+              iPhone, iPad en Android. Je account, je voortgang en je notities zijn op elk
+              apparaat hetzelfde: je begint thuis aan een studie en leest onderweg verder op je
+              telefoon.
+            </p>
+            <p style={{ color: T.muted, fontSize: TYPE.lead, lineHeight: 1.7 }}>
+              Nog nooit een bijbelstudie gedaan? In de gids{" "}
+              <InlineLink href="/bijbelstudie">Bijbelstudie: wat het is en hoe je begint</InlineLink>{" "}
+              lees je welke methoden er zijn en hoe je een eerste studie opzet. Of kies meteen een
+              van de <InlineLink href="/studies">begeleide bijbelstudies</InlineLink>, of zoek een
+              boek op in het overzicht van{" "}
+              <InlineLink href="/bijbelboeken">alle 66 bijbelboeken</InlineLink>.
+            </p>
+          </FadeUp>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* ─── FAQ ────────────────────────────────────────────────────── */
 function FAQ() {
   return (
     <section id="faq" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.page, ...EDGE }}>
       <div className={SHELL}>
         <div className="mx-auto max-w-3xl">
-          <SectionHeader label="FAQ" title="Veelgestelde vragen over bijbelstudie" />
+          <SectionHeader label="FAQ" title="Veelgestelde vragen over BijbelStudie" />
           <FadeUp>
             {/* The questions sit in one bordered panel rather than as bare
                 underlined rows: the accordion then has an edge to open inside
@@ -934,6 +989,7 @@ export default function LandingPage({ reviews }: { reviews?: ReviewsData }) {
         <StudyDiscovery />
         <BibleLibrary />
         <Pricing />
+        <AboutSection />
         <FAQ />
         <CTA />
       </main>
