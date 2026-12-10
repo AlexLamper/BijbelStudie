@@ -265,6 +265,8 @@ export function versionAbbreviation(version: string | null | undefined): string 
     heiligeschrift1917: 'HS1917',
     herzienestatenvertaling: 'HSV',
     hsv: 'HSV',
+    openvertaling: 'OV',
+    ov: 'OV',
     kjv: 'KJV',
     kingjamesversion: 'KJV',
     asv: 'ASV',

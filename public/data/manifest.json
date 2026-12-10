@@ -531,6 +531,12 @@
       ]
     },
     {
+      "name": "openvertaling.json",
+      "title": "OpenVertaling",
+      "language": "nl",
+      "type": "file"
+    },
+    {
       "name": "kjv",
       "title": "King James Version",
       "language": "en",

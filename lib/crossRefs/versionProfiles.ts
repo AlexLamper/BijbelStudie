@@ -109,6 +109,9 @@ export const VERSION_PROFILES: Readonly<Record<string, VersificationProfile>> = 
   // shards and is listed in UNVERIFIED_VERSIONS: the reader is told the
   // numbering may differ.
   hsv: 'sv',
+  // OpenVertaling (CC0, private data dir after sync). Follows the Statenvertaling
+  // line, so it reads the `sv` shards; not audited yet, hence UNVERIFIED below.
+  openvertaling: 'sv',
 };
 
 /**
@@ -116,7 +119,7 @@ export const VERSION_PROFILES: Readonly<Record<string, VersificationProfile>> = 
  * present after `npm run sync-data`. They use the fallback profile and the UI
  * shows `Versnummering kan in deze vertaling afwijken.`
  */
-export const UNVERIFIED_VERSIONS: ReadonlySet<string> = new Set(['schlachter', 'net', 'hsv']);
+export const UNVERIFIED_VERSIONS: ReadonlySet<string> = new Set(['schlachter', 'net', 'hsv', 'openvertaling']);
 
 /**
  * Books where a version's numbering is known to differ from the profile it is

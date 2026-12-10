@@ -39,6 +39,9 @@ export const MOBILE_ALLOWED_BIBLES: ReadonlySet<string> = new Set([
   // (lib/bibleCopyPolicy.ts): one verse at a time, never a chapter, never an
   // offline download. Never add it to BijbelAPI or any /public folder.
   'hsv',
+  // OpenVertaling (openvertaling.nl), CC0 1.0 - public domain. Synced from the
+  // data repo into /private like nbg51 (scripts/sync-data.mjs, ALWAYS_FILES).
+  'openvertaling',
   'heilige_schrift_1917', // Public domain
   'canisiusbijbel', // ebible.org cleared with KBS; treated as public domain
   'kjv', // Public domain

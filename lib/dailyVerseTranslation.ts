@@ -26,6 +26,7 @@ const VERSION_NAMES: Record<string, string> = {
   statenvertaling: 'Statenvertaling',
   nbg51: 'NBG-vertaling 1951',
   hsv: 'Herziene Statenvertaling',
+  openvertaling: 'OpenVertaling',
   heilige_schrift_1917: 'De Heilige Schrift 1917',
   canisiusbijbel: 'Canisiusbijbel 1939',
   kjv: 'King James Version',

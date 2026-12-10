@@ -26,7 +26,8 @@
 //   GITHUB_DATA_REPO    default AlexLamper/bijbelapi-data
 //   GITHUB_DATA_BRANCH  default main
 //   GITHUB_DATA_SUBDIR  default data         (only files under this dir are taken)
-//   GITHUB_DATA_FILES   default nbg51.json   (comma-separated basenames; "*"=all)
+//   GITHUB_DATA_FILES   default nbg51.json   (comma-separated basenames; "*"=all;
+//                       openvertaling.json is always added, see ALWAYS_FILES)
 //   GITHUB_DATA_DEST    default private/data/bibles   (where files land locally)
 
 import fs from 'node:fs';
@@ -39,9 +40,14 @@ const BRANCH = process.env.GITHUB_DATA_BRANCH || 'main';
 const SUBDIR = (process.env.GITHUB_DATA_SUBDIR || 'data').replace(/\/+$/, '');
 const DEST   = process.env.GITHUB_DATA_DEST   || 'private/data/bibles';
 const TOKEN  = process.env.GITHUB_TOKEN;
-const FILES  = (process.env.GITHUB_DATA_FILES ?? 'nbg51.json')
+// Always taken, whatever GITHUB_DATA_FILES says: the OpenVertaling
+// (openvertaling.nl, CC0 1.0). It is public domain, but it lives in the data
+// repo with BijbelAPI's other bibles, so it arrives the same way as nbg51.
+const ALWAYS_FILES = ['openvertaling.json'];
+const ENV_FILES = (process.env.GITHUB_DATA_FILES ?? 'nbg51.json')
   .split(',').map(s => s.trim()).filter(Boolean);
-const ALL    = FILES.length === 0 || FILES.includes('*');
+const ALL    = ENV_FILES.length === 0 || ENV_FILES.includes('*');
+const FILES  = [...new Set([...ENV_FILES, ...ALWAYS_FILES])];
 const MIRROR_SUBDIR = 'bijbelstudie';
 const MIRROR_DEST   = 'private';
 

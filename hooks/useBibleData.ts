@@ -10,6 +10,7 @@ const VERSIONS = [
   { id: 'statenvertaling',      name: 'Statenvertaling',          language: 'nl' },
   { id: 'nbg51',                name: 'NBG-vertaling 1951',       language: 'nl' },
   { id: 'hsv',                  name: 'Herziene Statenvertaling', language: 'nl' },
+  { id: 'openvertaling',        name: 'OpenVertaling',            language: 'nl' },
   { id: 'heilige_schrift_1917', name: 'De Heilige Schrift 1917',  language: 'nl' },
   { id: 'canisiusbijbel',       name: 'Canisiusbijbel 1939',      language: 'nl' },
   // English
@@ -21,9 +22,9 @@ const VERSIONS = [
   { id: 'coverdale', name: 'Coverdale Bible (1535)',     language: 'en' },
 ] as const;
 
-// Licensed translations live in ./private, not /public/data, so their chapter
+// Licensed translations (and the OpenVertaling, synced from the data repo) live in ./private, not /public/data, so their chapter
 // lists come from the API instead of /data/bibles/{version}/{book}/chapters.json.
-const API_CHAPTER_VERSIONS = new Set<string>(['nbg51', 'hsv', 'net']);
+const API_CHAPTER_VERSIONS = new Set<string>(['nbg51', 'hsv', 'openvertaling', 'net']);
 
 // Flat-file translations that store book names in English internally (need Dutch→English mapping)
 const ENGLISH_INTERNAL_VERSIONS = new Set<string>();
