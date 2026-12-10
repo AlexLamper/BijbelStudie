@@ -72,7 +72,7 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
             key={i}
             className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-[2.5px]"
             style={{
-              borderColor: '#fbfbf8',
+              borderColor: '#FFFFFF',
               marginLeft: i === 0 ? 0 : -12,
               backgroundColor: '#e2e8f0',
             }}

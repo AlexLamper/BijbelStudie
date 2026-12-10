@@ -190,7 +190,7 @@ function Navbar() {
         <Link href="/" className="flex items-center gap-2 flex-shrink-0 md:justify-self-start">
           <BrandIcon src="/images/icon-192.png" size={26} className="rounded-md" priority />
           <span className="font-bold text-base tracking-tight" style={{ color: T.text }}>
-            Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+            Bijbel<span style={{ color: "var(--lp-hero-accent)" }}>Studie</span>
           </span>
         </Link>
 
