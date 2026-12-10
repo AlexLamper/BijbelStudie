@@ -51,7 +51,7 @@ export function Header({ frame }: { frame?: string } = {}) {
               priority
             />
             <span className="font-bold text-lg text-foreground tracking-tight">
-              Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
             </span>
           </Link>
 

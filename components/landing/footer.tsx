@@ -60,7 +60,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 alwaysDark
               />
               <span className="text-base font-bold tracking-tight text-white">
-                Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+                Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
               </span>
             </Link>
             <p className="max-w-xs text-sm leading-relaxed" style={{ color: FOOTER_MUTED }}>

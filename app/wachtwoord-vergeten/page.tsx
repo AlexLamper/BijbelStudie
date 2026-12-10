@@ -109,7 +109,7 @@ export default function ForgotPasswordPage() {
           <div className="mb-6 flex items-center gap-2.5">
             <BrandIcon src="/images/icon-192.png" alt="BijbelStudie" size={28} className="rounded-md" priority alwaysDark />
             <span className="text-lg font-bold text-white">
-              Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
             </span>
           </div>
 

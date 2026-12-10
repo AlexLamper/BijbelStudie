@@ -157,7 +157,7 @@ export default function Sidebar({
         priority
       />
       <span className="text-[15.5px] font-bold tracking-[-0.2px] text-ink">
-        Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+        Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
       </span>
     </Link>
   );

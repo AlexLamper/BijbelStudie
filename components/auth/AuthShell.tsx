@@ -146,7 +146,7 @@ export default function AuthShell({
             <div className="mb-[30px] flex items-center gap-2.5">
               <BrandIcon src="/images/icon-192.png" alt="" size={32} className="rounded-md" priority />
               <span className="text-lg font-bold leading-none text-ink">
-                Bijbel<span className="text-teal">Studie</span>
+                Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
               </span>
             </div>
             {children}

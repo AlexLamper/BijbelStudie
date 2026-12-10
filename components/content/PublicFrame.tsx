@@ -36,7 +36,7 @@ export function PublicFrame({
           >
             <BrandIcon src="/images/icon-192.png" size={26} className="flex-none rounded-[7px]" priority />
             <span className="truncate">
-              Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
             </span>
           </Link>
           <div className="flex-1" />

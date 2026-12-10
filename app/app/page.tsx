@@ -34,7 +34,7 @@ export default function AppDownloadPage() {
         />
 
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">
-          Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+          Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
         </h1>
         <p className="mx-auto mt-2 max-w-[26rem] text-sm leading-relaxed text-ink-muted">
           Bijbelstudie, commentaren en de grondtekst - altijd bij de hand. Download de app en lees verder waar je gebleven was.

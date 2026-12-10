@@ -19,7 +19,7 @@ import { MobileMenuButton } from "../shell/MobileNav"
  * the landing navbar, the footer, the auth pages): the brand teal #0D9488, in
  * both themes - it clears ~4.3:1 on the dark surfaces, so no dark-mode step-up.
  */
-const LOGO_GREEN = "#0D9488"
+const LOGO_GREEN = "var(--logo-green)"
 
 /**
  * The wordmark, on the right of the bar.

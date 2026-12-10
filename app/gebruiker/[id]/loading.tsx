@@ -12,7 +12,7 @@ export default function PubliekeBoomLoading() {
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-16 w-full max-w-[600px] items-center px-5">
           <span className="text-[15px] font-bold tracking-[-0.2px] text-ink">
-            Bijbel<span style={{ color: "#0D9488" }}>Studie</span>
+            Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
           </span>
         </div>
       </header>

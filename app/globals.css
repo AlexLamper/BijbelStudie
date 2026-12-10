@@ -101,6 +101,7 @@
    The neutrals and washes have a dark set further down, on `.dark`. */
 :root{
   --teal:#0D9488;
+  --logo-green:#0d7a66; /* "Studie" in het logo, gelijk aan de landingpage-accentkleur */
   --teal-dark:#0F766E;
   --teal-soft:#CCFBF1;
   --teal-wash:rgba(13,148,136,.10);
@@ -224,6 +225,7 @@
    scene gradients read the same on either ground. Neutral greys, matching the
    HSL `.dark` block at the top, so `bg-card` and `bg-surface` are one colour. */
 .dark{
+  --logo-green:#5EEAD4;
   --teal-wash:rgba(45,212,191,.12);
   --teal-wash-2:rgba(45,212,191,.09);
   --teal-faint:rgba(45,212,191,.08);
