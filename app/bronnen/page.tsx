@@ -9,6 +9,7 @@ import { loadWorks } from "../../lib/content/bronnen/load";
 import type { BronGroup } from "../../lib/content/bronnen/types";
 import { workCard } from "../../lib/content/bronnen/view";
 import { BronnenOverview } from "../../components/bronnen/BronnenOverview";
+import { BijbelApiNote, FamilyStrip } from "../../components/family/FamilyLinks";
 
 /**
  * /bronnen - the confessions, forms and catechism booklets.
@@ -75,6 +76,9 @@ export default async function BronnenPage() {
         ) : (
           <BronnenOverview groups={groups} works={cards} />
         )}
+
+        <BijbelApiNote className="mt-8" />
+        <FamilyStrip className="mt-6" />
       </div>
     </AppShell>
   );

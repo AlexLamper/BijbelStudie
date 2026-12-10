@@ -9,6 +9,7 @@ import { absoluteUrl } from "../../lib/seo/constants";
 import { graph, webPageNode, breadcrumbNode, faqNode } from "../../lib/seo/structuredData";
 import SessionProvider from "../../components/providers/SessionProvider";
 import AppShell from "../../components/shell/AppShell";
+import { FamilyStrip } from "../../components/family/FamilyLinks";
 import { Card, SectionHeading } from "../../components/kit/primitives";
 
 /**
@@ -190,6 +191,8 @@ export default function HelpPage() {
               </ul>
             </Card>
           </section>
+
+          <FamilyStrip className="mt-10" />
         </div>
       </AppShell>
     </SessionProvider>

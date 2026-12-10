@@ -2,6 +2,7 @@ import Link from "next/link"
 import { BrandIcon, DARK_BRAND_ICON } from "../ui/BrandIcon"
 import CookieSettingsButton from "../ui/CookieSettingsButton"
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
+import { AL_DESIGN, FAMILY_PRODUCTS } from "../../lib/family"
 
 /**
  * Labels are inline rather than pulled through i18next. The site ships one
@@ -171,34 +172,44 @@ export function Footer({ frame }: { frame?: string } = {}) {
           </div>
         </div>
 
-        {/* Bottom bar. Three items on one justified row crowded into each other
-            the moment any of them wrapped, so the copyright now anchors the
-            left and the other two travel together on the right. */}
-        <div className="mt-14 flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between"
+        {/* The AL Design family: the sister products with what they are for,
+            and the maker. Plain crawlable <a> links without nofollow, so the
+            sites read as one publisher (lib/family.ts holds the shared copy). */}
+        <div className="mt-14 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+          <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">
+            Meer van AL Design
+          </h3>
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-3xl">
+            {FAMILY_PRODUCTS.map(({ name, url, description }) => (
+              <li key={url}>
+                <a href={url} rel="noopener"
+                  className="text-sm font-semibold text-white transition-colors hover:text-[#2DD4BF]">
+                  {name}
+                </a>
+                <p className="mt-1 text-xs leading-relaxed" style={{ color: FOOTER_MUTED }}>
+                  {description}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-xs" style={{ color: FOOTER_MUTED }}>
+            Een product van{" "}
+            <a href={AL_DESIGN.url} rel="noopener"
+              className="font-semibold transition-colors hover:text-white" style={{ color: FOOTER_MUTED }}>
+              {AL_DESIGN.name}
+            </a>
+          </p>
+        </div>
+
+        {/* Bottom bar: the copyright on the left, the maker on the right. */}
+        <div className="mt-8 flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between"
           style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
           <p className="text-xs" style={{ color: FOOTER_MUTED }}>
             &copy; {new Date().getFullYear()} BijbelStudie. Alle rechten voorbehouden.
           </p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
-            {/* Sister projects. Kept to one quiet line: these are the only
-                outbound links on every public page, so they stay discoverable
-                for crawlers without competing with the columns above. */}
-            <p className="text-xs" style={{ color: FOOTER_MUTED }}>
-              Ook van ons:{" "}
-              <a href="https://www.bijbelquiz.com" rel="noopener"
-                className="transition-colors hover:text-white" style={{ color: FOOTER_MUTED }}>
-                BijbelQuiz
-              </a>
-              {" · "}
-              <a href="https://www.bijbelapi.com" rel="noopener"
-                className="transition-colors hover:text-white" style={{ color: FOOTER_MUTED }}>
-                BijbelAPI
-              </a>
-            </p>
-            <p className="text-xs" style={{ color: FOOTER_MUTED }}>
-              Gemaakt door <span style={{ color: "#2DD4BF" }}>Alex Lamper</span>
-            </p>
-          </div>
+          <p className="text-xs" style={{ color: FOOTER_MUTED }}>
+            Gemaakt door <span style={{ color: "#2DD4BF" }}>Alex Lamper</span>
+          </p>
         </div>
       </div>
     </footer>

@@ -24,6 +24,7 @@ import {
   absoluteUrl,
 } from "./constants";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../appStore";
+import { AL_DESIGN } from "../family";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Node = Record<string, any>;
@@ -64,6 +65,14 @@ export function organizationNode(): Node {
     sameAs: [INSTAGRAM_URL, TIKTOK_URL, APP_STORE_URL, PLAY_STORE_URL].filter(
       (url): url is string => Boolean(url)
     ),
+    // The maker. BijbelQuiz and BijbelAPI carry the same parent, which is how
+    // the family reads as one publisher; sister sites stay OUT of sameAs
+    // (sameAs means "the same entity", lib/family.ts).
+    parentOrganization: {
+      "@type": "Organization",
+      name: AL_DESIGN.name,
+      url: AL_DESIGN.url,
+    },
     foundingDate: "2025",
     knowsLanguage: ["nl-NL"],
     areaServed: [

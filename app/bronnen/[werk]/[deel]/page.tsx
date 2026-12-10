@@ -8,6 +8,7 @@ import { ReaderHeader } from "../../../../components/bronnen/ReaderHeader";
 import { ReaderRail } from "../../../../components/bronnen/ReaderRail";
 import { ReaderTracker } from "../../../../components/bronnen/ReaderTracker";
 import { BackLink } from "../../../../components/bronnen/parts";
+import { BijbelApiNote, FamilyStrip } from "../../../../components/family/FamilyLinks";
 import { buildMetadata } from "../../../../lib/pageMetadata";
 import { absoluteUrl } from "../../../../lib/seo/constants";
 import { graph, webPageNode, breadcrumbNode } from "../../../../lib/seo/structuredData";
@@ -131,6 +132,8 @@ export default async function SectionPage({ params }: PageProps) {
             credit={`${work.rights} Tekst via ${work.source.name}. Schriftteksten uit de Statenvertaling.`}
           />
         </div>
+        <BijbelApiNote slug={work.slug} className="mt-8" />
+        <FamilyStrip className="mt-6" />
       </div>
     </AppShell>
   );

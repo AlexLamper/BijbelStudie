@@ -15,6 +15,7 @@ import {
   type BookDetail,
 } from "../../../lib/content/bibleBooks/detail";
 import { bookStudyId } from "../../../lib/bookStudies";
+import { bijbelquizBookUrl } from "../../../lib/family";
 import { chapterStudyPath } from "../../../lib/chapterStudyRef";
 import {
   CONTENT_CARD,
@@ -505,6 +506,16 @@ function ChapterSection({
         >
           Of bestudeer alleen {book.name} 1
         </Link>
+      </p>
+      {/* Sister product (lib/family.ts): the quizzes about this book. */}
+      <p className="mt-2 text-[13px] text-ink-muted">
+        <a
+          href={bijbelquizBookUrl(book.position)}
+          rel="noopener"
+          className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
+        >
+          Test je kennis van {book.name} in BijbelQuiz
+        </a>
       </p>
     </section>
   );

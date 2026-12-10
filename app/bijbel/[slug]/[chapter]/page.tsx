@@ -5,6 +5,7 @@ import { buildMetadata } from "../../../../lib/pageMetadata";
 import { adjacentChapter, chapterStudyPath, readerChapterHref } from "../../../../lib/chapterStudyRef";
 import { bookStudyId } from "../../../../lib/bookStudies";
 import { APP_STORE_URL } from "../../../../lib/appStore";
+import { bijbelquizBookUrl } from "../../../../lib/family";
 import { OPENBIBLE_CROSSREF_ATTRIBUTION } from "../../../../lib/mobileLicensing";
 import {
   CHAPTER_PAGE_VERSION,
@@ -295,6 +296,16 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                   className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
                 >
                   Of lees en studeer in de app voor iPhone
+                </a>
+              </p>
+              {/* Sister product (lib/family.ts): the quizzes about this book. */}
+              <p className="mt-2 text-[13px] text-ink-muted">
+                <a
+                  href={bijbelquizBookUrl(book.position)}
+                  rel="noopener"
+                  className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
+                >
+                  Test je kennis van {book.name} in BijbelQuiz
                 </a>
               </p>
             </section>

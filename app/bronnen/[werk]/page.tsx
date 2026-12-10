@@ -11,6 +11,7 @@ import { publishedWorks } from "../../../lib/content/bronnen/published";
 import { workCard, workThemes } from "../../../lib/content/bronnen/view";
 import { WorkView } from "../../../components/bronnen/WorkView";
 import { BackLink } from "../../../components/bronnen/parts";
+import { BijbelApiNote, FamilyStrip } from "../../../components/family/FamilyLinks";
 
 /**
  * /bronnen/<werk> - one work: a compact header, the themes and a card per
@@ -73,6 +74,8 @@ export default async function WorkPage({ params }: PageProps) {
           </a>
           . Schriftteksten uit de Statenvertaling.
         </p>
+        <BijbelApiNote slug={work.slug} className="mt-3" />
+        <FamilyStrip className="mt-6" />
       </div>
     </AppShell>
   );
