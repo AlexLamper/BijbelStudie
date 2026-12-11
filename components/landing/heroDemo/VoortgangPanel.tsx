@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { HD, HERO_DEMO, type VoortgangPanelProps } from './shared';
+import { StreakFlame } from "../../kit/StreakIcons"
 
 /** Steps already ticked when the scene opens (Inleiding, Bijbelse context). The
     rest - what the visitor has just watched - tick themselves off. */
@@ -65,15 +66,6 @@ function StepRow({ label, status, tick }: { label: string; status: StepStatus; t
    Icons `local_fire_department` (the flame of `StreakFlamePill` and of the
    streak sheet) and `check` (a done day in `_WeekDot`). Paths copied from
    google/material-design-icons, 24px, filled. */
-function MaterialFlame({ size, color }: { size: number; color: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill={color} className="flex-none" aria-hidden>
-      <path d="M12 12.9l-2.13 2.09C9.31 15.55 9 16.28 9 17.06 9 18.68 10.35 20 12 20s3-1.32 3-2.94c0-.78-.31-1.52-.87-2.07L12 12.9z" />
-      <path d="M16 6l-.44.55C14.38 8.02 12 7.19 12 5.3V2s-8 4-8 11c0 2.92 1.56 5.47 3.89 6.86C7.33 19.07 7 18.1 7 17.06c0-1.32.52-2.56 1.47-3.5L12 10.1l3.53 3.47c.95.93 1.47 2.17 1.47 3.5 0 1.02-.31 1.96-.85 2.75 1.89-1.15 3.29-3.06 3.71-5.3C20.52 10.97 18.79 7.62 16 6z" />
-    </svg>
-  );
-}
-
 function MaterialCheck({ size }: { size: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="#fff" aria-hidden>
@@ -233,7 +225,7 @@ export default function VoortgangPanel({ reduce }: VoortgangPanelProps) {
             style={{ borderColor: HD.border, backgroundColor: HD.surface, ...delay(80) }}
           >
             <div className="flex items-center gap-2.5 sm:gap-3">
-              <MaterialFlame size={30} color={HD.warn} />
+              <StreakFlame size={30} style={{ color: HD.warn }} />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-bold leading-tight sm:text-[15px]" style={{ color: HD.text }}>
                   Je leesreeks

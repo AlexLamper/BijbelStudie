@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Ban, Flame, MoreHorizontal, UserMinus } from "lucide-react"
+import { Ban, MoreHorizontal, UserMinus } from "lucide-react"
+import { StreakFlame } from "../kit/StreakIcons"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
@@ -139,7 +140,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
                 {PROFILE_COPY.readsAlong}
                 {person.streak > 0 && (
                   <span className="ml-2 inline-flex items-center gap-1 align-middle">
-                    <Flame size={13} className="text-warn" />
+                    <StreakFlame size={14} className="text-warn" />
                     {person.streak}
                   </span>
                 )}

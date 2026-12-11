@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Flame, MoreHorizontal, Ban, UserMinus } from "lucide-react"
+import { MoreHorizontal, Ban, UserMinus } from "lucide-react"
+import { StreakFlame } from "../kit/StreakIcons"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
@@ -59,7 +60,7 @@ export function FriendRow({
           Leest mee
           {friend.streak > 0 && (
             <span className="ml-2 inline-flex items-center gap-1 align-middle">
-              <Flame size={13} className="text-warn" />
+              <StreakFlame size={14} className="text-warn" />
               {friend.streak}
             </span>
           )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame, Snowflake } from "lucide-react";
+import { StreakFlame, StreakFrost } from "./StreakIcons";
 import { streakMark } from "../../lib/streak";
 
 /**
@@ -63,20 +63,9 @@ export default function StreakPill({
       className={`inline-flex items-center gap-[5px] whitespace-nowrap rounded-full border border-line bg-surface py-[5px] pl-[8px] pr-[10px] text-[13px] font-bold leading-none ${dormant ? "text-ink-muted" : "text-ink"} ${className}`}
     >
       {frost ? (
-        <Snowflake
-          size={15}
-          strokeWidth={2.1}
-          className="flex-none"
-          style={{ color: "var(--frost)" }}
-          aria-hidden
-        />
+        <StreakFrost size={16} style={{ color: "var(--frost)" }} />
       ) : (
-        <Flame
-          size={15}
-          strokeWidth={2.1}
-          className={`flex-none ${dormant ? "text-ink-muted" : "text-warn"}`}
-          aria-hidden
-        />
+        <StreakFlame size={16} className={dormant ? "text-ink-muted" : "text-warn"} />
       )}
       <span className="tabular-nums">{days}</span>
       {withLabel && <span className="font-semibold text-ink-muted">{word} op rij</span>}

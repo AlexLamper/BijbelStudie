@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Flame } from "lucide-react"
+import { StreakFlame } from "../kit/StreakIcons"
 import { KringPanel } from "./KringPanel"
 import { type PublicProfileFlag } from "../../lib/friends/client"
 import type { FriendSummary } from "../../lib/friends/types"
@@ -74,7 +74,7 @@ export function KringCard({ friends }: { friends: (FriendSummary & PublicProfile
               </p>
               {friend.streak > 0 && (
                 <span className="flex flex-none items-center gap-1 text-[12.5px] font-semibold tabular-nums text-warn">
-                  <Flame size={14} aria-hidden="true" />
+                  <StreakFlame size={15} />
                   {friend.streak}
                 </span>
               )}
