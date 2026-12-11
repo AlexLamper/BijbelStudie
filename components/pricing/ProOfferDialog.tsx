@@ -248,7 +248,9 @@ export default function ProOfferDialog() {
   }
 
   return (
-    <DialogPrimitive.Root open={request !== null} onOpenChange={(open) => { if (!open) close() }}>
+    // After onboarding the offer stays hidden until the account is known: a
+    // reader who already has Pro must never see it, not even for a moment.
+    <DialogPrimitive.Root open={request !== null && !(request.surface === "onboarding" && (loadingStatus || status?.isPro))} onOpenChange={(open) => { if (!open) close() }}>
       <DialogPrimitive.Portal>
         {/* Above the note dialog (z-100/101) and the lesson window's header:
             the offer can be raised from inside either, and whatever the reader
@@ -297,6 +299,9 @@ export default function ProOfferDialog() {
               `${mine.headline}.`
             ) : offersTrial ? (
               `Probeer Pro ${trialDays} dagen gratis`
+            ) : request?.surface === "onboarding" ? (
+              // The app's onboarding paywall title, one colour throughout.
+              "Begin direct met Bijbelstudie"
             ) : (
               "Ga verder met Pro"
             )}

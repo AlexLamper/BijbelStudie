@@ -22,7 +22,7 @@ import {
 import { buildProgressTreePayload, type ProgressTreePrefs } from '../../../../lib/progressTree/summary';
 import { ensureLegacyXp, floorForUser } from '../../../../lib/progressTree/legacy';
 import { fracOf } from '../../../../lib/progressTree/client';
-import { currentStreak } from '../../../../lib/streak';
+import { STREAK_FIELDS, streakView } from '../../../../lib/streak';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,12 +36,16 @@ type UserRow = {
   createdAt?: Date | null;
   badges?: string[] | null;
   streak?: number | null;
+  freezeCount?: number | null;
+  freezesUsedInRun?: number | null;
   longestStreak?: number | null;
   lastStreakDate?: Date | null;
   levensboom?: ProgressTreePrefs | null;
 };
 
-const SELECT = 'xp createdAt badges streak longestStreak lastStreakDate levensboom';
+// All of STREAK_FIELDS, not just `streak lastStreakDate`: without the freeze
+// bank a run a vriesdag is holding up read as 0 here and as 12 on Start.
+const SELECT = `xp createdAt badges longestStreak levensboom ${STREAK_FIELDS}`;
 
 async function payloadFor(userId: string, isPro: boolean, row: UserRow) {
   return buildProgressTreePayload({
@@ -55,7 +59,7 @@ async function payloadFor(userId: string, isPro: boolean, row: UserRow) {
     // The same number the Start tab's pill shows. `row.streak` is only
     // rewritten when something advances it, so a run that ended days ago still
     // sits in the field - and the tree would grow on it (`lib/streak.ts`).
-    streak: currentStreak(row),
+    streak: streakView(row).streak,
     longestStreak: row.longestStreak ?? 0,
     isPro,
   });

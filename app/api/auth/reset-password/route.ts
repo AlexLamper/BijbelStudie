@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import connectMongoDB from "../../../../lib/mongodb";
 import User from "../../../../models/User";
 import { hashResetToken, isWellFormedResetToken } from "../../../../lib/resetToken";
+import { revokeAllForUser } from "../../../../lib/mobileTokens";
 
 /**
  * Finishes a password reset.
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
     //
     // `updateOne` on explicit paths, not `save()` - see the note in
     // `models/User.js` about full-document saves on this collection.
-    const result = await User.updateOne(
+    const updated = await User.findOneAndUpdate(
       {
         resetToken: hashResetToken(token),
         resetTokenExpires: { $gt: new Date() },
@@ -65,9 +66,10 @@ export async function POST(request: NextRequest) {
         $set: { password: hashedPassword },
         $unset: { resetToken: "", resetTokenExpires: "" },
       },
-    );
+      { projection: { _id: 1 } },
+    ).lean<{ _id: unknown } | null>();
 
-    if (result.matchedCount === 0) {
+    if (!updated) {
       // Expired, already used, or never real - all the same answer, because
       // the only useful next step is identical for each.
       return NextResponse.json(
@@ -75,6 +77,12 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
+
+    // A new password signs every app session out: whoever made the reset
+    // necessary may be holding one. Best-effort - the password is changed.
+    await revokeAllForUser(String(updated._id)).catch((error) => {
+      console.error("[reset-password] revoking app sessions failed:", error);
+    });
 
     return NextResponse.json(
       { message: "Je wachtwoord is aangepast. Je kunt nu inloggen." },

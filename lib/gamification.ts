@@ -6,7 +6,7 @@ import PlanEnrollment from '../models/PlanEnrollment.js';
 import BibleYearEnrollment from '../models/BibleYearEnrollment.js';
 import { creditReferrerIfActivated } from './referral';
 import { announceBadges, announceStreak } from './friends/milestones';
-import { availableFreezes, currentStreak, streakHeldByFreeze } from './streak';
+import { STREAK_FIELDS, streakView } from './streak';
 import { recordServerEvent } from './serverAnalytics';
 
 /**
@@ -292,7 +292,7 @@ export async function readProgressSummary(userId: string, isPro: boolean) {
   await connectMongoDB();
 
   const user = await User.findById(userId).select(
-    'xp level badges streak freezeCount freezesUsedInRun lastStreakDate image createdAt',
+    `xp level badges image createdAt ${STREAK_FIELDS}`,
   );
   if (!user) return null;
 
@@ -330,23 +330,21 @@ export async function readProgressSummary(userId: string, isPro: boolean) {
     bibleYearsCompleted,
   });
 
+  const view = streakView(streakState);
+
   // Manual badges already on the account must survive the merge.
   const badges = Array.from(new Set([...(user.badges ?? []), ...earned]));
 
   return {
     ...describeLevel(xp),
     badges,
-    // `currentStreak`, not the stored number: that one is only rewritten when
-    // something advances it, so a run that died days ago still sits in it.
-    streak: currentStreak(streakState),
-    // The spendable bank, derived from the run - see lib/streak `earnedFreezes`.
-    freezes: availableFreezes(streakState),
-    // True when the run is standing on a banked freeze rather than on a read:
-    // the state both clients paint as a snowflake instead of a flame. Derived
-    // here, from the state this function already holds, so every surface that
-    // reads this summary agrees with /api/v1/dashboard and /api/v1/streak
-    // instead of each deciding for itself.
-    freezeHolding: streakHeldByFreeze(streakState),
+    // The one streak every surface shows (lib/streak `streakView`), so this
+    // summary agrees with /api/v1/dashboard and /api/v1/streak instead of each
+    // deciding for itself. Not the stored number: that one still holds a run
+    // that died days ago.
+    streak: view.streak,
+    freezes: view.freezes,
+    freezeHolding: view.freezeHolding,
     lessonsCompleted,
     studiesCompleted,
     plansCompleted,

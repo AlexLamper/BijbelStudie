@@ -7,7 +7,7 @@ import { toCanonicalDutchBook } from '../../../../../lib/readChaptersCanon';
 import { fetchDayTextForDate } from '../../../../../lib/mobileDayText';
 import { DEFAULT_TIME_ZONE, localDates, notificationReference } from '../../../../../lib/notificationSchedule';
 import { levelForXp } from '../../../../../lib/gamification';
-import { availableFreezes } from '../../../../../lib/streak';
+import { availableFreezes, streakView } from '../../../../../lib/streak';
 import {
   firstNameOf,
   pickSeries,
@@ -114,7 +114,9 @@ export async function GET(req: Request) {
       boek: book,
       hoofdstuk: chapter,
       volgendHoofdstuk: nextChapter,
-      reeks: user.streak && user.streak > 0 ? user.streak : undefined,
+      // The shown streak (lib/streak `streakView`), not the stored number,
+      // which still holds a run that already ended.
+      reeks: streakView(user).streak || undefined,
       // Every reader can spend a banked freeze now (lib/streak.ts), so the
       // count is the count. It used to be zeroed for a free account, which was
       // right while freezes were Pro-only and wrong the moment they stopped

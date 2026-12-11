@@ -28,7 +28,7 @@ export const PRO_AI_DAILY_CAP = 200;
  * `limitedNotesFilter` in lib/noteXp.ts. Existing notes above the limit stay
  * readable and editable; only creating a new one is refused.
  */
-export const FREE_NOTE_LIMIT = 10;
+export const FREE_NOTE_LIMIT = 5;
 
 /**
  * Study groups a free account may lead (create) at once. Joining a group is

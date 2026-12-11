@@ -12,12 +12,7 @@ import User from '../../../../models/User';
 import ReadingSession from '../../../../models/ReadingSession';
 import { grantXp } from '../../../../lib/gamification';
 import { recordBibleYearChapter } from '../../../../lib/bibleYear/service';
-import {
-  availableFreezes,
-  currentStreak,
-  startOfDay,
-  streakHeldByFreeze,
-} from '../../../../lib/streak';
+import { startOfDay, streakView } from '../../../../lib/streak';
 import { touchStreak } from '../../../../lib/streakWrite';
 
 export const dynamic = 'force-dynamic';
@@ -148,15 +143,17 @@ export async function POST(req: Request) {
       startOfDay(new Date(user.lastStreakDate)).getTime() === startOfDay(new Date()).getTime();
     const moved = bumpedToday ? null : await touchStreak(auth.id, { isPro: auth.isPro });
 
+    const view = streakView(stored);
     return jsonV1({
       lastReadChapter: user.lastReadChapter,
       xp,
       // What the header should show right after this read, so the app does not
-      // have to wait for the next `GET /dashboard` to stop lying.
-      streak: moved ? moved.streak : currentStreak(stored),
-      freezes: moved ? moved.freezes : availableFreezes(stored),
+      // have to wait for the next `GET /dashboard` to stop lying. Same numbers
+      // as every other endpoint (lib/streak `streakView`).
+      streak: moved ? moved.streak : view.streak,
+      freezes: moved ? moved.freezes : view.freezes,
       // Never true straight after a bump: today's read is in.
-      freezeHolding: moved ? false : streakHeldByFreeze(stored),
+      freezeHolding: moved ? false : view.freezeHolding,
     });
   } catch (error) {
     return handleV1Error(error);

@@ -17,12 +17,7 @@ import AvatarEditor from "../../components/profile/AvatarEditor"
 import TreeAvatar from "../../components/kit/TreeAvatar"
 import { FreeMembershipPanel, ProMembershipPanel, type BillingInfo } from "../../components/profile/MembershipPanel"
 import InviteCard from "../../components/profile/InviteCard"
-import {
-  FREEZE_EVERY_DAYS,
-  availableFreezes,
-  currentStreak,
-  streakHeldByFreeze,
-} from "../../lib/streak"
+import { FREEZE_EVERY_DAYS, streakView } from "../../lib/streak"
 
 interface UserData {
   _id: string
@@ -218,14 +213,14 @@ export default function ProfilePage() {
     : null
   const earnedBadges = user?.badges || []
   const badgeCount = earnedBadges.length
-  // `currentStreak`, not `user.streak`: the stored number is only rewritten
-  // when something advances it, so a run that ended days ago still sits in it.
-  const streak = user ? currentStreak(user) : progressTree?.streak ?? 0
-  // The freeze bank, and whether one is holding the run up right now. Both
-  // were invisible on the web: the reader found out a freeze existed only when
-  // one silently saved a day - or, worse, when one did not.
-  const freezes = user ? availableFreezes(user) : 0
-  const freezeHolding = user ? streakHeldByFreeze(user) : false
+  // The one streak every surface shows (lib/streak `streakView`) - the same
+  // function behind /api/v1/dashboard, the app's Start and its Profiel. Not
+  // `user.streak`: that still holds a run that ended days ago. The freeze bank
+  // and whether one is holding the run up right now come with it.
+  const view = user ? streakView(user) : null
+  const streak = view ? view.streak : progressTree?.streak ?? 0
+  const freezes = view ? view.freezes : 0
+  const freezeHolding = view ? view.freezeHolding : false
   const level = progressTree?.level ?? 1
   const stageName = progressTree?.levensboom?.stage?.name ?? null
   const remainingXp = progressTree ? Math.max(0, progressTree.xpForNextLevel - progressTree.xpIntoLevel) : 0

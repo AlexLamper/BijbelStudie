@@ -2,12 +2,7 @@ import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
-import {
-  FREEZE_EVERY_DAYS,
-  availableFreezes,
-  currentStreak,
-  streakHeldByFreeze,
-} from '../../../../lib/streak';
+import { STREAK_FIELDS, streakView } from '../../../../lib/streak';
 import { touchStreak } from '../../../../lib/streakWrite';
 
 export const dynamic = 'force-dynamic';
@@ -20,25 +15,16 @@ export async function GET(req: Request) {
   try {
     const auth = await requireUser(req);
     await connectMongoDB();
-    const user = await User.findById(auth.id).select(
-      'streak freezeCount freezesUsedInRun lastStreakDate',
-    );
+    const user = await User.findById(auth.id).select(STREAK_FIELDS).lean<{
+      streak?: number | null;
+      freezeCount?: number | null;
+      freezesUsedInRun?: number | null;
+      lastStreakDate?: Date | null;
+    } | null>();
     if (!user) return jsonV1({ error: 'NOT_FOUND' }, { status: 404 });
-    const state = {
-      streak: user.streak,
-      freezeCount: user.freezeCount,
-      freezesUsedInRun: user.freezesUsedInRun,
-      lastStreakDate: user.lastStreakDate,
-    };
-    // `currentStreak`, not `user.streak`: the stored number is only rewritten
-    // when something advances it, so a run that died days ago still sits there.
-    return jsonV1({
-      streak: currentStreak(state),
-      // The spendable bank, derived from the run - see `earnedFreezes`.
-      freezes: availableFreezes(state),
-      freezeHolding: streakHeldByFreeze(state),
-      freezeEveryDays: FREEZE_EVERY_DAYS,
-    });
+    // The one streak every surface shows (lib/streak `streakView`): not the
+    // stored `user.streak`, which still holds a run that died days ago.
+    return jsonV1(streakView(user));
   } catch (error) {
     return handleV1Error(error);
   }

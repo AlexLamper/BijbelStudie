@@ -22,6 +22,9 @@ import {
   type TrialAccountFields,
 } from "./reverseTrialRules";
 
+/** How long a website session lasts without a visit: a year. */
+export const SESSION_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
@@ -57,8 +60,19 @@ export const authOptions: NextAuthOptions = {
 
   secret: process.env.NEXTAUTH_SECRET,
 
+  // A year, sliding: the session cookie is re-issued with a fresh year
+  // whenever the site reads the session (every page load does, through
+  // `/api/auth/session`), at most once a day (`updateAge`). Someone who visits
+  // at least once a year is never signed out. The default was 30 days.
+  session: {
+    strategy: "jwt",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+    updateAge: 24 * 60 * 60,
+  },
+
   // Silently discard stale/corrupt JWT cookies instead of throwing errors
   jwt: {
+    maxAge: SESSION_MAX_AGE_SECONDS,
     async encode(params) {
       return defaultEncode(params);
     },

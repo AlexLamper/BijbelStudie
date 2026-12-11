@@ -462,3 +462,46 @@ export function streakMark(streak: number, freezeHolding: boolean): StreakMark {
   if (days === 0) return 'dormant';
   return freezeHolding ? 'frozen' : 'live';
 }
+
+/* ── The one streak every surface shows ───────────────────────────────────── */
+
+/**
+ * The User fields `streakView` needs. Select these, all of them: a query that
+ * selected only `streak lastStreakDate` (the levensboom route did) gets a
+ * different answer for a run a banked freeze is holding up - the bank is
+ * `freezeCount` and `freezesUsedInRun` - so Profiel said "0" where Start said
+ * "12".
+ */
+export const STREAK_FIELDS = 'streak freezeCount freezesUsedInRun lastStreakDate';
+
+export interface StreakView {
+  /** `currentStreak`: 0 for a run that is already over. */
+  streak: number;
+  /** `availableFreezes`: the bank the rules will honour. */
+  freezes: number;
+  /** `streakHeldByFreeze`: the run stands on a freeze, not on today's read. */
+  freezeHolding: boolean;
+  freezeEveryDays: number;
+}
+
+/**
+ * The streak as every endpoint answers it - `/api/v1/dashboard`,
+ * `/api/v1/streak`, `/api/streak`, `/api/v1/gamification`,
+ * `/api/v1/levensboom`, `/api/v1/last-read`, `/api/v1/reverse-trial` and the
+ * website's pages all go through this one function, so the app's Start
+ * header, its Profiel tile and the website can never disagree about the same
+ * account at the same moment. "Today counts" is the Dutch calendar day
+ * (`STREAK_TIME_ZONE`), and only a read chapter or a finished lesson advances
+ * it (`lib/streakWrite.ts`) - opening the app does not.
+ */
+export function streakView(
+  state: StreakState,
+  { now = new Date(), timeZone = STREAK_TIME_ZONE }: { now?: Date; timeZone?: string } = {},
+): StreakView {
+  return {
+    streak: currentStreak(state, { now, timeZone }),
+    freezes: availableFreezes(state, { timeZone }),
+    freezeHolding: streakHeldByFreeze(state, { now, timeZone }),
+    freezeEveryDays: FREEZE_EVERY_DAYS,
+  };
+}

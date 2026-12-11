@@ -97,6 +97,8 @@ export const EVENTS = {
       "personal_limit", "trial_recap", "app_personal_limit", "app_trial_recap",
       // A new lesson refused by the personal studies limit (app gate).
       "app_lessons",
+      // The website's first-run questions, via the Pro offer's "Alles over Pro".
+      "onboarding",
     ],
     logged_in: ["yes", "no"],
     platform: PLATFORM,

@@ -6,14 +6,11 @@ import Note from '../../../../models/Note';
 import ReadingSession from '../../../../models/ReadingSession';
 import mongoose from 'mongoose';
 import {
-  FREEZE_EVERY_DAYS,
   STREAK_TIME_ZONE,
-  availableFreezes,
-  currentStreak,
   dayKey,
   frozenDays,
   lastSevenDays,
-  streakHeldByFreeze,
+  streakView,
   weekWindowStart,
 } from '../../../../lib/streak';
 import { fetchDayTextFor } from '../../../../lib/mobileDayText';
@@ -209,17 +206,10 @@ export async function GET(req: Request) {
 
     return jsonV1({
       user: { name: auth.name, email: auth.email, image: auth.image, isPro: auth.isPro },
-      // Not `user.streak`: that field is only rewritten when something
-      // advances it, so a run that ended days ago still sits there and the
-      // Start tab printed it as if it were alive. See lib/streak.
-      streak: currentStreak(streakState, { now }),
-      // The spendable bank, derived from the run (lib/streak `earnedFreezes`),
-      // not the stored counter.
-      freezes: availableFreezes(streakState),
-      freezeEveryDays: FREEZE_EVERY_DAYS,
-      // The run is standing on freezes, not on today's reading: the app paints
-      // the pill as a snowflake rather than a flame.
-      freezeHolding: streakHeldByFreeze(streakState, { now }),
+      // `streak`, `freezes`, `freezeHolding`, `freezeEveryDays`: the one
+      // streak every surface shows (lib/streak `streakView`). Not
+      // `user.streak`, which still holds a run that ended days ago.
+      ...streakView(streakState, { now }),
       activeDaysThisYear,
       level: describeLevel(user.xp ?? 0),
       badges: user.badges ?? [],

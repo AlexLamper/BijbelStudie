@@ -6,6 +6,7 @@ import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import { consume } from "../../../../lib/rateLimit"
 import { BCRYPT_ROUNDS, newPasswordError } from "../../../../lib/passwordRules"
+import { revokeAllForUser } from "../../../../lib/mobileTokens"
 
 export const runtime = "nodejs"
 
@@ -120,6 +121,12 @@ export async function POST(request: Request) {
         $unset: { resetToken: "", resetTokenExpires: "" },
       },
     )
+
+    // A changed password signs the account's app sessions out too. Best-effort:
+    // the password itself is changed either way.
+    await revokeAllForUser(String(user._id)).catch((error) => {
+      console.error("[user/password] revoking app sessions failed:", error)
+    })
 
     return NextResponse.json({ message: "Je wachtwoord is gewijzigd." })
   } catch (err) {

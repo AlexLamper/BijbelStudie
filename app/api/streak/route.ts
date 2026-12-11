@@ -4,12 +4,9 @@ import { authOptions } from "../../../lib/authOptions"
 import connectMongoDB from "../../../lib/mongodb"
 import User from "../../../models/User"
 import {
-  FREEZE_EVERY_DAYS,
-  availableFreezes,
-  currentStreak,
   earnedFreezes,
   startOfDay,
-  streakHeldByFreeze,
+  streakView,
   type StreakTransition,
 } from "../../../lib/streak"
 import { touchStreak } from "../../../lib/streakWrite"
@@ -34,14 +31,10 @@ export async function GET() {
   }
   // The stored number is a run that may already be over - see lib/streak.
   return NextResponse.json(
-    {
-      streak: currentStreak(state),
-      // The spendable bank, not the raw counter: see `earnedFreezes`.
-      freezes: availableFreezes(state),
-      freezeHolding: streakHeldByFreeze(state),
-      // So the client can say how a freeze is earned without hardcoding 7.
-      freezeEveryDays: FREEZE_EVERY_DAYS,
-    },
+    // The one streak every surface shows - lib/streak `streakView`. Its
+    // `freezeEveryDays` lets the client say how a freeze is earned without
+    // hardcoding 7.
+    streakView(state),
     { status: 200 }
   )
 }

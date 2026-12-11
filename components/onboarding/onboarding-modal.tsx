@@ -2,44 +2,47 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { ArrowLeft, Check, BookOpen, Library, Sun, Moon, Monitor } from "lucide-react"
-import { useTheme } from "next-themes"
+import { ArrowLeft, Check, CreditCard, LockOpen, XCircle } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
-import Link from "next/link"
+import { useIsPro } from "../../hooks/useIsPro"
 import { useProgressTree } from "../../hooks/useProgressTree"
+import { toast } from "../../hooks/use-toast"
+import { track } from "../../lib/analytics"
 import { getBibleAttribution } from "../../lib/bible-attribution"
 import { writeGuestOnboarding } from "../../lib/guestOnboarding"
+import { PLANS, euro } from "../../lib/pricing"
+import { openProOffer } from "../../lib/proOffer"
 import { cn } from "../../lib/utils"
-import {
-  useStudyStyle,
-  normaliseStudyStyle,
-  type StudyStyle,
-} from "../providers/study-style-provider"
+import { useStudyStyle, type StudyStyle } from "../providers/study-style-provider"
+import { TimeWheel } from "./time-wheel"
 
 /**
- * First-run preferences.
+ * First-run questions - the same ones, in the same order and words, as the
+ * app's setup flow (bijbelstudie_mobile features/onboarding/present/
+ * setup_flow_screen.dart, Dec 2026):
  *
- * A full-screen surface, not a dialog over the page. A new account has nothing
- * behind these four questions worth showing, and a card floating over a dimmed
- * dashboard read as an interruption of something the visitor was already
- * doing. The surface is opaque and painted in the app's own colours, so the
- * theme step restyles the whole screen the moment an option is chosen.
+ * 1. Wat brengt je hier vandaag?
+ * 2. Als je één ding kon veranderen... (the study goal)
+ * 3. Hoe mogen we je noemen? (saved as the account name, PATCH /api/v1/me)
+ * 4. Hoe goed ken je de Bijbel?
+ * 5. Welke vertaling lees je het liefst?
+ * 6. Wanneer wil je lezen? (hour/minute wheel, or "Ik kies later")
+ * 7. Je plan is klaar - "Doorgaan" opens the Pro offer.
  *
- * Radix's Dialog primitives are still underneath - they own the focus trap,
- * the scroll lock and the title/description wiring - but they are composed
- * here rather than through components/ui/dialog.tsx, whose content component
- * puts a close button in the corner. Nothing on this screen closes it
- * implicitly: Escape and pointer-downs outside are cancelled, and there is no
- * open-change handler to call. Skipping is the visible "Overslaan" button,
- * which keeps the defaults; it is never a gate.
+ * The app has one more screen between 6 and 7, the home-screen widget, which
+ * has no browser equivalent and is left out here.
  *
- * The translation step used to render a hardcoded array with exactly one entry
- * in it, so the "choice" was a single button the user had to press to continue.
- * The list now comes from `/api/bible/versions` - the same manifest the study
- * page reads - filtered to Dutch, so whatever the deployment actually serves is
- * what the user is offered. The local tables below only carry the one-line
- * descriptions; a translation added to the manifest still appears here without
- * a code change, just without a subtitle.
+ * What reaches the server is what the app sends: the name through
+ * PATCH /api/v1/me, and `onboardingCompleted`, `translation`, `reminderEnabled`,
+ * `reminderMinutes` (+ `reminderTimezone`) through PATCH /api/v1/preferences.
+ * The reason, goal and experience answers stay on the device, as in the app
+ * (localStorage here, SharedPreferences there); the goal is also tracked as
+ * `onboarding_goal_selected`.
+ *
+ * A full-screen surface, not a dialog over the page. Radix's Dialog primitives
+ * are underneath for the focus trap, scroll lock and title wiring; Escape and
+ * pointer-downs outside are cancelled. Skipping is the visible "Overslaan"
+ * button, which keeps the defaults; it is never a gate.
  */
 
 interface ApiEntry {
@@ -51,128 +54,86 @@ interface ApiEntry {
 interface Choice {
   code: string
   label: string
-  desc?: string
   /** Contractual attribution, reproduced verbatim where one exists. */
   attribution?: string | null
 }
 
-/** Descriptions only. The set of options is whatever the API returns. */
-const TRANSLATION_NOTES: Record<string, string> = {
-  statenvertaling: "De klassieke Nederlandse vertaling (1637)",
-  nbg51: "Vertrouwde kerkvertaling uit 1951",
-  hsv: "De Statenvertaling in hedendaags Nederlands (2010)",
-  openvertaling: "Nieuwe, vrij beschikbare vertaling in de lijn van de Statenvertaling",
-  heilige_schrift_1917: "NBG-vertaling, lange tijd standaard in kerken",
-  canisiusbijbel: "Rooms-katholieke vertaling met deuterocanonieke boeken",
-}
+const REASONS = [
+  "Ik wil de Bijbel beter begrijpen",
+  "Ik weet niet waar ik moet beginnen",
+  "Bijbellezen voelt als een plicht",
+  "Ik wil dichter bij God komen",
+  "Ik wil me verdiepen in de grondtekst",
+  "Ik wil vaker lezen",
+]
 
-const COMMENTARY_NOTES: Record<string, string> = {
-  kingcomments_nl: "Eigentijds Nederlands commentaar, vers-voor-vers",
-  matthew_henry_nl: "Klassiek commentaar uit 1706, devotionele insteek",
-  dachsel: "Duits piëtistisch commentaar, in het Nederlands",
-}
+const CHANGES = [
+  "Begrijpen wat ik lees",
+  "Weten waar ik moet beginnen",
+  "Elke dag lezen, als vaste gewoonte",
+  "Dieper studeren met goede hulpmiddelen",
+]
+
+/** The app's StudyGoal id for each CHANGES answer. */
+const CHANGE_GOALS = ["understand_bible", "understand_bible", "daily_habit", "theology"] as const
+
+const EXPERIENCE: Choice[] = [
+  { code: "beginner", label: "Ik begin net" },
+  { code: "stories", label: "Ik ken de bekende verhalen" },
+  { code: "regular", label: "Ik lees regelmatig" },
+  { code: "years", label: "Ik studeer al jaren" },
+]
 
 /**
- * Used only when the API cannot be reached. It is the same value the User
- * schema defaults to, so a failed fetch cannot leave someone on a translation
- * the server would not have given them anyway.
+ * Every Dutch translation the reader serves, in the reader's (and the app's)
+ * order and with the manifest's names. Shown as-is until /api/bible/versions
+ * answers; after that anything the deployment does not serve drops out and a
+ * Dutch translation added to the manifest later is appended after these.
  */
-const FALLBACK_TRANSLATIONS: Choice[] = [
-  {
-    code: "statenvertaling",
-    label: "Statenvertaling",
-    desc: TRANSLATION_NOTES.statenvertaling,
-  },
-]
+const TRANSLATIONS: Choice[] = [
+  { code: "statenvertaling", label: "Statenvertaling" },
+  { code: "hsv", label: "Herziene Statenvertaling" },
+  { code: "openvertaling", label: "OpenVertaling" },
+  { code: "nbg51", label: "NBG-vertaling 1951" },
+  { code: "canisiusbijbel", label: "Canisiusbijbel 1939" },
+  { code: "heilige_schrift_1917", label: "De Heilige Schrift 1917" },
+].map(c => ({ ...c, attribution: getBibleAttribution(c.code) }))
 
-const FALLBACK_COMMENTARIES: Choice[] = [
-  {
-    code: "kingcomments_nl",
-    label: "KingComments (NL)",
-    desc: COMMENTARY_NOTES.kingcomments_nl,
-  },
-]
+const UNSURE = "unsure"
 
-const THEMES: Choice[] = [
-  { code: "light", label: "Licht", desc: "Helder wit - prettig overdag" },
-  { code: "dark", label: "Donker", desc: "Rustgevend donker - minder vermoeiend" },
-  { code: "system", label: "Systeem", desc: "Volgt automatisch je apparaatinstelling" },
-]
+/** The app's default morning slot (notification_prefs.dart kDefaultMorningMinutes). */
+const DEFAULT_REMINDER_MINUTES = 7 * 60 + 30
 
-const THEME_ICONS: Record<string, typeof Sun> = { light: Sun, dark: Moon, system: Monitor }
+/** Local-only answers, mirroring what the app keeps in SharedPreferences. */
+const LOCAL_ANSWERS_KEY = "bijbelstudie_onboarding_answers"
+
+const TOTAL = 7
+
+const STEP_NAME = 3
+const STEP_REMINDER = 6
 
 /**
- * Step 1: guided study, or reading on your own.
- *
- * It goes first for two reasons. It is the only answer here that changes the
- * shape of the app rather than its contents - it decides which item sits
- * directly under Dashboard in the sidebar - so it belongs before the settings
- * it frames. And it is the one step that needs nothing from the network, so the
- * first thing a new account sees is a real question instead of the three grey
- * skeletons the translation list used to open on while its fetch resolved.
- *
- * Each card names its own consequence in the footer. A menu that quietly
- * rearranges itself after a dialog closes reads as a glitch; a menu that
- * rearranges itself after you were told it would reads as the product doing
- * what you asked.
- *
- * No icons: the title and the two lines under it already tell the cards apart,
- * and the icon tiles read as decoration rather than information. "Zelf lezen"
- * is listed first because it is the preselected answer.
- */
-const STUDY_STYLE_OPTIONS: {
-  code: StudyStyle
-  label: string
-  desc: string
-  points: string[]
-  result: string
-  track: string
-}[] = [
-  {
-    code: "self",
-    label: "Zelf lezen",
-    desc: "Jij bepaalt de route. Je kiest zelf je hoofdstuk en leest in je eigen tempo.",
-    points: ["Elk bijbelboek meteen open", "Commentaar en notities ernaast"],
-    result: "Lezen staat vooraan in je menu",
-    track: "onboarding_mode_self",
-  },
-  {
-    code: "guided",
-    label: "Begeleide studie",
-    desc: "Wij bepalen de route. Je werkt een studie les voor les door, met vragen en uitleg onderweg.",
-    points: ["Les voor les door één thema", "Uitleg en vragen bij elke stap"],
-    result: "Studies staat vooraan in je menu",
-    track: "onboarding_mode_guided",
-  },
-]
-
-/**
- * The preselected answer to step 1. Deliberately local rather than
- * DEFAULT_STUDY_STYLE: the provider default still decides the menu order for
- * accounts that never answered, this only decides which card starts selected.
- */
-const ONBOARDING_STUDY_STYLE: StudyStyle = "self"
-
-const TOTAL = 4
-
-/**
- * Where a finished flow lands: the reader (app/lezen), the "Lezen" item in
- * the sidebar.
+ * Where a finished flow lands: the reader (app/lezen), with the Pro offer
+ * over it. Closing the offer leaves the reader there.
  */
 const FINISH_ROUTE = "/lezen"
 
 /**
- * The tree is no longer a question in this flow, but an account still gets
- * the same starting tree it always got when nothing was chosen: the eik.
- * Planting it silently keeps the levensboom state (planted, introSeen) exactly
- * as it was before the step was removed.
+ * The tree is not a question here (nor in the app), but an account still gets
+ * the same starting tree it always got: the eik, planted silently.
  */
 const DEFAULT_SPECIES = "eik" as const
 
 /**
+ * The study style is not asked either. A finished or skipped flow keeps
+ * writing the answer the old flow preselected, so the sidebar of a new account
+ * keeps "Lezen" first - the same place a finished flow lands.
+ */
+const DEFAULT_STUDY_STYLE: StudyStyle = "self"
+
+/**
  * Whether finishing the flow on `pathname` should move on to the reader. The
- * generic landing spots (/studies, where guests used to be sent, and anything
- * outside the product) do; a deep link to a specific study, lesson or chapter
+ * generic landing spots do; a deep link to a specific study, lesson or chapter
  * keeps the visitor where they asked to be.
  */
 function shouldSendToReader(pathname: string | null): boolean {
@@ -185,67 +146,46 @@ function shouldSendToReader(pathname: string | null): boolean {
 const TEAL = "#0D9488"
 /** #0D9488 is 3.7:1 on white - a fill colour, not a text colour. */
 const TEAL_TEXT = "#0F766E"
-/**
- * Teal as ink, in both themes. teal-700 is TEAL_TEXT; on the dark ground it
- * falls to 3.3:1, so dark mode steps up to teal-400 (9.6:1 on #171717).
- */
+/** Teal as ink, in both themes (teal-400 on the dark ground). */
 const TEAL_INK = "text-teal-700 dark:text-teal-400"
 
-/**
- * The order the translations are offered in.
- *
- * The manifest orders by whatever the sync script wrote last, which put the
- * translation almost nobody picks first. This is the order someone choosing
- * their default would expect: the two in widest use, then the rest. Anything not
- * listed keeps its manifest position, after these.
- */
-const TRANSLATION_ORDER = [
-  "statenvertaling",
-  "hsv",
-  "openvertaling",
-  "nbg51",
-  "canisiusbijbel",
-  "heilige_schrift_1917",
-]
-
-/** Dutch-only product: anything else in the manifest is not offered here. */
-function toDutchChoices(
-  entries: unknown,
-  notes: Record<string, string>,
-  withAttribution: boolean,
-): Choice[] | null {
+/** The served Dutch translations, known ones first in TRANSLATIONS order. */
+function servedTranslations(entries: unknown): Choice[] | null {
   if (!Array.isArray(entries)) return null
   const dutch = (entries as ApiEntry[]).filter(e => e?.language === "nl" && e?.id)
   if (dutch.length === 0) return null
-
-  const rank = (id: string) => {
-    const index = TRANSLATION_ORDER.indexOf(id)
-    return index === -1 ? TRANSLATION_ORDER.length : index
-  }
-
-  return dutch
-    .map((e, index) => ({ e, index }))
-    // Stable: equal ranks keep the manifest's own order.
-    .sort((a, b) => rank(a.e.id) - rank(b.e.id) || a.index - b.index)
-    .map(({ e }) => ({
-      code: e.id,
-      label: e.name || e.id,
-      desc: notes[e.id],
-      attribution: withAttribution ? getBibleAttribution(e.id) : null,
-    }))
+  const served = new Set(dutch.map(e => e.id))
+  const known = new Set(TRANSLATIONS.map(c => c.code))
+  return [
+    ...TRANSLATIONS.filter(c => served.has(c.code)),
+    ...dutch
+      .filter(e => !known.has(e.id))
+      .map(e => ({ code: e.id, label: e.name || e.id, attribution: getBibleAttribution(e.id) })),
+  ]
 }
 
-/**
- * One selectable card, in either theme. At rest it is one of the app's own
- * cards - white on the off-white ground, `card` on the dark one - with the
- * theme's hairline. Selected, it takes the brand border (set inline, see
- * TEAL) and a mint tint that is still visible on near-black. Every colour
- * here is a theme class, so the whole set re-paints when step 4 flips the
- * theme. Step 1's two big cards use neutralCardClass instead.
- */
+/** Not a placeholder like an Apple relay address or the email's local part. */
+function usableFirstName(name: unknown, email: unknown): string {
+  if (typeof name !== "string") return ""
+  const trimmed = name.trim()
+  if (!trimmed || trimmed.includes("@")) return ""
+  if (typeof email === "string" && trimmed.toLowerCase() === email.split("@")[0]?.toLowerCase()) return ""
+  return trimmed.split(/\s+/)[0]
+}
+
+function saveLocalAnswers(answers: Record<string, string>) {
+  try {
+    const previous = JSON.parse(localStorage.getItem(LOCAL_ANSWERS_KEY) ?? "{}") as Record<string, string>
+    localStorage.setItem(LOCAL_ANSWERS_KEY, JSON.stringify({ ...previous, ...answers }))
+  } catch {
+    /* no storage: nothing on the server depends on these */
+  }
+}
+
+/** One selectable row. Selected takes the brand border and a mint tint. */
 function cardClass(active: boolean) {
   return cn(
-    "group relative cursor-pointer border-2 text-left transition-all duration-200 motion-reduce:transition-none",
+    "group relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 p-4 text-left transition-all duration-200 motion-reduce:transition-none",
     "ring-offset-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-600 has-[:focus-visible]:ring-offset-2",
     active
       ? "bg-teal-50 shadow-[0_10px_26px_-14px_rgba(13,148,136,0.55)] dark:bg-[rgba(13,148,136,0.14)]"
@@ -253,35 +193,54 @@ function cardClass(active: boolean) {
   )
 }
 
-/**
- * Step 1's cards: neutral gray in both states, no brand tint. Selected is a
- * darker border and a light gray ground, so the choice reads clearly without
- * the cards turning green.
- */
-function neutralCardClass(active: boolean) {
-  return cn(
-    "group relative cursor-pointer border-2 text-left transition-all duration-200 motion-reduce:transition-none",
-    "ring-offset-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gray-500 has-[:focus-visible]:ring-offset-2",
-    active
-      ? "border-gray-800 bg-gray-50 shadow-md dark:border-neutral-300 dark:bg-neutral-800/60"
-      : "border-border bg-card shadow-sm hover:border-gray-300 dark:shadow-none dark:hover:border-neutral-600",
-  )
-}
-
-/** The radio mark every card carries in its corner. Decorative to AT: the real radio is the sr-only input. */
-function RadioMark({ active, neutral = false }: { active: boolean; neutral?: boolean }) {
+/** The radio mark every row carries. Decorative to AT: the real radio is the sr-only input. */
+function RadioMark({ active }: { active: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
         "flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 motion-reduce:transition-none",
         !active && "border-gray-300 bg-transparent dark:border-neutral-600",
-        active && neutral && "border-gray-800 bg-gray-800 dark:border-neutral-200 dark:bg-neutral-200",
       )}
-      style={active && !neutral ? { borderColor: TEAL, backgroundColor: TEAL } : undefined}
+      style={active ? { borderColor: TEAL, backgroundColor: TEAL } : undefined}
     >
-      {active && <Check className={cn("h-3 w-3", neutral ? "text-white dark:text-neutral-900" : "text-white")} />}
+      {active && <Check className="h-3 w-3 text-white" />}
     </span>
+  )
+}
+
+function OptionRow({
+  group,
+  choice,
+  active,
+  onSelect,
+}: {
+  group: string
+  choice: Choice
+  active: boolean
+  onSelect: () => void
+}) {
+  return (
+    <label className={cardClass(active)} style={active ? { borderColor: TEAL } : undefined}>
+      <input
+        type="radio"
+        name={group}
+        value={choice.code}
+        checked={active}
+        onChange={onSelect}
+        className="sr-only"
+      />
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold text-foreground">{choice.label}</span>
+        {/* Reproduced exactly as the licence requires. */}
+        {choice.attribution && (
+          <span className="mt-1 block text-[11px] text-gray-600 dark:text-muted-foreground">
+            {choice.attribution}
+          </span>
+        )}
+      </span>
+      <RadioMark active={active} />
+    </label>
   )
 }
 
@@ -290,29 +249,16 @@ interface OnboardingModalProps {
   onClose: () => void
   onComplete: () => void
   /**
-   * Walk the flow without writing anything.
-   *
-   * The real run saves in four places - the preferences POST that also sets
-   * `onboardingCompleted`, the silent default `plant()`, the study-style
-   * context and the theme -
-   * and every one of them would rewrite the account of whoever is reviewing
-   * the flow. In preview all four are suppressed and the theme is put back to
-   * what it was on the way out, so the reviewer's own account is exactly as
-   * they left it. See components/admin/OnboardingPreviewButton.tsx.
+   * Walk the flow without writing anything: no name, no preferences, no
+   * `plant()`, no study style, no analytics. See
+   * components/admin/OnboardingPreviewButton.tsx.
    */
   preview?: boolean
   /**
-   * Run for a visitor with no account - anyone who reaches the product
-   * signed out, plus "Doorgaan als gast" on /inloggen and /registreren. See
-   * components/onboarding/guest-onboarding-wrapper.tsx.
-   *
-   * The questions are the same ones an account answers, in the same order.
-   * Only the destination differs: the preferences POST and `plant()` are
-   * account-bound and would just 401, so the answers are written to
-   * localStorage and replayed onto the account the visitor later makes (see
-   * lib/guestOnboarding.ts). Unlike `preview`, this is the visitor's own first
-   * run, so the theme they picked in step 4 stays picked instead of being put
-   * back, and the study-style answer reorders their menu for this visit.
+   * Run for a visitor with no account. Same questions, same order; the answers
+   * go to localStorage and are replayed onto the account the visitor later
+   * makes (lib/guestOnboarding.ts). The name is not carried over: the
+   * registration form asks for it again.
    */
   guest?: boolean
 }
@@ -326,97 +272,58 @@ export function OnboardingModal({
 }: OnboardingModalProps) {
   const [open, setOpen] = useState(initialIsOpen)
   const [step, setStep] = useState(1)
-  const { setTheme, theme: activeTheme } = useTheme()
   const router = useRouter()
-
-  // The theme the reviewer arrived with, captured once so a preview run can
-  // put it back. `useRef` rather than state: reading it must never re-render,
-  // and it must not follow the choices made inside the flow.
-  const themeOnOpen = useRef<string | undefined>(undefined)
-  useEffect(() => {
-    if (preview && themeOnOpen.current === undefined && activeTheme) {
-      themeOnOpen.current = activeTheme
-    }
-  }, [preview, activeTheme])
-
-  const [translations, setTranslations] = useState<Choice[] | null>(null)
-  const [commentaries, setCommentaries] = useState<Choice[] | null>(null)
-
-  // `intent` is the THEME choice, not a study intent - the field has carried
-  // the theme since the first version of this modal and renaming it now would
-  // orphan every document that already has one. The study-style answer lives in
-  // its own `studyStyle` field for exactly that reason.
-  //
-  // `studyStyle` starts on "Zelf lezen" like every other step here starts on a
-  // value - see ONBOARDING_STUDY_STYLE.
-  const [prefs, setPrefs] = useState<{
-    translation: string
-    commentary: string
-    intent: string
-    studyStyle: StudyStyle
-  }>({
-    translation: "statenvertaling",
-    commentary: "kingcomments_nl",
-    intent: "light",
-    studyStyle: ONBOARDING_STUDY_STYLE,
-  })
-
-  const { setStudyStyle } = useStudyStyle()
-
-  const { plant } = useProgressTree()
+  const isPro = useIsPro()
   const pathname = usePathname()
+  const { setStudyStyle } = useStudyStyle()
+  const { plant } = useProgressTree()
+
+  const [reason, setReason] = useState<number | null>(null)
+  const [change, setChange] = useState<number | null>(null)
+  const [name, setName] = useState("")
+  const [experience, setExperience] = useState<string | null>(null)
+  const [translation, setTranslation] = useState<string | null>(null)
+  const [reminderMinutes, setReminderMinutes] = useState(DEFAULT_REMINDER_MINUTES)
+  const [reminderLater, setReminderLater] = useState(false)
+  /** Set once "Doorgaan" is pressed on the reminder step, like the app applies it there. */
+  const [reminderAnswered, setReminderAnswered] = useState(false)
+
+  const [translations, setTranslations] = useState<Choice[]>(TRANSLATIONS)
+  /** The account's own name as stored, so an unchanged prefill is not re-sent. */
+  const savedName = useRef("")
 
   useEffect(() => { setOpen(initialIsOpen) }, [initialIsOpen])
 
-  // Both lists are fetched up front so step 2 never shows its own spinner.
   useEffect(() => {
     let cancelled = false
-
-    const load = async (url: string, notes: Record<string, string>, withAttribution: boolean) => {
-      try {
-        const res = await fetch(url)
-        if (!res.ok) return null
-        return toDutchChoices(await res.json(), notes, withAttribution)
-      } catch {
-        return null
-      }
-    }
-
-    Promise.all([
-      load("/api/bible/versions", TRANSLATION_NOTES, true),
-      load("/api/commentaries", COMMENTARY_NOTES, false),
-    ]).then(([v, c]) => {
-      if (cancelled) return
-      const nextTranslations = v ?? FALLBACK_TRANSLATIONS
-      const nextCommentaries = c ?? FALLBACK_COMMENTARIES
-      setTranslations(nextTranslations)
-      setCommentaries(nextCommentaries)
-
-      // The schema defaults may not be in what this deployment serves. Falling
-      // back to the first option keeps a radio selected, so the user is never
-      // looking at a step where nothing is chosen and Volgende saves a
-      // translation the server cannot open.
-      setPrefs(p => ({
-        ...p,
-        translation: nextTranslations.some(o => o.code === p.translation)
-          ? p.translation
-          : nextTranslations[0].code,
-        commentary: nextCommentaries.some(o => o.code === p.commentary)
-          ? p.commentary
-          : nextCommentaries[0].code,
-      }))
-    })
-
+    fetch("/api/bible/versions")
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        const served = servedTranslations(data)
+        if (!cancelled && served && served.length > 0) setTranslations(served)
+      })
+      .catch(() => {})
     return () => { cancelled = true }
   }, [])
 
+  // Prefill the name with the account's first name, as the app does.
+  useEffect(() => {
+    if (guest) return
+    let cancelled = false
+    fetch("/api/v1/me", { cache: "no-store" })
+      .then(res => (res.ok ? res.json() : null))
+      .then((me: { name?: unknown; email?: unknown } | null) => {
+        if (cancelled || !me) return
+        const first = usableFirstName(me.name, me.email)
+        savedName.current = typeof me.name === "string" ? me.name.trim() : ""
+        if (first) setName(current => current || first)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [guest])
+
   // The step-to-step transition: the question block fades and slides a few
-  // pixels in the direction of travel. `goTo` hides the block in the same
-  // render that swaps the step, so the new question is never painted at full
-  // opacity before it starts; the effect then waits for that hidden frame to
-  // be painted (two frames, not one, so the transition cannot be coalesced
-  // away) before revealing it. `motion-reduce` keeps the block visible
-  // throughout and turns the transition off, so nothing readable waits on it.
+  // pixels in the direction of travel; `motion-reduce` turns it off.
   const [entered, setEntered] = useState(false)
   const [direction, setDirection] = useState<1 | -1>(1)
   useEffect(() => {
@@ -436,70 +343,76 @@ export function OnboardingModal({
     setStep(target)
   }
 
-  // One finish at a time: a double tap on "Beginnen" must not plant twice or
-  // post the preferences twice.
-  const [busy, setBusy] = useState(false)
-
-  const saveAndClose = async () => {
-    // Applied to the live app before the request goes out, not after it comes
-    // back. The sidebar reads this from context, so the menu behind the dialog
-    // is already in its new order the moment the dialog closes - `router.refresh()`
-    // re-runs the server render but next-auth's SessionProvider only reads its
-    // `session` prop once, on mount, so waiting for the round trip would leave
-    // the nav stale until the next full page load.
-    setStudyStyle(prefs.studyStyle)
+  const persistName = async () => {
+    if (preview || guest) return
+    const trimmed = name.trim()
+    if (!trimmed || trimmed === savedName.current) return
     try {
-      await fetch("/api/user/preferences", {
-        method: "POST",
+      const res = await fetch("/api/v1/me", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...prefs, onboardingCompleted: true }),
+        body: JSON.stringify({ name: trimmed }),
       })
-      router.refresh()
-    } catch {}
+      if (!res.ok) throw new Error(String(res.status))
+      savedName.current = trimmed
+    } catch {
+      toast({ description: "Naam opslaan mislukt. Je kunt dit later bij je profiel doen." })
+    }
   }
+
+  /** The PATCH /api/v1/preferences body for what has been answered so far. */
+  const preferencesPatch = (): Record<string, unknown> => {
+    const body: Record<string, unknown> = { studyStyle: DEFAULT_STUDY_STYLE }
+    if (translation && translation !== UNSURE) body.translation = translation
+    // "Ik kies later" changes nothing: no reminder is set, and none is
+    // switched off either.
+    if (reminderAnswered && !reminderLater) {
+      body.reminderEnabled = true
+      body.reminderMinutes = reminderMinutes
+      body.reminderTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    }
+    return body
+  }
+
+  // One finish at a time: a double tap must not plant twice or post twice.
+  const [busy, setBusy] = useState(false)
 
   const finish = async (complete: boolean) => {
     if (busy) return
     setBusy(true)
     try {
       if (preview) {
-        // Nothing is saved and nothing is planted. Hand the reviewer back the
-        // theme they came in with, since the theme step changed it live.
-        if (themeOnOpen.current) setTheme(themeOnOpen.current)
         setOpen(false)
         if (complete) onComplete()
         else onClose()
         return
       }
+      const patch = preferencesPatch()
+      setStudyStyle(DEFAULT_STUDY_STYLE)
       if (guest) {
-        // No account to save onto: the preferences POST and plant() are both
-        // account-bound and would just 401. The answers go to localStorage
-        // instead and are replayed onto the account the moment the visitor
-        // makes one - see lib/guestOnboarding.ts. The theme is already live
-        // (set per click in step 4) and is left as the visitor chose it.
-        setStudyStyle(prefs.studyStyle)
         writeGuestOnboarding(
           complete
             ? {
-                translation: prefs.translation,
-                commentary: prefs.commentary,
-                intent: prefs.intent,
-                studyStyle: prefs.studyStyle,
+                translation: typeof patch.translation === "string" ? patch.translation : undefined,
+                reminderMinutes: typeof patch.reminderMinutes === "number" ? patch.reminderMinutes : undefined,
+                reminderTimezone: typeof patch.reminderTimezone === "string" ? patch.reminderTimezone : undefined,
+                studyStyle: DEFAULT_STUDY_STYLE,
                 species: DEFAULT_SPECIES,
               }
-            // A skip answered nothing: the record exists only so this browser
-            // is not asked again, and carries nothing onto a later account.
+            // A skip answered nothing worth carrying onto a later account.
             : { skipped: true },
         )
-        setOpen(false)
-        if (complete) onComplete()
-        else onClose()
-        return
+      } else {
+        try {
+          await fetch("/api/v1/preferences", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...patch, onboardingCompleted: true }),
+          })
+          router.refresh()
+        } catch {}
+        if (complete) await plant(DEFAULT_SPECIES)
       }
-      await saveAndClose()
-      // No tree step any more: a finished flow plants the default eik silently,
-      // as it always did when nobody changed the species.
-      if (complete) await plant(DEFAULT_SPECIES)
       setOpen(false)
       if (complete) onComplete()
       else onClose()
@@ -508,95 +421,173 @@ export function OnboardingModal({
     }
   }
 
+  const ready =
+    (step === 1 && reason !== null) ||
+    (step === 2 && change !== null) ||
+    step === STEP_NAME ||
+    (step === 4 && experience !== null) ||
+    (step === 5 && translation !== null) ||
+    step >= STEP_REMINDER
+
   const next = async () => {
+    if (!ready || busy) return
+    if (step === STEP_NAME) void persistName()
+    if (step === STEP_REMINDER) setReminderAnswered(true)
     if (step < TOTAL) {
       goTo(step + 1)
       return
     }
     await finish(true)
-    // Into the reader. Not in preview (the reviewer stays where they were), and
-    // not when the flow opened over a specific chapter, study or lesson the
-    // visitor deep-linked to - only the generic landing spots send on.
     if (!preview && shouldSendToReader(pathname)) router.push(FINISH_ROUTE)
+    // The paywall, as in the app. A subscriber is never shown it: skipped
+    // here when the session already says Pro, and the dialog stays hidden
+    // until the account's status is loaded otherwise.
+    if (isPro) return
+    openProOffer({
+      surface: "onboarding",
+      reason: "Je plan is klaar. Met Pro gebruik je vanaf vandaag alles wat BijbelStudie heeft.",
+    })
   }
 
-  /**
-   * The guest's last screen, second button: keep the answers, then go and make
-   * an account for them. The flow closes first, so /registreren is not opened
-   * underneath it, and the answers are already in localStorage by the time the
-   * new account exists - where onboarding-wrapper.tsx picks them up.
-   */
+  /** Guests only: keep the answers, then make an account for them. */
   const registerInstead = async () => {
     await finish(true)
     router.push("/registreren")
   }
 
-  /**
-   * Step 1 is the only step rendered as a pair of cards rather than a list of
-   * rows, so it is the one branch the options block below has to know about.
-   */
-  const isStyleStep = step === 1
+  const firstName = name.trim()
 
-  const { title, subtitle, options, selected, onSelect, group, loading } = useMemo(() => {
-    if (step === 1) {
-      return {
-        title: "Hoe studeer je het liefst?",
-        subtitle: "We zetten voorop wat jij het meest gebruikt. Je kunt dit later altijd aanpassen.",
-        options: [] as Choice[],
-        selected: prefs.studyStyle as string,
-        onSelect: (code: string) => setPrefs(p => ({ ...p, studyStyle: normaliseStudyStyle(code) })),
-        group: "studyStyle",
-        loading: false,
-      }
+  const question = useMemo((): { title: string; subtitle?: string } => {
+    switch (step) {
+      case 1:
+        return { title: "Wat brengt je hier vandaag?" }
+      case 2:
+        return { title: "Als je één ding kon veranderen...", subtitle: "Kies wat het meest voor je telt." }
+      case 3:
+        return { title: "Hoe mogen we je noemen?", subtitle: "Dan maken we je plan persoonlijk." }
+      case 4:
+        return {
+          title: firstName ? `Fijn, ${firstName}. Hoe goed ken je de Bijbel?` : "Hoe goed ken je de Bijbel?",
+          subtitle: "Zo passen we de uitleg aan op waar je staat.",
+        }
+      case 5:
+        return { title: "Welke vertaling lees je het liefst?", subtitle: "Je kunt later altijd wisselen." }
+      case 6:
+        return {
+          title: "Wanneer wil je lezen?",
+          subtitle: "We sturen je dan een korte herinnering. Je kunt dit altijd wijzigen bij Instellingen.",
+        }
+      default:
+        return { title: "Je plan is klaar." }
     }
-    if (step === 2) {
-      return {
-        title: "Kies je bijbelvertaling",
-        subtitle: "Welke vertaling wil je standaard gebruiken bij het studeren? Je kunt altijd wisselen.",
-        options: translations ?? [],
-        selected: prefs.translation,
-        onSelect: (code: string) => setPrefs(p => ({ ...p, translation: code })),
-        group: "translation",
-        loading: translations === null,
-      }
-    }
-    if (step === 3) {
-      return {
-        title: "Kies je commentaar",
-        subtitle: "Bij elk hoofdstuk lees je uitleg naast de tekst. Welke uitleg heeft je voorkeur?",
-        options: commentaries ?? [],
-        selected: prefs.commentary,
-        onSelect: (code: string) => setPrefs(p => ({ ...p, commentary: code })),
-        group: "commentary",
-        loading: commentaries === null,
-      }
-    }
-    // Step 4, the last one.
-    return {
-      title: "Kies je weergave",
-      subtitle: "Hoe wil je de app weergeven? Je kunt dit later altijd aanpassen.",
-      options: THEMES,
-      selected: prefs.intent,
-      onSelect: (code: string) => { setPrefs(p => ({ ...p, intent: code })); setTheme(code) },
-      group: "theme",
-      loading: false,
-    }
-  }, [step, translations, commentaries, prefs, setTheme])
+  }, [step, firstName])
 
-  const iconFor = (code: string) => (step === 4 ? THEME_ICONS[code] ?? Monitor : step === 3 ? Library : BookOpen)
+  const isPlanStep = step === TOTAL
+
+  const renderChoices = (group: string, choices: Choice[], selected: string | null, onSelect: (code: string) => void) => (
+    <div className="mt-8 flex flex-col gap-3" role="radiogroup" aria-label={question.title}>
+      {choices.map(c => (
+        <OptionRow
+          key={c.code}
+          group={group}
+          choice={c}
+          active={selected === c.code}
+          onSelect={() => onSelect(c.code)}
+        />
+      ))}
+    </div>
+  )
+
+  const body = (() => {
+    switch (step) {
+      case 1:
+        return renderChoices(
+          "reason",
+          REASONS.map((label, i) => ({ code: String(i), label })),
+          reason === null ? null : String(reason),
+          code => {
+            const i = Number(code)
+            setReason(i)
+            if (!preview) saveLocalAnswers({ reason: REASONS[i] })
+          },
+        )
+      case 2:
+        return renderChoices(
+          "change",
+          CHANGES.map((label, i) => ({ code: String(i), label })),
+          change === null ? null : String(change),
+          code => {
+            const i = Number(code)
+            setChange(i)
+            if (preview) return
+            const goal = CHANGE_GOALS[i]
+            saveLocalAnswers({ goal })
+            track("onboarding_goal_selected", { goal })
+          },
+        )
+      case 3:
+        return (
+          <div className="mt-8">
+            <label htmlFor="onboarding-name" className="mb-2 block text-sm font-semibold text-gray-700 dark:text-muted-foreground">
+              Voornaam
+            </label>
+            <input
+              id="onboarding-name"
+              type="text"
+              autoComplete="given-name"
+              autoCapitalize="words"
+              maxLength={120}
+              value={name}
+              onChange={e => setName(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") void next() }}
+              className="w-full rounded-xl border-2 border-border bg-card px-4 py-3.5 text-[17px] text-foreground outline-none transition-colors focus:border-teal-600 motion-reduce:transition-none"
+            />
+          </div>
+        )
+      case 4:
+        return renderChoices("experience", EXPERIENCE, experience, code => {
+          setExperience(code)
+          if (!preview) saveLocalAnswers({ experience: code })
+        })
+      case 5:
+        return renderChoices(
+          "translation",
+          [...translations, { code: UNSURE, label: "Weet ik nog niet" }],
+          translation,
+          setTranslation,
+        )
+      case 6:
+        return (
+          <div className="mt-8 flex flex-col gap-3">
+            <TimeWheel
+              minutes={reminderMinutes}
+              dimmed={reminderLater}
+              onChange={m => {
+                setReminderMinutes(m)
+                // Turning the wheel is a choice for a time.
+                setReminderLater(false)
+              }}
+            />
+            <label className={cardClass(reminderLater)} style={reminderLater ? { borderColor: TEAL } : undefined}>
+              <input
+                type="checkbox"
+                checked={reminderLater}
+                onChange={e => setReminderLater(e.target.checked)}
+                className="sr-only"
+              />
+              <span className="block text-[15px] font-semibold text-foreground">Ik kies later</span>
+              <RadioMark active={reminderLater} />
+            </label>
+          </div>
+        )
+      default:
+        return <PlanReady />
+    }
+  })()
 
   return (
-    // Controlled, and deliberately without an onOpenChange: the primitives'
-    // own dismiss paths (Escape, pointer-down outside) are cancelled on the
-    // content below, and even if one slipped through there is no handler for
-    // it to close the screen with. The two buttons in the footer are the only
-    // way out.
     <DialogPrimitive.Root open={open}>
       <DialogPrimitive.Portal>
-        {/* Opaque, in the theme's ground colour, so nothing of the page shows
-            through - the content below covers the viewport as well, but the
-            overlay is what guarantees it on a viewport whose height shifts
-            under a mobile browser's toolbars. */}
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background" />
         <DialogPrimitive.Content
           className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-background text-foreground outline-none"
@@ -604,41 +595,31 @@ export function OnboardingModal({
           onPointerDownOutside={e => e.preventDefault()}
           onInteractOutside={e => e.preventDefault()}
         >
-          {/* `min-h-full` rather than a fixed height: when the question block
-              is taller than the viewport (a phone on step 2, with four
-              translations and their attributions) the column grows and the
-              surface scrolls instead of clipping the centred block. */}
           <div className="flex min-h-full flex-col">
-
-            {/* Top bar: back, how far along you are, and the way out.
-                One continuous bar rather than four segments, because the bar
-                fills as you answer and that is the thing being communicated -
-                progress, not a count of screens. It is aria-hidden; the "Stap x
-                van y" line above the question says the same thing in words,
-                which is what a screen reader gets.
-
-                Both icons-and-controls rules hold: the arrow IS the back
-                control, not decoration next to one. */}
-            <div className="flex items-center gap-4 px-5 py-4 sm:gap-6 sm:px-8 sm:py-5">
+            {/* Top bar: back, progress, and the way out. Hidden on the plan
+                screen, like the app's. The bar is aria-hidden; "Stap x van y"
+                says the same in words. */}
+            <div
+              className={cn(
+                "flex items-center gap-4 px-5 py-4 transition-opacity duration-200 motion-reduce:transition-none sm:gap-6 sm:px-8 sm:py-5",
+                isPlanStep && "invisible opacity-0",
+              )}
+            >
               <button
                 type="button"
                 onClick={() => goTo(step - 1)}
-                disabled={step === 1}
+                disabled={step === 1 || busy}
                 aria-label="Vorige stap"
                 className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-muted hover:text-gray-900 disabled:invisible motion-reduce:transition-none dark:text-muted-foreground dark:hover:text-foreground"
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
-              <div
-                aria-hidden="true"
-                className="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800"
-              >
+              <div aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
                 <span
                   className="block h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
                   style={{ backgroundColor: TEAL, width: `${(step / TOTAL) * 100}%` }}
                 />
               </div>
-              {/* Onboarding is never a gate: skipping keeps the defaults. */}
               <button
                 type="button"
                 onClick={() => finish(false)}
@@ -649,13 +630,10 @@ export function OnboardingModal({
               </button>
             </div>
 
-            {/* The question, centred in whatever is left. One column width on
-                every step - a block that resizes as you page through it draws
-                the eye to its edges instead of to the question. */}
             <div className="flex flex-1 flex-col items-center justify-center px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-8">
               <div
                 className={cn(
-                  "w-full max-w-[640px] transition-all duration-300 ease-out motion-reduce:transition-none 2xl:max-w-[720px]",
+                  "w-full max-w-[560px] transition-all duration-300 ease-out motion-reduce:transition-none",
                   entered
                     ? "translate-y-0 opacity-100"
                     : cn(
@@ -664,189 +642,43 @@ export function OnboardingModal({
                       ),
                 )}
               >
-                {/* Announced as one unit when the step changes. */}
-                <div aria-live="polite" aria-atomic="true">
-                  <p className={cn("mb-3 text-xs font-bold uppercase tracking-widest", TEAL_INK)}>
-                    Stap {step} van {TOTAL}
-                  </p>
+                <div aria-live="polite" aria-atomic="true" className={cn(isPlanStep && "text-center")}>
+                  {!isPlanStep && (
+                    <p className={cn("mb-3 text-xs font-bold uppercase tracking-widest", TEAL_INK)}>
+                      Stap {step} van {TOTAL}
+                    </p>
+                  )}
+                  {isPlanStep && <AppIconWithPro />}
                   <DialogPrimitive.Title asChild>
-                    <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl 2xl:text-4xl">
-                      {title}
+                    <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
+                      {question.title}
                     </h1>
                   </DialogPrimitive.Title>
-                  <DialogPrimitive.Description className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-gray-600 dark:text-muted-foreground sm:text-base">
-                    {subtitle}
-                  </DialogPrimitive.Description>
-                </div>
-
-                {/* Options */}
-                <div
-                  className={cn(
-                    "mt-8",
-                    isStyleStep
-                      ? "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
-                      : "flex flex-col gap-3",
+                  {question.subtitle ? (
+                    <DialogPrimitive.Description className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-gray-600 dark:text-muted-foreground sm:text-base">
+                      {question.subtitle}
+                    </DialogPrimitive.Description>
+                  ) : (
+                    <DialogPrimitive.Description className="sr-only">
+                      {isPlanStep ? "Ontgrendel je plan met Pro." : "Kies het antwoord dat het best bij je past."}
+                    </DialogPrimitive.Description>
                   )}
-                  role="radiogroup"
-                  aria-label={title}
-                >
-                  {isStyleStep
-                    ? STUDY_STYLE_OPTIONS.map(o => {
-                        const active = selected === o.code
-                        return (
-                          // rounded-2xl on a hairline border, a bold title over
-                          // muted body copy, and a shadow that lifts on hover.
-                          // Neutral gray throughout - no brand tint on this step.
-                          <label
-                            key={o.code}
-                            // Same naming scheme as the rest of the app's instrumented
-                            // controls - see CLICK_TARGETS in lib/analyticsRoutes.ts,
-                            // where both values are registered. A preview run is
-                            // not instrumented: an admin clicking through the flow
-                            // must not land in the onboarding funnel on /beheer/inzichten.
-                            data-track={preview ? undefined : o.track}
-                            className={cn(
-                              neutralCardClass(active),
-                              "flex flex-col rounded-2xl p-5 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
-                            )}
-                          >
-                            <input
-                              type="radio"
-                              name={group}
-                              value={o.code}
-                              checked={active}
-                              onChange={() => onSelect(o.code)}
-                              className="sr-only"
-                            />
-
-                            <span className="flex items-start justify-between gap-3">
-                              <span className="block text-[15px] font-bold leading-snug text-foreground">
-                                {o.label}
-                              </span>
-                              <RadioMark active={active} neutral />
-                            </span>
-                            <span className="mt-1.5 block text-[12.5px] leading-relaxed text-gray-600 dark:text-muted-foreground">
-                              {o.desc}
-                            </span>
-
-                            {/* pb-5 gives the last line some air above the footer rule. */}
-                            <span className="mt-3.5 flex flex-col gap-1.5 pb-5">
-                              {o.points.map(p => (
-                                <span
-                                  key={p}
-                                  className="flex items-start gap-2 text-[11.5px] leading-snug text-gray-600 dark:text-muted-foreground"
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className="mt-[5px] h-1 w-1 flex-shrink-0 rounded-full bg-gray-400 dark:bg-neutral-500"
-                                  />
-                                  <span>{p}</span>
-                                </span>
-                              ))}
-                            </span>
-
-                            {/* What the choice actually does, spelled out on the card
-                                that does it. `mt-auto` keeps the two footers on the
-                                same line when the descriptions differ in height. */}
-                            <span
-                              className={cn(
-                                "mt-auto block border-t pt-4 text-[11px] font-semibold leading-snug",
-                                active
-                                  ? "border-gray-300 text-gray-900 dark:border-neutral-600 dark:text-foreground"
-                                  : "border-border text-gray-500 dark:text-muted-foreground",
-                              )}
-                            >
-                              {o.result}
-                            </span>
-                          </label>
-                        )
-                      })
-                    : loading
-                    ? [0, 1, 2].map(i => (
-                        <div
-                          key={i}
-                          aria-hidden="true"
-                          className="h-[74px] animate-pulse rounded-xl border-2 border-border bg-card motion-reduce:animate-none"
-                        />
-                      ))
-                    : options.map(o => {
-                        const active = selected === o.code
-                        const Icon = iconFor(o.code)
-                        return (
-                          <label
-                            key={o.code}
-                            className={cn(cardClass(active), "flex items-center justify-between gap-3 rounded-xl p-4")}
-                            style={active ? { borderColor: TEAL } : undefined}
-                          >
-                            <input
-                              type="radio"
-                              name={group}
-                              value={o.code}
-                              checked={active}
-                              onChange={() => onSelect(o.code)}
-                              className="sr-only"
-                            />
-                            <span className="flex min-w-0 items-center gap-3.5">
-                              {/* The tile follows the theme: `muted` on the card at
-                                  rest, a teal tint when selected. The icon takes its
-                                  colour from the tile, so the pair always agree. */}
-                              <span
-                                className={cn(
-                                  "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg transition-colors duration-200 motion-reduce:transition-none",
-                                  active
-                                    ? "bg-[rgba(13,148,136,0.12)] text-teal-700 dark:bg-[rgba(13,148,136,0.24)] dark:text-teal-300"
-                                    : "bg-muted text-muted-foreground",
-                                )}
-                              >
-                                <Icon className="h-[18px] w-[18px]" />
-                              </span>
-                              <span className="min-w-0">
-                                <span className="block text-[15px] font-semibold text-foreground">
-                                  {o.label}
-                                </span>
-                                {o.desc && (
-                                  <span className="mt-0.5 block text-[13px] text-gray-600 dark:text-muted-foreground">
-                                    {o.desc}
-                                  </span>
-                                )}
-                                {/* Reproduced exactly as the licence requires. */}
-                                {o.attribution && (
-                                  <span className="mt-1 block text-[11px] text-gray-600 dark:text-muted-foreground">
-                                    {o.attribution}
-                                  </span>
-                                )}
-                              </span>
-                            </span>
-                            <RadioMark active={active} />
-                          </label>
-                        )
-                      })}
                 </div>
 
-                {/* Actions, in the same column as the question so the answer and
-                    the button that confirms it stay one movement of the eye
-                    apart, on a phone and on a 4K display alike. */}
+                {body}
+
                 <div className="mt-8">
                   <button
                     onClick={next}
-                    disabled={busy}
-                    className="w-full rounded-xl py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60 motion-reduce:transition-none"
+                    disabled={!ready || busy}
+                    data-track={isPlanStep && !preview ? "onboarding_complete" : undefined}
+                    className="w-full rounded-xl py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
                     style={{ backgroundColor: TEAL_TEXT }}
                   >
-                    {step === TOTAL ? "Beginnen" : "Volgende"}
+                    Doorgaan
                   </button>
 
-                  {/* The account prompt, and nowhere earlier.
-                      A guest answers every question without being asked to sign
-                      up; only here, with four answers behind them, is
-                      there something to keep. It is a link next to the button
-                      that carries on into the app, never in front of it. */}
-                  {step === TOTAL && guest && (
-                    // A button, not a link: the answers are written by `finish`,
-                    // so leaving for /registreren before it has run would lose
-                    // the choices this screen exists to collect - and the
-                    // wrapper lives in the root layout, so the flow would still
-                    // be open on top of the registration form.
+                  {isPlanStep && guest && (
                     <button
                       onClick={registerInstead}
                       disabled={busy}
@@ -861,23 +693,9 @@ export function OnboardingModal({
                     </button>
                   )}
 
-                  {step === TOTAL && (
-                    <p className="mt-4 text-xs leading-relaxed text-gray-600 dark:text-muted-foreground">
-                      {guest ? (
-                        "Je keuzes staan klaar in deze browser. Maak later gratis een account aan: je voorkeuren gaan dan mee."
-                      ) : (
-                        <>
-                          Lezen is gratis, in elke vertaling. Met{" "}
-                          <Link
-                            href="/abonnement"
-                            className={cn("font-semibold underline underline-offset-2", TEAL_INK)}
-                          >
-                            Pro
-                          </Link>{" "}
-                          lees je commentaren volledig, open je de grondtekst en stel je meer vragen aan de
-                          AI-assistent.
-                        </>
-                      )}
+                  {isPlanStep && guest && (
+                    <p className="mt-4 text-center text-xs leading-relaxed text-gray-600 dark:text-muted-foreground">
+                      Je keuzes staan klaar in deze browser. Maak later gratis een account aan: je voorkeuren gaan dan mee.
                     </p>
                   )}
                 </div>
@@ -887,5 +705,72 @@ export function OnboardingModal({
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+  )
+}
+
+function AppIconWithPro() {
+  return (
+    <div className="relative mx-auto mb-6 h-16 w-16" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/app-icon.png"
+        alt=""
+        width={64}
+        height={64}
+        className="h-16 w-16 rounded-[15px] shadow-[0_10px_24px_-10px_rgba(17,24,39,0.25)]"
+      />
+      <span className="absolute -bottom-2 left-[34px] rounded-full border-2 border-background bg-teal-700 px-2 py-0.5 text-[11px] font-extrabold tracking-[0.8px] text-white">
+        PRO
+      </span>
+    </div>
+  )
+}
+
+/**
+ * The app's "Je plan is klaar" screen, without its trial timeline: the
+ * website sells no proefperiode (lib/promo.ts `TRIALS_ENABLED`), so the rows
+ * say what Pro gives, what it costs and how to stop instead. Prices come from
+ * lib/pricing.ts; the Pro offer that "Doorgaan" opens shows the live ones.
+ */
+function PlanReady() {
+  const rows = [
+    {
+      Icon: LockOpen,
+      title: "Vandaag",
+      text: "Alles van Pro open: alle commentaren, de grondtekst en meer vragen aan de assistent.",
+    },
+    {
+      Icon: CreditCard,
+      title: "Wat het kost",
+      text: `${euro(PLANS.weekly.amountCents)} per week, of ${euro(PLANS.annual.amountCents)} per jaar.`,
+    },
+    {
+      Icon: XCircle,
+      title: "Opzeggen",
+      text: "Wanneer je wilt, via Instellingen. Lezen in elke vertaling blijft gratis.",
+    },
+  ]
+  return (
+    <div className="mt-6">
+      <p className="text-center text-[17px] leading-relaxed text-gray-700 dark:text-muted-foreground">
+        Ontgrendel het met Pro en begin direct.
+      </p>
+      <ul className="mt-6 rounded-2xl border border-border bg-card p-5">
+        {rows.map(({ Icon, title, text }, i) => (
+          <li key={title} className={cn("flex gap-3.5", i > 0 && "mt-4")}>
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[rgba(13,148,136,0.12)] text-teal-700 dark:bg-[rgba(13,148,136,0.24)] dark:text-teal-300"
+            >
+              <Icon className="h-[18px] w-[18px]" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold text-foreground">{title}</span>
+              <span className="mt-0.5 block text-[14px] leading-[1.45] text-gray-600 dark:text-muted-foreground">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

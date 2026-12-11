@@ -24,7 +24,10 @@ export type ProOfferSurface =
   | 'tts'
   | 'plan_limit'
   | 'crossrefs'
-  | 'lessons';
+  | 'lessons'
+  // The end of the first-run questions ("Je plan is klaar" - Doorgaan), the
+  // website's counterpart of the app's onboarding paywall.
+  | 'onboarding';
 
 export interface ProOfferRequest {
   surface: ProOfferSurface;

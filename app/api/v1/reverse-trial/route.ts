@@ -3,6 +3,7 @@ import connectMongoDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import { requireUser } from '../../../../lib/apiAuth';
+import { STREAK_FIELDS, streakView, type StreakState } from '../../../../lib/streak';
 import { PERSONAL_LIMIT_LINES, usageHeadline } from '../../../../lib/entitlements';
 import { markAnnounceSeen, markRecapSeen, type TouchPlatform } from '../../../../lib/reverseTrial';
 
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   try {
     const user = await requireUser(req);
     await connectMongoDB();
-    const row = await User.findById(user.id).select('streak').lean<{ streak?: number }>();
+    const row = await User.findById(user.id).select(STREAK_FIELDS).lean<StreakState | null>();
     const trial = user.trial;
     const feature = trial?.topFeature ?? null;
     return jsonV1({
@@ -34,7 +35,8 @@ export async function GET(req: NextRequest) {
       proSource: user.proSource,
       trial,
       limits: user.limits,
-      streak: row?.streak ?? 0,
+      // The shown streak (lib/streak `streakView`), not the stored number.
+      streak: row ? streakView(row).streak : 0,
       personal: feature
         ? {
             feature,

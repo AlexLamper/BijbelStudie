@@ -9,7 +9,15 @@ import { randomUUID } from 'crypto';
  * rotating one must not sign every browser out.
  */
 
-export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+/**
+ * An hour. Short enough that a revoked session (logout, password change) ends
+ * within the hour; long enough that a reading session rarely needs a refresh
+ * mid-way - each refresh is a rotation, and fewer of them means fewer chances
+ * for a lost response or a race. It was 15 minutes. The app refreshes ahead of
+ * time on every resume and transparently on a 401, so the length is invisible
+ * to the reader either way.
+ */
+export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
 
 export type MobileAccessClaims = {
   sub: string;

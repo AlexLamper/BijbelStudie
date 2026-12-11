@@ -2,6 +2,11 @@ import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
+import {
+  formatReminderTime,
+  parseReminderMinutes,
+  parseReminderTime,
+} from '../../../../lib/reminderTime';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,14 +56,10 @@ const ALLOWED_BOOLEAN_KEYS = [
   'reminderEnabled',
 ] as const;
 
-const ALLOWED_NUMBER_KEYS = [
-  // Minutes past local midnight, 0–1439.
-  'reminderMinutes',
-] as const;
-
-const NUMBER_BOUNDS: Record<(typeof ALLOWED_NUMBER_KEYS)[number], { min: number; max: number }> = {
-  reminderMinutes: { min: 0, max: 1439 },
-};
+// The reminder time is not in a generic list: it arrives either as
+// `reminderMinutes` (minutes past local midnight, 0-1439 - every app build so
+// far, including the old preset slots) or as `reminderTime` ("HH:mm", 24-hour),
+// and both end up in `preferences.reminderMinutes`. See lib/reminderTime.ts.
 
 export async function GET(req: Request) {
   try {
@@ -66,9 +67,12 @@ export async function GET(req: Request) {
     await connectMongoDB();
     const user = await User.findById(auth.id).select('preferences');
 
+    const minutes = parseReminderMinutes(user?.preferences?.reminderMinutes);
     return jsonV1({
       preferences: user?.preferences ?? null,
       onboardingCompleted: Boolean(user?.preferences?.onboardingCompleted),
+      // Additive convenience: the stored minutes as a clock time.
+      reminderTime: minutes === null ? null : formatReminderTime(minutes),
     });
   } catch (error) {
     return handleV1Error(error);
@@ -93,12 +97,11 @@ export async function PATCH(req: Request) {
         updateData[`preferences.${key}`] = body[key];
       }
     }
-    for (const key of ALLOWED_NUMBER_KEYS) {
-      const value = Number(body[key]);
-      const { min, max } = NUMBER_BOUNDS[key];
-      if (Number.isInteger(value) && value >= min && value <= max) {
-        updateData[`preferences.${key}`] = value;
-      }
+    // An exact "HH:mm" wins when a client sends both.
+    const reminderMinutes =
+      parseReminderTime(body.reminderTime) ?? parseReminderMinutes(body.reminderMinutes);
+    if (reminderMinutes !== null) {
+      updateData['preferences.reminderMinutes'] = reminderMinutes;
     }
 
     await connectMongoDB();
