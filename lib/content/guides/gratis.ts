@@ -97,7 +97,7 @@ export const GUIDE_FREE: Guide = {
       list: [
         {
           title: "Gratis: de Bijbel lezen",
-          text: "Alle beschikbare Nederlandse, Engelse en Duitse vertalingen, en je wisselt op elk moment van vertaling.",
+          text: "Alle beschikbare Nederlandse en Engelse vertalingen, en je wisselt op elk moment van vertaling.",
         },
         {
           title: "Gratis: notities en markeringen",

@@ -329,14 +329,14 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
           {/* "Start gratis" keeps the first row; the two store badges share the
               second. Three 202px buttons do not fit the 400px left column at
               1024px, and a third button inside the 2-column mobile grid left a
-              hole beside it. From lg the button is 392px - exactly the two
-              190px badges plus their 12px gap - so the primary action spans
-              the whole row it sits above and reads as the main focus. */}
+              hole beside it. From lg the button is 297px - the first 190px
+              badge, the 12px gap and half of the Play badge - so it is clearly
+              the main action without spanning the whole row. */}
           <div className="flex w-full flex-col items-stretch gap-3 pt-0.5 sm:w-auto sm:items-start">
             <Link
               href="/inloggen"
               data-track="hero_cta_signup"
-              className="hero-cta-primary flex h-[52px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] text-[16px] font-bold text-white transition-colors sm:w-[202px] lg:h-[60px] lg:w-[392px] lg:text-[17px]"
+              className="hero-cta-primary flex h-[52px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] text-[16px] font-bold text-white transition-colors sm:w-[202px] lg:h-[60px] lg:w-[297px] lg:text-[17px]"
               style={{
                 letterSpacing: "-0.01em",
                 boxShadow: "0 10px 24px -8px rgba(13,122,102,0.55)",
@@ -440,9 +440,10 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
  * ships at all, so every source is named and nothing more. The commentaries are
  * named for the same reason - KingComments may not be redistributed.
  */
-const TRANSLATIONS = [
+const TRANSLATIONS: { name: string; year: string; note: string; tag?: string }[] = [
   { name: "Statenvertaling",    year: "1637", note: "De klassieke Nederlandse vertaling" },
   { name: "Herziene Statenvertaling", year: "2010", note: "De Statenvertaling in hedendaags Nederlands" },
+  { name: "OpenVertaling",      year: "",     note: "Een open Nederlandse vertaling, vrij voor iedereen", tag: "Nieuw" },
   { name: "NBG-vertaling",      year: "1951", note: "Decennialang de kanselbijbel van de protestantse kerken" },
   { name: "De Heilige Schrift", year: "1917", note: "De eerste NBG-vertaling, in de taal van haar tijd" },
   { name: "Canisiusbijbel",     year: "1939", note: "Rooms-katholieke vertaling met deuterocanonieke boeken" },
@@ -488,7 +489,7 @@ function LibraryGroup({
           <li key={name}>
             <p className="text-[15px] font-bold leading-snug tracking-tight" style={{ color: T.text }}>
               {name}
-              <span className="ml-2 text-xs font-semibold" style={{ color: T.muted }}>{meta}</span>
+              {meta && <span className="ml-2 text-xs font-semibold" style={{ color: T.muted }}>{meta}</span>}
               {tag && (
                 <span
                   className="ml-2 inline-block whitespace-nowrap rounded-full px-2 py-0.5 align-middle text-[11px] font-bold leading-4 tracking-normal"
@@ -527,7 +528,7 @@ function BibleLibrary() {
         <SectionHeader
           label="Wat je leest"
           title="Vertalingen en commentaren op één plek"
-          subtitle="Vijf Nederlandse vertalingen, en bij elk vers de uitleg van vijf commentaren."
+          subtitle="Zes Nederlandse vertalingen, en bij elk vers de uitleg van vijf commentaren."
         />
 
         <FadeUp className="mx-auto max-w-4xl">
@@ -537,7 +538,7 @@ function BibleLibrary() {
           >
             <LibraryGroup
               label="Vertalingen"
-              items={TRANSLATIONS.map(({ name, year, note }) => ({ name, meta: year, note }))}
+              items={TRANSLATIONS.map(({ name, year, note, tag }) => ({ name, meta: year, note, tag }))}
               footnote={`Plus ${ENGLISH_TRANSLATIONS} Engelse vertalingen: King James Version, American Standard Version, NET Bible, World English Bible, Geneva Bible en Coverdale Bible.`}
             />
             <LibraryGroup

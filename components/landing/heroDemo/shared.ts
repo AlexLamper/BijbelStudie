@@ -144,7 +144,8 @@ export const HERO_DEMO = {
     /** Days in a row, today included: the week's dots run from Monday, so
         today is day `streakDays` of the week and lights up last. */
     streakDays: 5,
-    weekdays: ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'],
+    /** The app's own labels (`_kWeekdayLabels`, streak_detail_sheet.dart). */
+    weekdays: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'],
   },
 } as const;
 

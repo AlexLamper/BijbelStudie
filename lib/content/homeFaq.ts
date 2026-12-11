@@ -26,7 +26,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "Welke bijbelvertalingen zijn beschikbaar?",
-    a: "In het Nederlands ondersteunen wij vijf vertalingen: de Statenvertaling, de Herziene Statenvertaling, de Canisiusbijbel 1939, De Heilige Schrift 1917 en de NBG-vertaling 1951. Daarnaast zijn er zes Engelse vertalingen (King James Version, American Standard Version, NET Bible, World English Bible, Geneva Bible 1599 en Coverdale Bible 1535) en drie Duitse (Elberfelder 1905, Luther 1912 en Schlachter 2000). U kunt op elk moment van vertaling wisselen.",
+    a: "In het Nederlands ondersteunen wij zes vertalingen: de Statenvertaling, de Herziene Statenvertaling, de OpenVertaling, de Canisiusbijbel 1939, De Heilige Schrift 1917 en de NBG-vertaling 1951. Daarnaast zijn er zes Engelse vertalingen (King James Version, American Standard Version, NET Bible, World English Bible, Geneva Bible 1599 en Coverdale Bible 1535). U kunt op elk moment van vertaling wisselen.",
   },
   {
     q: "Kan ik de Bijbel in de grondtekst lezen?",

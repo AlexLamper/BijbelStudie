@@ -45,7 +45,7 @@ function Stage({ rise, children }: { rise: boolean; children: ReactNode }) {
 /**
  * The product, playing by itself in the hero.
  *
- * A browser window walks one hard verse (Lukas 14:26) through five scenes:
+ * A tablet in landscape walks one hard verse (Lukas 14:26) through five scenes:
  * the passage, the explanation beside it, the Greek word for word, the
  * reader's question answered, and the progress it earns. The verse stays put
  * through the first four while the panel next to it changes; the last scene
@@ -142,70 +142,92 @@ export default function HeroDemo() {
     >
       <style>{HERO_DEMO_CSS + SHELL_CSS}</style>
 
-      {/* The browser window: a slim chrome bar, and the screen under it. */}
-      <div
-        className="overflow-hidden rounded-[14px] border"
-        style={{
-          borderColor: HD.border,
-          backgroundColor: HD.surface,
-          color: HD.text,
-          boxShadow: '0 30px 60px -26px rgba(15,23,42,0.35)',
-        }}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') setHover(true);
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === 'mouse') setHover(false);
-        }}
-        // On release, not on touch-down: a swipe that starts on the frame ends
-        // in `pointercancel`, so scrolling past does not pause the demo.
-        onPointerUp={(event) => {
-          if (event.pointerType === 'touch') setHeld((value) => !value);
-        }}
-      >
-        <div
-          aria-hidden
-          className="flex h-[30px] items-center gap-3 border-b px-3"
-          style={{ backgroundColor: HD.sunken, borderColor: HD.border }}
-        >
-          <div className="flex gap-1.5">
-            {[0, 1, 2].map((dot) => (
-              <span key={dot} className="h-[9px] w-[9px] rounded-full opacity-40" style={{ backgroundColor: HD.faint }} />
-            ))}
-          </div>
-          <div
-            className="truncate rounded-md px-2.5 py-[3px] text-[11px] leading-[14px]"
-            style={{ backgroundColor: HD.surface, color: HD.muted }}
-          >
-            bijbelstudie.io/studie
-          </div>
-        </div>
+      {/* The tablet: an iPad in landscape, drawn in CSS only. A space-gray
+          aluminium edge with a light catching its top, a uniform black bezel
+          with the front camera centred on the long top edge, and the screen
+          inside it with the large concentric corners of the real thing. The
+          frame is part of the 620px the hero gives the demo, so the screen is
+          a little narrower than before; its height is fixed, so nothing moves.
+          On a phone the edge and bezel thin so the content keeps its room. */}
+      <div className="relative">
+        {/* Volume buttons on the top edge, right of centre, as on an iPad held
+            in landscape. Sit behind the edge so only their tops show. */}
+        <span aria-hidden className="absolute -top-[2px] right-[22%] hidden h-[4px] w-[44px] sm:block">
+          <span className="absolute left-0 top-0 h-full w-[19px] rounded-t-[2px]" style={{ background: 'linear-gradient(180deg, #9aa0a8, #50555c)' }} />
+          <span className="absolute right-0 top-0 h-full w-[19px] rounded-t-[2px]" style={{ background: 'linear-gradient(180deg, #9aa0a8, #50555c)' }} />
+        </span>
+        {/* Soft contact shadow under the device. */}
+        <span aria-hidden className="absolute inset-x-[6%] -bottom-3 h-6 rounded-[50%] bg-black/25 blur-lg dark:bg-black/60" />
 
-        <div className={`relative h-[400px] overflow-hidden sm:h-[380px] ${open ? 'hd-shell-open' : ''}`}>
-          {scene === 'voortgang' ? (
-            <Stage key={`voortgang:${plays}`} rise={moved}>
-              <VoortgangPanel reduce={reduce} />
-            </Stage>
-          ) : (
-            <Stage key="reader" rise={moved}>
-              <div className="hd-shell-pane">
-                <VersePane scene={scene} reduce={reduce} />
-              </div>
-              <div className="hd-shell-side">
-                {panel && (
-                  <div key={`${scene}:${plays}`} className={`absolute inset-0 ${moved ? 'hd-slide' : ''}`}>
-                    {panel}
+        <div
+          className="relative rounded-[22px] p-[2px] sm:rounded-[32px] sm:p-[3px]"
+          style={{
+            background: 'linear-gradient(160deg, #a4a9b0 0%, #6c7178 18%, #3f4349 45%, #2d3035 70%, #5d6269 100%)',
+            boxShadow:
+              'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.35), 0 0 0 1px rgba(15,17,21,0.35), 0 28px 50px -24px rgba(15,23,42,0.5), 0 10px 22px -14px rgba(15,23,42,0.3)',
+          }}
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') setHover(true);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse') setHover(false);
+          }}
+          // On release, not on touch-down: a swipe that starts on the frame ends
+          // in `pointercancel`, so scrolling past does not pause the demo.
+          onPointerUp={(event) => {
+            if (event.pointerType === 'touch') setHeld((value) => !value);
+          }}
+        >
+          <div
+            className="relative rounded-[20px] p-[7px] sm:rounded-[29px] sm:p-[12px] lg:p-[14px]"
+            style={{
+              background: 'linear-gradient(180deg, #16181c 0%, #0a0b0d 100%)',
+              boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06)',
+            }}
+          >
+            {/* Front camera, centred in the long top bezel. */}
+            <span
+              aria-hidden
+              className="absolute left-1/2 top-[2px] h-[3px] w-[3px] -translate-x-1/2 rounded-full sm:top-[4px] sm:h-[5px] sm:w-[5px] lg:top-[5px]"
+              style={{ background: 'radial-gradient(circle at 35% 35%, #3b4a63 0%, #12161d 55%, #050608 100%)', boxShadow: '0 0 0 1px rgba(255,255,255,0.07)' }}
+            />
+
+            <div
+              className={`relative h-[400px] overflow-hidden rounded-[13px] sm:h-[380px] sm:rounded-[17px] ${open ? 'hd-shell-open' : ''}`}
+              style={{ backgroundColor: HD.surface, color: HD.text }}
+            >
+              {scene === 'voortgang' ? (
+                <Stage key={`voortgang:${plays}`} rise={moved}>
+                  <VoortgangPanel reduce={reduce} />
+                </Stage>
+              ) : (
+                <Stage key="reader" rise={moved}>
+                  <div className="hd-shell-pane">
+                    <VersePane scene={scene} reduce={reduce} />
                   </div>
-                )}
-              </div>
-            </Stage>
-          )}
+                  <div className="hd-shell-side">
+                    {panel && (
+                      <div key={`${scene}:${plays}`} className={`absolute inset-0 ${moved ? 'hd-slide' : ''}`}>
+                        {panel}
+                      </div>
+                    )}
+                  </div>
+                </Stage>
+              )}
+              {/* Glass: a faint sheen across the top of the screen. */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{ background: 'linear-gradient(155deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 35%)' }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
       {/* The scenes. A row of labelled tabs from `sm`; on a phone five
           segments, with the one on screen named under them. */}
-      <div className="mt-3 grid h-[60px] grid-cols-[minmax(0,1fr)_2rem] grid-rows-[28px_32px] items-center gap-x-2 sm:h-11 sm:grid-rows-[44px]">
+      <div className="mt-4 grid h-[60px] grid-cols-[minmax(0,1fr)_2rem] grid-rows-[28px_32px] items-center gap-x-2 sm:h-11 sm:grid-rows-[44px]">
         <ol className="col-span-2 flex h-full gap-1.5 sm:col-span-1 sm:gap-2">
           {HERO_SCENES.map((key, i) => {
             const active = i === index;

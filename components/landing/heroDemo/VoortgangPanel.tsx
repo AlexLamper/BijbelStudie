@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Flame } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { HD, HERO_DEMO, type VoortgangPanelProps } from './shared';
 
 /** Steps already ticked when the scene opens (Inleiding, Bijbelse context). The
@@ -15,12 +15,16 @@ const TICK_EVERY_MS = 500;
     dwell. */
 const REWARD_AFTER_MS = 400;
 
-/* The one keyframe this panel adds to the shared set: a check landing in its
-   circle. Behind the reduced-motion query like the rest. */
+/* The keyframes this panel adds to the shared set: a check landing in its
+   circle, and a streak day popping in the way the app's `_WeekDot` does
+   (scale 0.6 to 1 on an ease-out-back, opacity clamped). Behind the
+   reduced-motion query like the rest. */
 const CSS = `
 @keyframes hd-voortgang-tick { from { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; transform: scale(1.18); } to { opacity: 1; transform: none; } }
+@keyframes hd-voortgang-dot { from { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .hd-voortgang-tick { animation: hd-voortgang-tick 380ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .hd-voortgang-dot { animation: hd-voortgang-dot 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 }
 `;
 
@@ -57,25 +61,66 @@ function StepRow({ label, status, tick }: { label: string; status: StepStatus; t
   );
 }
 
-function StreakDay({ label, state, tick }: { label: string; state: 'done' | 'today' | 'open'; tick: boolean }) {
+/* The app's streak marks, drawn with the same glyphs Flutter uses: Material
+   Icons `local_fire_department` (the flame of `StreakFlamePill` and of the
+   streak sheet) and `check` (a done day in `_WeekDot`). Paths copied from
+   google/material-design-icons, 24px, filled. */
+function MaterialFlame({ size, color }: { size: number; color: string }) {
   return (
-    <li className="flex flex-col items-center gap-1">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill={color} className="flex-none" aria-hidden>
+      <path d="M12 12.9l-2.13 2.09C9.31 15.55 9 16.28 9 17.06 9 18.68 10.35 20 12 20s3-1.32 3-2.94c0-.78-.31-1.52-.87-2.07L12 12.9z" />
+      <path d="M16 6l-.44.55C14.38 8.02 12 7.19 12 5.3V2s-8 4-8 11c0 2.92 1.56 5.47 3.89 6.86C7.33 19.07 7 18.1 7 17.06c0-1.32.52-2.56 1.47-3.5L12 10.1l3.53 3.47c.95.93 1.47 2.17 1.47 3.5 0 1.02-.31 1.96-.85 2.75 1.89-1.15 3.29-3.06 3.71-5.3C20.52 10.97 18.79 7.62 16 6z" />
+    </svg>
+  );
+}
+
+function MaterialCheck({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="#fff" aria-hidden>
+      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+    </svg>
+  );
+}
+
+/**
+ * One day of the week strip, as the app draws it in the streak sheet
+ * (`_WeekDot` in features/dashboard/present/streak_detail_sheet.dart): a 28px
+ * circle, teal with a white check for a day with reading, the sunken surface
+ * for one without, and a 2px teal ring around today. The label under it is the
+ * app's overline at letter-spacing 0 - teal for today, faint otherwise.
+ *
+ * Done days pop in left to right when the scene opens, as they do when the
+ * sheet opens; today pops when the lesson completes.
+ */
+function StreakDay({
+  label,
+  done,
+  today,
+  order,
+  animate,
+}: {
+  label: string;
+  done: boolean;
+  today: boolean;
+  order: number;
+  animate: boolean;
+}) {
+  return (
+    <li className="flex min-w-0 flex-col items-center gap-1.5">
       <span
-        key={state}
-        className={`flex h-[26px] w-[26px] items-center justify-center rounded-full sm:h-[30px] sm:w-[30px] ${tick ? 'hd-voortgang-tick' : ''}`}
-        style={
-          state === 'done'
-            ? { backgroundColor: HD.warn, color: '#fff' }
-            : state === 'today'
-              ? { border: `2px dashed ${HD.warn}`, color: HD.warn }
-              : { border: `2px solid ${HD.border}` }
-        }
+        key={done ? 'done' : 'open'}
+        className={`flex h-[28px] w-[28px] items-center justify-center rounded-full ${done && animate ? 'hd-voortgang-dot' : ''}`}
+        style={{
+          backgroundColor: done ? HD.teal : HD.sunken,
+          border: today ? `2px solid ${HD.teal}` : undefined,
+          animationDelay: done && animate && !today ? `${order * 100}ms` : undefined,
+        }}
       >
-        {state !== 'open' && <Flame size={13} strokeWidth={2.4} aria-hidden />}
+        {done && <MaterialCheck size={14} />}
       </span>
       <span
-        className="text-[10px] font-semibold uppercase leading-none sm:text-[10.5px]"
-        style={{ color: state === 'open' ? HD.faint : HD.muted }}
+        className="text-[10px] font-semibold leading-none"
+        style={{ color: today ? HD.tealText : HD.faint }}
       >
         {label}
       </span>
@@ -87,7 +132,7 @@ function StreakDay({ label, state, tick }: { label: string; state: 'done' | 'tod
  * The last scene, `voortgang`, with the whole frame to itself: where the reader
  * stands after this lesson. The six steps tick themselves off (two are done on
  * arrival; the four the demo has just shown follow); then today's day in the
- * reading streak lights up, the count goes up by one and the XP lands. Under
+ * reading streak gets its check, the count goes up by one and the XP lands. Under
  * it, how far the book is read. A miniature of what the lesson's closing
  * screen and the profile show, in the product's own words.
  *
@@ -180,21 +225,24 @@ export default function VoortgangPanel({ reduce }: VoortgangPanelProps) {
         </div>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 sm:gap-3">
+          {/* The reading streak, as the app's streak sheet shows it
+              (streak_detail_sheet.dart): the orange Material flame, "Je
+              leesreeks" with the count in teal under it, and the Ma-Zo strip. */}
           <div
-            className={`flex min-h-0 flex-1 flex-col justify-center gap-3 rounded-xl px-3 py-2.5 sm:gap-4 sm:px-4 ${rise}`}
-            style={{ backgroundColor: HD.sunken, ...delay(80) }}
+            className={`flex min-h-0 flex-1 flex-col justify-center gap-3 rounded-xl border px-3 py-2.5 sm:gap-4 sm:px-4 ${rise}`}
+            style={{ borderColor: HD.border, backgroundColor: HD.surface, ...delay(80) }}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: HD.muted }}>
-                  Leesreeks
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <MaterialFlame size={30} color={HD.warn} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] font-bold leading-tight sm:text-[15px]" style={{ color: HD.text }}>
+                  Je leesreeks
                 </p>
                 <p
                   key={streakShown}
-                  className={`mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold leading-none tabular-nums sm:text-[20px] ${rewarded && !reduce ? 'hd-pop' : ''}`}
-                  style={{ color: HD.text }}
+                  className={`mt-0.5 whitespace-nowrap text-[12px] font-semibold leading-tight tabular-nums sm:text-[13px] ${rewarded && !reduce ? 'hd-pop' : ''}`}
+                  style={{ color: HD.tealText }}
                 >
-                  <Flame size={18} strokeWidth={2.4} className="flex-none" style={{ color: HD.warn }} aria-hidden />
                   {streakShown} {streakShown === 1 ? 'dag' : 'dagen'} op rij
                 </p>
               </div>
@@ -209,13 +257,15 @@ export default function VoortgangPanel({ reduce }: VoortgangPanelProps) {
               </span>
             </div>
 
-            <ol className="flex items-start justify-between" aria-label="Deze week">
+            <ol className="grid grid-cols-7 gap-1 sm:gap-2" aria-label="Deze week">
               {weekdays.map((label, index) => (
                 <StreakDay
                   key={label}
                   label={label}
-                  state={index < streakDays - 1 || (index === streakDays - 1 && rewarded) ? 'done' : index === streakDays - 1 ? 'today' : 'open'}
-                  tick={!reduce && index === streakDays - 1 && rewarded}
+                  done={index < streakDays - 1 || (index === streakDays - 1 && rewarded)}
+                  today={index === streakDays - 1}
+                  order={index}
+                  animate={!reduce}
                 />
               ))}
             </ol>
