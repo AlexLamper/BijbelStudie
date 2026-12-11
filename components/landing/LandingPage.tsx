@@ -261,12 +261,6 @@ function Navbar() {
 /** One fixed seed for every tree on this page, so the build output is stable. */
 const LANDING_SEED = "bijbelstudie-levensboom"
 
-/** The tree in the hero demo's last scene: rendered here, on the server, so
-    the hero ships a finished SVG and none of the generator. */
-function heroTreeSvg(): string {
-  return renderTreeSvg({ seed: LANDING_SEED, level: 12, frac: 0.7, species: "eik", framing: "portrait", width: 150, height: 150, rootAttributes: 'aria-hidden="true"' })
-}
-
 /* ─── Hero ───────────────────────────────────────────────────── */
 /**
  * `reviews` is the real, imported App Store summary, handed down from
@@ -335,12 +329,14 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
           {/* "Start gratis" keeps the first row; the two store badges share the
               second. Three 202px buttons do not fit the 400px left column at
               1024px, and a third button inside the 2-column mobile grid left a
-              hole beside it. */}
+              hole beside it. From lg the button is 392px - exactly the two
+              190px badges plus their 12px gap - so the primary action spans
+              the whole row it sits above and reads as the main focus. */}
           <div className="flex w-full flex-col items-stretch gap-3 pt-0.5 sm:w-auto sm:items-start">
             <Link
               href="/inloggen"
               data-track="hero_cta_signup"
-              className="hero-cta-primary flex h-[52px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] text-[16px] font-bold text-white transition-colors sm:w-[202px] lg:h-[60px] lg:text-[17px]"
+              className="hero-cta-primary flex h-[52px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] text-[16px] font-bold text-white transition-colors sm:w-[202px] lg:h-[60px] lg:w-[392px] lg:text-[17px]"
               style={{
                 letterSpacing: "-0.01em",
                 boxShadow: "0 10px 24px -8px rgba(13,122,102,0.55)",
@@ -411,7 +407,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
             never moves the copy. */}
         <div className="w-full min-w-0 pt-1 lg:w-[510px] lg:flex-shrink-0 lg:pt-0 min-[1152px]:w-[620px]">
           <div className="mx-auto w-full max-w-[640px] lg:mx-0 lg:w-[620px] lg:max-w-none lg:origin-left lg:scale-[0.82] min-[1152px]:scale-100">
-            <HeroDemo treeSvg={heroTreeSvg()} />
+            <HeroDemo />
           </div>
         </div>
       </div>

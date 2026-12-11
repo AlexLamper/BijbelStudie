@@ -2,20 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { ArrowLeft, Check, BookOpen, BookMarked, Library, Sun, Moon, Monitor } from "lucide-react"
+import { ArrowLeft, Check, BookOpen, Library, Sun, Moon, Monitor } from "lucide-react"
 import { useTheme } from "next-themes"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import TreeCanvas from "../progressTree/TreeCanvas"
 import { useProgressTree } from "../../hooks/useProgressTree"
-import { catalogItem } from "../../lib/progressTree/catalog"
 import { getBibleAttribution } from "../../lib/bible-attribution"
 import { writeGuestOnboarding } from "../../lib/guestOnboarding"
 import { cn } from "../../lib/utils"
 import {
   useStudyStyle,
   normaliseStudyStyle,
-  DEFAULT_STUDY_STYLE,
   type StudyStyle,
 } from "../providers/study-style-provider"
 
@@ -23,7 +20,7 @@ import {
  * First-run preferences.
  *
  * A full-screen surface, not a dialog over the page. A new account has nothing
- * behind these five questions worth showing, and a card floating over a dimmed
+ * behind these four questions worth showing, and a card floating over a dimmed
  * dashboard read as an interruption of something the visitor was already
  * doing. The surface is opaque and painted in the app's own colours, so the
  * theme step restyles the whole screen the moment an option is chosen.
@@ -119,15 +116,12 @@ const THEME_ICONS: Record<string, typeof Sun> = { light: Sun, dark: Moon, system
  * rearranges itself after you were told it would reads as the product doing
  * what you asked.
  *
- * The icons are the ones these two destinations already carry in the sidebar
- * (BookMarked = Studies, BookOpen = Lezen). That is the entire justification
- * for them being here - they identify where the choice leads, and they are the
- * icons the user will be clicking from tomorrow on. Ornament next to a heading
- * would not have earned its place.
+ * No icons: the title and the two lines under it already tell the cards apart,
+ * and the icon tiles read as decoration rather than information. "Zelf lezen"
+ * is listed first because it is the preselected answer.
  */
 const STUDY_STYLE_OPTIONS: {
   code: StudyStyle
-  icon: typeof BookOpen
   label: string
   desc: string
   points: string[]
@@ -135,37 +129,58 @@ const STUDY_STYLE_OPTIONS: {
   track: string
 }[] = [
   {
-    code: "guided",
-    icon: BookMarked,
-    label: "Begeleide studie",
-    desc: "Wij bepalen de route. Je werkt een studie les voor les door, met vragen en uitleg onderweg.",
-    points: ["Les voor les door één thema", "Uitleg en vragen bij elke stap"],
-    result: "Studies staat vooraan in je menu",
-    track: "onboarding_mode_guided",
-  },
-  {
     code: "self",
-    icon: BookOpen,
     label: "Zelf lezen",
     desc: "Jij bepaalt de route. Je kiest zelf je hoofdstuk en leest in je eigen tempo.",
     points: ["Elk bijbelboek meteen open", "Commentaar en notities ernaast"],
     result: "Lezen staat vooraan in je menu",
     track: "onboarding_mode_self",
   },
+  {
+    code: "guided",
+    label: "Begeleide studie",
+    desc: "Wij bepalen de route. Je werkt een studie les voor les door, met vragen en uitleg onderweg.",
+    points: ["Les voor les door één thema", "Uitleg en vragen bij elke stap"],
+    result: "Studies staat vooraan in je menu",
+    track: "onboarding_mode_guided",
+  },
 ]
-
-const TOTAL = 5
 
 /**
- * Step 5, "Plant je boom": the two free species. The tree is the face of the
- * account, so the choice is made where the account is set up - and it is the
- * grown tree that is shown, because a kiem looks the same in every species.
+ * The preselected answer to step 1. Deliberately local rather than
+ * DEFAULT_STUDY_STYLE: the provider default still decides the menu order for
+ * accounts that never answered, this only decides which card starts selected.
  */
-type PlantSpecies = "eik" | "olijf"
-const PLANT_OPTIONS: { code: PlantSpecies; label: string; desc: string; verse: string }[] = [
-  { code: "eik", label: catalogItem("species", "eik")?.name ?? "Eik", desc: catalogItem("species", "eik")?.blurb ?? "", verse: "Genesis 18:1" },
-  { code: "olijf", label: catalogItem("species", "olijf")?.name ?? "Olijfboom", desc: catalogItem("species", "olijf")?.blurb ?? "", verse: "Psalm 52:10" },
-]
+const ONBOARDING_STUDY_STYLE: StudyStyle = "self"
+
+const TOTAL = 4
+
+/**
+ * Where a finished flow lands: the reader (app/lezen), the "Lezen" item in
+ * the sidebar.
+ */
+const FINISH_ROUTE = "/lezen"
+
+/**
+ * The tree is no longer a question in this flow, but an account still gets
+ * the same starting tree it always got when nothing was chosen: the eik.
+ * Planting it silently keeps the levensboom state (planted, introSeen) exactly
+ * as it was before the step was removed.
+ */
+const DEFAULT_SPECIES = "eik" as const
+
+/**
+ * Whether finishing the flow on `pathname` should move on to the reader. The
+ * generic landing spots (/studies, where guests used to be sent, and anything
+ * outside the product) do; a deep link to a specific study, lesson or chapter
+ * keeps the visitor where they asked to be.
+ */
+function shouldSendToReader(pathname: string | null): boolean {
+  if (!pathname) return true
+  if (pathname === FINISH_ROUTE || pathname.startsWith(`${FINISH_ROUTE}/`)) return false
+  if (pathname.startsWith("/studies/") || pathname.startsWith("/studie/") || pathname.startsWith("/bijbel/")) return false
+  return true
+}
 
 const TEAL = "#0D9488"
 /** #0D9488 is 3.7:1 on white - a fill colour, not a text colour. */
@@ -226,7 +241,7 @@ function toDutchChoices(
  * theme's hairline. Selected, it takes the brand border (set inline, see
  * TEAL) and a mint tint that is still visible on near-black. Every colour
  * here is a theme class, so the whole set re-paints when step 4 flips the
- * theme.
+ * theme. Step 1's two big cards use neutralCardClass instead.
  */
 function cardClass(active: boolean) {
   return cn(
@@ -238,18 +253,34 @@ function cardClass(active: boolean) {
   )
 }
 
+/**
+ * Step 1's cards: neutral gray in both states, no brand tint. Selected is a
+ * darker border and a light gray ground, so the choice reads clearly without
+ * the cards turning green.
+ */
+function neutralCardClass(active: boolean) {
+  return cn(
+    "group relative cursor-pointer border-2 text-left transition-all duration-200 motion-reduce:transition-none",
+    "ring-offset-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gray-500 has-[:focus-visible]:ring-offset-2",
+    active
+      ? "border-gray-800 bg-gray-50 shadow-md dark:border-neutral-300 dark:bg-neutral-800/60"
+      : "border-border bg-card shadow-sm hover:border-gray-300 dark:shadow-none dark:hover:border-neutral-600",
+  )
+}
+
 /** The radio mark every card carries in its corner. Decorative to AT: the real radio is the sr-only input. */
-function RadioMark({ active }: { active: boolean }) {
+function RadioMark({ active, neutral = false }: { active: boolean; neutral?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
         "flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 motion-reduce:transition-none",
         !active && "border-gray-300 bg-transparent dark:border-neutral-600",
+        active && neutral && "border-gray-800 bg-gray-800 dark:border-neutral-200 dark:bg-neutral-200",
       )}
-      style={active ? { borderColor: TEAL, backgroundColor: TEAL } : undefined}
+      style={active && !neutral ? { borderColor: TEAL, backgroundColor: TEAL } : undefined}
     >
-      {active && <Check className="h-3 w-3 text-white" />}
+      {active && <Check className={cn("h-3 w-3", neutral ? "text-white dark:text-neutral-900" : "text-white")} />}
     </span>
   )
 }
@@ -262,7 +293,8 @@ interface OnboardingModalProps {
    * Walk the flow without writing anything.
    *
    * The real run saves in four places - the preferences POST that also sets
-   * `onboardingCompleted`, `plant()`, the study-style context and the theme -
+   * `onboardingCompleted`, the silent default `plant()`, the study-style
+   * context and the theme -
    * and every one of them would rewrite the account of whoever is reviewing
    * the flow. In preview all four are suppressed and the theme is put back to
    * what it was on the way out, so the reviewer's own account is exactly as
@@ -315,10 +347,8 @@ export function OnboardingModal({
   // orphan every document that already has one. The study-style answer lives in
   // its own `studyStyle` field for exactly that reason.
   //
-  // `studyStyle` starts on the guided default like every other step here starts
-  // on a value: the app is a study app before it is a reader, so that is the
-  // house answer, and someone who skips onboarding lands on the menu order they
-  // would have had anyway.
+  // `studyStyle` starts on "Zelf lezen" like every other step here starts on a
+  // value - see ONBOARDING_STUDY_STYLE.
   const [prefs, setPrefs] = useState<{
     translation: string
     commentary: string
@@ -328,15 +358,13 @@ export function OnboardingModal({
     translation: "statenvertaling",
     commentary: "kingcomments_nl",
     intent: "light",
-    studyStyle: DEFAULT_STUDY_STYLE,
+    studyStyle: ONBOARDING_STUDY_STYLE,
   })
 
   const { setStudyStyle } = useStudyStyle()
 
-  // The seed is the account id, which the provider already knows; before it
-  // has loaded the preview simply uses a stable stand-in.
-  const { data: progressTree, plant } = useProgressTree()
-  const [species, setSpecies] = useState<PlantSpecies>("eik")
+  const { plant } = useProgressTree()
+  const pathname = usePathname()
 
   useEffect(() => { setOpen(initialIsOpen) }, [initialIsOpen])
 
@@ -408,8 +436,8 @@ export function OnboardingModal({
     setStep(target)
   }
 
-  // One finish at a time: a double tap on "Planten en beginnen" must not plant
-  // twice or post the preferences twice.
+  // One finish at a time: a double tap on "Beginnen" must not plant twice or
+  // post the preferences twice.
   const [busy, setBusy] = useState(false)
 
   const saveAndClose = async () => {
@@ -457,7 +485,7 @@ export function OnboardingModal({
                 commentary: prefs.commentary,
                 intent: prefs.intent,
                 studyStyle: prefs.studyStyle,
-                species,
+                species: DEFAULT_SPECIES,
               }
             // A skip answered nothing: the record exists only so this browser
             // is not asked again, and carries nothing onto a later account.
@@ -469,8 +497,9 @@ export function OnboardingModal({
         return
       }
       await saveAndClose()
-      // Planting is the last step's own save: skipping keeps the eik.
-      if (complete) await plant(species)
+      // No tree step any more: a finished flow plants the default eik silently,
+      // as it always did when nobody changed the species.
+      if (complete) await plant(DEFAULT_SPECIES)
       setOpen(false)
       if (complete) onComplete()
       else onClose()
@@ -480,8 +509,15 @@ export function OnboardingModal({
   }
 
   const next = async () => {
-    if (step < TOTAL) goTo(step + 1)
-    else await finish(true)
+    if (step < TOTAL) {
+      goTo(step + 1)
+      return
+    }
+    await finish(true)
+    // Into the reader. Not in preview (the reviewer stays where they were), and
+    // not when the flow opened over a specific chapter, study or lesson the
+    // visitor deep-linked to - only the generic landing spots send on.
+    if (!preview && shouldSendToReader(pathname)) router.push(FINISH_ROUTE)
   }
 
   /**
@@ -500,7 +536,6 @@ export function OnboardingModal({
    * rows, so it is the one branch the options block below has to know about.
    */
   const isStyleStep = step === 1
-  const isPlantStep = step === TOTAL
 
   const { title, subtitle, options, selected, onSelect, group, loading } = useMemo(() => {
     if (step === 1) {
@@ -536,27 +571,17 @@ export function OnboardingModal({
         loading: commentaries === null,
       }
     }
-    if (step === 4) {
-      return {
-        title: "Kies je weergave",
-        subtitle: "Hoe wil je de app weergeven? Je kunt dit later altijd aanpassen.",
-        options: THEMES,
-        selected: prefs.intent,
-        onSelect: (code: string) => { setPrefs(p => ({ ...p, intent: code })); setTheme(code) },
-        group: "theme",
-        loading: false,
-      }
-    }
+    // Step 4, the last one.
     return {
-      title: "Plant je boom",
-      subtitle: "Je boom groeit mee met alles wat je leest en bestudeert. Kies waarmee hij begint; meer soorten ontgrendel je onderweg.",
-      options: [] as Choice[],
-      selected: species as string,
-      onSelect: (code: string) => setSpecies(code === "olijf" ? "olijf" : "eik"),
-      group: "species",
+      title: "Kies je weergave",
+      subtitle: "Hoe wil je de app weergeven? Je kunt dit later altijd aanpassen.",
+      options: THEMES,
+      selected: prefs.intent,
+      onSelect: (code: string) => { setPrefs(p => ({ ...p, intent: code })); setTheme(code) },
+      group: "theme",
       loading: false,
     }
-  }, [step, translations, commentaries, prefs, setTheme, species])
+  }, [step, translations, commentaries, prefs, setTheme])
 
   const iconFor = (code: string) => (step === 4 ? THEME_ICONS[code] ?? Monitor : step === 3 ? Library : BookOpen)
 
@@ -586,7 +611,7 @@ export function OnboardingModal({
           <div className="flex min-h-full flex-col">
 
             {/* Top bar: back, how far along you are, and the way out.
-                One continuous bar rather than five segments, because the bar
+                One continuous bar rather than four segments, because the bar
                 fills as you answer and that is the thing being communicated -
                 progress, not a count of screens. It is aria-hidden; the "Stap x
                 van y" line above the question says the same thing in words,
@@ -658,74 +683,20 @@ export function OnboardingModal({
                 <div
                   className={cn(
                     "mt-8",
-                    isStyleStep || isPlantStep
+                    isStyleStep
                       ? "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
                       : "flex flex-col gap-3",
                   )}
                   role="radiogroup"
                   aria-label={title}
                 >
-                  {isPlantStep
-                    ? PLANT_OPTIONS.map(o => {
-                        const active = selected === o.code
-                        return (
-                          <label
-                            key={o.code}
-                            className={cn(
-                              cardClass(active),
-                              "flex flex-col overflow-hidden rounded-2xl hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
-                            )}
-                            style={active ? { borderColor: TEAL } : undefined}
-                          >
-                            <input
-                              type="radio"
-                              name={group}
-                              value={o.code}
-                              checked={active}
-                              onChange={() => onSelect(o.code)}
-                              className="sr-only"
-                            />
-                            <span className="block aspect-[4/3] w-full overflow-hidden">
-                              <TreeCanvas
-                                seed={progressTree?.levensboom?.seed ?? "levensboom"}
-                                level={12}
-                                frac={0.6}
-                                species={o.code}
-                                scene="waterbeken"
-                                framing="scene"
-                                still
-                                className="block h-full w-full"
-                                ariaLabel=""
-                              />
-                            </span>
-                            <span className="flex items-start justify-between gap-3 p-4">
-                              <span className="min-w-0">
-                                <span className="block text-[15px] font-bold leading-snug text-foreground">
-                                  {o.label}
-                                </span>
-                                <span className="mt-1 block text-[12.5px] leading-relaxed text-gray-600 dark:text-muted-foreground">
-                                  {o.desc}
-                                </span>
-                                <span className={cn("mt-2 block text-[11px] font-semibold", TEAL_INK)}>
-                                  {o.verse}
-                                </span>
-                              </span>
-                              <RadioMark active={active} />
-                            </span>
-                          </label>
-                        )
-                      })
-                    : isStyleStep
+                  {isStyleStep
                     ? STUDY_STYLE_OPTIONS.map(o => {
                         const active = selected === o.code
-                        const Icon = o.icon
                         return (
-                          // The landing page's feature-card treatment: rounded-2xl
-                          // on a hairline border, a teal-tinted icon tile, a bold
-                          // title over muted body copy, and a shadow that lifts on
-                          // hover. Two boxes with labels would have made the user
-                          // read to tell them apart; this makes the difference
-                          // visible before the copy is read.
+                          // rounded-2xl on a hairline border, a bold title over
+                          // muted body copy, and a shadow that lifts on hover.
+                          // Neutral gray throughout - no brand tint on this step.
                           <label
                             key={o.code}
                             // Same naming scheme as the rest of the app's instrumented
@@ -735,10 +706,9 @@ export function OnboardingModal({
                             // must not land in the onboarding funnel on /beheer/inzichten.
                             data-track={preview ? undefined : o.track}
                             className={cn(
-                              cardClass(active),
+                              neutralCardClass(active),
                               "flex flex-col rounded-2xl p-5 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
                             )}
-                            style={active ? { borderColor: TEAL } : undefined}
                           >
                             <input
                               type="radio"
@@ -749,33 +719,26 @@ export function OnboardingModal({
                               className="sr-only"
                             />
 
-                            <span className="mb-4 flex items-start justify-between">
-                              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-600 dark:bg-[rgba(13,148,136,0.2)] dark:text-teal-300">
-                                <Icon className="h-[18px] w-[18px]" />
+                            <span className="flex items-start justify-between gap-3">
+                              <span className="block text-[15px] font-bold leading-snug text-foreground">
+                                {o.label}
                               </span>
-                              <RadioMark active={active} />
-                            </span>
-
-                            <span className="block text-[15px] font-bold leading-snug text-foreground">
-                              {o.label}
+                              <RadioMark active={active} neutral />
                             </span>
                             <span className="mt-1.5 block text-[12.5px] leading-relaxed text-gray-600 dark:text-muted-foreground">
                               {o.desc}
                             </span>
 
-                            <span className="mt-3.5 flex flex-col gap-1.5">
+                            {/* pb-5 gives the last line some air above the footer rule. */}
+                            <span className="mt-3.5 flex flex-col gap-1.5 pb-5">
                               {o.points.map(p => (
                                 <span
                                   key={p}
                                   className="flex items-start gap-2 text-[11.5px] leading-snug text-gray-600 dark:text-muted-foreground"
                                 >
-                                  {/* A bullet, not an icon: the two icons in this step
-                                      already carry meaning and a second glyph next to
-                                      every line would be pure ornament. */}
                                   <span
                                     aria-hidden="true"
-                                    className="mt-[5px] h-1 w-1 flex-shrink-0 rounded-full"
-                                    style={{ backgroundColor: TEAL }}
+                                    className="mt-[5px] h-1 w-1 flex-shrink-0 rounded-full bg-gray-400 dark:bg-neutral-500"
                                   />
                                   <span>{p}</span>
                                 </span>
@@ -789,7 +752,7 @@ export function OnboardingModal({
                               className={cn(
                                 "mt-auto block border-t pt-4 text-[11px] font-semibold leading-snug",
                                 active
-                                  ? cn("border-[rgba(13,148,136,0.25)] dark:border-[rgba(13,148,136,0.4)]", TEAL_INK)
+                                  ? "border-gray-300 text-gray-900 dark:border-neutral-600 dark:text-foreground"
                                   : "border-border text-gray-500 dark:text-muted-foreground",
                               )}
                             >
@@ -870,18 +833,18 @@ export function OnboardingModal({
                     className="w-full rounded-xl py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60 motion-reduce:transition-none"
                     style={{ backgroundColor: TEAL_TEXT }}
                   >
-                    {step === TOTAL ? (guest ? "Beginnen" : "Planten en beginnen") : "Volgende"}
+                    {step === TOTAL ? "Beginnen" : "Volgende"}
                   </button>
 
                   {/* The account prompt, and nowhere earlier.
                       A guest answers every question without being asked to sign
-                      up; only here, with five answers and a tree behind them, is
+                      up; only here, with four answers behind them, is
                       there something to keep. It is a link next to the button
                       that carries on into the app, never in front of it. */}
                   {step === TOTAL && guest && (
                     // A button, not a link: the answers are written by `finish`,
                     // so leaving for /registreren before it has run would lose
-                    // the five choices this screen exists to collect - and the
+                    // the choices this screen exists to collect - and the
                     // wrapper lives in the root layout, so the flow would still
                     // be open on top of the registration form.
                     <button
@@ -901,7 +864,7 @@ export function OnboardingModal({
                   {step === TOTAL && (
                     <p className="mt-4 text-xs leading-relaxed text-gray-600 dark:text-muted-foreground">
                       {guest ? (
-                        "Je keuzes staan klaar in deze browser. Maak later gratis een account aan: je voorkeuren en je boom gaan dan mee."
+                        "Je keuzes staan klaar in deze browser. Maak later gratis een account aan: je voorkeuren gaan dan mee."
                       ) : (
                         <>
                           Lezen is gratis, in elke vertaling. Met{" "}

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useSession } from "next-auth/react";
+import React, { useState, useEffect, useCallback, useContext } from "react";
+import Link from "next/link";
+import { SessionContext } from "next-auth/react";
 import { StickyNote, Calendar, Plus } from "lucide-react";
 import { SkeletonList } from "../ui/skeletons";
 import { Badge } from "../ui/badge";
@@ -35,8 +36,74 @@ interface ChapterNotesProps {
   bare?: boolean;
 }
 
+/**
+ * What a guest sees instead of their notes: what notes are for, and the way to
+ * an account. It used to be nothing at all - `return null` left the tab an empty
+ * white pane, which read as broken rather than as "this needs an account".
+ *
+ * Same route and `next` handling as the reader's other guest prompts
+ * (AiAssistant, SpeakButton): /registreren reads `next` through safeRedirect.
+ */
+function GuestNotesState({ bare }: { bare: boolean }) {
+  // Read on mount so the path includes the query (chapter, translation).
+  const [next, setNext] = useState('/lezen');
+  useEffect(() => {
+    setNext(window.location.pathname + window.location.search);
+  }, []);
+
+  const href = `/registreren?next=${encodeURIComponent(next)}`;
+
+  if (bare) {
+    return (
+      <div className="content-in">
+        <p className="text-[13.5px] font-semibold text-gray-800 dark:text-foreground mb-1">
+          Bewaar je eigen notities
+        </p>
+        <p className="text-[13px] text-gray-500 dark:text-muted-foreground leading-relaxed mb-3">
+          Maak een gratis account aan om notities toe te voegen en ze op al je apparaten terug te zien.
+        </p>
+        <Link
+          href={href}
+          data-track="notes_guest_register"
+          className="press inline-flex items-center h-9 px-3 rounded-lg text-[13px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
+          style={{ backgroundColor: '#0D9488' }}
+        >
+          Gratis account maken
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-full overflow-y-auto">
+      <div className="content-in flex flex-col items-center text-center py-12 px-4">
+        <div className="w-12 h-12 rounded-full flex items-center justify-center mb-4 bg-[rgba(13,148,136,0.07)] dark:bg-teal-400/10">
+          <StickyNote className="w-5 h-5 text-[#0D9488] dark:text-teal-400" />
+        </div>
+        <p className="font-semibold text-gray-800 dark:text-foreground mb-1.5">Bewaar je eigen notities</p>
+        <p className="text-sm text-gray-500 dark:text-muted-foreground leading-relaxed mb-5 max-w-xs">
+          Maak een gratis account aan om notities toe te voegen en ze op al je apparaten terug te zien.
+        </p>
+        <Link
+          href={href}
+          data-track="notes_guest_register"
+          className="press inline-flex items-center text-sm font-semibold px-4 py-2.5 rounded-lg text-white no-underline transition-opacity hover:opacity-90"
+          style={{ backgroundColor: '#0D9488' }}
+        >
+          Gratis account maken
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function ChapterNotes({ book, chapter, bare = false }: ChapterNotesProps) {
-  const { data: session } = useSession();
+  // Read from context, not `useSession`: like AiAssistant, this is also mounted
+  // in the /studie flow (StepDepth), and the hook throws on a route without a
+  // SessionProvider. No provider means the status is unknown - render nothing.
+  const sessionCtx = useContext(SessionContext);
+  const session = sessionCtx?.data ?? null;
+  const isGuest = sessionCtx?.status === 'unauthenticated';
 
   const [notes, setNotes]         = useState<Note[]>([]);
   const [loading, setLoading]     = useState(false);
@@ -95,6 +162,7 @@ export function ChapterNotes({ book, chapter, bare = false }: ChapterNotesProps)
   const truncate = (text: string, max = 160) =>
     text.length <= max ? text : text.slice(0, max).trim() + '…';
 
+  if (isGuest) return <GuestNotesState bare={bare} />;
   if (!session) return null;
 
   if (bare) {

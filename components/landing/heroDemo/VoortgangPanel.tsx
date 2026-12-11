@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Flame } from 'lucide-react';
 import { HD, HERO_DEMO, type VoortgangPanelProps } from './shared';
 
 /** Steps already ticked when the scene opens (Inleiding, Bijbelse context). The
@@ -9,9 +9,10 @@ import { HD, HERO_DEMO, type VoortgangPanelProps } from './shared';
 const DONE_AT_START = 2;
 const FIRST_TICK_MS = 400;
 const TICK_EVERY_MS = 500;
-/** The XP lands on the tree this long after the last step is ticked. With six
-    steps: ticks at 400, 900, 1400 and 1900 ms, the badge at 2300 ms - settled
-    by about 2.6 s, well inside the scene's 4000 ms dwell. */
+/** Today's streak day lights up, and the XP lands, this long after the last
+    step is ticked. With six steps: ticks at 400, 900, 1400 and 1900 ms, the
+    reward at 2300 ms - settled by about 2.6 s, well inside the scene's 4000 ms
+    dwell. */
 const REWARD_AFTER_MS = 400;
 
 /* The one keyframe this panel adds to the shared set: a check landing in its
@@ -56,18 +57,45 @@ function StepRow({ label, status, tick }: { label: string; status: StepStatus; t
   );
 }
 
+function StreakDay({ label, state, tick }: { label: string; state: 'done' | 'today' | 'open'; tick: boolean }) {
+  return (
+    <li className="flex flex-col items-center gap-1">
+      <span
+        key={state}
+        className={`flex h-[26px] w-[26px] items-center justify-center rounded-full sm:h-[30px] sm:w-[30px] ${tick ? 'hd-voortgang-tick' : ''}`}
+        style={
+          state === 'done'
+            ? { backgroundColor: HD.warn, color: '#fff' }
+            : state === 'today'
+              ? { border: `2px dashed ${HD.warn}`, color: HD.warn }
+              : { border: `2px solid ${HD.border}` }
+        }
+      >
+        {state !== 'open' && <Flame size={13} strokeWidth={2.4} aria-hidden />}
+      </span>
+      <span
+        className="text-[10px] font-semibold uppercase leading-none sm:text-[10.5px]"
+        style={{ color: state === 'open' ? HD.faint : HD.muted }}
+      >
+        {label}
+      </span>
+    </li>
+  );
+}
+
 /**
  * The last scene, `voortgang`, with the whole frame to itself: where the reader
  * stands after this lesson. The six steps tick themselves off (two are done on
- * arrival; the four the demo has just shown follow), the XP lands on the
- * reader's tree, and beside it sit the reading streak and how far the book is read. A miniature of what
- * the lesson's closing screen and the profile show, in the product's own words.
+ * arrival; the four the demo has just shown follow); then today's day in the
+ * reading streak lights up, the count goes up by one and the XP lands. Under
+ * it, how far the book is read. A miniature of what the lesson's closing
+ * screen and the profile show, in the product's own words.
  *
  * Under reduced motion it starts no timers and renders the finished state.
  */
-export default function VoortgangPanel({ reduce, treeSvg }: VoortgangPanelProps) {
+export default function VoortgangPanel({ reduce }: VoortgangPanelProps) {
   const { book, chapter, voortgang } = HERO_DEMO;
-  const { steps, xp } = voortgang;
+  const { steps, xp, weekdays } = voortgang;
   const total = steps.length;
   // Widened from the literal types of HERO_DEMO, so the singular forms compile.
   const streakDays: number = voortgang.streakDays;
@@ -95,6 +123,8 @@ export default function VoortgangPanel({ reduce, treeSvg }: VoortgangPanelProps)
   }, [reduce, total]);
 
   const finished = done >= total;
+  // Today counts once the lesson is done: the run goes from one short to full.
+  const streakShown = rewarded ? streakDays : Math.max(0, streakDays - 1);
   const rise = reduce ? '' : 'hd-rise';
   const delay = (ms: number) => (reduce ? null : { animationDelay: `${ms}ms` });
 
@@ -151,46 +181,44 @@ export default function VoortgangPanel({ reduce, treeSvg }: VoortgangPanelProps)
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 sm:gap-3">
           <div
-            className={`flex min-h-0 flex-1 items-center justify-center gap-4 rounded-xl px-3 sm:gap-5 sm:px-4 ${rise}`}
+            className={`flex min-h-0 flex-1 flex-col justify-center gap-3 rounded-xl px-3 py-2.5 sm:gap-4 sm:px-4 ${rise}`}
             style={{ backgroundColor: HD.sunken, ...delay(80) }}
           >
-            <div className="flex flex-none flex-col items-center">
-              <div className="relative h-24 w-24 sm:h-[124px] sm:w-[124px]">
-                <div
-                  className="h-full w-full overflow-hidden rounded-full"
-                  style={{ boxShadow: `0 0 0 3px ${HD.surface}, 0 0 0 5px ${HD.teal}` }}
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: HD.muted }}>
+                  Leesreeks
+                </p>
+                <p
+                  key={streakShown}
+                  className={`mt-1 flex items-center gap-1.5 whitespace-nowrap text-[17px] font-extrabold leading-none tabular-nums sm:text-[20px] ${rewarded && !reduce ? 'hd-pop' : ''}`}
+                  style={{ color: HD.text }}
                 >
-                  <div
-                    className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
-                    aria-hidden
-                    dangerouslySetInnerHTML={{ __html: treeSvg }}
-                  />
-                </div>
-                {rewarded && (
-                  <span
-                    className={`absolute -right-3 -top-1 rounded-full px-2 py-[3px] text-[11px] font-bold leading-none tabular-nums text-white sm:-right-2 sm:top-0 sm:text-[12px] ${reduce ? '' : 'hd-pop'}`}
-                    style={{ backgroundColor: HD.teal, boxShadow: `0 0 0 2px ${HD.sunken}` }}
-                  >
-                    +{xp} XP
-                  </span>
-                )}
+                  <Flame size={18} strokeWidth={2.4} className="flex-none" style={{ color: HD.warn }} aria-hidden />
+                  {streakShown} {streakShown === 1 ? 'dag' : 'dagen'} op rij
+                </p>
               </div>
-              <p className="mt-2 text-[11px] font-medium leading-none" style={{ color: HD.muted }}>
-                Je boom
-              </p>
+              {/* Always in the layout, only visible once earned, so the
+                  streak line never shifts when the badge lands. */}
+              <span
+                className={`flex-none rounded-full px-2 py-[4px] text-[11px] font-bold leading-none tabular-nums text-white sm:text-[12px] ${rewarded ? (reduce ? '' : 'hd-pop') : 'invisible'}`}
+                style={{ backgroundColor: HD.teal }}
+                aria-hidden={!rewarded}
+              >
+                +{xp} XP
+              </span>
             </div>
 
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: HD.muted }}>
-                Leesreeks
-              </p>
-              <p
-                className="mt-0.5 whitespace-nowrap text-[15px] font-bold leading-tight tabular-nums sm:text-[17px]"
-                style={{ color: HD.text }}
-              >
-                {streakDays} {streakDays === 1 ? 'dag' : 'dagen'} op rij
-              </p>
-            </div>
+            <ol className="flex items-start justify-between" aria-label="Deze week">
+              {weekdays.map((label, index) => (
+                <StreakDay
+                  key={label}
+                  label={label}
+                  state={index < streakDays - 1 || (index === streakDays - 1 && rewarded) ? 'done' : index === streakDays - 1 ? 'today' : 'open'}
+                  tick={!reduce && index === streakDays - 1 && rewarded}
+                />
+              ))}
+            </ol>
           </div>
 
           <div

@@ -673,129 +673,165 @@ export default function StudyFlowDemo({ lesson }: { lesson: DemoLesson }) {
       <style>{CSS}</style>
 
       <div>
-        {/* The laptop. A dark bezel, the screen, and a base - and nothing else drawn on it. */}
-        <div
-          className="rounded-[1.25rem] p-2 sm:p-2.5"
-          style={{ backgroundColor: '#111827', boxShadow: '0 32px 64px -28px rgba(15,23,42,0.45), 0 12px 24px -16px rgba(15,23,42,0.2)' }}
-          onPointerEnter={(event) => {
-            if (event.pointerType === 'mouse') setHover(true);
-          }}
-          onPointerLeave={(event) => {
-            if (event.pointerType === 'mouse') setHover(false);
-          }}
-          onPointerDown={(event) => {
-            if (event.pointerType === 'touch') setHeld((value) => !value);
-          }}
-        >
-          <div
-            role="group"
-            aria-label="Voorbeeld van een les, stap voor stap"
-            className="relative flex aspect-[4/5] flex-col overflow-hidden rounded-xl bg-surface text-left sm:aspect-[16/10]"
-            style={{ color: TEXT }}
-          >
-            {/* Header: the same three tracks as the real lesson. */}
-            <header className="flex-none border-b" style={{ borderColor: BORDER }}>
-              <div className="flex h-11 items-center gap-2 px-3">
-                <span className="flex flex-1 items-center">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-md" style={{ color: MUTED }} aria-hidden>
-                    <X size={15} />
-                  </span>
-                </span>
-                <span className="flex min-w-0 flex-col items-center">
-                  <span className="flex items-center gap-1 text-[11.5px] font-semibold" style={{ color: TEXT }}>
-                    <span className="truncate">{lesson.lesson.title}</span>
-                    <ListChecks size={11} style={{ color: FAINT }} aria-hidden />
-                  </span>
-                  <span className="text-[10px]" style={{ color: MUTED }}>
-                    Les {lesson.lesson.day} van {lesson.lessonsTotal} · {frame === 'done' ? 'afgerond' : `stap ${stepIndex + 1} van ${STEPS.length}`}
-                  </span>
-                </span>
-                <span className="flex flex-1 items-center justify-end">
-                  <span className="inline-flex h-7 items-center rounded-lg border px-2.5 text-[11px] font-semibold" style={{ borderColor: BORDER, color: TEXT }}>
-                    AI
-                  </span>
-                </span>
-              </div>
-              <div className="flex items-center gap-1 px-3 pb-2.5" aria-hidden>
-                {STEPS.map((step, i) => {
-                  const filled = frame === 'done' || i <= stepIndex;
-                  const current = frame !== 'done' && i === stepIndex;
-                  return (
-                    <button
-                      key={step}
-                      type="button"
-                      tabIndex={-1}
-                      title={STEP_LABEL[step]}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        go(i);
-                      }}
-                      className="relative block h-[3px] flex-1 overflow-hidden rounded-full bg-line"
-                    >
-                      {filled && (
-                        <span
-                          key={`${step}-${current ? 'now' : 'done'}`}
-                          className={`absolute inset-0 origin-left rounded-full ${current && moved ? 'motion-safe:animate-rail-fill' : ''}`}
-                          style={{ backgroundColor: TEAL }}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </header>
+        {/* The laptop: a lid with a thin black bezel and a camera, the screen inside
+            it, and an aluminium base underneath. Drawn in CSS only. Below sm the
+            base is left off and the bezel thins, so the lesson keeps its room. */}
+        <div className="relative">
+          <div className="relative z-[1] sm:px-[3%]">
+            <div
+              className="relative rounded-[1rem] p-[5px] sm:rounded-b-[6px] sm:rounded-t-[1.1rem] sm:px-[10px] sm:pb-[12px] sm:pt-[18px] lg:rounded-t-[1.35rem] lg:px-3 lg:pb-3.5 lg:pt-5"
+              style={{
+                background: 'linear-gradient(180deg, #1d2025 0%, #0c0d10 100%)',
+                boxShadow: '0 0 0 1px #8b9098, 0 0 0 2px rgba(255,255,255,0.35), inset 0 0 0 1px rgba(255,255,255,0.07), 0 18px 40px -24px rgba(15,23,42,0.55)',
+              }}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') setHover(true);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === 'mouse') setHover(false);
+              }}
+              onPointerDown={(event) => {
+                if (event.pointerType === 'touch') setHeld((value) => !value);
+              }}
+            >
+              {/* Camera, centred in the top bezel. */}
+              <span
+                aria-hidden
+                className="absolute left-1/2 top-[6px] hidden h-[5px] w-[5px] -translate-x-1/2 rounded-full sm:block lg:top-[7px] lg:h-1.5 lg:w-1.5"
+                style={{ background: 'radial-gradient(circle at 35% 35%, #3b4a63 0%, #12161d 55%, #050608 100%)', boxShadow: '0 0 0 1px rgba(255,255,255,0.06)' }}
+              />
+              <div
+                role="group"
+                aria-label="Voorbeeld van een les, stap voor stap"
+                className="relative flex aspect-[4/5] flex-col overflow-hidden rounded-[0.75rem] bg-surface text-left sm:aspect-[16/10] sm:rounded-[5px]"
+                style={{ color: TEXT }}
+              >
+                {/* Header: the same three tracks as the real lesson. */}
+                <header className="flex-none border-b" style={{ borderColor: BORDER }}>
+                  <div className="flex h-11 items-center gap-2 px-3">
+                    <span className="flex flex-1 items-center">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-md" style={{ color: MUTED }} aria-hidden>
+                        <X size={15} />
+                      </span>
+                    </span>
+                    <span className="flex min-w-0 flex-col items-center">
+                      <span className="flex items-center gap-1 text-[11.5px] font-semibold" style={{ color: TEXT }}>
+                        <span className="truncate">{lesson.lesson.title}</span>
+                        <ListChecks size={11} style={{ color: FAINT }} aria-hidden />
+                      </span>
+                      <span className="text-[10px]" style={{ color: MUTED }}>
+                        Les {lesson.lesson.day} van {lesson.lessonsTotal} · {frame === 'done' ? 'afgerond' : `stap ${stepIndex + 1} van ${STEPS.length}`}
+                      </span>
+                    </span>
+                    <span className="flex flex-1 items-center justify-end">
+                      <span className="inline-flex h-7 items-center rounded-lg border px-2.5 text-[11px] font-semibold" style={{ borderColor: BORDER, color: TEXT }}>
+                        AI
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 px-3 pb-2.5" aria-hidden>
+                    {STEPS.map((step, i) => {
+                      const filled = frame === 'done' || i <= stepIndex;
+                      const current = frame !== 'done' && i === stepIndex;
+                      return (
+                        <button
+                          key={step}
+                          type="button"
+                          tabIndex={-1}
+                          title={STEP_LABEL[step]}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            go(i);
+                          }}
+                          className="relative block h-[3px] flex-1 overflow-hidden rounded-full bg-line"
+                        >
+                          {filled && (
+                            <span
+                              key={`${step}-${current ? 'now' : 'done'}`}
+                              className={`absolute inset-0 origin-left rounded-full ${current && moved ? 'motion-safe:animate-rail-fill' : ''}`}
+                              style={{ backgroundColor: TEAL }}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </header>
 
-            {/* The step. Keyed on the frame so a change re-mounts it and it slides in. */}
-            <div className="relative min-h-0 flex-1">
-              <div key={frame} className={`absolute inset-0 overflow-hidden ${moved ? 'lp-demo-enter' : ''}`}>
-                {body}
+                {/* The step. Keyed on the frame so a change re-mounts it and it slides in. */}
+                <div className="relative min-h-0 flex-1">
+                  <div key={frame} className={`absolute inset-0 overflow-hidden ${moved ? 'lp-demo-enter' : ''}`}>
+                    {body}
+                  </div>
+                  <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-surface to-transparent" />
+                </div>
+
+                {/* Footer: the two buttons that move the lesson. */}
+                <footer className="relative flex flex-none items-center justify-between gap-3 border-t px-3 py-2" style={{ borderColor: BORDER }}>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      go(index - 1);
+                    }}
+                    disabled={index === 0}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-medium max-md:min-h-9 max-md:text-[12.5px] ${index === 0 ? 'pointer-events-none border-transparent text-transparent' : 'bg-surface shadow-sm hover:bg-sunken'}`}
+                    style={index === 0 ? undefined : { borderColor: 'var(--line-strong)', color: TEXT }}
+                  >
+                    <ArrowLeft size={13} aria-hidden /> Vorige
+                  </button>
+                  <span className="text-[10.5px] max-sm:hidden" style={{ color: MUTED }}>
+                    {STEP_LABEL[frame]}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      go(index + 1);
+                    }}
+                    className="press inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold text-white max-md:min-h-9 max-md:text-[12.5px]"
+                    style={{ backgroundColor: TEAL }}
+                  >
+                    {nextLabel} <ArrowRight size={13} aria-hidden />
+                  </button>
+                  {!reduce && (
+                    <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden">
+                      <span
+                        key={`${index}:${resumes}`}
+                        className="lp-demo-bar block h-full"
+                        style={{ backgroundColor: 'rgba(13,148,136,0.45)', animationDuration: `${DWELL[frame]}ms`, animationPlayState: paused ? 'paused' : 'running' }}
+                      />
+                    </span>
+                  )}
+                </footer>
               </div>
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-surface to-transparent" />
             </div>
-
-            {/* Footer: the two buttons that move the lesson. */}
-            <footer className="relative flex flex-none items-center justify-between gap-3 border-t px-3 py-2" style={{ borderColor: BORDER }}>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  go(index - 1);
-                }}
-                disabled={index === 0}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-medium max-md:min-h-9 max-md:text-[12.5px] ${index === 0 ? 'pointer-events-none border-transparent text-transparent' : 'bg-surface shadow-sm hover:bg-sunken'}`}
-                style={index === 0 ? undefined : { borderColor: 'var(--line-strong)', color: TEXT }}
-              >
-                <ArrowLeft size={13} aria-hidden /> Vorige
-              </button>
-              <span className="text-[10.5px] max-sm:hidden" style={{ color: MUTED }}>
-                {STEP_LABEL[frame]}
-              </span>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  go(index + 1);
-                }}
-                className="press inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11.5px] font-semibold text-white max-md:min-h-9 max-md:text-[12.5px]"
-                style={{ backgroundColor: TEAL }}
-              >
-                {nextLabel} <ArrowRight size={13} aria-hidden />
-              </button>
-              {!reduce && (
-                <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden">
-                  <span
-                    key={`${index}:${resumes}`}
-                    className="lp-demo-bar block h-full"
-                    style={{ backgroundColor: 'rgba(13,148,136,0.45)', animationDuration: `${DWELL[frame]}ms`, animationPlayState: paused ? 'paused' : 'running' }}
-                  />
-                </span>
-              )}
-            </footer>
           </div>
-          <div aria-hidden className="mx-auto mt-2 h-1 w-16 rounded-full bg-white/15" />
+
+          {/* The base: a thin aluminium deck, a bit wider than the lid, with the
+              opening groove at the front and a soft shadow on the table. */}
+          <div aria-hidden className="relative hidden sm:block">
+            <div className="absolute inset-x-[5%] -bottom-2.5 h-5 rounded-[50%] bg-black/30 blur-md dark:bg-black/60" />
+            <div
+              className="relative h-[13px] lg:h-[16px]"
+              style={{
+                background: 'linear-gradient(180deg, #f6f7f9 0%, #e1e3e7 22%, #c8cbd1 62%, #a3a7ae 88%, #7d828a 100%)',
+                borderRadius: '3px 3px 22px 22px / 3px 3px 100% 100%',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 1px rgba(0,0,0,0.22), inset 1px 0 1px rgba(255,255,255,0.5), inset -1px 0 1px rgba(255,255,255,0.5)',
+              }}
+            >
+              {/* Hinge shadow where the lid meets the deck. */}
+              <span className="absolute inset-x-[3%] top-0 h-[2px] rounded-b-sm" style={{ background: 'linear-gradient(180deg, rgba(15,17,21,0.55), rgba(15,17,21,0))' }} />
+              {/* The groove you lift the lid with. */}
+              <span
+                className="absolute left-1/2 top-0 h-[45%] w-[15%] -translate-x-1/2 rounded-b-[10px]"
+                style={{ background: 'linear-gradient(180deg, #9ea2a9 0%, #c3c6cc 70%, #d6d9dd 100%)', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.28), 0 1px 0 rgba(255,255,255,0.6)' }}
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-3 sm:mt-6">
           {!reduce && (
             <button
               type="button"

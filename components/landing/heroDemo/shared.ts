@@ -51,10 +51,7 @@ export type PanelProps = {
 
 export type VersePaneProps = { scene: HeroScene; reduce: boolean };
 
-export type VoortgangPanelProps = PanelProps & {
-  /** Server-rendered SVG of the reader's tree (lib/progressTree/svg). */
-  treeSvg: string;
-};
+export type VoortgangPanelProps = PanelProps;
 
 /* Colours. Neutrals are the global tokens so the demo follows dark mode; the
    `--lp-*` set comes from LP_THEME_VARS on the landing page root. */
@@ -70,6 +67,9 @@ export const HD = {
   border: 'var(--line)',
   surface: 'var(--surface)',
   sunken: 'var(--surface-sunken)',
+  /** The streak orange - the same flame as StreakPill and /profiel. */
+  warn: 'var(--warn, #EA580C)',
+  warnWash: 'var(--warn-wash, #FFF7ED)',
 } as const;
 
 export const HERO_DEMO = {
@@ -141,7 +141,10 @@ export const HERO_DEMO = {
     steps: ['Inleiding', 'Bijbelse context', 'Lezen', 'Verdieping', 'Toetsing', 'Toepassing'],
     xp: 25,
     chaptersRead: 14,
+    /** Days in a row, today included: the week's dots run from Monday, so
+        today is day `streakDays` of the week and lights up last. */
     streakDays: 5,
+    weekdays: ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'],
   },
 } as const;
 

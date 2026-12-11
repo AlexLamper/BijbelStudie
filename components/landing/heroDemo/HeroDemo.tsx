@@ -58,7 +58,7 @@ function Stage({ rise, children }: { rise: boolean; children: ReactNode }) {
  * first frame is the verse, exactly as the server rendered it, with no
  * entrance animation.
  */
-export default function HeroDemo({ treeSvg }: { treeSvg: string }) {
+export default function HeroDemo() {
   const root = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
   const [plays, setPlays] = useState(0);
@@ -184,7 +184,7 @@ export default function HeroDemo({ treeSvg }: { treeSvg: string }) {
         <div className={`relative h-[400px] overflow-hidden sm:h-[380px] ${open ? 'hd-shell-open' : ''}`}>
           {scene === 'voortgang' ? (
             <Stage key={`voortgang:${plays}`} rise={moved}>
-              <VoortgangPanel reduce={reduce} treeSvg={treeSvg} />
+              <VoortgangPanel reduce={reduce} />
             </Stage>
           ) : (
             <Stage key="reader" rise={moved}>

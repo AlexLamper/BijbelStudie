@@ -3,7 +3,9 @@ import { safeRedirect } from "./safeRedirect";
 /**
  * Where "Doorgaan als gast" on /inloggen and /registreren sends a visitor.
  *
- * The studies are the guest front door. /dashboard is NOT: its layout answers
+ * The reader (/lezen) is the guest front door - it is also where the first-run
+ * flow sends a visitor when it finishes (components/onboarding/onboarding-modal.tsx).
+ * /dashboard is NOT: its layout answers
  * a guest with GuestGate, so a guest button pointing there would land on "log
  * eerst in".
  *
@@ -13,7 +15,7 @@ import { safeRedirect } from "./safeRedirect";
  * just show the login prompt again. "/" is skipped too: it is the marketing
  * page the visitor has just come from.
  */
-export const GUEST_HOME = "/studies";
+export const GUEST_HOME = "/lezen";
 
 const ACCOUNT_ONLY_ROUTES = [
   "/dashboard",

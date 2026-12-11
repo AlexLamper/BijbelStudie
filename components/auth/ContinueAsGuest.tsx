@@ -12,7 +12,7 @@ import { Button } from "../ui/button"
  * account, under the buttons of /inloggen and /registreren.
  *
  * `next` is the raw parameter from the URL; lib/guestTarget validates it and
- * falls back to the studies when it points at an account-only page.
+ * falls back to the reader (/lezen) when it points at an account-only page.
  *
  * "Je voortgang wordt niet bewaard" is the body of a short confirmation dialog
  * (the app's ordinary Modal), so it is read once, at the moment it matters.
