@@ -174,7 +174,7 @@ const UserSchema = new mongoose.Schema(
       enum: ["active", "trialing", "past_due", "canceled", "unpaid", "paused", "incomplete", "incomplete_expired", null],
       default: null,
     },
-    subscriptionInterval: { type: String, enum: ["monthly", "annual", null], default: null },
+    subscriptionInterval: { type: String, enum: ["weekly", "monthly", "annual", null], default: null },
     stripePriceId: { type: String },
     // Price-test arms this account was put in, by test id (lib/priceTest.ts).
     // Written once per test and never changed, so the reader sees the same
@@ -236,7 +236,7 @@ const UserSchema = new mongoose.Schema(
     storeTrial: { type: Boolean, default: false },
     // The plan behind the store entitlement, from its product id. Lets the
     // cohort view estimate first-payment revenue without a RevenueCat call.
-    storePremiumInterval: { type: String, enum: ["monthly", "annual", null], default: null },
+    storePremiumInterval: { type: String, enum: ["weekly", "monthly", "annual", null], default: null },
     // Write-once funnel dates for the cohort conversion view (lib/adminCohorts).
     // Never cleared, so a lapsed subscriber still counts as converted in the
     // cohort they signed up in.

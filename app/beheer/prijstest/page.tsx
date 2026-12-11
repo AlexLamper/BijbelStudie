@@ -90,10 +90,10 @@ export default async function PriceTestPage() {
                     <tr key={id} className={`border-b ${ROW_LINE} text-ink-body`}>
                       <td className="py-2 pr-3 font-semibold text-ink">{arm.label}</td>
                       <td className="py-2 pr-3 text-right tabular-nums">
-                        {euro(arm.cents.monthly)} / {euro(arm.cents.annual)}
+                        {euro(arm.cents.weekly)} / {euro(arm.cents.annual)}
                       </td>
                       <td className="py-2 pr-3 text-right tabular-nums">
-                        {euro(arm.appCents.monthly)} / {euro(arm.appCents.annual)}
+                        {arm.appCents.weekly ? euro(arm.appCents.weekly) : euro(arm.appCents.monthly ?? 0)} / {euro(arm.appCents.annual ?? 0)}
                       </td>
                       <td className="py-2 pr-3 text-right tabular-nums">
                         {totalWeight > 0 ? `${Math.round((config.weights[id] / totalWeight) * 100)}%` : "-"}

@@ -214,7 +214,7 @@ export default async function RootLayout({
     organizationNode(),
     websiteNode(),
     softwareApplicationNode({
-      monthlyPrice: PLANS.monthly.amountCents / 100,
+      weeklyPrice: PLANS.weekly.amountCents / 100,
       annualPrice: PLANS.annual.amountCents / 100,
       currency: "EUR",
     }),

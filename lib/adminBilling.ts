@@ -48,7 +48,7 @@ export interface StripeBillingView {
     priceId: string | null;
     amountCents: number | null;
     currency: string | null;
-    interval: "monthly" | "annual" | null;
+    interval: "weekly" | "monthly" | "annual" | null;
     trialStart: string | null;
     trialEnd: string | null;
     currentPeriodEnd: string | null;
@@ -87,9 +87,10 @@ function iso(value: unknown): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-function intervalOf(recurring: { interval?: string } | null | undefined): "monthly" | "annual" | null {
+function intervalOf(recurring: { interval?: string } | null | undefined): "weekly" | "monthly" | "annual" | null {
   if (recurring?.interval === "year") return "annual";
   if (recurring?.interval === "month") return "monthly";
+  if (recurring?.interval === "week") return "weekly";
   return null;
 }
 

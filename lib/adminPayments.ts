@@ -69,9 +69,10 @@ export function clampLimit(raw: unknown): number {
 }
 
 /** "Pro jaarlijks", "Pro maandelijks", or null when the id says neither. */
-function planLabel(interval: "monthly" | "annual" | null): string | null {
+function planLabel(interval: "weekly" | "monthly" | "annual" | null): string | null {
   if (interval === "annual") return "Pro jaarlijks";
   if (interval === "monthly") return "Pro maandelijks";
+  if (interval === "weekly") return "Pro wekelijks";
   return null;
 }
 
@@ -117,7 +118,7 @@ export function describeStripeCharge(charge: StripeCharge): string {
   const invoice = typeof charge.invoice === "object" && charge.invoice ? charge.invoice : null;
   const line = invoice?.lines?.data?.[0] ?? null;
   const interval = line?.price?.recurring?.interval;
-  const plan = planLabel(interval === "year" ? "annual" : interval === "month" ? "monthly" : null);
+  const plan = planLabel(interval === "year" ? "annual" : interval === "month" ? "monthly" : interval === "week" ? "weekly" : null);
 
   const event = (charge.description ?? "").toLowerCase();
   const occasion = event.includes("creation")

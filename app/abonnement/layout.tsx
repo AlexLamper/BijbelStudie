@@ -55,8 +55,8 @@ function pricingGraph() {
       offers: [
         {
           "@type": "Offer",
-          name: "Pro maandelijks",
-          price: (PLANS.monthly.amountCents / 100).toFixed(2),
+          name: "Pro wekelijks",
+          price: (PLANS.weekly.amountCents / 100).toFixed(2),
           priceCurrency: "EUR",
           availability: "https://schema.org/InStock",
           url,

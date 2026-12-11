@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { AlertTriangle, CalendarClock, Loader2, PauseCircle, X } from "lucide-react"
-import { annualSaving, effectivePerMonth, PLANS } from "../../lib/pricing"
+import { annualSavingVsLegacyMonthly, effectivePerMonth, euro, LEGACY_MONTHLY_CENTS, PLANS } from "../../lib/pricing"
 import { track, trackNow } from "../../lib/analytics"
 
 /**
@@ -177,12 +177,12 @@ export function BillingNotices() {
         <CalendarClock size={18} aria-hidden className="mt-0.5 flex-shrink-0 text-teal-dark dark:text-teal-400" />
         <div className="min-w-0 flex-1 pr-6">
           <p className="text-sm font-semibold text-ink">
-            Stap over op jaarlijks en bespaar {annualSaving()}
+            Stap over op jaarlijks en bespaar {annualSavingVsLegacyMonthly()}
           </p>
           <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
             Je gebruikt BijbelStudie al een tijd. Op het jaarplan betaal je{" "}
             {effectivePerMonth(PLANS.annual)} per maand in plaats van{" "}
-            {effectivePerMonth(PLANS.monthly)}. Wat je deze maand al betaald hebt,
+            {euro(LEGACY_MONTHLY_CENTS)}. Wat je deze maand al betaald hebt,
             wordt verrekend.
           </p>
           <button onClick={accept} disabled={busy} className={ACTION} style={{ backgroundColor: "#0F766E" }}>

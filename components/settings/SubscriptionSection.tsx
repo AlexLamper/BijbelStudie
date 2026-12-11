@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { Loader2, CreditCard, PauseCircle, ArrowRight } from "lucide-react"
 import { SkeletonBlock } from "../ui/skeletons"
-import { effectivePerMonth, euro } from "../../lib/pricing"
+import { effectivePerMonth, euro, LEGACY_MONTHLY_CENTS } from "../../lib/pricing"
 import { CONTROL_ARM, plansForArm, readPriceArm } from "../../lib/priceTest"
 import { track, trackNow } from "../../lib/analytics"
 
@@ -41,9 +41,11 @@ interface BillingState {
   /** When an app-store entitlement lapses, if the store told us. */
   storeExpiresAt: string | null
   status: string | null
-  interval: "monthly" | "annual" | null
+  interval: "weekly" | "monthly" | "annual" | null
   /** Price-test arm of the price they pay (lib/priceTest.ts); null = today's price. */
   priceArm?: string | null
+  /** What they are charged per period, in cents (their own price, maybe an older one). */
+  amountCents?: number | null
   currentPeriodEnd: string | null
   cancelAtPeriodEnd: boolean
   hasBillingIssue: boolean
@@ -250,7 +252,11 @@ export function SubscriptionSection() {
   }
 
   const plans = plansForArm(readPriceArm(state.priceArm) ?? CONTROL_ARM)
-  const plan = state.interval === "annual" ? plans.annual : plans.monthly
+  // Their own tariff: an existing subscriber keeps the price they took
+  // (monthly €9,99, yearly €89,99), which is no longer what PLANS sells.
+  const ownCents = state.amountCents ?? (state.interval === "annual" ? plans.annual.amountCents : state.interval === "weekly" ? plans.weekly.amountCents : LEGACY_MONTHLY_CENTS)
+  const ownPeriod = state.interval === "annual" ? "per jaar, in één keer gefactureerd" : state.interval === "weekly" ? "per week, wekelijks gefactureerd" : "per maand, maandelijks gefactureerd"
+  const plan = { billedLabel: `${euro(ownCents)} ${ownPeriod}` }
 
   return (
     <div className="content-in">
@@ -261,7 +267,7 @@ export function SubscriptionSection() {
       <div className={ROW}>
         <div className="min-w-0 sm:max-w-[26rem]">
           <p className="text-[14.5px] font-semibold text-ink">
-            BijbelStudie Pro · {state.interval === "annual" ? "Jaarlijks" : "Maandelijks"}
+            BijbelStudie Pro · {state.interval === "annual" ? "Jaarlijks" : state.interval === "weekly" ? "Wekelijks" : "Maandelijks"}
           </p>
           <p className="mt-1 text-[12px] text-ink-faint">{plan.billedLabel}</p>
           {state.cancelAtPeriodEnd ? (
@@ -389,10 +395,10 @@ export function SubscriptionSection() {
                     ))}
                   </div>
 
-                  {state.interval === "monthly" && (
+                  {state.interval === "monthly" && ownCents * 12 > plans.annual.amountCents && (
                     <p className="text-[12px] text-ink-muted">
                       Te duur? Op het jaarplan betaal je {effectivePerMonth(plans.annual)} per maand
-                      en bespaar je {euro(plans.monthly.amountCents * 12 - plans.annual.amountCents)} per jaar.
+                      en bespaar je {euro(ownCents * 12 - plans.annual.amountCents)} per jaar.
                     </p>
                   )}
                 </div>

@@ -18,7 +18,7 @@ export interface Faq {
 export const HOME_FAQS: Faq[] = [
   {
     q: "Is BijbelStudie helemaal gratis?",
-    a: `Het gratis plan geeft volledige toegang tot bijbellezen, markeringen, begeleide studies, het KingComments-commentaar, studiegroepen en ${FREE_AI_DAILY_CAP} vragen per dag aan de AI-assistent, en u schrijft gratis ${FREE_NOTE_LIMIT} notities. De Pro versie (${euro(PLANS.monthly.amountCents)} per maand of ${euro(PLANS.annual.amountCents)} per jaar) voegt de overige bijbelcommentaren, de grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag, onbeperkt notities en voorlezen met natuurlijke stemmen toe. Het gratis plan heeft geen tijdslimiet en er is geen proefperiode: Pro gaat in op het moment dat u het neemt.`,
+    a: `Het gratis plan geeft volledige toegang tot bijbellezen, markeringen, begeleide studies, het KingComments-commentaar, studiegroepen en ${FREE_AI_DAILY_CAP} vragen per dag aan de AI-assistent, en u schrijft gratis ${FREE_NOTE_LIMIT} notities. De Pro versie (${euro(PLANS.weekly.amountCents)} per week of ${euro(PLANS.annual.amountCents)} per jaar) voegt de overige bijbelcommentaren, de grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag, onbeperkt notities en voorlezen met natuurlijke stemmen toe. Het gratis plan heeft geen tijdslimiet en er is geen proefperiode: Pro gaat in op het moment dat u het neemt.`,
   },
   {
     q: "Wat doet de AI-assistent?",

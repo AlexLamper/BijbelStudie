@@ -33,7 +33,7 @@ export default function SuccessPage() {
   const [status, setStatus] = useState("loading")
   // Drives the billing line. Assuming monthly here would tell an annual
   // subscriber they are charged EUR 9,99 a month, which is simply untrue.
-  const [billingInterval, setBillingInterval] = useState<"monthly" | "annual" | null>(null)
+  const [billingInterval, setBillingInterval] = useState<"weekly" | "monthly" | "annual" | null>(null)
   const { update } = useSession()
   const { refresh: refreshProgressTree } = useProgressTree()
 
@@ -68,8 +68,8 @@ export default function SuccessPage() {
 
         if (response.ok) {
           const data = await response.json().catch(() => null)
-          const confirmed: "monthly" | "annual" =
-            data?.interval === "annual" || data?.interval === "monthly" ? data.interval : "monthly"
+          const confirmed: "weekly" | "monthly" | "annual" =
+            data?.interval === "annual" || data?.interval === "monthly" || data?.interval === "weekly" ? data.interval : "weekly"
           setBillingInterval(confirmed)
           await update()
           setStatus("success")
@@ -128,13 +128,15 @@ export default function SuccessPage() {
                   </div>
                   <div className="py-3">
                     <dt className="text-sm font-semibold text-ink">
-                      {t(billingInterval === "annual" ? "features.billing_annual" : "features.billing_monthly")}
+                      {t(billingInterval === "annual" ? "features.billing_annual" : billingInterval === "monthly" ? "features.billing_monthly" : "features.billing_weekly")}
                     </dt>
                     <dd className="mt-1 text-xs leading-relaxed text-ink-muted">
                       {t(
                         billingInterval === "annual"
                           ? "features.billing_annual_desc"
-                          : "features.billing_monthly_desc"
+                          : billingInterval === "monthly"
+                            ? "features.billing_monthly_desc"
+                            : "features.billing_weekly_desc"
                       )}
                     </dd>
                   </div>

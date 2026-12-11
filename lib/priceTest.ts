@@ -6,8 +6,15 @@
  * Two arms. Same plans, same features, only the amount differs:
  *
  *              website (Stripe)                app (App Store / Google Play)
- *   controle   €9,99 / maand  €89,99 / jaar    €12,99 / €99,99, today's offering
- *   lager      €7,99 / maand  €69,99 / jaar    €9,99 / €79,99, offering `prijs_lager`
+ *   controle   €4,99 / week   €79,99 / jaar    €4,99 / week, €79,99 / jaar, today's offering
+ *   lager      (historical)                    €9,99 / maand, €79,99 / jaar, offering `prijs_lager`
+ *
+ * 11 Dec 2026: the plans changed to weekly + yearly on every platform, which
+ * ended the test (PRICE_TEST_WINNER=controle). The `lager` arm stays defined
+ * so readers and purchases already attributed to it still read back; it is
+ * never handed out again while a winner is set. The monthly plan is no longer
+ * sold; existing monthly subscribers keep their Stripe price (`legacyStripeEnv`
+ * keeps their purchases attributed).
  *
  * BijbelStudie is the premium product of the two and its price fits; the
  * question here is only whether a noticeably lower price earns more in the
@@ -49,11 +56,17 @@ export interface PriceArm {
   /** Environment variables holding the Stripe price id, first one set wins. */
   stripeEnv: Record<BillingInterval, string[]>
   /**
+   * Variables of prices this arm sold before (the monthly plan, the
+   * €89,99 / €69,99 yearly). Never sold again; only read to attribute an
+   * existing subscription to its arm.
+   */
+  legacyStripeEnv: string[]
+  /**
    * App store prices in cents, as set in App Store Connect / Play Console.
    * Only for the beheer report's estimate: the app always shows the store's
-   * own price string.
+   * own price string. `monthly` is the plan older app versions still show.
    */
-  appCents: Record<BillingInterval, number>
+  appCents: Partial<Record<BillingInterval | "monthly", number>>
   /** RevenueCat offering the app shows; null = the current offering. */
   rcOffering: string | null
   /** Suffix of this arm's store product ids; empty for today's products. */
@@ -65,24 +78,29 @@ export const PRICE_ARMS: Readonly<Record<PriceArmId, PriceArm>> = {
     id: "controle",
     label: "Controle (huidige prijs)",
     weight: 1,
-    cents: { monthly: 999, annual: 8999 },
+    cents: { weekly: 499, annual: 7999 },
+    // Unset is fine: the price is then found by its lookup key, or created
+    // (lib/priceTestStripe.ts).
     stripeEnv: {
-      monthly: ["STRIPE_PRICE_ID", "NEXT_PUBLIC_STRIPE_PRICE_ID"],
-      annual: ["STRIPE_ANNUAL_PRICE_ID", "NEXT_PUBLIC_STRIPE_ANNUAL_PRICE_ID"],
+      weekly: ["STRIPE_WEEKLY_PRICE_ID"],
+      annual: ["STRIPE_ANNUAL_PRICE_ID_V2"],
     },
-    appCents: { monthly: 1299, annual: 9999 },
+    legacyStripeEnv: ["STRIPE_PRICE_ID", "NEXT_PUBLIC_STRIPE_PRICE_ID", "STRIPE_ANNUAL_PRICE_ID", "NEXT_PUBLIC_STRIPE_ANNUAL_PRICE_ID"],
+    appCents: { weekly: 499, monthly: 1299, annual: 7999 },
     rcOffering: null,
     productSuffix: "",
   },
   lager: {
     id: "lager",
-    label: "Lager (€7,99 / €69,99)",
+    label: "Lager (€7,99 / €69,99, beëindigd)",
     weight: 1,
-    cents: { monthly: 799, annual: 6999 },
+    // Same as control since the test ended; see the note at the top.
+    cents: { weekly: 499, annual: 7999 },
     stripeEnv: {
-      monthly: ["STRIPE_PRICE_ID_LAGER"],
-      annual: ["STRIPE_ANNUAL_PRICE_ID_LAGER"],
+      weekly: ["STRIPE_WEEKLY_PRICE_ID"],
+      annual: ["STRIPE_ANNUAL_PRICE_ID_V2"],
     },
+    legacyStripeEnv: ["STRIPE_PRICE_ID_LAGER", "STRIPE_ANNUAL_PRICE_ID_LAGER"],
     appCents: { monthly: 999, annual: 7999 },
     rcOffering: "prijs_lager",
     productSuffix: "_lager",
@@ -211,7 +229,7 @@ export function stripePriceIdFor(
 /** An arm can be sold on the website once both its Stripe prices are set. */
 export function armReadyOnWeb(arm: PriceArmId, env: Record<string, string | undefined> = process.env): boolean {
   if (arm === CONTROL_ARM) return true
-  return Boolean(stripePriceIdFor(arm, "monthly", env) && stripePriceIdFor(arm, "annual", env))
+  return Boolean(stripePriceIdFor(arm, "weekly", env) && stripePriceIdFor(arm, "annual", env))
 }
 
 /** The arm a Stripe price id belongs to, or null when none is configured with it. */
@@ -220,13 +238,46 @@ export function armForStripePrice(
   env: Record<string, string | undefined> = process.env,
 ): PriceArmId | null {
   if (!priceId) return null
+  // Legacy variables first: since the test ended both arms share the new
+  // variables, so only an old price can tell the arms apart.
   for (const arm of PRICE_ARM_IDS) {
-    for (const interval of ["monthly", "annual"] as const) {
-      // Every variable, not only the one that wins: the public and the
-      // server-only one may hold different (older) ids.
+    if (PRICE_ARMS[arm].legacyStripeEnv.some((key) => env[key] === priceId)) return arm
+  }
+  for (const arm of PRICE_ARM_IDS) {
+    for (const interval of ["weekly", "annual"] as const) {
       if (PRICE_ARMS[arm].stripeEnv[interval].some((key) => env[key] === priceId)) return arm
     }
   }
+  return null
+}
+
+/**
+ * What a Stripe subscriber is charged per period, by the price they hold:
+ * the prices sold before 11 Dec 2026 by their variables, today's by
+ * interval. Null when the price is unknown and the interval says nothing.
+ */
+const LEGACY_CENTS: Record<string, number> = {
+  STRIPE_PRICE_ID: 999,
+  NEXT_PUBLIC_STRIPE_PRICE_ID: 999,
+  STRIPE_ANNUAL_PRICE_ID: 8999,
+  NEXT_PUBLIC_STRIPE_ANNUAL_PRICE_ID: 8999,
+  STRIPE_PRICE_ID_LAGER: 799,
+  STRIPE_ANNUAL_PRICE_ID_LAGER: 6999,
+}
+
+export function paidCentsForStripePrice(
+  priceId: string | null | undefined,
+  interval: string | null | undefined,
+  env: Record<string, string | undefined> = process.env,
+): number | null {
+  if (priceId) {
+    for (const [key, cents] of Object.entries(LEGACY_CENTS)) {
+      if (env[key] === priceId) return cents
+    }
+  }
+  if (interval === "weekly") return PRICE_ARMS[CONTROL_ARM].cents.weekly
+  if (interval === "annual") return PRICE_ARMS[CONTROL_ARM].cents.annual
+  if (interval === "monthly") return LEGACY_CENTS.STRIPE_PRICE_ID
   return null
 }
 
@@ -246,7 +297,7 @@ export function armForStoreProduct(productId: string | null | undefined): PriceA
  */
 export function plansForArm(arm: PriceArmId, live?: Partial<Record<BillingInterval, number | null | undefined>>): Record<BillingInterval, Plan> {
   const cents = PRICE_ARMS[arm].cents
-  const monthly = live?.monthly ?? cents.monthly
+  const weekly = live?.weekly ?? cents.weekly
   const annual = live?.annual ?? cents.annual
   return {
     annual: {
@@ -255,11 +306,11 @@ export function plansForArm(arm: PriceArmId, live?: Partial<Record<BillingInterv
       billedLabel: `${euro(annual)} per jaar, in één keer gefactureerd`,
       priceIdEnv: PRICE_ARMS[arm].stripeEnv.annual[PRICE_ARMS[arm].stripeEnv.annual.length - 1],
     },
-    monthly: {
-      interval: "monthly",
-      amountCents: monthly,
-      billedLabel: `${euro(monthly)} per maand, maandelijks gefactureerd`,
-      priceIdEnv: PRICE_ARMS[arm].stripeEnv.monthly[PRICE_ARMS[arm].stripeEnv.monthly.length - 1],
+    weekly: {
+      interval: "weekly",
+      amountCents: weekly,
+      billedLabel: `${euro(weekly)} per week, wekelijks gefactureerd`,
+      priceIdEnv: PRICE_ARMS[arm].stripeEnv.weekly[PRICE_ARMS[arm].stripeEnv.weekly.length - 1],
     },
   }
 }

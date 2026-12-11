@@ -35,7 +35,7 @@ export default async function CanceledPage({
   return (
     <SessionProvider session={session}>
       <AppShell title="Abonnement">
-        <CanceledClient interval={interval === "annual" ? "annual" : "monthly"} />
+        <CanceledClient interval={interval === "annual" ? "annual" : "weekly"} />
       </AppShell>
     </SessionProvider>
   );

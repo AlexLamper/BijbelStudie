@@ -48,7 +48,7 @@ export type StorePremiumPatch = {
    */
   storeTrial?: boolean;
   /** monthly / annual, read from the product id. Null when it is neither. */
-  storePremiumInterval?: 'monthly' | 'annual' | null;
+  storePremiumInterval?: 'weekly' | 'monthly' | 'annual' | null;
 };
 
 const NO_STORE_PREMIUM: StorePremiumPatch = {
@@ -64,11 +64,12 @@ const NO_STORE_PREMIUM: StorePremiumPatch = {
  * `subscriptionId:basePlanId`, Apple the bare id; both carry the app's own
  * `bijbelstudie_pro_monthly` / `bijbelstudie_pro_yearly` naming.
  */
-export function intervalFromProductId(productId: string | null | undefined): 'monthly' | 'annual' | null {
+export function intervalFromProductId(productId: string | null | undefined): 'weekly' | 'monthly' | 'annual' | null {
   if (!productId) return null;
   const id = productId.toLowerCase();
   if (id.includes('year') || id.includes('annual')) return 'annual';
   if (id.includes('month')) return 'monthly';
+  if (id.includes('week')) return 'weekly';
   return null;
 }
 

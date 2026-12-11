@@ -46,7 +46,7 @@ export function UpgradePrompt({
   const { prices: live, loaded: pricesLoaded } = useLivePricesState()
   const annual = live
     ? plansForArm(readPriceArm(live.arm) ?? CONTROL_ARM, {
-        monthly: live.monthly?.amountCents,
+        weekly: live.weekly?.amountCents,
         annual: live.annual?.amountCents,
       }).annual
     : PLANS.annual

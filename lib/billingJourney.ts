@@ -80,7 +80,7 @@ export interface BillingIssue {
 }
 
 export interface BillingPlan {
-  interval: "monthly" | "annual" | null;
+  interval: "weekly" | "monthly" | "annual" | null;
   /** Stripe price id, when Stripe is the channel. */
   priceId: string | null;
   /** Who bills it. */
@@ -182,8 +182,8 @@ function toDate(value: Date | string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function interval(value: string | null | undefined): "monthly" | "annual" | null {
-  return value === "monthly" || value === "annual" ? value : null;
+function interval(value: string | null | undefined): "weekly" | "monthly" | "annual" | null {
+  return value === "weekly" || value === "monthly" || value === "annual" ? value : null;
 }
 
 /** Stripe statuses that grant access. Same set as lib/subscriptionSync. */

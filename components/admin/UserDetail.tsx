@@ -10,7 +10,7 @@ export type ClientPlatform = "ios" | "android" | "web"
 
 export const PLATFORM_LABEL: Record<ClientPlatform, string> = { ios: "iOS", android: "Android", web: "Web" }
 
-export const INTERVAL_LABEL: Record<"monthly" | "annual", string> = { monthly: "Maandelijks", annual: "Jaarlijks" }
+export const INTERVAL_LABEL: Record<"weekly" | "monthly" | "annual", string> = { weekly: "Wekelijks", monthly: "Maandelijks", annual: "Jaarlijks" }
 
 /** A neutral chip. */
 export const FLAG =
@@ -33,7 +33,7 @@ export interface AdminUser {
   storePremium: boolean
   storePremiumPlatform: "apple" | "google" | null
   subscriptionStatus: string | null
-  subscriptionInterval: "monthly" | "annual" | null
+  subscriptionInterval: "weekly" | "monthly" | "annual" | null
   currentPeriodEnd: string | null
   cancelAtPeriodEnd: boolean
   hasBillingIssue: boolean
@@ -75,7 +75,7 @@ export interface JourneySummary {
   willCharge: boolean
   nextChargeAt: string | null
   accessUntil: string | null
-  interval: "monthly" | "annual" | null
+  interval: "weekly" | "monthly" | "annual" | null
   trialKind: "reverse" | "stripe" | "store" | null
   trialEndsAt: string | null
   issues: BillingIssue[]
@@ -94,7 +94,7 @@ export interface InvoiceLine {
 
 export interface BillingReport {
   user: { id: string; name: string | null; email: string | null; createdAt: string | null }
-  journey: JourneySummary & { plan: { interval: "monthly" | "annual" | null; priceId: string | null; biller: string | null }; trial: { kind: string | null; startedAt: string | null; endsAt: string | null; over: boolean; daysUsed: number | null }; firstPaidAt: string | null }
+  journey: JourneySummary & { plan: { interval: "weekly" | "monthly" | "annual" | null; priceId: string | null; biller: string | null }; trial: { kind: string | null; startedAt: string | null; endsAt: string | null; over: boolean; daysUsed: number | null }; firstPaidAt: string | null }
   fields: Record<string, unknown>
   stripe: {
     configured: boolean
@@ -106,7 +106,7 @@ export interface BillingReport {
       priceId: string | null
       amountCents: number | null
       currency: string | null
-      interval: "monthly" | "annual" | null
+      interval: "weekly" | "monthly" | "annual" | null
       trialStart: string | null
       trialEnd: string | null
       currentPeriodEnd: string | null

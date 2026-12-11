@@ -29,6 +29,7 @@ function planLabel(b: BillingInfo | null, isAdmin: boolean): string {
   const via = b?.source === "apple" ? " · App Store" : b?.source === "google" ? " · Google Play" : ""
   if (b?.interval === "annual" || b?.interval === "yearly") return `Jaarlijks${via}`
   if (b?.interval === "monthly") return `Maandelijks${via}`
+  if (b?.interval === "weekly") return `Wekelijks${via}`
   return via ? `Pro${via}` : "Pro"
 }
 

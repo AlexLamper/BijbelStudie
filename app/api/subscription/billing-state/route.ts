@@ -5,7 +5,7 @@ import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import { isAdminEmail } from "../../../../lib/adminEmails"
 import { resolveIsPro, resolveProSource } from "../../../../lib/mobilePremium"
-import { armForStripePrice, PRICE_TEST_ID, readPriceArm } from "../../../../lib/priceTest"
+import { armForStripePrice, paidCentsForStripePrice, PRICE_TEST_ID, readPriceArm } from "../../../../lib/priceTest"
 
 /**
  * Everything the in-app billing surfaces need, in one call: whether there is a
@@ -111,6 +111,9 @@ export async function GET() {
       priceArm:
         armForStripePrice(user.stripePriceId) ??
         (user.stripePriceId ? readPriceArm(user.priceTests?.[PRICE_TEST_ID]) : null),
+      // What they are charged per period: their own (possibly older) price,
+      // not today's list price.
+      amountCents: user.subscribed ? paidCentsForStripePrice(user.stripePriceId, user.subscriptionInterval) : null,
       currentPeriodEnd: user.currentPeriodEnd ?? null,
       cancelAtPeriodEnd: !!user.cancelAtPeriodEnd,
       // Drives the dunning banner. Present means an invoice has failed and

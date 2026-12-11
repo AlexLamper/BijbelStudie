@@ -46,7 +46,7 @@ function spaced(amount: string): string {
 
 const PLAN_COPY: Record<BillingInterval, { name: string; period: string }> = {
   annual: { name: "Jaarlijks", period: "per jaar" },
-  monthly: { name: "Maandelijks", period: "per maand" },
+  weekly: { name: "Wekelijks", period: "per week" },
 }
 
 /** The filled or empty circle at the head of a plan card. Also marks the current plan for a Pro reader. */
@@ -74,7 +74,7 @@ function PlanOption({
   interval: BillingInterval
   /** What this plan costs per period - the live Stripe price when known. */
   amountCents: number
-  /** The yearly-vs-monthly comparison, from live prices only; null hides it. */
+  /** The yearly-vs-weekly comparison, from live prices only; null hides it. */
   deal: AnnualDeal | null
   selected: boolean
   disabled: boolean
@@ -104,7 +104,7 @@ function PlanOption({
       {interval === "annual" && deal && (
         <span className="absolute -top-[11px] right-5 whitespace-nowrap rounded-full bg-teal-dark px-[11px] py-[5px] text-[11px] font-bold uppercase leading-none tracking-[0.6px] text-white">
           Bespaar {deal.savePercent}%
-          <span className="sr-only"> ten opzichte van maandelijks betalen</span>
+          <span className="sr-only"> ten opzichte van wekelijks betalen</span>
         </span>
       )}
 
@@ -117,7 +117,7 @@ function PlanOption({
         {interval === "annual" ? (
           <AnnualDealLine deal={deal} className="mt-[3px] text-[13px] leading-[1.45] text-ink-muted" />
         ) : (
-          <span className="mt-[3px] block text-[14px] text-ink-muted tabular-nums">Maandelijks opzegbaar</span>
+          <span className="mt-[3px] block text-[14px] text-ink-muted tabular-nums">Wekelijks opzegbaar</span>
         )}
       </span>
 
@@ -180,7 +180,7 @@ export default function PricingPlans() {
   const sourceParam = searchParams.get("source")
   const planParam = searchParams.get("plan")
   const resumePlan: BillingInterval | null =
-    planParam === "monthly" || planParam === "annual" ? planParam : null
+    planParam === "weekly" || planParam === "annual" ? planParam : planParam === "monthly" ? "weekly" : null
 
   const [selected, setSelected] = useState<BillingInterval>(resumePlan ?? RECOMMENDED)
   const [busy, setBusy] = useState(false)
@@ -197,9 +197,9 @@ export default function PricingPlans() {
   const { prices: live, loaded: pricesLoaded } = useLivePricesState()
   const amounts: Record<BillingInterval, number> = {
     annual: live?.annual?.amountCents ?? PLANS.annual.amountCents,
-    monthly: live?.monthly?.amountCents ?? PLANS.monthly.amountCents,
+    weekly: live?.weekly?.amountCents ?? PLANS.weekly.amountCents,
   }
-  const deal = annualDeal(live?.monthly, live?.annual)
+  const deal = annualDeal(live?.weekly, live?.annual)
   const trialDaysLeft = session?.user?.trial
     ? Math.max(0, session.user.trial.daysTotal - session.user.trial.daysUsed)
     : 0
@@ -311,7 +311,7 @@ export default function PricingPlans() {
       )}
 
       <div role="radiogroup" aria-labelledby="kies-je-plan" className="flex flex-col gap-[18px]">
-        {(["annual", "monthly"] as const).map((interval) => (
+        {(["annual", "weekly"] as const).map((interval) => (
           <PlanOption
             key={interval}
             interval={interval}

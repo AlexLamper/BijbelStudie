@@ -8,10 +8,12 @@
     "full_access_desc": "Ontgrendel alle premium bijbelcursussen en studiematerialen",
     "advanced": "Geavanceerde functies",
     "advanced_desc": "Geniet van notities, bladwijzers en persoonlijke studieplannen",
+    "billing_weekly": "Wekelijkse facturering",
     "billing_monthly": "Maandelijkse facturering",
     "billing_annual": "Jaarlijkse facturering",
-    "billing_monthly_desc": "Uw abonnement wordt maandelijks automatisch vernieuwd voor €9,99",
-    "billing_annual_desc": "Uw abonnement wordt jaarlijks automatisch vernieuwd voor €89,99"
+    "billing_weekly_desc": "Je abonnement wordt elke week automatisch verlengd voor €4,99",
+    "billing_monthly_desc": "Je abonnement wordt elke maand automatisch verlengd",
+    "billing_annual_desc": "Je abonnement wordt elk jaar automatisch verlengd voor €79,99"
   },
   "reference": "Referentie:",
   "cta_study": "Ga naar Studio",

@@ -46,7 +46,7 @@ import {
 /** "één groep" rather than "1 groepen" in running text. */
 const groupsLed = FREE_GROUP_LIMIT === 1 ? "één groep" : `${FREE_GROUP_LIMIT} groepen`;
 
-const MONTHLY = PLANS.monthly;
+const WEEKLY = PLANS.weekly;
 const ANNUAL = PLANS.annual;
 
 /**
@@ -65,7 +65,7 @@ export const ABONNEMENT_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Wat kost BijbelStudie Pro?",
-    a: `Pro kost ${MONTHLY.billedLabel}, of ${ANNUAL.billedLabel}. De prijzen zijn inclusief btw. Wie een jaar lang maandelijks betaalt, is ${perYear(MONTHLY)} kwijt; het jaarplan is daarmee ${annualSaving()} goedkoper. Het abonnement verlengt automatisch aan het einde van elke periode, totdat je opzegt.`,
+    a: `Pro kost ${WEEKLY.billedLabel}, of ${ANNUAL.billedLabel}. De prijzen zijn inclusief btw. Wie een jaar lang wekelijks betaalt, is ${perYear(WEEKLY)} kwijt; het jaarplan is daarmee ${annualSaving()} goedkoper. Het abonnement verlengt automatisch aan het einde van elke periode, totdat je opzegt.`,
   },
   {
     q: "Kan ik Pro eerst gratis proberen?",

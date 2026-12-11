@@ -1,5 +1,5 @@
 import User from "../models/User";
-import { PLANS } from "./pricing";
+import { LEGACY_MONTHLY_CENTS, PLANS } from "./pricing";
 
 /**
  * Signup-cohort conversion for the admin dashboard.
@@ -89,7 +89,9 @@ export function paidAt(u: RawUser): Date | null {
 /** Estimated first payment in cents. Exported for tests. */
 export function firstPaymentCents(u: RawUser): number {
   if (u.stripeSubscriptionId) {
-    return u.subscriptionInterval === "annual" ? PLANS.annual.amountCents : PLANS.monthly.amountCents;
+    if (u.subscriptionInterval === "annual") return PLANS.annual.amountCents;
+    if (u.subscriptionInterval === "weekly") return PLANS.weekly.amountCents;
+    return LEGACY_MONTHLY_CENTS;
   }
   return u.storePremiumInterval === "annual"
     ? STORE_LIST_PRICE_CENTS.annual

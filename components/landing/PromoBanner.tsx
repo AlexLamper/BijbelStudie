@@ -26,7 +26,7 @@ export function PromoBanner() {
         </span>
         <span aria-hidden style={{ width: 1, height: 20, background: 'rgba(255,255,255,0.2)' }} />
         <span className="text-sm" style={{ color: '#a9d8ca' }}>
-          Maandelijks of per jaar, opzeggen wanneer je wilt
+          Per week of per jaar, opzeggen wanneer je wilt
         </span>
         <Link
           href={PROMO_LINK}

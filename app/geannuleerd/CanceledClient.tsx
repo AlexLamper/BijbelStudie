@@ -18,7 +18,7 @@ import { Card } from "../../components/kit/primitives";
  * for exactly that reassurance and no other. The top bar carries the page's
  * only <h1>, so the card's heading is an <h2>.
  */
-export default function CanceledClient({ interval }: { interval: "monthly" | "annual" }) {
+export default function CanceledClient({ interval }: { interval: "weekly" | "monthly" | "annual" }) {
   useEffect(() => {
     trackNow("checkout_abandoned", { interval });
   }, [interval]);

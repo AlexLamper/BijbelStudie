@@ -117,7 +117,7 @@ export const GUIDE_FREE: Guide = {
         },
         {
           title: "Pro: de overige commentaren, meer AI en de grondtekst",
-          text: `${euro(PLANS.monthly.amountCents)} per maand of ${euro(PLANS.annual.amountCents)} per jaar. Alleen nodig als je die onderdelen wilt gebruiken - de rest hierboven blijft gratis.`,
+          text: `${euro(PLANS.weekly.amountCents)} per week of ${euro(PLANS.annual.amountCents)} per jaar. Alleen nodig als je die onderdelen wilt gebruiken - de rest hierboven blijft gratis.`,
         },
       ],
     },

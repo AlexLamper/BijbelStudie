@@ -58,11 +58,12 @@ export async function POST() {
       return NextResponse.json({ error: "Abonnement onvolledig" }, { status: 400 })
     }
 
-    // A monthly subscriber from the price test (lib/priceTest.ts) moves to
-    // the annual price of their own arm, not to the control price.
+    // Today's yearly price (€79,99, 11 Dec 2026) for every arm - the arms
+    // charge the same since the plans changed. The old variable only stands
+    // in when Stripe cannot be reached.
     const arm =
       armForStripePrice(currentItem.price?.id) ?? readPriceArm(currentItem.price?.metadata?.[PRICE_ARM_METADATA])
-    const targetPriceId = (arm && arm !== "controle" ? await resolveArmPriceId(arm, "annual") : null) ?? annualPriceId
+    const targetPriceId = (await resolveArmPriceId(arm ?? "controle", "annual")) ?? annualPriceId
 
     await stripe.subscriptions.update(user.stripeSubscriptionId, {
       items: [{ id: currentItem.id, price: targetPriceId }],

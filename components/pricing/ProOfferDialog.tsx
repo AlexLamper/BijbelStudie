@@ -210,10 +210,10 @@ export default function ProOfferDialog() {
   const offersTrial = !loadingStatus && (status?.eligible ?? false)
   // Live Stripe prices; the constants only stand in until they arrive.
   const amountCents = (key: BillingInterval) => live?.[key]?.amountCents ?? PLANS[key].amountCents
-  const deal = annualDeal(live?.monthly, live?.annual)
+  const deal = annualDeal(live?.weekly, live?.annual)
   const plan = { ...PLANS[interval], amountCents: amountCents(interval) }
   const billedLabel = (key: BillingInterval) =>
-    `${euro(amountCents(key))} per ${key === "annual" ? "jaar, in één keer" : "maand, maandelijks"} gefactureerd`
+    `${euro(amountCents(key))} per ${key === "annual" ? "jaar, in één keer" : "week, wekelijks"} gefactureerd`
   // After the reverse trial the offer leads with the reader's own top feature
   // and numbers ("Je stelde 9 vragen aan de AI in 3 dagen"), not a generic pitch.
   const mine = personal && !personal.isPro ? personal.personal : null
@@ -327,7 +327,7 @@ export default function ProOfferDialog() {
 
           <fieldset className="mt-4 space-y-2">
             <legend className="sr-only">Kies je plan</legend>
-            {(["annual", "monthly"] as const).map((key) => {
+            {(["annual", "weekly"] as const).map((key) => {
               const selected = interval === key
               return (
                 <label
@@ -347,7 +347,7 @@ export default function ProOfferDialog() {
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-[14px] font-semibold text-ink">
-                        {key === "annual" ? "Jaarlijks" : "Maandelijks"}
+                        {key === "annual" ? "Jaarlijks" : "Wekelijks"}
                       </span>
                       {key === "annual" && deal && (
                         <span className="rounded-full bg-teal-soft px-2 py-[1px] text-[11px] font-bold text-teal-dark">
@@ -383,7 +383,7 @@ export default function ProOfferDialog() {
               {offersTrial ? (
                 <>
                   Vandaag betaal je €0; je kiest wel een betaalmethode. Op {dayAfterTrial(trialDays)} betaal je{" "}
-                  {euro(plan.amountCents)} voor je eerste {interval === "annual" ? "jaar" : "maand"}, tenzij je
+                  {euro(plan.amountCents)} voor je eerste {interval === "annual" ? "jaar" : "week"}, tenzij je
                   vóór die dag opzegt. Daarna verlengt het abonnement automatisch; opzeggen kan altijd via
                   Instellingen.
                 </>

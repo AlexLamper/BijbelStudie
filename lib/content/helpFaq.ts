@@ -134,7 +134,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     faqs: [
       {
         q: "Wat kost BijbelStudie Pro?",
-        a: `Pro kost ${PLANS.monthly.billedLabel}, of ${PLANS.annual.billedLabel}. Zonder Pro blijven bijbellezen, markeringen, begeleide studies, het KingComments-commentaar, meedoen met studiegroepen en ${FREE_AI_DAILY_CAP} AI-vragen per dag gratis. Zonder Pro schrijf je ${FREE_NOTE_LIMIT} notities, op de website en in de app samen.`,
+        a: `Pro kost ${PLANS.weekly.billedLabel}, of ${PLANS.annual.billedLabel}. Zonder Pro blijven bijbellezen, markeringen, begeleide studies, het KingComments-commentaar, meedoen met studiegroepen en ${FREE_AI_DAILY_CAP} AI-vragen per dag gratis. Zonder Pro schrijf je ${FREE_NOTE_LIMIT} notities, op de website en in de app samen.`,
       },
       {
         q: "Ik had eerder gratis Pro-dagen. Hoe zit dat nu?",

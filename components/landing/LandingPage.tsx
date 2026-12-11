@@ -779,9 +779,9 @@ function Pricing() {
                 </p>
                 <div className="mt-3 flex items-baseline gap-1">
                   <span className="text-4xl font-extrabold tracking-tight text-white">
-                    {euro(PLANS.monthly.amountCents)}
+                    {euro(PLANS.weekly.amountCents)}
                   </span>
-                  <span className="text-sm" style={{ color: "#9CA3AF" }}>/maand</span>
+                  <span className="text-sm" style={{ color: "#9CA3AF" }}>/week</span>
                 </div>
                 {/* Both amounts come from lib/pricing, which is what Stripe is
                     actually charged against, and both name their own billing

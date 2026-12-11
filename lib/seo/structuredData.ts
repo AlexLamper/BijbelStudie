@@ -115,7 +115,7 @@ export function websiteNode(): Node {
  * makes "gratis" a machine-readable fact rather than a marketing claim.
  */
 export function softwareApplicationNode(opts: {
-  monthlyPrice: number;
+  weeklyPrice: number;
   annualPrice: number;
   currency: string;
 }): Node {
@@ -157,8 +157,8 @@ export function softwareApplicationNode(opts: {
       },
       {
         "@type": "Offer",
-        name: "Pro maandelijks",
-        price: opts.monthlyPrice.toFixed(2),
+        name: "Pro wekelijks",
+        price: opts.weeklyPrice.toFixed(2),
         priceCurrency: opts.currency,
         category: "subscription",
         availability: "https://schema.org/InStock",

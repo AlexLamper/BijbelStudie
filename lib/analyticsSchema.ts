@@ -105,7 +105,7 @@ export const EVENTS = {
     // The price test (lib/priceTest.ts): which arm's price was on screen.
     arm: PRICE_ARM_IDS,
     price_test: [PRICE_TEST_ID],
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
     logged_in: ["yes", "no"],
     platform: PLATFORM,
   },
@@ -113,7 +113,7 @@ export const EVENTS = {
     // The price test (lib/priceTest.ts): which arm's price was on screen.
     arm: PRICE_ARM_IDS,
     price_test: [PRICE_TEST_ID],
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
     // Whether the store offered this purchase with a free trial.
     trial: ["yes", "no"],
     platform: PLATFORM,
@@ -122,7 +122,7 @@ export const EVENTS = {
     // The price test (lib/priceTest.ts): which arm's price was on screen.
     arm: PRICE_ARM_IDS,
     price_test: [PRICE_TEST_ID],
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
     trial: ["yes", "no"],
     platform: PLATFORM,
   },
@@ -130,7 +130,7 @@ export const EVENTS = {
     // The price test (lib/priceTest.ts): which arm's price was on screen.
     arm: PRICE_ARM_IDS,
     price_test: [PRICE_TEST_ID],
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
     platform: PLATFORM,
   },
   /** Store purchase the user backed out of. iOS only - the web has no equivalent. */
@@ -138,14 +138,14 @@ export const EVENTS = {
     // The price test (lib/priceTest.ts): which arm's price was on screen.
     arm: PRICE_ARM_IDS,
     price_test: [PRICE_TEST_ID],
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
     platform: PLATFORM,
   },
   purchase_failed: {
     // The price test (lib/priceTest.ts): which arm's price was on screen.
     arm: PRICE_ARM_IDS,
     price_test: [PRICE_TEST_ID],
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
     platform: PLATFORM,
   },
   /** Apple requires a restore button; knowing how often it is used is useful. */
@@ -206,7 +206,7 @@ export const EVENTS = {
     // The price test (lib/priceTest.ts): which arm's price was on screen.
     arm: PRICE_ARM_IDS,
     price_test: [PRICE_TEST_ID],
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
     platform: PLATFORM,
   },
   /**
@@ -246,7 +246,7 @@ export const EVENTS = {
   },
   /** Signup that was started in order to buy, so the resume flow can be measured. */
   signup_for_checkout: {
-    interval: ["monthly", "annual"],
+    interval: ["weekly", "monthly", "annual"],
   },
   subscription_canceled: {
     reason: [

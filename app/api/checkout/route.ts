@@ -39,10 +39,16 @@ export async function OPTIONS() {
   return new NextResponse(null, { headers: corsHeaders })
 }
 
-type Interval = "monthly" | "annual"
+type Interval = "weekly" | "annual"
 
-function isInterval(value: unknown): value is Interval {
-  return value === "monthly" || value === "annual"
+/**
+ * "monthly" is no longer sold (11 Dec 2026). An old page or a stale link that
+ * still sends it gets the weekly plan, which the page it lands on shows.
+ */
+function readInterval(value: unknown): Interval | null {
+  if (value === "weekly" || value === "annual") return value
+  if (value === "monthly") return "weekly"
+  return null
 }
 
 /**
@@ -73,9 +79,9 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}))
-    const interval: unknown = (body as { interval?: unknown }).interval
+    const interval = readInterval((body as { interval?: unknown }).interval)
 
-    if (!isInterval(interval)) {
+    if (!interval) {
       return json({ error: "Ongeldig abonnement", code: "bad_interval" }, 400)
     }
 

@@ -45,7 +45,7 @@ export interface BillingSnapshot {
   subscriptionStatus: string | null;
   stripeSubscriptionId: string | null;
   stripePriceId: string | null;
-  subscriptionInterval: "monthly" | "annual" | null;
+  subscriptionInterval: "weekly" | "monthly" | "annual" | null;
   cancelAtPeriodEnd: boolean;
   currentPeriodEnd: Date | null;
   pausedUntil: Date | null;
@@ -76,11 +76,12 @@ type SubscriptionWithPeriod = Stripe.Subscription & {
   current_period_start?: number | null;
 };
 
-export function intervalOf(subscription: Stripe.Subscription): "monthly" | "annual" | null {
+export function intervalOf(subscription: Stripe.Subscription): "weekly" | "monthly" | "annual" | null {
   const recurring = subscription.items.data[0]?.price?.recurring;
   if (!recurring) return null;
   if (recurring.interval === "year") return "annual";
   if (recurring.interval === "month") return "monthly";
+  if (recurring.interval === "week") return "weekly";
   return null;
 }
 

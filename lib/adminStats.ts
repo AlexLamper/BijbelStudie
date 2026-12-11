@@ -4,7 +4,7 @@ import Note from "../models/Note";
 import ReadingSession from "../models/ReadingSession";
 import StudyGroup from "../models/StudyGroup";
 import BiblePlan from "../models/BiblePlan";
-import { PLANS } from "./pricing";
+import { LEGACY_MONTHLY_CENTS, PLANS } from "./pricing";
 import { cohortConversion } from "./adminCohorts";
 import {
   COMPED_ACCESS_FILTER,
@@ -72,8 +72,10 @@ import {
  */
 
 /** Effective monthly value of one subscription, in cents. */
-const MRR_CENTS: Record<"monthly" | "annual", number> = {
-  monthly: PLANS.monthly.amountCents,
+const MRR_CENTS: Record<"weekly" | "monthly" | "annual", number> = {
+  weekly: Math.round((PLANS.weekly.amountCents * 52) / 12),
+  // Legacy: no longer sold, existing subscribers keep it.
+  monthly: LEGACY_MONTHLY_CENTS,
   annual: Math.round(PLANS.annual.amountCents / 12),
 };
 
@@ -409,9 +411,9 @@ async function buildStats(): Promise<AdminPayload> {
       // Every channel. This is the number the page leads with.
       totalMrrEur: totalMrrCents === null ? null : Math.round(totalMrrCents) / 100,
       totalArrEur: totalMrrCents === null ? null : Math.round(totalMrrCents * 12) / 100,
-      // Retained for the existing card; it is the monthly list price, not an
+      // Retained for the existing card; it is the weekly list price, not an
       // average of what subscribers actually pay.
-      priceEur: PLANS.monthly.amountCents / 100,
+      priceEur: PLANS.weekly.amountCents / 100,
       annualPriceEur: PLANS.annual.amountCents / 100,
       // App Store + Play, straight from RevenueCat. `configured` false means no
       // keys are set, which is why every figure beside it is null; with keys

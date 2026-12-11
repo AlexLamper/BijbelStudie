@@ -77,7 +77,10 @@ export function chanceBetter(a: { conversions: number; visitors: number }, b: { 
 
 export function yearValueOf(arm: PriceArmId, platform: PriceTestPlatform, interval: string): number {
   const cents = platform === "web" ? PRICE_ARMS[arm].cents : PRICE_ARMS[arm].appCents
-  return interval === "monthly" ? cents.monthly * 12 : cents.annual
+  const c = cents as Partial<Record<"weekly" | "monthly" | "annual", number>>
+  if (interval === "weekly") return (c.weekly ?? 0) * 52
+  if (interval === "monthly") return (c.monthly ?? 0) * 12
+  return c.annual ?? 0
 }
 
 interface Bucket {

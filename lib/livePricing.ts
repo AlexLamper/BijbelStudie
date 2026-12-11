@@ -14,11 +14,11 @@ import { resolveArmPriceId } from './priceTestStripe';
  */
 
 async function readPrices(arm: PriceArmId = CONTROL_ARM): Promise<LivePrices> {
-  const out: LivePrices = { monthly: null, annual: null };
+  const out: LivePrices = { weekly: null, annual: null };
   if (!process.env.STRIPE_SECRET_KEY) return out;
   try {
     const { default: stripe } = await import('./stripe');
-    for (const interval of ['monthly', 'annual'] as const) {
+    for (const interval of ['weekly', 'annual'] as const) {
       const id = await resolveArmPriceId(arm, interval);
       if (!id) continue;
       try {
@@ -37,4 +37,4 @@ async function readPrices(arm: PriceArmId = CONTROL_ARM): Promise<LivePrices> {
 }
 
 /** Per price-test arm (lib/priceTest.ts); the arm is part of the cache key. */
-export const getLivePrices = unstable_cache(readPrices, ['live-stripe-prices-v2'], { revalidate: 3600 });
+export const getLivePrices = unstable_cache(readPrices, ['live-stripe-prices-v3'], { revalidate: 3600 });
