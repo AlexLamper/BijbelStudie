@@ -23,6 +23,7 @@ interface Stats {
     total: number | null
     premium: number | null
     paying: number | null
+    trials: number | null
     stripeSubscribers: number | null
     storeSubscribers: number | null
     comped: number | null
@@ -555,6 +556,7 @@ export default function AdminDashboardPage() {
               {(stats?.billing.unknownInterval ?? 0) > 0 && (
                 <FunnelRow href={users("unknown_interval")} label="Stripe: termijn onbekend" value={stats?.billing.unknownInterval} loading={loading} />
               )}
+              <FunnelRow href={users("trial")} label="In proefperiode" value={stats?.users.trials} loading={loading} />
               <FunnelRow href={users("admins")} label="Beheerders" value={stats?.users.admins} loading={loading} last />
             </dl>
 
@@ -575,14 +577,6 @@ export default function AdminDashboardPage() {
                     display={formatEuro(stats.revenue.store.mrrEur)}
                     loading={loading}
                   />
-                  {stats.revenue.store.activeTrials != null && stats.revenue.store.activeTrials > 0 && (
-                    <FunnelRow
-                      href={users("store_trial")}
-                      label="Proefperiodes in de apps"
-                      value={stats.revenue.store.activeTrials}
-                      loading={loading}
-                    />
-                  )}
                   <FunnelRow
                     label={`Omzet apps (${formatPeriod(stats.revenue.store.revenuePeriod) ?? "recent"})`}
                     display={formatEuro(stats.revenue.store.revenueEur)}

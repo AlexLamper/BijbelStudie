@@ -9,6 +9,8 @@ import { cohortConversion } from "./adminCohorts";
 import {
   COMPED_ACCESS_FILTER,
   PAYING_STRIPE_FILTER,
+  cancelledTrialFilter,
+  trialFilter,
 } from "./billingFilters";
 import {
   fetchRevenueCatOverview,
@@ -192,6 +194,8 @@ async function buildStats(): Promise<AdminPayload> {
     platformUsage,
     storeTrials,
     cohorts,
+    trials,
+    cancelledTrials,
   ] = await Promise.all([
     q("Totaal gebruikers", () => User.countDocuments()),
     q("Stripe-abonnees", () => User.countDocuments(PAYING_STRIPE_FILTER)),
@@ -293,6 +297,8 @@ async function buildStats(): Promise<AdminPayload> {
     q("Store-proefperiodes", () => User.countDocuments({ storePremium: true, storeTrial: true })),
     // Signup-week cohorts: the conversion figure paywall changes are judged on.
     q("Cohortconversie", () => cohortConversion(now)),
+    q("Proefperiodes", () => User.countDocuments(trialFilter(now))),
+    q("Opgezegde proefperiodes", () => User.countDocuments(cancelledTrialFilter(now))),
   ]);
 
   // A *paying* subscriber whose interval was never recorded is still real
@@ -372,6 +378,9 @@ async function buildStats(): Promise<AdminPayload> {
       storeSubscribers,
       // In a store free trial right now: Pro access, not yet revenue.
       storeTrials,
+      // Every running trial (Stripe and stores), and how many already cancelled.
+      trials,
+      trialsCancelled: cancelledTrials,
       // Access granted without payment: the App Store review account, admin
       // grants. Reported so it is visible, never folded into revenue.
       comped: compedUsers,

@@ -11,7 +11,7 @@ export async function OPTIONS() {
 }
 
 /**
- * GET /api/v1/admin/users?q=&limit=
+ * GET /api/v1/admin/users?q=&limit=&segment=
  *
  * The same rows as /beheer/gebruikers on the website. This response carries every
  * account's email, so the admin check is not optional here in any sense.
@@ -24,6 +24,7 @@ export async function GET(req: NextRequest) {
     const { status, body } = await adminUsersPayload({
       search: req.nextUrl.searchParams.get('q'),
       limit: req.nextUrl.searchParams.get('limit'),
+      segment: req.nextUrl.searchParams.get('segment'),
     });
     return jsonV1(body, { status });
   } catch (error) {

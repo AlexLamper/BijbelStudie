@@ -31,7 +31,8 @@ type SubscriberResponse = {
     entitlements?: Record<string, SubscriberEntitlement | undefined>;
     subscriptions?: Record<
       string,
-      { store?: string | null; period_type?: string | null } | undefined
+      | { store?: string | null; period_type?: string | null; unsubscribe_detected_at?: string | null }
+      | undefined
     >;
     non_subscriptions?: Record<string, Array<{ store?: string | null }> | undefined>;
   };
@@ -47,6 +48,8 @@ export type StorePremiumPatch = {
    * absent means "not a trial".
    */
   storeTrial?: boolean;
+  /** Auto-renewal is off. Absent when the source cannot say. */
+  storeCancelled?: boolean;
   /** monthly / annual, read from the product id. Null when it is neither. */
   storePremiumInterval?: 'weekly' | 'monthly' | 'annual' | null;
 };
@@ -116,6 +119,8 @@ export function storePremiumFromSubscriber(
     storePremiumExpiresAt: until,
     storeTrial: (subscription?.period_type ?? '').toLowerCase() === 'trial',
     storePremiumInterval: intervalFromProductId(productId),
+    // Set once the reader turns off auto-renewal; access runs on until expiry.
+    storeCancelled: Boolean(subscription?.unsubscribe_detected_at),
   };
 }
 
@@ -228,6 +233,7 @@ export async function applyStorePremium(
         storePremiumPlatform: patch.storePremiumPlatform,
         storePremiumExpiresAt: patch.storePremiumExpiresAt,
         storeTrial: patch.storePremium && patch.storeTrial === true,
+        ...(patch.storeCancelled !== undefined ? { storeCancelled: patch.storeCancelled } : {}),
         ...(patch.storePremiumInterval !== undefined && patch.storePremium
           ? { storePremiumInterval: patch.storePremiumInterval }
           : {}),

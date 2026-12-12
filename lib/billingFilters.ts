@@ -31,6 +31,8 @@ export const STRIPE_GRANTED_FILTER = {
 /** Entitled and actually billed by Stripe - the accounts that produce revenue. */
 export const PAYING_STRIPE_FILTER = {
   subscribed: true,
+  // A trial is access, not a payer yet; it is counted by [trialFilter].
+  subscriptionStatus: { $ne: "trialing" },
   ...STRIPE_GRANTED_FILTER,
 };
 
@@ -41,3 +43,32 @@ export const COMPED_ACCESS_FILTER = {
   stripeSubscriptionId: null,
   subscriptionStatus: null,
 };
+
+/** In a free trial right now, card or store account on file: Stripe or a store. */
+export function trialFilter(now: Date = new Date()) {
+  return {
+    $or: [
+      { subscriptionStatus: "trialing" },
+      {
+        storePremium: true,
+        storeTrial: true,
+        $or: [{ storePremiumExpiresAt: null }, { storePremiumExpiresAt: { $gt: now } }],
+      },
+    ],
+  };
+}
+
+/** The part of [trialFilter] that already cancelled, so no charge will follow. */
+export function cancelledTrialFilter(now: Date = new Date()) {
+  return {
+    $and: [
+      trialFilter(now),
+      {
+        $or: [
+          { subscriptionStatus: "trialing", cancelAtPeriodEnd: true },
+          { storeTrial: true, storeCancelled: true },
+        ],
+      },
+    ],
+  };
+}

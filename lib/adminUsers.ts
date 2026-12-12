@@ -52,7 +52,7 @@ export async function adminUsersPayload(params: {
   const users = await User.find(filter)
     .select(
       "name email image streak lastStreakDate preferences.onboardingCompleted " +
-        "signupPlatform platformsSeenAt " +
+        "signupPlatform platformsSeenAt storeCancelled " +
         // Everything lib/billingJourney reads, so the step each account is on is
         // derived here once instead of guessed from chips on the screen.
         JOURNEY_FIELDS
@@ -115,6 +115,10 @@ export async function adminUsersPayload(params: {
       compedProUntil: u.compedProUntil ?? null,
       compSource: u.compSource ?? null,
       storePremiumPlatform: u.storePremiumPlatform ?? null,
+      storePremiumInterval: u.storePremiumInterval ?? null,
+      storePremiumExpiresAt: u.storePremiumExpiresAt ?? null,
+      storeTrial: !!u.storeTrial,
+      storeCancelled: !!u.storeCancelled,
       subscriptionStatus: u.subscriptionStatus ?? null,
       subscriptionInterval: u.subscriptionInterval ?? null,
       currentPeriodEnd: u.currentPeriodEnd ?? null,

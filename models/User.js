@@ -234,6 +234,9 @@ const UserSchema = new mongoose.Schema(
     // `period_type: "trial"`). Store Pro during a trial is access, not revenue:
     // the admin's paying and conversion figures leave these accounts out.
     storeTrial: { type: Boolean, default: false },
+    // Auto-renewal turned off (RevenueCat unsubscribe_detected_at): a trial
+    // like this will not turn into a payment.
+    storeCancelled: { type: Boolean, default: false },
     // The plan behind the store entitlement, from its product id. Lets the
     // cohort view estimate first-payment revenue without a RevenueCat call.
     storePremiumInterval: { type: String, enum: ["weekly", "monthly", "annual", null], default: null },

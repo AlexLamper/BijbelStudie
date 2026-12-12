@@ -1,4 +1,4 @@
-import { COMPED_ACCESS_FILTER, PAYING_STRIPE_FILTER } from "./billingFilters";
+import { COMPED_ACCESS_FILTER, PAYING_STRIPE_FILTER, trialFilter } from "./billingFilters";
 
 /**
  * The selections behind the clickable figures on /beheer. Each filter is the
@@ -15,6 +15,7 @@ export const SEGMENT_LABELS = {
   annual: "Stripe: jaarlijks",
   unknown_interval: "Stripe: termijn onbekend",
   store_trial: "Proefperiodes in de apps",
+  trial: "In proefperiode",
   apple: "App Store-abonnees",
   google: "Play Store-abonnees",
   store_unknown: "Store onbekend",
@@ -59,6 +60,7 @@ export function segmentFilter(segment: Segment, now: Date = new Date()): Record<
     case "annual": return { ...PAYING_STRIPE_FILTER, subscriptionInterval: "annual" };
     case "unknown_interval": return { ...PAYING_STRIPE_FILTER, subscriptionInterval: { $nin: ["monthly", "annual"] } };
     case "store_trial": return { storePremium: true, storeTrial: true };
+    case "trial": return trialFilter(now);
     case "apple": return { storePremium: true, storePremiumPlatform: "apple" };
     case "google": return { storePremium: true, storePremiumPlatform: "google" };
     case "store_unknown": return { ...store, storePremiumPlatform: { $nin: ["apple", "google"] } };
