@@ -13,6 +13,8 @@ import {
   upsertRecord,
   type SyncRecord,
 } from '../../../../lib/mobileUserData';
+import { tooManyV1 } from '../../../../lib/writeGuard';
+import { LIMITS } from '../../../../lib/limits';
 
 export const runtime = 'nodejs';
 
@@ -69,6 +71,11 @@ export async function POST(req: NextRequest) {
     }
 
     await connectMongoDB();
+
+    if (changes.length > 0) {
+      const limited = await tooManyV1([[LIMITS.syncAccountDay, user.id, changes.length]]);
+      if (limited) return limited;
+    }
 
     // One guard for the whole batch; it counts lazily, and only for creates.
     const canCreateNote = noteCreationGuard(user.id, user.isPro, user.limits.notes);

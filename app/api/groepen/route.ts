@@ -7,6 +7,9 @@ import User from "../../../models/User"
 import { isAdminEmail } from "../../../lib/adminEmails"
 import { resolveIsPro, type PremiumUserFields } from "../../../lib/mobilePremium"
 import { canCreateGroup, GROUP_LIMIT_MESSAGE } from "../../../lib/entitlements"
+import { tooMany } from '../../../lib/writeGuard';
+import { LIMITS } from '../../../lib/limits';
+import { TEXT_LIMITS, clampText } from '../../../lib/textLimits';
 
 function generateCode(length = 6) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -65,6 +68,8 @@ export async function POST(req: NextRequest) {
 
   const proUser = user as PremiumUserFields & { _id: unknown }
   const userId = proUser._id
+  const limited = await tooMany([[LIMITS.groupCreateDay, String(userId)]])
+  if (limited) return limited
 
   // Leading one group is free; leading more is Pro (lib/entitlements.ts).
   // Joining is never limited. Pro is resolved through `resolveIsPro` - the
@@ -88,8 +93,8 @@ export async function POST(req: NextRequest) {
   while (exists) { inviteCode = generateCode(); exists = await StudyGroup.findOne({ inviteCode }) }
 
   const group = await StudyGroup.create({
-    name: name.trim(),
-    description: description?.trim() || "",
+    name: clampText(name.trim(), TEXT_LIMITS.groupName),
+    description: clampText(description?.trim() || "", TEXT_LIMITS.groupDescription),
     isPublic:   isPublic !== false,
     inviteCode,
     createdBy:  userId,

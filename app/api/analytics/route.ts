@@ -8,6 +8,8 @@ import { isEventName, sanitizeProps } from "../../../lib/analyticsSchema";
 import { toRouteKey } from "../../../lib/analyticsRoutes";
 import { isPriceTestEvent, PRICE_ARM_COOKIE, priceTestProps } from "../../../lib/priceTest";
 import { resolvePriceArm } from "../../../lib/priceTestServer";
+import { hitLimit } from '../../../lib/sharedLimit';
+import { LIMITS } from '../../../lib/limits';
 
 /**
  * Funnel event sink. Necessarily reachable while logged out, because the
@@ -91,6 +93,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Identity is resolved server-side only.
+    if (!(await hitLimit(LIMITS.analyticsGlobalDay, "all", incoming.length)).allowed) {
+      return new NextResponse(null, { status: 204 });
+    }
+
     const session = await getServerSession(authOptions);
     let userId: unknown = null;
 

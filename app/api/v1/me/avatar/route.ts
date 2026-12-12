@@ -5,9 +5,11 @@ import UserAvatar from '../../../../../models/UserAvatar';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import { requireUser, toAuthUser } from '../../../../../lib/apiAuth';
 import { serialiseUser } from '../../../../../lib/mobileAuthFlow';
-import { checkRateLimit } from '../../../../../lib/mobileRateLimit';
+import { checkRateLimit, clientIp } from '../../../../../lib/mobileRateLimit';
 import { avatarUrl, isUploadedAvatarUrl, MAX_AVATAR_BYTES, sniffImageType } from '../../../../../lib/userAvatar';
 import { pickPreferences } from '../../../../../lib/mePreferences';
+import { tooManyV1 } from '../../../../../lib/writeGuard';
+import { LIMITS } from '../../../../../lib/limits';
 
 export const runtime = 'nodejs';
 
@@ -34,6 +36,12 @@ export async function POST(req: NextRequest) {
     if (Number.isFinite(declared) && declared > MAX_AVATAR_BYTES + 64 * 1024) {
       return errorV1('FILE_TOO_LARGE', 413, 'De foto is te groot (maximaal 2 MB).');
     }
+
+    const full = await tooManyV1([
+      [LIMITS.avatarIpDay, clientIp(req)],
+      [LIMITS.avatarGlobalDay, 'all'],
+    ]);
+    if (full) return full;
 
     let form: FormData;
     try {

@@ -5,6 +5,8 @@ import AnalyticsEvent from '../../../../models/AnalyticsEvent';
 import { isEventName, sanitizeProps } from '../../../../lib/analyticsSchema';
 import { isPriceTestEvent, priceTestProps } from '../../../../lib/priceTest';
 import { resolvePriceArm } from '../../../../lib/priceTestServer';
+import { hitLimit } from '../../../../lib/sharedLimit';
+import { LIMITS } from '../../../../lib/limits';
 
 /**
  * Funnel events from the mobile app.
@@ -43,6 +45,9 @@ export async function POST(req: Request) {
     }
 
     await connectMongoDB();
+    if (!(await hitLimit(LIMITS.analyticsGlobalDay, 'all', incoming.length)).allowed) {
+      return jsonV1({ accepted: 0 });
+    }
 
     const now = new Date();
     const docs = [];

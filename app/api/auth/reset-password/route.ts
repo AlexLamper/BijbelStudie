@@ -4,6 +4,9 @@ import connectMongoDB from "../../../../lib/mongodb";
 import User from "../../../../models/User";
 import { hashResetToken, isWellFormedResetToken } from "../../../../lib/resetToken";
 import { revokeAllForUser } from "../../../../lib/mobileTokens";
+import { hitLimit } from "../../../../lib/sharedLimit";
+import { LIMITS } from "../../../../lib/limits";
+import { clientIp } from "../../../../lib/rateLimit";
 
 /**
  * Finishes a password reset.
@@ -45,6 +48,11 @@ export async function POST(request: NextRequest) {
         { error: `Kies een wachtwoord van minstens ${MIN_PASSWORD_LENGTH} tekens.` },
         { status: 400 },
       );
+    }
+
+    // Before the (deliberately slow) hash, so this cannot be used to burn CPU.
+    if (!(await hitLimit(LIMITS.resetSubmitIp, clientIp(request))).allowed) {
+      return NextResponse.json({ error: "Te veel pogingen. Probeer het later opnieuw." }, { status: 429 });
     }
 
     await connectMongoDB();

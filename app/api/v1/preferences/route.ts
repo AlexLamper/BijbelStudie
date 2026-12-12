@@ -7,6 +7,7 @@ import {
   parseReminderMinutes,
   parseReminderTime,
 } from '../../../../lib/reminderTime';
+import { TEXT_LIMITS } from '../../../../lib/textLimits';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,7 +90,7 @@ export async function PATCH(req: Request) {
     };
     for (const key of ALLOWED_STRING_KEYS) {
       if (typeof body[key] === 'string' && body[key].length > 0) {
-        updateData[`preferences.${key}`] = body[key];
+        updateData[`preferences.${key}`] = body[key].slice(0, TEXT_LIMITS.preference);
       }
     }
     for (const key of ALLOWED_BOOLEAN_KEYS) {

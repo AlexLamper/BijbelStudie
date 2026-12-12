@@ -51,6 +51,13 @@ const INPUT_MICROCENTS_PER_TOKEN = 33; // ≈ EUR 0,33 per 1M input tokens
 const OUTPUT_MICROCENTS_PER_TOKEN = 275; // ≈ EUR 2,75 per 1M output tokens
 
 /**
+ * How much of the budget free accounts may use together. The rest is kept for
+ * Pro, so a wave of free (or fake) accounts cannot switch the AI off for people
+ * who pay.
+ */
+export const FREE_BUDGET_SHARE = 0.6;
+
+/**
  * What one answer is assumed to cost before we know the real figure.
  *
  * Charged upfront at reservation time and corrected on settlement. It matters
@@ -59,7 +66,9 @@ const OUTPUT_MICROCENTS_PER_TOKEN = 275; // ≈ EUR 2,75 per 1M output tokens
  * spike overshoot the cap before any of it settles. Sized for a full chapter of
  * context plus a long answer.
  */
-const ASSUMED_MICROCENTS_PER_CALL = 400_000; // EUR 0,40 per call, worst case
+// Worst case: a full history and chapter (about 15k tokens in) plus the 2500
+// token output limit is about 1,2 eurocent.
+const ASSUMED_MICROCENTS_PER_CALL = 1_200_000;
 
 /** Reads a positive integer from the environment, or falls back. */
 function envCap(name: string, fallback: number): number {
@@ -114,7 +123,7 @@ export function estimateMicroCents(inputTokens: number, outputTokens: number): n
  * `settleAiSpend` after a successful answer and `refundAiReservation` if the
  * provider call fails.
  */
-export async function reserveAiSpend(): Promise<Reservation> {
+export async function reserveAiSpend(isPro = false): Promise<Reservation> {
   const month = currentMonth();
 
   try {
@@ -133,7 +142,7 @@ export async function reserveAiSpend(): Promise<Reservation> {
     const microCents = doc?.microCents ?? ASSUMED_MICROCENTS_PER_CALL;
 
     const overRequests = requests > MONTHLY_REQUEST_CAP;
-    const overBudget = microCents > MONTHLY_BUDGET_MICROCENTS;
+    const overBudget = microCents > MONTHLY_BUDGET_MICROCENTS * (isPro ? 1 : FREE_BUDGET_SHARE);
 
     if (overRequests || overBudget) {
       await refundAiReservation();

@@ -5,6 +5,9 @@ import StudyGroup from '../../../../models/StudyGroup.js';
 import { serialiseGroup, type GroupDoc } from '../../../../lib/mobileGroups';
 import { canCreateGroup, GROUP_LIMIT_MESSAGE } from '../../../../lib/entitlements';
 import { randomBytes } from 'crypto';
+import { tooManyV1 } from '../../../../lib/writeGuard';
+import { LIMITS } from '../../../../lib/limits';
+import { TEXT_LIMITS, clampText } from '../../../../lib/textLimits';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,6 +53,9 @@ export async function POST(req: Request) {
 
     await connectMongoDB();
 
+    const limited = await tooManyV1([[LIMITS.groupCreateDay, auth.id]]);
+    if (limited) return limited;
+
     // The same rule as the website's /api/groepen: one group led for free,
     // more with Pro. Joining is never limited.
     if (!auth.isPro) {
@@ -60,8 +66,8 @@ export async function POST(req: Request) {
     }
 
     const group = await StudyGroup.create({
-      name: name.trim(),
-      description: typeof description === 'string' ? description : '',
+      name: clampText(name.trim(), TEXT_LIMITS.groupName),
+      description: typeof description === 'string' ? clampText(description, TEXT_LIMITS.groupDescription) : '',
       isPublic: isPublic !== false,
       inviteCode: randomBytes(4).toString('hex').toUpperCase(),
       createdBy: auth.id,

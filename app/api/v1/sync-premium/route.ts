@@ -5,6 +5,8 @@ import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/a
 import { requireUser, toAuthUser } from '../../../../lib/apiAuth';
 import { serialiseUser } from '../../../../lib/mobileAuthFlow';
 import { syncStorePremiumForAppUser } from '../../../../lib/revenuecatSync';
+import { tooManyV1 } from '../../../../lib/writeGuard';
+import { LIMITS } from '../../../../lib/limits';
 
 export const runtime = 'nodejs';
 
@@ -27,6 +29,9 @@ export async function OPTIONS() {
 export async function POST(req: NextRequest) {
   try {
     const caller = await requireUser(req);
+
+    const limited = await tooManyV1([[LIMITS.billingAccountHour, caller.id]]);
+    if (limited) return limited;
 
     if (!process.env.REVENUECAT_REST_API_KEY) {
       // The webhook-event fallback cannot help here: there is no event in

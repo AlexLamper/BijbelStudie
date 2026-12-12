@@ -2,6 +2,9 @@ import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import { claimReferral } from '../../../../../lib/referral';
 import { CLAIM_REFUSAL_MESSAGES } from '../../../../../lib/referralRules';
+import { LIMITS } from '../../../../../lib/limits';
+import { clientIp } from '../../../../../lib/rateLimit';
+import { hitLimits } from '../../../../../lib/sharedLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +30,16 @@ export async function POST(req: Request) {
   try {
     const auth = await requireUser(req);
     const body = (await req.json().catch(() => ({}))) as { code?: unknown };
+    const open = await hitLimits([
+      [LIMITS.referralIpDay, clientIp(req)],
+      [LIMITS.referralGlobalDay, 'all'],
+    ]);
+    if (!open.allowed) {
+      return jsonV1(
+        { error: 'RATE_LIMITED', message: 'Er zijn vandaag te veel codes ingevuld. Probeer het morgen opnieuw.' },
+        { status: 429 },
+      );
+    }
     const result = await claimReferral(auth.id, auth.isPro, body?.code);
     if ('reason' in result) {
       return jsonV1(

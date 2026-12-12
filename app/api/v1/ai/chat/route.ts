@@ -1,6 +1,7 @@
 import { PRO_AI_DAILY_CAP, personalLimitReason } from '../../../../../lib/entitlements';
 import { recordTrialUsage } from '../../../../../lib/reverseTrial';
 import { requireUser } from '../../../../../lib/apiAuth';
+import { checkAiAbuse, proDailyCap } from '../../../../../lib/aiGuard';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../lib/mongodb';
 import AiUsage from '../../../../../models/AiUsage';
@@ -146,7 +147,10 @@ export async function POST(req: Request) {
 
     const unlimited = auth.isPro || auth.isAdmin;
     const personal = !unlimited && auth.limits.limitedFeature === 'ai';
-    const cap = unlimited ? PREMIUM_DAILY_CAP : auth.limits.aiDaily;
+    const cap = unlimited ? await proDailyCap(auth.id, PREMIUM_DAILY_CAP) : auth.limits.aiDaily;
+
+    const abuse = await checkAiAbuse(req, auth.id, unlimited, auth.isAdmin);
+    if (abuse) return jsonV1({ error: 'QUOTA_EXCEEDED', message: abuse, cap }, { status: 429 });
 
     // Atomic quota increment before the model call, refunded on any failure.
     const day = currentDay();
@@ -192,7 +196,7 @@ export async function POST(req: Request) {
     // The same application-wide ceiling the website route claims against. This
     // is the second door onto the provider, and a guard that only covers one of
     // them is not a ceiling - the app would simply spend through this one.
-    const reservation = await reserveAiSpend();
+    const reservation = await reserveAiSpend(unlimited);
     if (!reservation.allowed) {
       await refund();
       console.warn(

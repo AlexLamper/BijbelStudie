@@ -7,6 +7,8 @@ import Feedback from "../../../models/Feedback"
 import { clientIp, consume } from "../../../lib/rateLimit"
 import { signalRateKey } from "../../../lib/feedbackSignal"
 import { toRouteKey } from "../../../lib/analyticsRoutes"
+import { tooMany } from '../../../lib/writeGuard';
+import { LIMITS } from '../../../lib/limits';
 
 const ALLOWED_CATEGORIES = new Set(["bug", "feature", "praise", "other"])
 
@@ -121,6 +123,12 @@ export async function POST(request: Request) {
   }
 
   await connectMongoDB()
+
+  // A new IP address per request gets past the limit above, not past this one.
+  if (!isQuizSignal) {
+    const full = await tooMany([[LIMITS.feedbackGlobalDay, "all"]])
+    if (full) return full
+  }
 
   let userId: unknown = undefined
   let name = ""

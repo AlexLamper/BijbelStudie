@@ -5,6 +5,7 @@ import connectMongoDB from "../../../../lib/mongodb"
 import StudyGroup from "../../../../models/StudyGroup"
 import User from "../../../../models/User"
 import { PUBLIC_CARD_FIELDS, publicProgressTreeCard, type PublicCardSource } from "../../../../lib/progressTree/publicCard"
+import { TEXT_LIMITS, clampText } from '../../../../lib/textLimits';
 
 export async function GET(
   _req: NextRequest,
@@ -108,8 +109,8 @@ export async function PATCH(
   const body = await req.json()
   const updates: Record<string, unknown> = {}
 
-  if (typeof body.name === "string" && body.name.trim()) updates.name = body.name.trim()
-  if (typeof body.description === "string") updates.description = body.description.trim()
+  if (typeof body.name === "string" && body.name.trim()) updates.name = clampText(body.name.trim(), TEXT_LIMITS.groupName)
+  if (typeof body.description === "string") updates.description = clampText(body.description.trim(), TEXT_LIMITS.groupDescription)
   if (typeof body.isPublic === "boolean") updates.isPublic = body.isPublic
 
   if (Object.keys(updates).length === 0) {

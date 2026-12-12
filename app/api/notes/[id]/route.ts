@@ -8,6 +8,9 @@ import { canCreateAnotherNote, limitedNotesFilter, noteLimitMessage } from "../.
 import { accountLimits } from "../../../../lib/reverseTrialRules";
 import { resolveIsPro } from "../../../../lib/mobilePremium";
 import { isAdminEmail } from "../../../../lib/adminEmails";
+import { tooMany } from '../../../../lib/writeGuard';
+import { LIMITS } from '../../../../lib/limits';
+import { clampNoteBody } from '../../../../lib/textLimits';
 
 interface RouteParams {
   params: Promise<{
@@ -67,7 +70,10 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    const body = await request.json();
+    const limited = await tooMany([[LIMITS.writeAccountDay, String(user._id)]]);
+    if (limited) return limited;
+
+    const body = clampNoteBody(await request.json());
     const {
       verseReference,
       book,

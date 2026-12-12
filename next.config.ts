@@ -216,20 +216,10 @@ const nextConfig: NextConfig = {
     // landing page and the study cards.
     formats: ["image/avif", "image/webp"],
     qualities: [50, 75, 85, 95],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "upload.wikimedia.org",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
-        port: "",
-        pathname: "/**",
-      },
-    ],
+    // No remote sources: /_next/image is billed per transformation, and an open
+    // host pattern lets anyone run it on any file there. Remote pictures are
+    // shown with `unoptimized` or a plain <img>.
+    remotePatterns: [],
   },
 };
 

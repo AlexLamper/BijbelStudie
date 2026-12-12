@@ -5,6 +5,9 @@ import connectMongoDB from "../../../../../../../lib/mongodb"
 import StudyGroup from "../../../../../../../models/StudyGroup"
 import GroupMessage from "../../../../../../../models/GroupMessage"
 import User from "../../../../../../../models/User"
+import { tooMany } from '../../../../../../../lib/writeGuard';
+import { LIMITS } from '../../../../../../../lib/limits';
+import { TEXT_LIMITS } from '../../../../../../../lib/textLimits';
 
 // POST - toggle a reaction emoji on a message
 export async function POST(
@@ -27,9 +30,12 @@ export async function POST(
   const isMember = group.members.some(m => m.userId.toString() === userId)
   if (!isMember) return NextResponse.json({ error: "Geen toegang" }, { status: 403 })
 
+  const limited = await tooMany([[LIMITS.writeAccountDay, userId]])
+  if (limited) return limited
+
   const body = await req.json()
   const { emoji } = body
-  if (!emoji || typeof emoji !== "string") {
+  if (!emoji || typeof emoji !== "string" || emoji.length > TEXT_LIMITS.emoji) {
     return NextResponse.json({ error: "Emoji is verplicht" }, { status: 400 })
   }
 

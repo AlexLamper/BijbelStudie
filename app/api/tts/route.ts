@@ -10,6 +10,8 @@ import { isAdminEmail } from "../../../lib/adminEmails";
 import { personalLimitReason, type Limits } from "../../../lib/entitlements";
 import { accountLimits, type ReverseTrialFields } from "../../../lib/reverseTrialRules";
 import { claimAllowance, recordTrialUsage, spendTtsChars } from "../../../lib/reverseTrial";
+import { hitLimits } from "../../../lib/sharedLimit";
+import { LIMITS } from "../../../lib/limits";
 
 const MAX_CHARS_PER_REQUEST = 4500;
 const MONTHLY_CAP = 800_000; // hard cap (Google free tier = 1,000,000 chars/maand Wavenet)
@@ -142,6 +144,22 @@ export async function POST(req: NextRequest) {
     }
 
     const rate = typeof body.rate === "number" && body.rate >= 0.5 && body.rate <= 2 ? body.rate : 1;
+
+    // One account may not use up the month for everybody.
+    const own = String(account.userId);
+    const personalCap = await hitLimits([
+      [LIMITS.ttsAccountDay, own, text.length],
+      [LIMITS.ttsAccountMonth, own, text.length],
+    ]);
+    if (!personalCap.allowed) {
+      return NextResponse.json(
+        {
+          error: "Voorleeslimiet bereikt",
+          hint: "Je hebt voor nu het maximum aan voorlezen met een natuurlijke stem bereikt. Gebruik zolang een browser-stem.",
+        },
+        { status: 429 },
+      );
+    }
 
     // ── Hard cap check ─────────────────────────────────────────────
     await connectMongoDB();

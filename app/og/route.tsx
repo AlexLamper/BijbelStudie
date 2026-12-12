@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
+import { clientIp, consume } from "../../lib/rateLimit";
 
 /**
  * Per-page Open Graph card.
@@ -25,6 +26,10 @@ function clamp(value: string | null, max: number): string {
 }
 
 export async function GET(req: NextRequest) {
+  if (consume({ scope: "og", limit: 60, windowMs: 60_000 }, clientIp(req)).limited) {
+    return new Response("Too many requests", { status: 429 });
+  }
+
   const { searchParams } = new URL(req.url);
 
   const title = clamp(searchParams.get("title"), 90) || "Bijbelstudie online";

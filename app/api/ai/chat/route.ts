@@ -8,6 +8,7 @@ import connectMongoDB from "../../../../lib/mongodb";
 import User from "../../../../models/User";
 import AiUsage from "../../../../models/AiUsage";
 import { isAdminEmail } from "../../../../lib/adminEmails";
+import { checkAiAbuse, proDailyCap } from "../../../../lib/aiGuard";
 import { resolveIsPro } from "../../../../lib/mobilePremium";
 import { getChapter } from "../../../../lib/local-data";
 import { buildSystemInstruction, formatChapterText } from "../../../../lib/aiPrompt";
@@ -135,7 +136,13 @@ export async function POST(req: NextRequest) {
     const unlimited = resolveIsPro(user, isAdminEmail(session.user.email));
     const limits = accountLimits(user.reverseTrial, unlimited, new Date());
     const personal = !unlimited && limits.limitedFeature === "ai";
-    const cap = unlimited ? PREMIUM_DAILY_CAP : limits.aiDaily;
+    const cap = unlimited ? await proDailyCap(user._id, PREMIUM_DAILY_CAP) : limits.aiDaily;
+
+    const admin = !!user.isAdmin || isAdminEmail(session.user.email);
+    const abuse = await checkAiAbuse(req, String(user._id), unlimited, admin);
+    if (abuse) {
+      return NextResponse.json({ error: abuse, code: "QUOTA_EXCEEDED", cap }, { status: 429 });
+    }
 
     // ── Atomic quota increment (before the Gemini call) ─────────────
     const day = currentDay();
@@ -192,7 +199,7 @@ export async function POST(req: NextRequest) {
     // The per-user cap above bounds one person; this bounds the bill. It is
     // claimed only once the cache has missed, because a cache hit never reaches
     // the provider and so costs nothing to serve.
-    const reservation = await reserveAiSpend();
+    const reservation = await reserveAiSpend(unlimited);
     if (!reservation.allowed) {
       await refund();
       console.warn(

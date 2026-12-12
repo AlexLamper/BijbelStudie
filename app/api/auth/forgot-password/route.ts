@@ -5,6 +5,9 @@ import { findUserByEmail } from "../../../../lib/userLookup";
 import { createResetToken } from "../../../../lib/resetToken";
 import { sendEmail, SITE_ORIGIN } from "../../../../lib/channels/email";
 import { renderPasswordResetEmail } from "../../../../lib/emailTemplates/passwordReset";
+import { hitLimits } from "../../../../lib/sharedLimit";
+import { LIMITS } from "../../../../lib/limits";
+import { clientIp } from "../../../../lib/rateLimit";
 
 /**
  * Starts a password reset.
@@ -88,6 +91,15 @@ export async function POST(request: NextRequest) {
     // a reset link to a Google-only account would walk them into a form that
     // sets a credentials password they never asked for.
     if (!user || !user.password) return neutral();
+
+    // Counted only for mail that would really be sent, and answered with the
+    // same neutral message so the limit reveals nothing either.
+    const allowed = await hitLimits([
+      [LIMITS.resetIp, clientIp(request)],
+      [LIMITS.resetAddress, address.toLowerCase()],
+      [LIMITS.resetGlobalDay, "all"],
+    ]);
+    if (!allowed.allowed) return neutral();
 
     const { token, tokenHash, expiresAt } = createResetToken();
 

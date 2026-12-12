@@ -3,6 +3,7 @@ import Note from '../models/Note';
 import Bookmark from '../models/Bookmark';
 import ReadingHistory from '../models/ReadingHistory';
 import SyncTombstone from '../models/SyncTombstone';
+import { TEXT_LIMITS } from './textLimits';
 
 /**
  * The four synchronisable record kinds, behind one interface so the CRUD
@@ -108,7 +109,7 @@ function serialiseNote(doc: Record<string, unknown>, kind: 'note' | 'highlight')
 }
 
 function noteFieldsFrom(data: Record<string, unknown>, kind: 'note' | 'highlight') {
-  const book = str(data.book);
+  const book = str(data.book).slice(0, TEXT_LIMITS.label);
   const chapter = num(data.chapter);
   if (!book || chapter === null) {
     const err = new Error('book and chapter are required');
@@ -117,7 +118,7 @@ function noteFieldsFrom(data: Record<string, unknown>, kind: 'note' | 'highlight
   }
 
   const verse = num(data.verse);
-  const reference = str(data.verseReference) || `${book} ${chapter}${verse ? `:${verse}` : ''}`;
+  const reference = str(data.verseReference).slice(0, TEXT_LIMITS.reference) || `${book} ${chapter}${verse ? `:${verse}` : ''}`;
   const color = str(data.highlightColor, 'yellow');
 
   return {
@@ -129,11 +130,11 @@ function noteFieldsFrom(data: Record<string, unknown>, kind: 'note' | 'highlight
     // `verseText` and `noteText` are required by the existing schema. A pure
     // highlight has no note text, so an empty-but-present string keeps the
     // website's validation happy without inventing content.
-    verseText: str(data.verseText, ' '),
-    noteText: str(data.noteText, kind === 'highlight' ? ' ' : ''),
-    translation: str(data.translation, 'statenvertaling'),
+    verseText: str(data.verseText, ' ').slice(0, TEXT_LIMITS.verseText),
+    noteText: str(data.noteText, kind === 'highlight' ? ' ' : '').slice(0, TEXT_LIMITS.noteText),
+    translation: str(data.translation, 'statenvertaling').slice(0, TEXT_LIMITS.label),
     highlightColor: HIGHLIGHT_COLORS.includes(color) ? color : 'yellow',
-    tags: Array.isArray(data.tags) ? data.tags.filter((t) => typeof t === 'string').slice(0, 20) : [],
+    tags: Array.isArray(data.tags) ? data.tags.filter((t) => typeof t === 'string').slice(0, 20).map((t) => (t as string).slice(0, TEXT_LIMITS.tag)) : [],
     type: kind === 'highlight' ? 'highlight' : 'note',
     language: 'nl',
   };
@@ -156,7 +157,7 @@ function serialiseBookmark(doc: Record<string, unknown>): SyncRecord {
 }
 
 function bookmarkFieldsFrom(data: Record<string, unknown>) {
-  const book = str(data.book);
+  const book = str(data.book).slice(0, TEXT_LIMITS.label);
   const chapter = num(data.chapter);
   if (!book || chapter === null) {
     const err = new Error('book and chapter are required');
@@ -167,7 +168,7 @@ function bookmarkFieldsFrom(data: Record<string, unknown>) {
     book,
     chapter,
     verse: num(data.verse) ?? undefined,
-    version: str(data.version) || undefined,
+    version: str(data.version).slice(0, TEXT_LIMITS.label) || undefined,
     label: str(data.label).slice(0, 200) || undefined,
   };
 }
@@ -189,9 +190,9 @@ function serialiseHistory(doc: Record<string, unknown>): SyncRecord {
 }
 
 function historyFieldsFrom(data: Record<string, unknown>) {
-  const book = str(data.book);
+  const book = str(data.book).slice(0, TEXT_LIMITS.label);
   const chapter = num(data.chapter);
-  const version = str(data.version);
+  const version = str(data.version).slice(0, TEXT_LIMITS.label);
   if (!book || chapter === null || !version) {
     const err = new Error('book, chapter and version are required');
     (err as { status?: number }).status = 400;

@@ -4,6 +4,8 @@ import { authOptions } from "../../../../lib/authOptions"
 import connectMongoDB from "../../../../lib/mongodb"
 import StudyGroup from "../../../../models/StudyGroup"
 import User from "../../../../models/User"
+import { tooMany } from '../../../../lib/writeGuard';
+import { LIMITS } from '../../../../lib/limits';
 
 /**
  * POST /api/groepen/join-by-code - join a group with an invite code.
@@ -34,6 +36,9 @@ export async function POST(req: NextRequest) {
     .select("_id")
     .lean<{ _id: { toString(): string } }>()
   if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+
+  const limited = await tooMany([[LIMITS.joinCode, user._id.toString()]])
+  if (limited) return limited
 
   const group = await StudyGroup.findOne({ inviteCode: code })
   // Same message whether the code is wrong or the group is gone: a distinct

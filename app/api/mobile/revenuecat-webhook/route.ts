@@ -45,6 +45,11 @@ export async function POST(req: NextRequest) {
 
   const secret = process.env.REVENUECAT_WEBHOOK_SECRET;
   const signature = req.headers.get('x-revenuecat-signature');
+  // Without the Authorization check the signature is the only proof of origin,
+  // so a request that leaves it out must not pass.
+  if (!expectedAuth && !signature) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   if (secret && signature) {
     const expected = createHmac('sha256', secret).update(rawBody).digest('hex');
     if (!safeEqual(signature, expected)) {

@@ -3,6 +3,8 @@ import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../..
 import connectMongoDB from '../../../../../../lib/mongodb';
 import StudyGroup from '../../../../../../models/StudyGroup.js';
 import { serialiseGroup, type GroupDoc, type GroupMember } from '../../../../../../lib/mobileGroups';
+import { tooManyV1 } from '../../../../../../lib/writeGuard';
+import { LIMITS } from '../../../../../../lib/limits';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +25,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const body = await req.json().catch(() => ({}));
 
     await connectMongoDB();
+    const limited = await tooManyV1([[LIMITS.joinCode, auth.id]]);
+    if (limited) return limited;
     const group = await StudyGroup.findById(id);
     if (!group) return errorV1('NOT_FOUND', 404);
 

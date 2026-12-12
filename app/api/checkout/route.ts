@@ -9,6 +9,8 @@ import { resolveTrialEligibility } from "../../../lib/trialEligibility"
 import { CONTROL_ARM, PRICE_ARM_COOKIE, PRICE_TEST_ID, stripePriceIdFor, type PriceArmId } from "../../../lib/priceTest"
 import { resolvePriceArm } from "../../../lib/priceTestServer"
 import { resolveArmPriceId } from "../../../lib/priceTestStripe"
+import { tooMany } from '../../../lib/writeGuard';
+import { LIMITS } from '../../../lib/limits';
 
 /**
  * Creates a Stripe Checkout session for the signed-in user.
@@ -84,6 +86,9 @@ export async function POST(req: NextRequest) {
     if (!interval) {
       return json({ error: "Ongeldig abonnement", code: "bad_interval" }, 400)
     }
+
+    const limited = await tooMany([[LIMITS.billingAccountHour, session.user.email]])
+    if (limited) return limited
 
     // The price test: the arm comes from the account (or the guest cookie it
     // adopts), never from the request body - nobody can pick the cheaper arm.

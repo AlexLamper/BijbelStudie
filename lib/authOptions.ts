@@ -11,6 +11,7 @@ import { resolveIsPro } from "./mobilePremium";
 import { emailMatchFilters, findUserByEmail, normaliseEmail } from "./userLookup";
 import { recordPlatformSeen } from "./clientPlatform";
 import { touchReverseTrial } from "./reverseTrial";
+import { checkLogin } from "./signupGuard";
 import {
   TRIAL_ACCOUNT_FIELDS,
   accountLimits,
@@ -37,9 +38,12 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
+        if (typeof credentials.email !== "string" || typeof credentials.password !== "string") return null;
         try {
+          // A blocked guesser gets the same answer as a wrong password.
+          if (!(await checkLogin(req?.headers ?? {}, credentials.email))) return null;
           await connectMongoDB();
           const user = await findUserByEmail(credentials.email);
           if (!user || !user.password) return null;

@@ -4,6 +4,8 @@ import { authOptions } from "../../../../../lib/authOptions"
 import connectMongoDB from "../../../../../lib/mongodb"
 import StudyGroup from "../../../../../models/StudyGroup"
 import User from "../../../../../models/User"
+import { tooMany } from '../../../../../lib/writeGuard';
+import { LIMITS } from '../../../../../lib/limits';
 
 // POST /api/groepen/[id]/join
 // Body: { inviteCode? } - required only if group is private
@@ -20,6 +22,8 @@ export async function POST(
   if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
 
   const userId = (user as { _id: unknown })._id
+  const limited = await tooMany([[LIMITS.joinCode, String(userId)]])
+  if (limited) return limited
   const group  = await StudyGroup.findById(id)
   if (!group) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
 

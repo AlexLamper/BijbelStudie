@@ -4,6 +4,8 @@ import { authOptions } from "../../../../lib/authOptions"
 import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import { reconcileUserFromStripe } from "../../../../lib/subscriptionSync"
+import { tooMany } from '../../../../lib/writeGuard';
+import { LIMITS } from '../../../../lib/limits';
 
 /**
  * The caller's own subscription state, re-derived from Stripe.
@@ -37,6 +39,9 @@ export async function GET() {
       return NextResponse.json({ error: "User not authenticated" }, { status: 401 })
     }
 
+    const limited = await tooMany([[LIMITS.billingAccountHour, userId]])
+    if (limited) return limited
+
     const result = await reconcileUserFromStripe(userId)
     if (!result.matched) {
       return NextResponse.json({ error: "User not found" }, { status: 404 })
@@ -65,6 +70,9 @@ export async function POST() {
     if (!userId) {
       return NextResponse.json({ error: "User not authenticated" }, { status: 401 })
     }
+
+    const limited = await tooMany([[LIMITS.billingAccountHour, userId]])
+    if (limited) return limited
 
     const result = await reconcileUserFromStripe(userId)
     if (!result.matched) {

@@ -7,6 +7,9 @@ import GroupMessage from "../../../../../models/GroupMessage"
 import User from "../../../../../models/User"
 import mongoose from "mongoose"
 import { PUBLIC_CARD_FIELDS, publicProgressTreeCard, type PublicCardSource } from "../../../../../lib/progressTree/publicCard"
+import { tooMany } from '../../../../../lib/writeGuard';
+import { LIMITS } from '../../../../../lib/limits';
+import { TEXT_LIMITS, clampText } from '../../../../../lib/textLimits';
 
 /**
  * The author as the group sees them: name, image and the ProgressTree card.
@@ -135,6 +138,12 @@ export async function POST(
   const role = getMemberRole(group.members, userId)
   if (!role) return NextResponse.json({ error: "Geen toegang" }, { status: 403 })
 
+  const limited = await tooMany([
+    [LIMITS.groupMessageMinute, userId],
+    [LIMITS.groupMessageDay, userId],
+  ])
+  if (limited) return limited
+
   const body = await req.json()
   const { type = "bericht", content, verseRef, parentId } = body
 
@@ -152,7 +161,9 @@ export async function POST(
     userId:   user._id,
     type,
     content:  content.trim(),
-    verseRef: verseRef ?? null,
+    verseRef: verseRef?.book
+      ? { book: clampText(String(verseRef.book), TEXT_LIMITS.label), chapter: Number(verseRef.chapter) || undefined, verse: Number(verseRef.verse) || undefined }
+      : null,
     parentId: parentId ?? null,
   })
 

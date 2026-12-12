@@ -17,7 +17,7 @@ import User from "../models/User";
 
 const ENTITLED_STRIPE = ["active", "trialing", "past_due", "paused"];
 
-function emailList(raw: string | undefined): string[] {
+export function emailList(raw: string | undefined): string[] {
   return (raw ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())

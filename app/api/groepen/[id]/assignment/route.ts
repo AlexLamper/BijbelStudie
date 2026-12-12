@@ -4,6 +4,7 @@ import { authOptions } from "../../../../../lib/authOptions"
 import connectMongoDB from "../../../../../lib/mongodb"
 import StudyGroup from "../../../../../models/StudyGroup"
 import User from "../../../../../models/User"
+import { TEXT_LIMITS, clampText } from '../../../../../lib/textLimits';
 
 async function requireLeader(email: string, groupId: string) {
   const user = await User.findOne({ email }).lean() as unknown as { _id: { toString(): string } } | null
@@ -47,9 +48,9 @@ export async function POST(
     {
       $set: {
         weeklyAssignment: {
-          book: book.trim(),
+          book: clampText(book.trim(), TEXT_LIMITS.label),
           chapter,
-          title: title?.trim() ?? "",
+          title: clampText(title?.trim() ?? "", TEXT_LIMITS.title),
           setBy:   auth.userId,
           setAt:   new Date(),
           dueDate: dueDate ? new Date(dueDate) : null,

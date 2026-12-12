@@ -11,6 +11,8 @@ import {
   type SyncKind,
 } from './mobileUserData';
 import { grantNoteXp, noteCreationGuard, noteLimitMessage, recordNoteUsage } from './noteXp';
+import { tooManyV1 } from './writeGuard';
+import { LIMITS } from './limits';
 
 /**
  * The four user-data collections differ only in their kind, so they share one
@@ -45,6 +47,8 @@ export function collectionHandlers(kind: SyncKind) {
       try {
         const user = await requireUser(req);
         const body = (await req.json()) as Record<string, unknown>;
+        const limited = await tooManyV1([[LIMITS.writeAccountDay, user.id]]);
+        if (limited) return limited;
         const id = assertClientId(body.id);
         const data = (body.data ?? body) as Record<string, unknown>;
 
@@ -100,6 +104,8 @@ export function itemHandlers(kind: SyncKind) {
         const user = await requireUser(req);
         const { id } = await ctx.params;
         assertClientId(id);
+        const limited = await tooManyV1([[LIMITS.writeAccountDay, user.id]]);
+        if (limited) return limited;
         const body = (await req.json()) as Record<string, unknown>;
         const data = (body.data ?? body) as Record<string, unknown>;
 

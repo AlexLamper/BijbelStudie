@@ -9,6 +9,9 @@ import { accountLimits } from "../../../lib/reverseTrialRules";
 import { resolveIsPro } from "../../../lib/mobilePremium";
 import { isAdminEmail } from "../../../lib/adminEmails";
 import { randomUUID } from "crypto";
+import { tooMany } from '../../../lib/writeGuard';
+import { LIMITS } from '../../../lib/limits';
+import { clampNoteBody } from '../../../lib/textLimits';
 
 interface NotesQuery {
   userId: string;
@@ -95,7 +98,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    const body = await request.json();
+    const limited = await tooMany([[LIMITS.writeAccountDay, String(user._id)]]);
+    if (limited) return limited;
+
+    const body = clampNoteBody(await request.json());
 
     // The free limit is on written notes only - a highlight is never blocked
     // and never counted. See limitedNotesFilter.

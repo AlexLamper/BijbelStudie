@@ -7,6 +7,7 @@ import { checkRateLimit, clientIp } from '../../../../../lib/mobileRateLimit';
 import { isValidEmail, issueSession } from '../../../../../lib/mobileAuthFlow';
 import { findUserByEmail, normaliseEmail } from '../../../../../lib/userLookup';
 import { normalisePlatform } from '../../../../../lib/mobileTokens';
+import { checkSignup, signupInputError } from '../../../../../lib/signupGuard';
 
 export const runtime = 'nodejs';
 
@@ -32,6 +33,12 @@ export async function POST(req: NextRequest) {
     if (typeof password !== 'string' || password.length < 8) {
       return errorV1('WEAK_PASSWORD', 400, 'Wachtwoord moet minstens 8 tekens zijn.');
     }
+
+    const inputError = signupInputError(name, email, password);
+    if (inputError) return errorV1('INVALID_INPUT', 400, inputError);
+
+    const blocked = await checkSignup(req);
+    if (blocked) return errorV1('RATE_LIMITED', 429, blocked);
 
     await connectMongoDB();
 

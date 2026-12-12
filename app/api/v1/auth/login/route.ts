@@ -5,6 +5,7 @@ import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../li
 import { checkRateLimit, clientIp } from '../../../../../lib/mobileRateLimit';
 import { issueSession } from '../../../../../lib/mobileAuthFlow';
 import { findUserByEmail } from '../../../../../lib/userLookup';
+import { checkLogin } from '../../../../../lib/signupGuard';
 
 export const runtime = 'nodejs';
 
@@ -28,6 +29,10 @@ export async function POST(req: NextRequest) {
     // answer 500 INTERNAL_ERROR for what is a plain bad request.
     if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return errorV1('MISSING_FIELDS', 400, 'email en password zijn verplicht.');
+    }
+
+    if (!(await checkLogin(req.headers, email))) {
+      return errorV1('RATE_LIMITED', 429, 'Te veel inlogpogingen. Probeer het later opnieuw.');
     }
 
     await connectMongoDB();

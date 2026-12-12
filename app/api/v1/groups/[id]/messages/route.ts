@@ -5,6 +5,9 @@ import StudyGroup from '../../../../../../models/StudyGroup.js';
 import GroupMessage from '../../../../../../models/GroupMessage.js';
 import User from '../../../../../../models/User';
 import { PUBLIC_CARD_FIELDS, publicProgressTreeCard, type PublicCardSource } from '../../../../../../lib/progressTree/publicCard';
+import { tooManyV1 } from '../../../../../../lib/writeGuard';
+import { LIMITS } from '../../../../../../lib/limits';
+import { TEXT_LIMITS, clampText } from '../../../../../../lib/textLimits';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,6 +93,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const guard = await assertMember(id, auth.id);
     if (guard.error) return guard.error;
 
+    const limited = await tooManyV1([
+      [LIMITS.groupMessageMinute, auth.id],
+      [LIMITS.groupMessageDay, auth.id],
+    ]);
+    if (limited) return limited;
+
     const type = ['bericht', 'gebedsverzoek', 'aankondiging'].includes(body.type)
       ? body.type
       : 'bericht';
@@ -101,7 +110,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       content: body.content.trim().slice(0, 2000),
       verseRef: body.verseRef?.book
         ? {
-            book: body.verseRef.book,
+            book: clampText(String(body.verseRef.book), TEXT_LIMITS.label),
             chapter: Number(body.verseRef.chapter) || undefined,
             verse: Number(body.verseRef.verse) || undefined,
           }

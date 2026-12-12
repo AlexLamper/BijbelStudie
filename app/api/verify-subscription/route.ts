@@ -12,6 +12,8 @@ import {
   snapshotOf,
   writeSnapshot,
 } from "../../../lib/subscriptionSync"
+import { tooMany } from '../../../lib/writeGuard';
+import { LIMITS } from '../../../lib/limits';
 
 /**
  * Called by /succes with the checkout session id from the redirect URL.
@@ -45,6 +47,9 @@ export async function POST(req: NextRequest) {
     if (!session?.user?.email) {
       return NextResponse.json({ error: "User not authenticated" }, { status: 401 })
     }
+
+    const limited = await tooMany([[LIMITS.billingAccountHour, session.user.email]])
+    if (limited) return limited
 
     await connectMongoDB()
     const user = await User.findOne({ email: session.user.email })

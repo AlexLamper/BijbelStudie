@@ -4,6 +4,7 @@ import connectMongoDB from "../../../../lib/mongodb";
 import User from "../../../../models/User";
 import { authOptions } from "../../../../lib/authOptions";
 import { emailMatchFilters } from "../../../../lib/userLookup";
+import { TEXT_LIMITS, clampText } from '../../../../lib/textLimits';
 
 /**
  * Accepted values for `preferences.studyStyle`, checked here rather than passed
@@ -45,22 +46,24 @@ export async function POST(request: NextRequest) {
     const updateData: Record<string, string | boolean | Date> = {
       "preferences.updatedAt": new Date()
     };
+    // Anything longer than a setting can be is dropped to a setting's length.
+    const cut = <T>(value: T): T => clampText(typeof value === "object" ? (undefined as T) : value, TEXT_LIMITS.preference);
 
-    if (language) updateData["preferences.language"] = language;
-    if (translation) updateData["preferences.translation"] = translation;
-    if (commentary) updateData["preferences.commentary"] = commentary;
-    if (intent) updateData["preferences.intent"] = intent;
+    if (language) updateData["preferences.language"] = cut(language);
+    if (translation) updateData["preferences.translation"] = cut(translation);
+    if (commentary) updateData["preferences.commentary"] = cut(commentary);
+    if (intent) updateData["preferences.intent"] = cut(intent);
     if (STUDY_STYLES.includes(studyStyle)) updateData["preferences.studyStyle"] = studyStyle;
-    if (onboardingCompleted !== undefined) updateData["preferences.onboardingCompleted"] = onboardingCompleted;
+    if (onboardingCompleted !== undefined) updateData["preferences.onboardingCompleted"] = cut(onboardingCompleted);
 
     // Reading preferences
-    if (fontSize) updateData["preferences.fontSize"] = fontSize;
-    if (fontFamily) updateData["preferences.fontFamily"] = fontFamily;
-    if (lineHeight) updateData["preferences.lineHeight"] = lineHeight;
-    if (letterSpacing) updateData["preferences.letterSpacing"] = letterSpacing;
-    if (highContrast !== undefined) updateData["preferences.highContrast"] = highContrast;
-    if (showVerseNumbers !== undefined) updateData["preferences.showVerseNumbers"] = showVerseNumbers;
-    if (ttsVoice) updateData["preferences.ttsVoice"] = ttsVoice;
+    if (fontSize) updateData["preferences.fontSize"] = cut(fontSize);
+    if (fontFamily) updateData["preferences.fontFamily"] = cut(fontFamily);
+    if (lineHeight) updateData["preferences.lineHeight"] = cut(lineHeight);
+    if (letterSpacing) updateData["preferences.letterSpacing"] = cut(letterSpacing);
+    if (highContrast !== undefined) updateData["preferences.highContrast"] = cut(highContrast);
+    if (showVerseNumbers !== undefined) updateData["preferences.showVerseNumbers"] = cut(showVerseNumbers);
+    if (ttsVoice) updateData["preferences.ttsVoice"] = cut(ttsVoice);
 
     // Case-insensitive, like every other read of an account by address: a
     // plain `{ email: session.user.email }` matches nothing for an account

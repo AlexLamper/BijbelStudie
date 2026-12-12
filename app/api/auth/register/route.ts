@@ -3,11 +3,10 @@ import bcrypt from "bcryptjs";
 import connectMongoDB from "../../../../lib/mongodb";
 import User from "../../../../models/User";
 import { findUserByEmail, normaliseEmail } from "../../../../lib/userLookup";
+import { checkSignup, signupInputError } from "../../../../lib/signupGuard";
 
 export async function POST(request: NextRequest) {
   try {
-    await connectMongoDB();
-
     const { name, email, password } = await request.json();
 
     // Validate required fields
@@ -34,6 +33,18 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const inputError = signupInputError(name, email, password);
+    if (inputError) {
+      return NextResponse.json({ error: inputError }, { status: 400 });
+    }
+
+    const blocked = await checkSignup(request);
+    if (blocked) {
+      return NextResponse.json({ error: blocked }, { status: 429 });
+    }
+
+    await connectMongoDB();
 
     // Check if user already exists (case-insensitive, so this can't be
     // bypassed by re-registering the same address with different casing)

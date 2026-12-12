@@ -4,6 +4,8 @@ import connectMongoDB from '../../../../lib/mongodb';
 import Feedback from '../../../../models/Feedback';
 import { consume } from '../../../../lib/rateLimit';
 import { detectMobilePlatform } from '../../../../lib/mobilePlatform';
+import { tooManyV1 } from '../../../../lib/writeGuard';
+import { LIMITS } from '../../../../lib/limits';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,6 +119,8 @@ export async function POST(req: Request) {
         : 'unprompted';
 
     await connectMongoDB();
+    const full = await tooManyV1([[LIMITS.feedbackGlobalDay, 'all']]);
+    if (full) return full;
     const doc = await Feedback.create({
       userId: auth.id,
       name: auth.name,
