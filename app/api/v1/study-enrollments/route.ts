@@ -12,6 +12,9 @@ import {
   type EnrollmentSettings,
 } from '../../../../lib/studyEnrollmentService';
 
+import connectMongoDB from '../../../../lib/mongodb';
+import User from '../../../../models/User';
+
 export const dynamic = 'force-dynamic';
 
 export async function OPTIONS() {
@@ -75,6 +78,10 @@ export async function POST(req: Request) {
 
     const result = await createEnrollment(auth.id, studyId, settings);
     if (!result) return errorV1('NOT_FOUND', 404, 'Onbekende studie');
+
+    // Starting a study makes it the one on "Mijn pad".
+    await connectMongoDB();
+    await User.updateOne({ _id: auth.id }, { $set: { 'preferences.learnStudyId': studyId } });
 
     return jsonV1(
       { enrollment: serialiseEnrollment(result.enrollment), created: result.created },

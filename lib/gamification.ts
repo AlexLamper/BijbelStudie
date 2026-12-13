@@ -1,3 +1,4 @@
+import { addDayXp } from './learn/day';
 import { recordTrialUsage } from './reverseTrial';
 import connectMongoDB from './mongodb';
 import User from '../models/User';
@@ -28,6 +29,9 @@ export type XpEvent =
   | 'plan_day_studied'
   | 'study_lesson'
   | 'study_completed'
+  | 'practice_round'
+  | 'part_test'
+  | 'path_chest'
   | 'plan_completed'
   | 'streak_day'
   | 'note_written'
@@ -38,8 +42,11 @@ export const XP_VALUES: Record<XpEvent, number> = {
   chapter_read: 5,
   plan_day_read: 10,
   plan_day_studied: 30,
-  study_lesson: 25,
+  study_lesson: 15,
   study_completed: 60,
+  practice_round: 10,
+  part_test: 30,
+  path_chest: 20,
   plan_completed: 150,
   streak_day: 3,
   // Writing something down is real engagement, but it is also the cheapest
@@ -60,12 +67,24 @@ export const XP_VALUES: Record<XpEvent, number> = {
   daily_goal: 10,
 };
 
+/** XP that fills the daily goal ring on the path. */
+const LEARN_EVENTS: ReadonlySet<XpEvent> = new Set<XpEvent>([
+  'study_lesson',
+  'study_completed',
+  'practice_round',
+  'part_test',
+  'path_chest',
+]);
+
 export const XP_LABELS: Record<XpEvent, string> = {
   chapter_read: 'Hoofdstuk gelezen',
   plan_day_read: 'Plandag gelezen',
   plan_day_studied: 'Plandag bestudeerd',
   study_lesson: 'Les afgerond',
   study_completed: 'Studie voltooid',
+  practice_round: 'Oefenronde',
+  part_test: 'Tussentoets gehaald',
+  path_chest: 'Beloning op je pad',
   plan_completed: 'Leesplan voltooid',
   streak_day: 'Dagelijkse reeks',
   note_written: 'Aantekening gemaakt',
@@ -229,6 +248,15 @@ export async function grantXp(
 
   const xp = updated.xp ?? 0;
   const level = levelForXp(xp);
+
+  // The daily goal ring on the path counts what was earned there today.
+  if (LEARN_EVENTS.has(event)) {
+    try {
+      await addDayXp(userId, amount);
+    } catch (error) {
+      console.error('[learn] counting today XP failed', error);
+    }
+  }
 
   const [lessonsCompleted, oldPlansCompleted, studiesCompleted, bibleYearsCompleted] = await Promise.all([
     StudyProgress.countDocuments({ userId }),

@@ -2,8 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import StreakDialog from '../../learn/StreakDialog';
+import type { LearnState } from '../../learn/types';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowRight, Award, NotebookPen, Trophy } from 'lucide-react';
+import { ArrowRight, Award, Check, NotebookPen, Trophy } from 'lucide-react';
 import { badgeDescription, badgeLabel } from '../../../lib/badgeCatalog';
 import LessonTreeMoment from '../../progressTree/LessonTreeMoment';
 import { INK, INK_FAINT, INK_MUTED, SURFACE } from './lesson-layout';
@@ -22,8 +25,6 @@ import type { SerialisedPrompt } from '../../../lib/feedbackPrompts';
  * Amber as a FILL or stroke is the deep end (#B45309, 4.8:1 on white); amber
  * as TYPE goes through AMBER_ON_DARK, which lifts to amber-400 on the night one.
  */
-const AMBER = '#B45309';
-const AMBER_DEEP = '#B45309';
 // As TYPE, amber reads through a scoped custom property set on the card's root
 // (AMBER_SCOPE): #B45309 on the white lesson, amber-400 on the night one, where
 // #B45309 measures only ~3.5:1.
@@ -38,6 +39,8 @@ export interface CompletionSummary {
   studyCompleted: boolean;
   noteId: string | null;
   nextLessonDay: number | null;
+  /** From opening to finishing; absent on a repeat or a long break. */
+  minutesSpent?: number | null;
 }
 
 /** A single-chapter study's end screen. See ChapterCompletion. */
@@ -53,12 +56,6 @@ export interface ChapterCompletionInfo {
   enrolled: boolean;
   /** Back to the reader at this chapter. */
   exitHref: string;
-}
-
-export interface NextLessonPreview {
-  day: number;
-  title: string;
-  reference: string;
 }
 
 /** How a score reads back to the reader. Never a failing grade - this is devotional. */
@@ -280,7 +277,6 @@ export default function LessonCompleteCard({
   summary,
   quizScore,
   quizTotal,
-  nextLesson,
   onContinue,
   guest = false,
   lessonHref,
@@ -298,7 +294,6 @@ export default function LessonCompleteCard({
   summary: CompletionSummary;
   quizScore: number | null;
   quizTotal: number | null;
-  nextLesson: NextLessonPreview | null;
   onContinue: () => void;
   /**
    * No session. Nothing was awarded and nothing was written, so the reward
@@ -364,12 +359,9 @@ export default function LessonCompleteCard({
       lessonsTotal={lessonsTotal}
       lessonsCompleted={lessonsCompleted}
       passageReference={passageReference}
-      minutes={minutes}
       summary={summary}
       quizScore={quizScore}
       quizTotal={quizTotal}
-      nextLesson={nextLesson}
-      onContinue={onContinue}
       reduceMotion={!!reduceMotion}
       feedbackPrompt={feedbackPrompt ?? null}
     />
@@ -495,14 +487,11 @@ function SignedInCompletion({
   lessonsTotal,
   lessonsCompleted,
   passageReference,
-  minutes,
   summary,
   quizScore,
   quizTotal,
-  nextLesson,
-  onContinue,
-  reduceMotion,
   feedbackPrompt,
+  reduceMotion,
 }: {
   studyId: string;
   studyTitle: string;
@@ -511,109 +500,102 @@ function SignedInCompletion({
   lessonsTotal: number;
   lessonsCompleted: number;
   passageReference: string;
-  minutes: number;
   summary: CompletionSummary;
   quizScore: number | null;
   quizTotal: number | null;
-  nextLesson: NextLessonPreview | null;
-  onContinue: () => void;
   reduceMotion: boolean;
   feedbackPrompt: SerialisedPrompt | null;
 }) {
+  const router = useRouter();
   const finished = summary.studyCompleted;
-  // One accent, in its three roles: the ring stroke carries no type, the solid
-  // button carries white type, and the eyebrow IS type.
-  const accent = finished ? AMBER : 'var(--teal)';
-  const accentSolid = finished ? AMBER_DEEP : 'var(--teal)';
-  const accentInk = finished ? AMBER_ON_DARK : 'var(--les-accent)';
   const hasQuiz = quizScore !== null && quizTotal !== null && quizTotal > 0;
   const done = Math.min(lessonsCompleted, lessonsTotal);
   const pct = lessonsTotal > 0 ? Math.round((done / lessonsTotal) * 100) : 0;
-  // Navigation only: every lesson is done, whether this completion closed the
-  // study or repeated its final lesson afterwards.
-  const studyDone =
-    finished || (summary.nextLessonDay == null && lessonsTotal > 0 && done >= lessonsTotal);
   const xp = useCountUp(summary.xpAwarded, !reduceMotion);
+  // The reeks, for its tile and for the sheet after "Verder". The completion
+  // has already moved it server-side.
+  const [learn, setLearn] = useState<LearnState | null>(null);
+  const [reeksOpen, setReeksOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/v1/learn?studyId=${encodeURIComponent(studyId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setLearn(data as LearnState);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [studyId]);
+
+  const toPath = () => {
+    router.push('/studies');
+    router.refresh();
+  };
+
+  const tiles = [
+    { value: summary.xpAwarded > 0 ? `+${xp}` : '0', label: 'XP verdiend' },
+    hasQuiz
+      ? { value: `${quizScore}/${quizTotal}`, label: 'goed beantwoord' }
+      : { value: `${done}/${lessonsTotal}`, label: 'lessen af' },
+    { value: learn ? String(learn.streak) : '-', label: learn?.streak === 1 ? 'dag op rij' : 'dagen op rij' },
+    { value: `${pct}%`, label: 'van de studie' },
+  ];
 
   return (
-    <div className={`h-full overflow-y-auto flex flex-col justify-center ${AMBER_SCOPE}`}>
-      <div className="mx-auto w-full max-w-[470px] px-5 py-6">
+    <div className={`h-full overflow-y-auto flex flex-col ${AMBER_SCOPE}`}>
+      <div className="mx-auto my-auto w-full max-w-[860px] px-5 py-8">
         <header className="text-center">
-          {/* The reader's own tree, with what this lesson just did to it: the
-              XP is already applied, so new leaves are open and a level-up grows
-              its new wood in. The ring stands in for a reader without a tree. */}
-          <LessonTreeMoment
-            xpAwarded={summary.xpAwarded}
-            levelledUp={summary.levelledUp}
-            fallback={
-              <ProgressRing
-                pct={pct}
-                done={done}
-                total={lessonsTotal}
-                accent={accent}
-                ink={accentInk}
-                animate={!reduceMotion}
-              />
-            }
-          />
-
-          <p
-            className="mt-4 text-[11px] font-bold uppercase tracking-[1.1px]"
-            style={{ color: accentInk }}
-          >
+          <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-teal text-white shadow-[0_0_0_12px_#ccfbf1] dark:shadow-[0_0_0_12px_rgba(45,212,191,0.18)]">
+            <Check size={48} strokeWidth={3} />
+          </span>
+          <p className="mt-8 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
             {finished ? 'Studie afgerond' : `Les ${lessonDay} van ${lessonsTotal} afgerond`}
           </p>
-          <h1 className={`mt-1 text-[26px] font-bold leading-tight tracking-[-0.4px] text-balance ${INK}`}>
-            {finished ? studyTitle : lessonTitle}
+          <h1 className={`mt-1 text-[30px] md:text-[36px] font-bold leading-tight tracking-[-0.4px] text-balance ${INK}`}>
+            {lessonTitle}
           </h1>
-          <p className={`mt-1.5 text-[13px] ${INK_MUTED}`}>
-            {finished
-              ? `Alle ${lessonsTotal} lessen zijn af. Sterk volgehouden.`
-              : `${studyTitle} · ${passageReference}`}
+          <p className={`mt-2 text-[15px] ${INK_MUTED}`}>
+            {passageReference} gelezen
+            {summary.minutesSpent
+              ? ` in ${summary.minutesSpent} ${summary.minutesSpent === 1 ? 'minuut' : 'minuten'}`
+              : ''}
+            .
           </p>
-
           {(summary.levelledUp || summary.newBadges.length > 0) && (
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-              {summary.levelledUp && (
-                <RewardChip icon={Trophy} label="Nieuw level" detail="bereikt" />
-              )}
+              {summary.levelledUp && <RewardChip icon={Trophy} label="Nieuw level" detail="bereikt" />}
               {summary.newBadges.map((badge) => (
-                <RewardChip
-                  key={badge}
-                  icon={Award}
-                  label={badgeLabel(badge)}
-                  detail={badgeDescription(badge)}
-                />
+                <RewardChip key={badge} icon={Award} label={badgeLabel(badge)} detail={badgeDescription(badge)} />
               ))}
             </div>
           )}
         </header>
 
-        {/* Four figures, one row. The quiz result is one of them rather than a
-            card of its own - it is a number with a label, like the rest. */}
-        <div className="mt-6 grid grid-cols-2 gap-[11px] sm:grid-cols-4">
-          <Stat
-            value={summary.xpAwarded > 0 ? `+${xp}` : '0'}
-            label="XP verdiend"
-            accentInk="var(--les-accent)"
-          />
-          <Stat
-            value={`${done}/${lessonsTotal}`}
-            label={`${pct}% van de studie`}
-            accentInk={accentInk}
-          />
-          {hasQuiz ? (
-            <Stat value={`${quizScore}/${quizTotal}`} label={scoreLabel(quizScore, quizTotal)} />
-          ) : (
-            <Stat value={passageReference} label="Gelezen" />
-          )}
-          <Stat value={`${minutes} min`} label="Leestijd" />
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {tiles.map((tile) => (
+            <Stat key={tile.label} value={tile.value} label={tile.label} />
+          ))}
+        </div>
+
+        <div className="mt-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className={`text-[14px] font-bold ${INK}`}>{studyTitle}</span>
+            <span className={`text-[13px] ${INK_MUTED}`}>
+              {done} van {lessonsTotal} lessen
+            </span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-les-line" aria-hidden>
+            <div className="h-full rounded-full bg-teal" style={{ width: `${pct}%` }} />
+          </div>
         </div>
 
         {summary.noteId && (
           <Link
             href="/notities"
-            className={`mt-4 flex items-center gap-2 rounded-md text-[12.5px] no-underline ${INK_MUTED} transition-colors hover:text-les-ink ${FOCUS_RING}`}
+            className={`mt-4 flex items-center justify-center gap-2 rounded-md text-[12.5px] no-underline ${INK_MUTED} transition-colors hover:text-les-ink ${FOCUS_RING}`}
           >
             <NotebookPen size={14} className="flex-none text-les-accent" />
             Je antwoord staat bij je notities
@@ -621,36 +603,10 @@ function SignedInCompletion({
           </Link>
         )}
 
-        {nextLesson && !finished && (
-          <div
-            className="mt-4 flex items-center gap-3 rounded-xl border px-3 py-2.5"
-            style={{ borderColor: 'rgba(45,212,191,0.35)' }}
-          >
-            <span
-              className="h-8 w-8 flex-none rounded-lg flex items-center justify-center text-[12.5px] font-bold"
-              style={{ backgroundColor: 'var(--teal-wash)', color: 'var(--les-accent)' }}
-            >
-              {nextLesson.day}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-bold uppercase tracking-[1.1px] text-les-accent">
-                Hierna
-              </span>
-              <span className={`block text-[13px] font-semibold truncate ${INK}`}>
-                {nextLesson.title} · {nextLesson.reference}
-              </span>
-            </span>
-          </div>
-        )}
-
-        <div className="mt-4 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <LessonThumbs studyId={studyId} lessonDay={lessonDay} />
         </div>
 
-        {/* The one short question, when there is one. Below the reward and the
-            "Hierna" card, above the CTA row, so "Verder met les N" stays the
-            dominant element - the reader must always be able to leave without
-            touching this. */}
         {feedbackPrompt && (
           <PromptCard
             prompt={feedbackPrompt}
@@ -658,47 +614,25 @@ function SignedInCompletion({
           />
         )}
 
-        {/* A finished study has nothing left on its detail page, so the way out
-            is onward: the catalogue to pick the next study, or the dashboard.
-            A repeat of the final lesson of a study already completed earlier
-            (studyCompleted is only true on the completion that closed it) is
-            the same situation. A final lesson with earlier lessons still open
-            keeps "Terug naar de studie" - that is where the gaps are. */}
-        <div className="mt-4 flex flex-col sm:flex-row gap-2">
-          {summary.nextLessonDay != null && !finished ? (
-            <button
-              type="button"
-              onClick={onContinue}
-              className={`press inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-btn bg-teal text-[14px] font-semibold text-white transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-            >
-              Verder met les {summary.nextLessonDay} <ArrowRight size={15} />
-            </button>
-          ) : studyDone ? (
-            <Link
-              href="/studies"
-              className={`press inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-btn text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-              style={{ backgroundColor: accentSolid }}
-            >
-              Kies een nieuwe studie <ArrowRight size={15} />
-            </Link>
-          ) : (
-            <Link
-              href={`/studies/${studyId}`}
-              className={`press inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-btn text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-              style={{ backgroundColor: accentSolid }}
-            >
-              Terug naar de studie <ArrowRight size={15} />
-            </Link>
-          )}
-
-          <Link
-            href={studyDone ? '/dashboard' : `/studies/${studyId}`}
-            className={`press inline-flex h-11 items-center justify-center rounded-btn border border-les-card-line px-4 text-[14px] font-medium ${INK} no-underline hover:bg-les-card ${FOCUS_RING}`}
+        <div className="mx-auto mt-6 flex max-w-[360px] flex-col gap-2">
+          <button
+            type="button"
+            // Without the reeks (still loading, or it failed) Verder just goes on.
+            onClick={() => (learn && learn.streak > 0 ? setReeksOpen(true) : toPath())}
+            className={`press inline-flex h-12 items-center justify-center gap-2 rounded-btn bg-teal text-[15px] font-semibold text-white transition-opacity hover:opacity-90 ${FOCUS_RING}`}
           >
-            {studyDone ? 'Naar dashboard' : 'Overzicht'}
-          </Link>
+            Verder <ArrowRight size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={toPath}
+            className={`press inline-flex h-11 items-center justify-center rounded-btn text-[14px] font-semibold text-les-accent hover:bg-les-card ${FOCUS_RING}`}
+          >
+            Terug naar mijn pad
+          </button>
         </div>
       </div>
+      {learn ? <StreakDialog state={learn} open={reeksOpen} onClose={toPath} /> : null}
     </div>
   );
 }

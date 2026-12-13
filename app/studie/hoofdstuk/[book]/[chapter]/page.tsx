@@ -26,7 +26,7 @@ import {
 import StudyFlowShell from '../../../../../components/study/flow/StudyFlowShell';
 import { generatePageMetadata } from '../../../../../lib/pageMetadata';
 import { lessonAccess } from '../../../../../lib/lessonAllowance';
-import LessonLimitNotice from '../../../../../components/study/flow/LessonLimitNotice';
+import EnergyEmpty from '../../../../../components/learn/EnergyEmpty';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,12 +111,12 @@ export default async function ChapterStudyPage({ params, searchParams }: PagePro
   // A single-chapter study is a lesson of the book study: the personal studies
   // limit applies like anywhere else (lib/lessonAllowance).
   const access = await lessonAccess(
-    { id: userId, isPro: Boolean(session.user.isSubscribed), limits: session.user.limits },
+    { id: userId, isPro: Boolean(session.user.isSubscribed) },
     study.id,
     lesson.day,
   );
   if (!access.allowed) {
-    return <LessonLimitNotice reason={access.message ?? ''} backHref="/studies" />;
+    return <EnergyEmpty backHref="/studies" />;
   }
 
   // Read only. An enrollment in the book study lends its translation and

@@ -128,13 +128,6 @@ export const TINY_AUDIO_PER_DAY = 1;
  * spend. Longer than the longest chapter (Psalm 119).
  */
 export const TINY_TTS_DAILY_CHARS = 40_000;
-/**
- * New lessons a day when studies are the personal limit. Only STARTING a
- * lesson counts: a lesson already begun - yesterday, last week - is always
- * finished, and a finished one can always be reread. Enforced by
- * lib/lessonAllowance.ts wherever a lesson is served or written.
- */
-export const TINY_LESSONS_PER_DAY = 1;
 
 /**
  * What one account may do right now. `null` means unlimited (Pro). Both
@@ -204,7 +197,9 @@ export function limitsFor(isPro: boolean, limitedFeature: ProFeature | null = nu
     case "audio":
       return { ...FREE_LIMITS, audioPerDay: TINY_AUDIO_PER_DAY, limitedFeature };
     case "studies":
-      return { ...FREE_LIMITS, lessonsPerDay: TINY_LESSONS_PER_DAY, limitedFeature };
+      // Lessons are no longer capped per day: energy (lib/learn/energy.ts) is
+      // the only limit, the same for every free account.
+      return FREE_LIMITS;
     default:
       return FREE_LIMITS;
   }
@@ -263,6 +258,7 @@ export function pickTopFeature(usage: TrialUsage | null | undefined): ProFeature
   const scores = featureScores(usage);
   let best: ProFeature | null = null;
   for (const feature of PRO_FEATURE_KEYS) {
+    if (feature === "studies") continue;
     const score = scores[feature];
     if (score < MIN_TOP_FEATURE_SCORE) continue;
     if (best === null || score > scores[best]) best = feature;
@@ -325,7 +321,7 @@ export const PERSONAL_LIMIT_LINES: Record<ProFeature, string> = {
   notes: "geen nieuwe notities; je bestaande notities blijf je lezen en bewerken",
   study: `elke dag ${plural(TINY_STUDY_CHAPTERS_PER_DAY, "hoofdstuk", "hoofdstukken")} met al het commentaar en de grondtekst, en ${plural(TINY_CROSS_REFS, "kruisverwijzing", "kruisverwijzingen")} per vers`,
   audio: `${TINY_AUDIO_PER_DAY} muzieknummer of voorgelezen hoofdstuk per dag`,
-  studies: `${plural(TINY_LESSONS_PER_DAY, "nieuwe les", "nieuwe lessen")} per dag; een les waar je al aan begonnen bent, maak je altijd af`,
+  studies: `alle studies, met 30 energie per dag voor de vragen`,
 };
 
 /** The feature's name in running text: "Je AI-vragen", "Je notities"... */
@@ -353,7 +349,7 @@ export function personalLimitReason(feature: ProFeature): string {
     case "audio":
       return `Je gratis muzieknummer of voorgelezen hoofdstuk is voor vandaag gebruikt. Morgen kun je er weer ${TINY_AUDIO_PER_DAY} kiezen.`;
     case "studies":
-      return `Je nieuwe les voor vandaag ben je al begonnen. Morgen kun je weer ${TINY_LESSONS_PER_DAY} nieuwe les beginnen; een les waar je al in zit, maak je gewoon af.`;
+      return 'Je energie voor vandaag is op. Morgen is je energie weer vol.';
   }
 }
 
@@ -365,7 +361,7 @@ export function personalLimitReason(feature: ProFeature): string {
 export function freeIncludes(limited: ProFeature | null): string[] {
   const lines = [
     "de Bijbel lezen in alle vertalingen",
-    limited === "studies" ? `${plural(TINY_LESSONS_PER_DAY, "nieuwe les", "nieuwe lessen")} per dag in de begeleide studies` : "alle begeleide studies",
+    "alle begeleide studies, met 30 energie per dag voor de vragen",
     "het KingComments-commentaar",
   ];
   if (limited !== "ai") lines.push(`${FREE_AI_DAILY_CAP} AI-vragen per dag`);
@@ -393,16 +389,15 @@ export function dutchList(items: string[]): string {
  * it. That copy is written in the past tense for exactly that reason.
  */
 
-/** The studies line in the free list: what a reader whose personal limit is studies keeps. */
-export const STUDIES_LIMIT_NOTE =
-  `Waren de lessen wat je het meest gebruikte in je Pro-dagen, dan begin je daarna ${TINY_LESSONS_PER_DAY} nieuwe les per dag; een les waar je al aan begonnen bent, maak je altijd af.`;
+/** Energy in words, for the help pages. */
+export const ENERGY_NOTE =
+  "Een gratis account heeft 30 energie per dag: elke vraag in een les, oefenronde of toets kost er 1. Een les waar je al aan begonnen bent maak je altijd af, en Bijbellezen kost nooit energie. Met Pro is je energie onbeperkt.";
 
 export const PERSONAL_LIMIT_SUMMARY =
   "Wat je in je gratis Pro-dagen het meest gebruikte, houd je daarna in een klein dagelijks deel: " +
   `bij AI-vragen ${PERSONAL_LIMIT_LINES.ai}; ` +
   `bij notities ${PERSONAL_LIMIT_LINES.notes}; ` +
   `bij studiemateriaal ${PERSONAL_LIMIT_LINES.study}; ` +
-  `bij muziek en voorlezen ${PERSONAL_LIMIT_LINES.audio}; ` +
-  `bij de lessen ${PERSONAL_LIMIT_LINES.studies}. ` +
-  "Al het andere houdt de gewone gratis limieten, en gebruikte je geen van die vijf, dan gelden overal de gewone gratis limieten. " +
+  `bij muziek en voorlezen ${PERSONAL_LIMIT_LINES.audio}. ` +
+  "Al het andere houdt de gewone gratis limieten, en gebruikte je geen van die vier, dan gelden overal de gewone gratis limieten. " +
   "De Bijbel lezen blijft altijd gratis.";

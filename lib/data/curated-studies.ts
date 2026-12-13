@@ -120,7 +120,7 @@ export const curatedStudies: CuratedStudy[] = [
     lessons: [
       { day: 1, title: 'De roeping uit Ur', book: 'Genesis', chapter: 12, verseRange: '1–9', focus: 'Wat moest Abram achterlaten toen God hem riep?' },
       { day: 2, title: 'Het verbond in de nacht', book: 'Genesis', chapter: 15, verseRange: '1–21', focus: 'Wat belooft God aan Abram in dit hoofdstuk?' },
-      { day: 3, title: 'Een nieuw naam', book: 'Genesis', chapter: 17, verseRange: '1–22', focus: 'Welke nieuwe naam geeft God aan Abram?' },
+      { day: 3, title: 'Abram wordt Abraham', book: 'Genesis', chapter: 17, verseRange: '1–22', focus: 'Welke nieuwe naam geeft God aan Abram?' },
       { day: 4, title: 'De belofte van een zoon', book: 'Genesis', chapter: 18, verseRange: '1–15', focus: 'Hoe reageert Sara als ze hoort dat ze een zoon krijgt?' },
       { day: 5, title: 'De geboorte van Izak', book: 'Genesis', chapter: 21, verseRange: '1–21', focus: 'Wanneer heb jij gemerkt dat God doet wat Hij belooft?' },
       { day: 6, title: 'De beproeving op Moria', book: 'Genesis', chapter: 22, verseRange: '1–19', focus: 'Wat doet Abraham als God hem iets heel moeilijks vraagt?' },

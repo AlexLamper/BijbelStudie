@@ -10,7 +10,12 @@ import {
   courseNode,
 } from '../../lib/seo/structuredData'
 import AppShell from '../../components/shell/AppShell'
-import StudiesBrowser from './StudiesBrowser'
+import PathScreen from '../../components/learn/PathScreen'
+import GuestStudies from '../../components/learn/GuestStudies'
+import { readLearnState } from '../../lib/learn/state'
+import { allStudyCards, suggestionsFor } from '../../lib/learn/studies'
+import connectMongoDB from '../../lib/mongodb'
+import User from '../../models/User'
 
 /**
  * The sixty-six generated book studies are not thin duplicates of each other,
@@ -52,32 +57,33 @@ const STUDIES_GRAPH = (() => {
 })()
 
 /**
- * The study catalogue (design_handoff_web/PAGES.md §2).
+ * "Mijn pad": the study being followed, as a path. Without one (a new reader, a
+ * visitor) it is the choice of a study.
  *
  * A server component on purpose: the structured-data graph is produced here and
- * is therefore in the HTML a crawler receives rather than something hydration
- * makes. Everything that answers to a click lives in StudiesBrowser.
- *
- * The page's own `h1` is the one the top bar renders ("Studies"). The hero that
- * used to stand here - an eyebrow, a display heading and a lead paragraph over
- * the landscape - is not in the redesign: this screen is a catalogue and the
- * design spends its first 46 px on the search field instead. The description a
- * crawler reads still ships, in the WebPage node below and in the route's
- * metadata.
- *
- * The chrome is unconditional and guest-aware: /studies is the first thing a
- * signed-out visitor sees, and the shell shows them an Inloggen button where
- * the account would be.
+ * is therefore in the HTML a crawler receives.
  */
 export default async function StudiesPage() {
   // `authOptions` is required: without it the session callback that attaches
   // isAdmin/isSubscribed is skipped.
-  await getServerSession(authOptions)
+  const session = await getServerSession(authOptions)
+  const all = allStudyCards()
+
+  let state = null
+  if (session?.user?.email) {
+    await connectMongoDB()
+    const user = await User.findOne({ email: session.user.email }).select('_id').lean<{ _id: unknown }>()
+    if (user) state = await readLearnState(String(user._id), Boolean(session.user.isSubscribed))
+  }
 
   return (
-    <AppShell title="Studies">
+    <AppShell title="Studies" fit={Boolean(state?.study)}>
       <JsonLd data={STUDIES_GRAPH} />
-      <StudiesBrowser />
+      {state ? (
+        <PathScreen initial={state} all={all} />
+      ) : (
+        <GuestStudies suggestions={suggestionsFor('stories')} all={all} />
+      )}
     </AppShell>
   )
 }

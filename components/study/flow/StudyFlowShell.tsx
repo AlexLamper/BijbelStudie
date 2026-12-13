@@ -626,6 +626,7 @@ export default function StudyFlowShell({
       newBadges: completion?.xp?.newBadges ?? [],
       studyCompleted: !!completion?.studyCompleted,
       noteId: completion?.noteId ?? null,
+      minutesSpent: completion?.minutesSpent ?? null,
       nextLessonDay: completion?.nextLessonDay ?? lesson.nextLessonDay,
     });
     setFeedbackPrompt((data?.feedbackPrompt as SerialisedPrompt | undefined) ?? null);
@@ -820,11 +821,6 @@ export default function StudyFlowShell({
     const lessonsCompleted =
       lesson.outline.filter((entry) => entry.completed).length + (alreadyCounted ? 0 : 1);
 
-    const next =
-      summary.nextLessonDay != null
-        ? (lesson.outline.find((entry) => entry.day === summary.nextLessonDay) ?? null)
-        : null;
-
     return (
       // The reward screen rises rather than replaces: the last thing the reader
       // did was press a button, and a hard cut makes that feel like a page load.
@@ -849,9 +845,6 @@ export default function StudyFlowShell({
         guest={guest}
         lessonHref={`/studie/${lesson.study.id}/${lesson.lesson.day}`}
         feedbackPrompt={feedbackPrompt}
-        nextLesson={
-          next ? { day: next.day, title: next.title, reference: next.reference } : null
-        }
         chapter={
           chapterMode
             ? {
@@ -948,9 +941,9 @@ export default function StudyFlowShell({
             <Menu size={19} />
           </button>
           <Link
-            href={chapterMode ? chapterMode.exitHref : `/studies/${lesson.study.id}`}
-            aria-label={chapterMode ? 'Terug naar lezen' : 'Terug naar de studie'}
-            title={chapterMode ? 'Terug naar lezen' : 'Terug naar de studie'}
+            href={chapterMode ? chapterMode.exitHref : guest ? `/studies/${lesson.study.id}` : '/studies'}
+            aria-label={chapterMode ? 'Terug naar lezen' : guest ? 'Terug naar de studie' : 'Terug naar mijn pad'}
+            title={chapterMode ? 'Terug naar lezen' : guest ? 'Terug naar de studie' : 'Terug naar mijn pad'}
             className={`max-md:hidden h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-les-card ${INK_FAINT} hover:text-les-ink no-underline flex-none ${FOCUS_RING}`}
           >
             <X size={17} />

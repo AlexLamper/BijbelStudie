@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "../components/providers/theme-provider";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../lib/authOptions";
+import SessionProvider from "../components/providers/SessionProvider";
 import { OnboardingWrapper } from "../components/onboarding/onboarding-wrapper";
 import { GuestOnboardingWrapper } from "../components/onboarding/guest-onboarding-wrapper";
 import { shouldAskOnboarding } from "../lib/onboardingGate";
@@ -276,7 +277,11 @@ export default async function RootLayout({
                         handover of whatever this browser answered while it was
                         still a guest, so nobody is asked the same five things
                         twice. See components/onboarding/onboarding-wrapper.tsx. */}
-                    <OnboardingWrapper shouldShow={shouldAskOnboarding(session.user)} />
+                    {/* The questions read the session (useIsPro); without a
+                        provider around them they took the whole page down. */}
+                    <SessionProvider session={session}>
+                      <OnboardingWrapper shouldShow={shouldAskOnboarding(session.user)} />
+                    </SessionProvider>
                   </>
                 ) : (
                   // The same first-run flow, for a visitor without an
@@ -284,7 +289,9 @@ export default async function RootLayout({
                   // there is an account to move them to - see
                   // components/onboarding/guest-onboarding-wrapper.tsx. Idle on
                   // the marketing, pricing, legal and auth pages.
-                  <GuestOnboardingWrapper />
+                  <SessionProvider session={null}>
+                    <GuestOnboardingWrapper />
+                  </SessionProvider>
                 )}
               </ProgressTreeProvider>
             </PrefetchProvider>

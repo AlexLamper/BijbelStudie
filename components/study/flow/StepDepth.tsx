@@ -1,5 +1,7 @@
 'use client';
 
+import { useIsPro } from '../../../hooks/useIsPro';
+import ProBadge from '../../ui/ProBadge';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Images, Landmark, Languages, Link2, Send, StickyNote } from 'lucide-react';
 
@@ -138,6 +140,7 @@ export default function StepDepth({
     : 'media';
   const setPanel = (next: PanelKey) => onPanelChange?.(next);
 
+  const isPro = useIsPro();
   const [contextOpen, setContextOpen] = useState(false);
   const [question, setQuestion] = useState('');
 
@@ -236,6 +239,8 @@ export default function StepDepth({
                 >
                   <Icon size={14} className="flex-none" />
                   <span className="truncate">{label}</span>
+                  {/* The original language is a Pro material: said on the tab. */}
+                  {key === 'original' && !isPro ? <ProBadge size="xs" /> : null}
                   <span
                     aria-hidden
                     className="absolute inset-x-1.5 -bottom-px h-[2px] rounded-full bg-teal transition-opacity"

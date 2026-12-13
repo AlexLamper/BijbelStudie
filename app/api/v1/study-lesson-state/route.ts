@@ -1,3 +1,5 @@
+import { touchStreakQuietly } from '../../../../lib/streakWrite';
+import User from '../../../../models/User';
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
@@ -276,6 +278,7 @@ export async function PATCH(req: Request) {
     let completion: Awaited<ReturnType<typeof recordLessonCompletion>> | null = null;
     let noteId: string | null = null;
     let feedbackPrompt: SerialisedPrompt | null = null;
+    let minutesSpent: number | null = null;
 
     if (body.complete === true) {
       const content = getLessonContent(studyId, lessonDay);
@@ -300,6 +303,13 @@ export async function PATCH(req: Request) {
         studyId,
         lessonDay,
       }).lean<LessonStateDoc>();
+
+      // Minutes from opening to finishing, for "gelezen in 9 minuten". Left out
+      // when the lesson was spread over a longer while: that says nothing.
+      if (!current?.completedAt && current?.startedAt) {
+        const spent = Math.round((Date.now() - new Date(current.startedAt).getTime()) / 60000);
+        if (spent >= 1 && spent <= 60) minutesSpent = spent;
+      }
 
       // Mark the lesson finished BEFORE anything optional runs.
       //
@@ -332,6 +342,16 @@ export async function PATCH(req: Request) {
           $addToSet: { stepsCompleted: { $each: steps } },
         },
       );
+
+      // Finishing a lesson keeps the reeks going, on every client. Once a day,
+      // so the website's own call to /api/streak changes nothing after this.
+      await touchStreakQuietly(auth.id, { isPro: auth.isPro });
+      // The study being worked on is the one "Mijn pad" shows.
+      if (!chapterEntry) {
+        await User.updateOne({ _id: auth.id }, { $set: { 'preferences.learnStudyId': studyId } }).catch(
+          (error) => console.error('[study-lesson-state] learnStudyId failed:', error),
+        );
+      }
 
       // Promote the draft only now. Doing it on every autosave would put every
       // abandoned half-sentence in /notities.
@@ -463,6 +483,7 @@ export async function PATCH(req: Request) {
             studyCompleted: completion.studyCompleted,
             xp: completion.xp,
             noteId,
+            minutesSpent,
             nextLessonDay: nextLessonDay(study, lessonDay),
             ...(chapterEntry
               ? { chapterNext: nextChapterFor(lesson.book, lesson.chapter) }
