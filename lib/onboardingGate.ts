@@ -37,3 +37,34 @@ export function shouldAskOnboarding(user: OnboardingGateSession | null | undefin
   if (user.profileResolved !== true) return false;
   return user.onboardingCompleted !== true;
 }
+
+/**
+ * Whether the guest flow may open itself over a signed-out page.
+ *
+ * The first-run flow is for people who are NEW. A signed-out render is not the
+ * same thing as a new visitor: an existing account whose session expired, whose
+ * session lookup failed, or who simply signed out in this browser is signed out
+ * too, and asking them five first-run questions reads as the app not knowing
+ * them. So the automatic trigger (a product route this browser never answered)
+ * stays shut whenever there is any sign this browser belongs to an account:
+ *
+ *  - `sessionCookie`: a session cookie was sent but the session did not resolve
+ *    (expired, undecryptable, lookup failed). Read on the server.
+ *  - `knownAccount`: this browser was signed in before (localStorage marker set
+ *    by the signed-in wrapper).
+ *
+ * The one-shot "Doorgaan als gast" key is a deliberate click, so it still wins.
+ */
+export interface GuestGateInput {
+  pending: boolean;
+  onProductRoute: boolean;
+  answeredBefore: boolean;
+  sessionCookie: boolean;
+  knownAccount: boolean;
+}
+
+export function shouldAskGuestOnboarding(input: GuestGateInput): boolean {
+  if (input.pending) return true;
+  if (input.sessionCookie || input.knownAccount) return false;
+  return input.onProductRoute && !input.answeredBefore;
+}

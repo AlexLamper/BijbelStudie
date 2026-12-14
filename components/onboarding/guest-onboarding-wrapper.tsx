@@ -8,6 +8,8 @@ import {
   hasGuestOnboarding,
   takeGuestOnboardingPending,
 } from "../../lib/guestOnboarding"
+import { isKnownAccount } from "../../lib/knownAccount"
+import { shouldAskGuestOnboarding } from "../../lib/onboardingGate"
 
 /** Loaded on demand, never with the page - see onboarding-wrapper.tsx. */
 const OnboardingModal = dynamic(
@@ -37,7 +39,7 @@ const OnboardingModal = dynamic(
  * There is no sign-up wall anywhere in here. The account nudge is the last
  * screen of the flow, after the visitor has answers worth keeping.
  */
-export function GuestOnboardingWrapper() {
+export function GuestOnboardingWrapper({ sessionCookie = false }: { sessionCookie?: boolean }) {
   const pathname = usePathname()
   const [shouldShow, setShouldShow] = useState(false)
   const [contentLoaded, setContentLoaded] = useState(false)
@@ -47,14 +49,16 @@ export function GuestOnboardingWrapper() {
     // Both reads go through lib/guestOnboarding, which falls back to an
     // in-memory copy when the browser hands back nothing at all - so a private
     // window still runs the flow once and still closes it for good.
-    if (takeGuestOnboardingPending()) {
-      setShouldShow(true)
-      return
-    }
-    if (guestOnboardingRoute(pathname) && !hasGuestOnboarding()) {
-      setShouldShow(true)
-    }
-  }, [pathname, shouldShow])
+    // Signed-out is not the same as new: see shouldAskGuestOnboarding.
+    const ask = shouldAskGuestOnboarding({
+      pending: takeGuestOnboardingPending(),
+      onProductRoute: guestOnboardingRoute(pathname),
+      answeredBefore: hasGuestOnboarding(),
+      sessionCookie,
+      knownAccount: isKnownAccount(),
+    })
+    if (ask) setShouldShow(true)
+  }, [pathname, shouldShow, sessionCookie])
 
   // Same "wait for the page behind it to finish loading" discipline as the
   // account wrapper, so the flow never flashes over a half-rendered page.
