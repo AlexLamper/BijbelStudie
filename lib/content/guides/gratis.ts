@@ -2,7 +2,7 @@ import type { Guide } from "./types";
 import {
   FREE_AI_DAILY_CAP,
   FREE_NOTE_LIMIT,
-  STUDIES_LIMIT_NOTE,
+  ENERGY_NOTE,
 } from "../../entitlements";
 import { PLANS, euro } from "../../pricing";
 
@@ -105,7 +105,7 @@ export const GUIDE_FREE: Guide = {
         },
         {
           title: "Gratis: begeleide studies",
-          text: `Uitgewerkte studies over personen, gedeelten en onderwerpen, en een studie bij elk bijbelboek. ${STUDIES_LIMIT_NOTE}`,
+          text: `Uitgewerkte studies over personen, gedeelten en onderwerpen, en een studie bij elk bijbelboek. ${ENERGY_NOTE}`,
         },
         {
           title: `Gratis: ${FREE_AI_DAILY_CAP} AI-vragen per dag`,

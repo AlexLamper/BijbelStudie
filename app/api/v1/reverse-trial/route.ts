@@ -29,7 +29,8 @@ export async function GET(req: NextRequest) {
     await connectMongoDB();
     const row = await User.findById(user.id).select(STREAK_FIELDS).lean<StreakState | null>();
     const trial = user.trial;
-    const feature = trial?.topFeature ?? null;
+    // Lessons are no longer a personal limit (energy replaced the daily cap).
+    const feature = trial?.topFeature === 'studies' ? null : (trial?.topFeature ?? null);
     return jsonV1({
       isPro: user.isPro,
       proSource: user.proSource,

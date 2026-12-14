@@ -95,12 +95,8 @@ const FEATURE_LINES: Record<ProFeature, number[]> = {
   audio: [6],
 }
 
-/**
- * Lessons are free for every account but one whose personal limit they are,
- * so "zoveel lessen als je wilt" is not in PRO_FEATURES (it would tell every
- * free reader they lack something they have). It leads only for that reader.
- */
-const STUDIES_LINE = "Zoveel nieuwe lessen per dag als je wilt"
+/** Energy is what a free account runs out of on the path, so it leads there. */
+const STUDIES_LINE = "Onbeperkte energie om te oefenen"
 
 function featuresFirst(feature: ProFeature | null): string[] {
   if (!feature) return PRO_FEATURES.slice(0, 4)

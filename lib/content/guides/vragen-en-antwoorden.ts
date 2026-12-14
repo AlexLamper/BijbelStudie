@@ -169,7 +169,7 @@ export const GUIDE_QUESTIONS: Guide = {
       id: "vragen-in-de-studies",
       heading: "Zo werken de vragen in de begeleide studies",
       body: [
-        "Op BijbelStudie doorloopt elke les van een begeleide studie zes stappen: Inleiding, Bijbelse context, Lezen, Verdieping, Toetsing en Toepassing. De vragen staan in de volgorde die hierboven werd aangeraden: eerst of je het gedeelte begrepen hebt, daarna wat je ermee doet.",
+        "Op BijbelStudie doorloopt elke les van een begeleide studie zes stappen: Inleiding, Bijbelse context, Lezen, Verdieping, Quiz en Toepassing. De vragen staan in de volgorde die hierboven werd aangeraden: eerst of je het gedeelte begrepen hebt, daarna wat je ermee doet.",
       ],
       list: [
         {
@@ -177,7 +177,7 @@ export const GUIDE_QUESTIONS: Guide = {
           text: "Die geeft richting aan het lezen. In de studie over Abraham luidt hij bij Genesis 22: waarom vroeg God dit, en hoe wijst het vooruit naar Jezus?",
         },
         {
-          title: "Toetsing: een korte quiz",
+          title: "Quiz: kort spelen met wat je las",
           text: "Meerkeuzevragen over het gedeelte, met na je antwoord het juiste antwoord en een korte uitleg. Antwoorden is nodig om de les af te ronden, alles goed hebben niet. Nog niet bij elk gedeelte zijn quizvragen beschikbaar.",
         },
         {

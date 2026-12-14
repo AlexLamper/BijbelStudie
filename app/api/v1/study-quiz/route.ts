@@ -5,9 +5,12 @@ import StudyLessonState from '../../../../models/StudyLessonState.js';
 import { getLessonContent } from '../../../../lib/data/study-lessons';
 import { findLesson, resolvePassage } from '../../../../lib/studyFlow';
 import { findStudy } from '../../../../lib/studyEnrollmentService';
-import { fetchQuestions, gradeAnswers, isQuizBankConfigured } from '../../../../lib/quizBank';
+import { fetchQuestions, gradeAnswers, isQuizBankConfigured, type GradeResult } from '../../../../lib/quizBank';
 import { upsertLessonState } from '../../../../lib/lessonStateWrite';
 import { lessonAccess, lessonRefusal } from '../../../../lib/lessonAllowance';
+import { spendEnergy } from '../../../../lib/learn/day';
+import { countAnswers, rememberMistake } from '../../../../lib/learn/review';
+import { mcExercise } from '../../../../lib/learn/exercises';
 
 export const dynamic = 'force-dynamic';
 
@@ -187,6 +190,13 @@ export async function PUT(req: Request) {
       { $set: { 'quiz.answers': saved } },
     );
 
+    // Each question costs one energy, once a day; answering it again is free.
+    await spendEnergy(
+      auth.id,
+      auth.isPro,
+      (answers as { questionId: string }[]).map((entry) => `q:${studyId}:${lessonDay}:${entry.questionId}`),
+    );
+
     return jsonV1({ saved: saved.length });
   } catch (error) {
     return handleV1Error(error);
@@ -239,6 +249,19 @@ export async function POST(req: Request) {
     const graded = await gradeAnswers(answers);
     if (!graded) return errorV1('UPSTREAM_UNAVAILABLE', 503, 'Quiz kon niet worden nagekeken');
 
+    await spendEnergy(
+      auth.id,
+      auth.isPro,
+      answers
+        .filter((entry: { answerId: string | null }) => entry.answerId)
+        .map((entry: { id: string }) => `q:${studyId}:${lessonDay}:${entry.id}`),
+    );
+    if ((state?.quiz?.attempts ?? 0) === 0) {
+      await rememberQuizMistakes(auth.id, studyId, lessonDay, graded).catch((error) =>
+        console.error('[learn] storing quiz mistakes failed', error),
+      );
+    }
+
     await StudyLessonState.updateOne(
       { userId: auth.id, studyId, lessonDay },
       {
@@ -264,5 +287,46 @@ export async function POST(req: Request) {
     return jsonV1({ results: graded.results, score: graded.score, total: graded.total });
   } catch (error) {
     return handleV1Error(error);
+  }
+}
+
+/**
+ * Wrong answers from the lesson's own quiz come back in the herhaling too. The
+ * question texts are fetched again with the seed that served them.
+ */
+async function rememberQuizMistakes(userId: string, studyId: string, lessonDay: number, graded: GradeResult) {
+  await countAnswers(userId, studyId, graded.results.length, graded.score);
+  const wrong = new Map(
+    graded.results.filter((r) => !r.correct && r.correctAnswerId).map((r) => [r.id, r]),
+  );
+  const study = findStudy(studyId);
+  const lesson = study ? findLesson(study, lessonDay) : null;
+  if (wrong.size === 0 || !lesson) return;
+  const content = getLessonContent(studyId, lessonDay);
+  const passage = resolvePassage(lesson, content);
+  const result = await fetchQuestions({
+    book: passage.book,
+    chapter: passage.chapter,
+    verseStart: passage.verseStart,
+    verseEnd: passage.verseEnd,
+    count: content?.quiz?.questionCount ?? 5,
+    quizSlugs: content?.quiz?.quizSlugs,
+    seed: `${userId}:${studyId}:${lessonDay}`,
+  });
+  for (const question of result?.questions ?? []) {
+    const grade = wrong.get(question.id);
+    if (!grade?.correctAnswerId) continue;
+    await rememberMistake(
+      userId,
+      studyId,
+      mcExercise({
+        id: question.id,
+        text: question.text,
+        answers: question.answers,
+        correctAnswerId: grade.correctAnswerId,
+        explanation: grade.explanation,
+        reference: question.bibleReference,
+      }),
+    );
   }
 }

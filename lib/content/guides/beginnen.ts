@@ -334,7 +334,7 @@ export const GUIDE_START: Guide = {
         },
         {
           title: "Een begeleide studie volgen",
-          text: "Op BijbelStudie kun je elk hoofdstuk bestuderen in zes stappen: inleiding, bijbelse context, lezen, verdieping, toetsing en toepassing. Dat is gratis, en je voortgang wordt bijgehouden.",
+          text: "Op BijbelStudie kun je elk hoofdstuk bestuderen in zes stappen: inleiding, bijbelse context, lezen, verdieping, quiz en toepassing. Dat is gratis, en je voortgang wordt bijgehouden.",
         },
       ],
     },

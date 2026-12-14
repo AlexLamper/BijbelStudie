@@ -282,6 +282,10 @@ const UserSchema = new mongoose.Schema(
       // distinguishable from "asked, chose guided" - the reader falls back to
       // the guided order either way, which is the order the menu already had.
       studyStyle: { type: String, enum: ["guided", "self", null] },
+      // The learning path: the study being followed and the onboarding
+      // answer "hoe goed ken je de Bijbel" its suggestions come from.
+      learnStudyId: { type: String },
+      learnLevel: { type: String, enum: ["beginner", "stories", "regular", "years", null] },
       onboardingCompleted: { type: Boolean, default: false },
       // The app's onboarding guide was walked or closed (the website's own tour
       // was removed). The app writes it through /api/v1/preferences and reads
