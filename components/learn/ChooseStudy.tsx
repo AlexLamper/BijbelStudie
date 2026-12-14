@@ -169,7 +169,14 @@ export default function ChooseStudy({
               </p>
             </div>
           ) : null}
-          <div className="sticky bottom-[-26px] -mx-[28px] border-t border-line bg-surface p-3 max-md:bottom-[-20px] max-md:-mx-4">{begin}</div>
+          {/*
+            Desktop: the list scrolls inside PathScreen's own pane (no padding), so the bar
+            sticks at bottom-0 as a floating panel. Mobile: the AppShell itself scrolls with
+            py-5/px-4, so the bar bleeds out to the screen edges.
+          */}
+          <div className="sticky bottom-0 z-10 rounded-[16px] border border-line bg-surface p-3 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] max-md:bottom-[-20px] max-md:-mx-4 max-md:rounded-none max-md:border-x-0 max-md:border-b-0">
+            {begin}
+          </div>
         </>
       ) : null}
     </div>
