@@ -35,7 +35,6 @@ import { useProgressTree } from '../../../hooks/useProgressTree';
 import AiAssistantIcon from '../../ui/AiAssistantIcon';
 import ResizableSplit from '../../ui/resizable-split';
 import AiDock from './AiDock';
-import StudyExitGuard from './StudyExitGuard';
 import StudySettingsMenu from './StudySettingsMenu';
 import LessonNavSheet from './LessonNavSheet';
 import { useIsMobile } from '../../../hooks/use-mobile';
@@ -891,15 +890,6 @@ export default function StudyFlowShell({
     // own in light and in dark (design_handoff_web/TOKENS-LES.md), and every
     // surface below paints from the same set of names.
     <div className="relative flex h-full flex-col bg-les-bg">
-      {/* Asks before an in-app link, a refresh or the Back button pulls the
-          reader out of a lesson they are partway through. */}
-      <StudyExitGuard
-        enabled={!finishing}
-        studyId={lesson.study.id}
-        lessonDay={lesson.lesson.day}
-        guest={guest}
-      />
-
       {/* `relative` is the navigator panel's anchor - centred on the header, which
           is the window, rather than on the flexible middle column between two
           button groups of different widths. That off-by-half-a-button was why it

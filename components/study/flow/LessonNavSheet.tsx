@@ -19,8 +19,7 @@ import { FOCUS_RING, INK, INK_FAINT, PANEL_FLAT, RULE, scrim } from './lesson-la
  * spelled out, behind the menu button in the lesson header.
  *
  * "Terug naar de studie" leads, because on a phone this sheet replaces the
- * header's close button. Every link is an ordinary in-app link, so
- * StudyExitGuard still asks before one pulls the reader out of the lesson.
+ * header's close button.
  *
  * Only ever mounted below md; the shell gates the trigger with `md:hidden`.
  */
