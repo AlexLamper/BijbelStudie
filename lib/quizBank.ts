@@ -11,6 +11,7 @@
  * gedeelte" rather than break someone's devotional halfway through.
  */
 
+import { BIJBELQUIZ_URL } from './family';
 import {
   fetchQuestionsFromPublicCatalogue,
   gradeWithPublicCatalogue,
@@ -51,7 +52,10 @@ export interface GradeResult {
 }
 
 function baseUrl(): string | null {
-  const configured = process.env.BIJBELQUIZ_API_BASE?.trim();
+  // Preview deploys have no setting of their own: they read the public site, so a
+  // test build shows the same questions as the live one.
+  const configured =
+    process.env.BIJBELQUIZ_API_BASE?.trim() || (process.env.VERCEL_ENV === 'preview' ? BIJBELQUIZ_URL : '');
   if (!configured) return null;
   return configured.replace(/\/$/, '');
 }
