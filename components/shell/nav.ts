@@ -39,7 +39,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[]; adminOnly?: boolean 
     items: [
       { title: "Dashboard", url: "/dashboard", icon: House, trackId: "sidebar_dashboard" },
       { title: "Lezen", url: "/lezen", icon: BookMarked, trackId: "sidebar_lezen" },
-      { title: "Studies", url: "/studies", icon: GraduationCap, trackId: "sidebar_studies" },
+      { title: "Studie", url: "/studies", icon: GraduationCap, trackId: "sidebar_studies" },
       { title: "Notities", url: "/notities", icon: NotebookPen, trackId: "sidebar_notities" },
       // "Bibliotheek" to the reader; the URL, the endpoint and the code stay
       // `bronnen`, because /bronnen/<werk> pages are indexed and the analytics

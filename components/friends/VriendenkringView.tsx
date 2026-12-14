@@ -50,7 +50,7 @@ const FILTERS: { key: string; label: string }[] = [
   { key: "verse", label: "Verzen" },
   { key: "note", label: "Notities" },
   { key: "milestone", label: "Mijlpalen" },
-  { key: "study", label: "Studies" },
+  { key: "study", label: "Studie" },
 ]
 
 /** `?tab=ontdek` is the only value worth putting in the URL; Vrienden is home. */

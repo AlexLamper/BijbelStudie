@@ -24,7 +24,7 @@ import { ModeToggle } from "../dark-mode-toggle"
 const NAV_LINKS = [
   { href: "/bijbelstudie", label: "Bijbelstudie" },
   { href: "/bijbelboeken", label: "Bijbelboeken" },
-  { href: "/studies", label: "Studies" },
+  { href: "/studies", label: "Studie" },
   { href: "/#prijzen", label: "Prijzen" },
 ]
 

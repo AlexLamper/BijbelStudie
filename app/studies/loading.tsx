@@ -15,7 +15,7 @@ export default function StudiesLoading() {
   // study's own - two h1s in the HTML a crawler reads. The real pages bring
   // their own heading.
   return (
-    <AppShell title="Studies" ownHeading>
+    <AppShell title="Studie" ownHeading>
       <div role="status" aria-label="Studies laden" className="flex h-full flex-col gap-[13px]">
         <Skeleton className="h-[46px] w-full max-w-[440px] rounded-[12px]" />
         <Skeleton className="h-[76px] rounded-card" />

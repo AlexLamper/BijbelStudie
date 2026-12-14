@@ -53,7 +53,7 @@ const PAGE_TITLES: Record<string, string> = {
   dashboard: "Dashboard",
   studie: "Bijbelstudie",
   study: "Bijbelstudie",
-  studies: "Studies",
+  studies: "Studie",
   plans: "Leesplannen",
   notities: "Notities",
   notes: "Notities",

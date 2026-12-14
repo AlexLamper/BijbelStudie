@@ -68,7 +68,7 @@ interface NavItem {
 const MAIN_NAV: NavItem[] = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Lezen",     url: "/lezen",     icon: BookOpen },
-  { title: "Studies",   url: "/studies",   icon: BookMarked },
+  { title: "Studie",    url: "/studies",   icon: BookMarked },
   { title: "Notities",  url: "/notities",  icon: StickyNote },
 ]
 

@@ -77,7 +77,7 @@ export default async function StudiesPage() {
   }
 
   return (
-    <AppShell title="Studies" fit={state ? Boolean(state.study) : true}>
+    <AppShell title="Studie" fit={state ? Boolean(state.study) : true}>
       <JsonLd data={STUDIES_GRAPH} />
       {state ? (
         <PathScreen initial={state} all={all} />

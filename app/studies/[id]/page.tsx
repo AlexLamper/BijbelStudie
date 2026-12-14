@@ -204,7 +204,7 @@ export default async function StudyDetailPage({ params }: PageProps) {
         breadcrumbNode(
           [
             { name: 'Home', path: '/' },
-            { name: 'Studies', path: '/studies' },
+            { name: 'Studie', path: '/studies' },
             { name: study.title, path },
           ],
           url,

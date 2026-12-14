@@ -43,9 +43,9 @@ export const PAGE_COMMANDS: CommandItem[] = [
   {
     id: "pagina-studies",
     group: "pagina",
-    title: "Studies",
+    title: "Studie",
     subtitle: "Begeleide bijbelstudies",
-    keywords: ["begeleide studies", "bijbelstudies", "cursus", "lessen", "studieplan", "leesplan"],
+    keywords: ["studies", "begeleide studies", "bijbelstudies", "cursus", "lessen", "studieplan", "leesplan"],
     icon: "study",
     visibility: "iedereen",
     target: { type: "link", href: "/studies" },

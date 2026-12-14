@@ -64,7 +64,7 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
     indexable: false
   },
   studies: {
-    title: 'Studies',
+    title: 'Studie',
     description: 'Tien begeleide bijbelstudies over personen, themas, gebeurtenissen en bijbelboeken. Stap voor stap door de Schrift, gratis te volgen.',
     path: '/studies',
     type: 'website'
