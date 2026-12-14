@@ -13,6 +13,7 @@ import UpgradePrompt from "../pricing/UpgradePrompt";
 import { openProOffer } from "../../lib/proOffer";
 import { FREE_AI_DAILY_CAP, PRO_AI_DAILY_CAP, personalLimitReason } from "../../lib/entitlements";
 import AiAnswerThumbs from '../feedback/AiAnswerThumbs';
+import AiDisclaimerDialog, { useAiDisclaimerAccepted } from './AiDisclaimerDialog';
 import {
   Dialog,
   DialogPortal,
@@ -158,6 +159,7 @@ export default function AiAssistant({
   onDraftConsumed,
   onInitialQuestionConsumed,
 }: AiAssistantProps) {
+  const disclaimerAccepted = useAiDisclaimerAccepted();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -423,6 +425,8 @@ export default function AiAssistant({
 
   // Auto-send the question handed off from the floating popup (once per hand-off).
   useEffect(() => {
+    // A handed-off question waits until the warning has been clicked away.
+    if (!disclaimerAccepted) return;
     if (!initialQuestion) {
       lastSentInitialRef.current = null;
       return;
@@ -431,7 +435,7 @@ export default function AiAssistant({
     lastSentInitialRef.current = initialQuestion;
     sendMessage(initialQuestion);
     onInitialQuestionConsumed?.();
-  }, [initialQuestion, sendMessage, onInitialQuestionConsumed]);
+  }, [initialQuestion, sendMessage, onInitialQuestionConsumed, disclaimerAccepted]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -610,6 +614,7 @@ export default function AiAssistant({
         </div>
       )}
 
+      <AiDisclaimerDialog open={disclaimerAccepted === false} />
       <AiLoginDialog open={loginPromptOpen} onClose={() => setLoginPromptOpen(false)} />
     </div>
   );
