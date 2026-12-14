@@ -8,7 +8,7 @@ import connectMongoDB from '../mongodb';
 import { findAnyStudy } from '../bookStudies';
 import { lastSevenDays } from '../streak';
 import { isCorrect, seeded, shuffle, toPublic, type Exercise } from './exercises';
-import { isBibleLevel, partsOf, passMark, xpGoalFor, ENERGY_PER_DAY, type BibleLevel, type PathDone } from './rules';
+import { isBibleLevel, partsOf, passMark, xpGoalFor, ENERGY_PER_DAY, LESSON_QUIZ_SIZE, PRACTICE_SIZE, type BibleLevel, type PathDone } from './rules';
 import { LearnError, practiceExercises, sessionTitle, testExercises } from './sessions';
 import { partReference, pathFor, withStudy, type LearnState } from './state';
 import { lessonTitle, suggestionsFor } from './studies';
@@ -114,21 +114,23 @@ export async function guestRound(input: {
   ref?: unknown;
   progress?: GuestProgress;
 }) {
-  const kind = input.kind === 'test' ? 'test' : 'practice';
+  const kind = input.kind === 'test' || input.kind === 'lesson' ? input.kind : 'practice';
   const study = findAnyStudy(String(input.studyId ?? ''));
   const ref = Number(input.ref);
   if (!study || !Number.isInteger(ref)) throw notFound();
 
-  const node = pathFor(study, doneOf(input.progress ?? {})).find((n) => n.id === `${kind === 'test' ? 't' : 'p'}${ref}`);
-  if (!node) throw notFound();
-  if (node.state === 'locked') throw new LearnError('LOCKED', 403, 'Rond eerst de stappen hiervoor af.');
+  if (kind !== 'lesson') {
+    const node = pathFor(study, doneOf(input.progress ?? {})).find((n) => n.id === `${kind === 'test' ? 't' : 'p'}${ref}`);
+    if (!node) throw notFound();
+    if (node.state === 'locked') throw new LearnError('LOCKED', 403, 'Rond eerst de stappen hiervoor af.');
+  }
 
   await connectMongoDB();
   const seed = `guest:${study.id}:${ref}:${randomBytes(6).toString('hex')}`;
   const exercises =
     kind === 'test'
       ? await testExercises(null, study, ref, seed)
-      : await practiceExercises(null, study, ref, seed);
+      : await practiceExercises(null, study, ref, seed, kind === 'lesson' ? LESSON_QUIZ_SIZE : PRACTICE_SIZE);
   if (exercises.length === 0) throw new LearnError('NO_QUESTIONS', 404, 'Er staan nu geen vragen klaar.');
 
   return {

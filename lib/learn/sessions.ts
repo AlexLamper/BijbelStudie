@@ -23,13 +23,14 @@ import {
   type SourceQuestion,
   type SourceVerse,
 } from './exercises';
-import { nextReview, partsOf, passMark, PRACTICE_SIZE, REVIEW_SIZE, TEST_SIZE } from './rules';
+import { nextReview, partsOf, passMark, LESSON_QUIZ_SIZE, PRACTICE_SIZE, REVIEW_SIZE, TEST_SIZE } from './rules';
 import { hasEnergy, learnToday, readDay, spendEnergy } from './day';
 import { countAnswers, rememberMistake } from './review';
+import { upsertLessonState } from '../lessonStateWrite';
 import { doneFor, partReference, pathFor } from './state';
 import { lessonTitle } from './studies';
 
-export type SessionKind = 'practice' | 'test' | 'review';
+export type SessionKind = 'lesson' | 'practice' | 'test' | 'review';
 
 export class LearnError extends Error {
   constructor(
@@ -70,6 +71,7 @@ export interface SessionView {
 
 export function sessionTitle(study: CuratedStudy | null, kind: SessionKind, ref: number | null): string {
   if (kind === 'review') return 'Herhalen';
+  if (kind === 'lesson') return 'Quiz';
   if (kind === 'test') return `Tussentoets deel ${ref}`;
   const index = study ? study.lessons.findIndex((l) => l.day === ref) : -1;
   return `Oefenen: les ${index + 1}`;
@@ -164,7 +166,13 @@ async function questionsFor(
   return [...pool.filter((q) => !asked.has(q.id)), ...pool.filter((q) => asked.has(q.id))];
 }
 
-export async function practiceExercises(userId: string | null, study: CuratedStudy, day: number, seed: string) {
+export async function practiceExercises(
+  userId: string | null,
+  study: CuratedStudy,
+  day: number,
+  seed: string,
+  size = PRACTICE_SIZE,
+) {
   const lesson = study.lessons.find((l) => l.day === day);
   if (!lesson) throw notFound();
   const passage = resolvePassage(lesson, getLessonContent(study.id, day));
@@ -172,7 +180,7 @@ export async function practiceExercises(userId: string | null, study: CuratedStu
     questionsFor(userId, study, lesson, seed),
     versesOf(passage.book, passage.chapter, passage.verseStart, passage.verseEnd),
   ]);
-  return buildRound(questions, verses, PRACTICE_SIZE, seed);
+  return buildRound(questions, verses, size, seed);
 }
 
 export async function testExercises(userId: string | null, study: CuratedStudy, part: number, seed: string) {
@@ -247,14 +255,14 @@ export async function startSession(
     .lean<SessionDoc | null>();
   if (open && Object.keys(open.results ?? {}).length > 0) return viewOf(open);
 
-  if (study) {
+  if (study && kind !== 'lesson') {
     const { done } = await doneFor(userId, study.id);
     const id = kind === 'practice' ? `p${ref}` : `t${ref}`;
     const node = pathFor(study, done).find((n) => n.id === id);
     if (!node) throw notFound();
     if (node.state === 'locked') throw new LearnError('LOCKED', 403, 'Rond eerst de stappen hiervoor af.');
   }
-  if (!(await hasEnergy(userId, isPro))) throw outOfEnergy();
+  if (kind !== 'lesson' && !(await hasEnergy(userId, isPro))) throw outOfEnergy();
 
   const seed = `${userId}:${study?.id ?? 'review'}:${ref}:${Date.now()}`;
   const exercises =
@@ -262,9 +270,28 @@ export async function startSession(
       ? await reviewExercises(userId)
       : kind === 'test'
         ? await testExercises(userId, study as CuratedStudy, ref as number, seed)
-        : await practiceExercises(userId, study as CuratedStudy, ref as number, seed);
+        : await practiceExercises(
+            userId,
+            study as CuratedStudy,
+            ref as number,
+            seed,
+            kind === 'lesson' ? LESSON_QUIZ_SIZE : PRACTICE_SIZE,
+          );
   if (exercises.length === 0) {
     throw new LearnError('NO_QUESTIONS', 404, 'Er staan nu geen vragen klaar.');
+  }
+
+  if (kind === 'lesson' && study) {
+    // So the practice round after this lesson asks other questions first.
+    await upsertLessonState(
+      { userId, studyId: study.id, lessonDay: ref as number },
+      {
+        $setOnInsert: { userId, studyId: study.id, lessonDay: ref, startedAt: new Date() },
+        $set: {
+          'quiz.questionIds': exercises.flatMap((e) => (/^(mc|tf)-/.test(e.id) ? [e.id.replace(/^(mc|tf)-/, '')] : [])),
+        },
+      },
+    );
   }
 
   await LearnSession.deleteMany({ userId, kind, studyId: study?.id ?? null, ref, finishedAt: null });
@@ -358,7 +385,13 @@ export async function finishSession(userId: string, isPro: boolean, sessionId: s
 
   let xp = 0;
   let opened: FinishResult['opened'] = null;
-  if (passed && session.studyId && session.kind !== 'review') {
+  if (session.kind === 'lesson') {
+    // The lesson pays the XP and moves the reeks; this only keeps the score.
+    await StudyLessonState.updateOne(
+      { userId, studyId: session.studyId, lessonDay: session.ref },
+      { $set: { 'quiz.score': score, 'quiz.total': total, 'quiz.lastAttemptAt': new Date() }, $inc: { 'quiz.attempts': 1 } },
+    );
+  } else if (passed && session.studyId && session.kind !== 'review') {
     const list = session.kind === 'practice' ? 'practice' : 'tests';
     await LearnProgress.updateOne(
       { userId, studyId: session.studyId },
@@ -388,7 +421,7 @@ export async function finishSession(userId: string, isPro: boolean, sessionId: s
     }
   }
 
-  const streak = await touchStreak(userId, { isPro });
+  const streak = session.kind === 'lesson' ? null : await touchStreak(userId, { isPro });
   const user = await User.findById(userId).select('xp').lean<{ xp?: number }>();
   return {
     kind: session.kind,

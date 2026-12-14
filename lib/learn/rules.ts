@@ -6,6 +6,8 @@
 
 export const ENERGY_PER_DAY = 30;
 
+/** The quiz step inside a lesson. */
+export const LESSON_QUIZ_SIZE = 6;
 export const PRACTICE_SIZE = 8;
 export const TEST_SIZE = 10;
 export const TEST_PASS = 8;

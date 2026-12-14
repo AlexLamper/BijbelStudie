@@ -657,7 +657,7 @@ function StudyFlowSection() {
         <SectionHeader
           label="Zo werkt een les"
           title="Zes stappen, van lezen naar begrijpen"
-          subtitle="Elke les leidt je in dezelfde zes stappen door één bijbelgedeelte: inleiding, bijbelse context, lezen, verdieping, toetsing en toepassing. Hieronder speelt de eerste les van De opstanding van Jezus vanzelf af - de echte les, geen schermafbeelding."
+          subtitle="Elke les leidt je in dezelfde zes stappen door één bijbelgedeelte: inleiding, bijbelse context, lezen, verdieping, quiz en toepassing. Hieronder speelt de eerste les van De opstanding van Jezus vanzelf af - de echte les, geen schermafbeelding."
         />
         <FadeUp>
           <StudyFlowDemo lesson={demoLesson()} />

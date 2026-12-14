@@ -164,7 +164,7 @@ async function startRound(input: { kind: string; studyId?: string | null; ref?: 
   ) {
     return json({ ...open.view, answered: Object.keys(open.results) });
   }
-  if (counters(store).energy.left <= 0) {
+  if (input.kind !== 'lesson' && counters(store).energy.left <= 0) {
     return json({ error: 'ENERGY_EMPTY', message: 'Je energie voor vandaag is op. Morgen is je energie weer vol.' }, 403);
   }
   const res = await server({
@@ -227,7 +227,7 @@ function finishRound(): Response {
   const passed = need === null || score >= need;
 
   let xp = 0;
-  if (passed && view.studyId && view.kind !== 'review') {
+  if (passed && view.studyId && (view.kind === 'practice' || view.kind === 'test')) {
     const list = marks(store, view.studyId)[view.kind === 'practice' ? 'practice' : 'tests'];
     if (!list.includes(view.ref as number)) {
       list.push(view.ref as number);
@@ -236,7 +236,8 @@ function finishRound(): Response {
       dayRow(store).xp += xp;
     }
   }
-  dayRow(store).active = true;
+  // The lesson itself counts for the reeks, not its quiz.
+  if (view.kind !== 'lesson') dayRow(store).active = true;
   store.round = null;
   const c = counters(store);
   store.best = Math.max(store.best, c.streak);

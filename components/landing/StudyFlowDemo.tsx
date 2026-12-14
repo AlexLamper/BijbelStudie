@@ -81,7 +81,7 @@ const STEP_LABEL: Record<FrameKey, string> = {
   context: 'Bijbelse context',
   word: 'Lezen',
   depth: 'Verdieping',
-  quiz: 'Toetsing',
+  quiz: 'Quiz',
   reflection: 'Toepassing',
   done: 'Afgerond',
 };

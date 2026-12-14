@@ -138,7 +138,7 @@ export const HERO_DEMO = {
   },
   voortgang: {
     /** The six steps of lib/studyFlow.ts, in order. Keep in step by hand. */
-    steps: ['Inleiding', 'Bijbelse context', 'Lezen', 'Verdieping', 'Toetsing', 'Toepassing'],
+    steps: ['Inleiding', 'Bijbelse context', 'Lezen', 'Verdieping', 'Quiz', 'Toepassing'],
     xp: 25,
     chaptersRead: 14,
     /** Days in a row, today included: the week's dots run from Monday, so

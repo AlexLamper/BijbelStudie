@@ -111,7 +111,7 @@ export const GUIDE_HUB: Guide = {
       heading: "Bijbelstudie doen met de BijbelStudie-app",
       body: [
         "De hulpmiddelen hierboven staan in BijbelStudie bij elkaar: meerdere vertalingen, bij elk vers de uitleg uit bijbelcommentaren, de Hebreeuwse en Griekse grondtekst woord voor woord onder de Nederlandse tekst, en notities die bij het hoofdstuk blijven staan. Je gebruikt het in de browser op bijbelstudie.io of in de app voor iPhone, iPad en Android, met dezelfde voortgang op elk apparaat.",
-        "Wie liever niet zelf een gedeelte kiest, volgt een begeleide studie. Elke les loopt in zes vaste stappen, van inleiding en bijbelse context via het lezen zelf naar verdieping, toetsing en toepassing. Het gratis plan bevat bijbellezen, de begeleide studies en een bijbelcommentaar; de grondtekst en de overige commentaren horen bij Pro.",
+        "Wie liever niet zelf een gedeelte kiest, volgt een begeleide studie. Elke les loopt in zes vaste stappen, van inleiding en bijbelse context via het lezen zelf naar verdieping, quiz en toepassing. Het gratis plan bevat bijbellezen, de begeleide studies en een bijbelcommentaar; de grondtekst en de overige commentaren horen bij Pro.",
       ],
     },
     {

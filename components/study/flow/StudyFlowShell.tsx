@@ -771,6 +771,7 @@ export default function StudyFlowShell({
           <StepQuiz
             studyId={lesson.study.id}
             lessonDay={lesson.lesson.day}
+            studyTitle={lesson.study.title}
             guest={guest}
             previousScore={quizScore}
             previousTotal={quizTotal}
@@ -778,10 +779,6 @@ export default function StudyFlowShell({
               setQuizScore(score);
               setQuizTotal(total);
             }}
-            onSkip={() => void onNext()}
-            eyebrow={eyebrow}
-            passageReference={passageReference}
-            reflectionQuestion={lesson.content.reflection.question}
           />
         );
       default:
@@ -881,6 +878,8 @@ export default function StudyFlowShell({
 
   /** For the ledger at the foot of the margin register. */
   const lessonsDone = lesson.outline.filter((entry) => entry.completed).length;
+
+  const quizOpen = step === 'quiz' && quizScore === null;
 
   return (
     // `relative` so the full-screen offer can sit against this frame rather than
@@ -1380,9 +1379,9 @@ export default function StudyFlowShell({
           onClick={() => void onNext()}
           disabled={finishing}
           data-track={isLast ? "study_lesson_complete" : "study_step_next"}
-          className={`press ml-auto inline-flex h-[42px] flex-none items-center gap-2 rounded-btn bg-teal px-[18px] text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 ${FOCUS_RING}`}
+          className={`press ml-auto inline-flex h-[42px] flex-none items-center gap-2 rounded-btn px-[18px] text-[13.5px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60 ${quizOpen ? `border ${RULE} ${INK_MUTED}` : 'bg-teal text-white'} ${FOCUS_RING}`}
         >
-          {finishing ? 'Afronden...' : isLast ? 'Les afronden' : 'Volgende'}
+          {finishing ? 'Afronden...' : quizOpen ? 'Overslaan' : isLast ? 'Les afronden' : 'Volgende'}
           {!finishing && <ArrowRight size={16} />}
         </button>
       </footer>
@@ -1391,7 +1390,7 @@ export default function StudyFlowShell({
           in front of the lesson, and it is dismissed by either answer - a
           suggestion that has to be refused twice is a modal wearing a costume. */}
       <AnimatePresence>
-        {fullscreenHint && !fullscreen && (
+        {fullscreenHint && !fullscreen && step !== 'quiz' && (
           <motion.div
             initial={{ opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

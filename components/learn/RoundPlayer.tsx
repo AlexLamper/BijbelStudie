@@ -42,7 +42,16 @@ function readerHref(reference: string | null): string | null {
   return `/lezen?${params.toString()}`;
 }
 
-export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; guest?: boolean }) {
+export default function RoundPlayer({
+  info,
+  guest = false,
+  embedded,
+}: {
+  info: RoundInfo;
+  guest?: boolean;
+  /** Inside a lesson: no bar of its own, and the lesson's foot moves on. */
+  embedded?: { onDone: (score: number, total: number) => void };
+}) {
   const router = useRouter();
   const api = useMemo(() => learnFetch(guest), [guest]);
   const [session, setSession] = useState<SessionView | null>(null);
@@ -57,6 +66,8 @@ export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; 
   const [error, setError] = useState<string | null>(null);
   const [outOfEnergy, setOutOfEnergy] = useState(false);
   const started = useRef(false);
+  const onDoneRef = useRef(embedded?.onDone);
+  onDoneRef.current = embedded?.onDone;
 
   const leave = useCallback(() => {
     router.push(BACK);
@@ -75,6 +86,7 @@ export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; 
       setMoreDue(state?.review?.count ?? 0);
     }
     setResult(data);
+    if (data.kind === 'lesson') onDoneRef.current?.(data.score, data.total);
   }, [api]);
 
   const start = useCallback(async () => {
@@ -139,8 +151,8 @@ export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; 
       }
       const data = (await res.json()) as Feedback;
       setFeedback(data);
-      // In a practice round a wrong one comes back once, at the end.
-      if (!data.correct && !turn.retry && session.kind === 'practice') {
+      // In a quiz or practice round a wrong one comes back once, at the end.
+      if (!data.correct && !turn.retry && (session.kind === 'practice' || session.kind === 'lesson')) {
         setQueue((q) => [...q, { exercise: turn.exercise, retry: true }]);
       }
     } finally {
@@ -167,7 +179,7 @@ export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; 
     return `VRAAG ${n} VAN ${total}${turn.exercise.type === 'tf' ? ' - JUIST OF ONJUIST' : ''}`;
   }, [session, turn, total, queue, position]);
 
-  if (outOfEnergy) return <EnergyOffer onClose={leave} guest={guest} />;
+  if (outOfEnergy && !embedded) return <EnergyOffer onClose={leave} guest={guest} />;
 
   const header = (
     <header className="relative flex h-[52px] flex-none items-center border-b border-line bg-surface px-2.5">
@@ -182,8 +194,8 @@ export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; 
   );
 
   const shell = (body: React.ReactNode, foot?: React.ReactNode) => (
-    <div className="flex h-full min-h-0 flex-col bg-surface text-ink">
-      {header}
+    <div className={`flex h-full min-h-0 flex-col text-ink ${embedded ? 'bg-les-bg' : 'bg-surface'}`}>
+      {embedded ? null : header}
       <div className="min-h-0 flex-1 overflow-auto">
         <div className="mx-auto flex min-h-full w-full max-w-[420px] flex-col justify-center gap-3.5 px-5 py-8">
           {body}
@@ -200,7 +212,7 @@ export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; 
     if (!info.intro) {
       return shell(
         <p className="text-center text-[14px] text-ink-muted">{error ? '' : 'Vragen klaarzetten...'}</p>,
-        error ? <Btn onClick={leave}>Terug naar mijn pad</Btn> : null,
+        error && !embedded ? <Btn onClick={leave}>Terug naar mijn pad</Btn> : null,
       );
     }
     return shell(
@@ -358,7 +370,7 @@ export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; 
         ) : null}
         {!feedback.correct && session.kind !== 'test' ? (
           <p className="mt-1 text-[13px] text-ink-muted">
-            {session.kind === 'practice' && !turn.retry ? 'Deze vraag komt straks terug.' : 'Deze vraag komt morgen terug.'}
+            {(session.kind === 'practice' || session.kind === 'lesson') && !turn.retry ? 'Deze vraag komt straks terug.' : 'Deze vraag komt morgen terug.'}
           </p>
         ) : null}
       </div>
@@ -398,6 +410,23 @@ function endScreen(
   again: () => void,
 ): [React.ReactNode, React.ReactNode] {
   const wrong = result.total - result.score;
+  if (result.kind === 'lesson') {
+    return [
+      <>
+        <Medallion><Check size={28} /></Medallion>
+        <h1 className="text-center text-[26px] font-bold">{wrong === 0 ? 'Alles goed!' : 'Quiz klaar'}</h1>
+        <div className="flex gap-2.5">
+          <Tile value={`${result.score}/${result.total}`} label="goed" accent />
+        </div>
+        {wrong > 0 ? (
+          <Card className="text-[13.5px] text-ink-body">
+            {wrong === 1 ? '1 vraag komt morgen terug' : `${wrong} vragen komen morgen terug`} in je herhaling.
+          </Card>
+        ) : null}
+      </>,
+      <Btn key="again" kind="text" onClick={again}>Nog een keer</Btn>,
+    ];
+  }
   if (result.kind === 'review') {
     return [
       <>

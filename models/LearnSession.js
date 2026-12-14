@@ -8,8 +8,8 @@ const LearnSessionSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     studyId: { type: String, default: null },
-    kind: { type: String, enum: ["practice", "test", "review"], required: true },
-    /** practice: the lesson day. test: the part. review: null. */
+    kind: { type: String, enum: ["lesson", "practice", "test", "review"], required: true },
+    /** lesson and practice: the lesson day. test: the part. review: null. */
     ref: { type: Number, default: null },
     exercises: { type: [mongoose.Schema.Types.Mixed], default: [] },
     /** First answer per exercise: { <exerciseId>: true|false }. */

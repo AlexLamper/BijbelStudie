@@ -9,12 +9,12 @@ export async function OPTIONS() {
   return corsPreflight();
 }
 
-/** POST { kind: 'practice'|'test'|'review', studyId?, ref? } - a new round. */
+/** POST { kind: 'lesson'|'practice'|'test'|'review', studyId?, ref? } - a new round. */
 export async function POST(req: Request) {
   try {
     const auth = await requireUser(req);
     const body = (await req.json().catch(() => ({}))) ?? {};
-    if (!['practice', 'test', 'review'].includes(body.kind)) {
+    if (!['lesson', 'practice', 'test', 'review'].includes(body.kind)) {
       return errorV1('INVALID_FIELDS', 400, 'Onbekende ronde');
     }
     return jsonV1(
