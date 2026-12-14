@@ -6,7 +6,7 @@ import { firstNameOf, pickVariant, type CopyTokens, type SocialNotificationType 
 import { isApnsConfigured, sendPushToUser } from '../push/send';
 
 /**
- * The bridge between the four vriendenkring events and a push notification,
+ * The bridge between the vriendenkring events and a push notification,
  * built the same way `lib/friends/milestones.ts` is built - and for the same
  * reason. Three rules hold for every function here:
  *
@@ -125,26 +125,6 @@ export async function notifyFriendRequest(recipientId: string, actorId: string):
   } catch (error) {
     console.error(`[friends-notify] verzoek niet verstuurd aan ${recipientId}`, error);
   }
-}
-
-/**
- * A request the recipient sent has been accepted.
- *
- * `recipientId` is the person who asked and `actorId` the person who said yes -
- * the opposite way round from `notifyFriendRequest`, which is worth stating
- * because getting it backwards would notify the wrong half of the pair.
- */
-export async function notifyRequestAccepted(
-  recipientId: string,
-  actorId: string,
-  requestId: string,
-): Promise<void> {
-  if (String(recipientId) === String(actorId) || !isApnsConfigured()) return;
-  await send('geaccepteerd verzoek', recipientId, actorId, 'friend_accepted', {
-    tokens: { vriend: await actorFirstName(actorId), vriendId: String(actorId) },
-    eventId: `accepted:${requestId}`,
-    collapseId: `accepted:${actorId}`,
-  });
 }
 
 /**

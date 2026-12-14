@@ -148,7 +148,7 @@ export async function socialNotifications(
     options.since ?? profile?.socialSeenAt ?? new Date(now.getTime() - COLD_START_DAYS * DAY_MS);
   const since = requested < floor ? floor : requested;
 
-  const [blocked, pendingRequests, incoming, accepted, ownPosts, contactAlerts] = await Promise.all([
+  const [blocked, pendingRequests, incoming, ownPosts, contactAlerts] = await Promise.all([
     blockedIdsFor(userId),
     FriendRequest.countDocuments({ toUserId: me, status: 'pending' }),
     // `updatedAt`, not `createdAt`. `sendRequest` re-opens a declined request by
@@ -163,11 +163,6 @@ export async function socialNotifications(
       .limit(SOCIAL_MAX_PAGE_SIZE)
       .select('_id fromUserId updatedAt')
       .lean<{ _id: mongoose.Types.ObjectId; fromUserId: mongoose.Types.ObjectId; updatedAt?: Date }[]>(),
-    FriendRequest.find({ fromUserId: me, status: 'accepted', respondedAt: { $gt: since } })
-      .sort({ respondedAt: 1 })
-      .limit(SOCIAL_MAX_PAGE_SIZE)
-      .select('_id toUserId respondedAt')
-      .lean<{ _id: mongoose.Types.ObjectId; toUserId: mongoose.Types.ObjectId; respondedAt?: Date }[]>(),
     // Own posts, newest first, for the likes that sit embedded on them and as
     // the id set the comment query needs. `likes.at` is filtered in memory
     // because the array is tens of entries at most - a dedicated index on an
@@ -214,18 +209,6 @@ export async function socialNotifications(
       type: 'friend_request',
       at,
       actorId: String(row.fromUserId),
-      postId: null,
-    });
-  }
-
-  for (const row of accepted) {
-    const at = row.respondedAt;
-    if (!at) continue;
-    raw.push({
-      id: `accepted:${String(row._id)}`,
-      type: 'friend_accepted',
-      at,
-      actorId: String(row.toUserId),
       postId: null,
     });
   }

@@ -12,7 +12,7 @@ import { apnsPayloadFor, type NotificationType, type RenderedNotification } from
  *
  * THE CONTRACT, and it is the whole reason this file is separate from apns.ts:
  * **`sendPushToUser` never throws and never rejects.** It is called from inside
- * a social write - a like, a comment, an accepted friend request - and the
+ * a social write - a like, a comment, a friend request - and the
  * write must not be able to fail because Apple had a bad minute or because
  * nobody set an APNs key on this deployment. Every failure is a field in the
  * returned summary and, where it is our fault, a line in the log. This is the

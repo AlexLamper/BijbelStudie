@@ -46,14 +46,12 @@ import { createHash } from 'crypto';
  */
 export type SocialNotificationType =
   | 'friend_request'
-  | 'friend_accepted'
   | 'post_like'
   | 'post_comment'
   | 'contact_joined';
 
 export const SOCIAL_NOTIFICATION_TYPES: readonly SocialNotificationType[] = [
   'friend_request',
-  'friend_accepted',
   'post_like',
   'post_comment',
   'contact_joined',
@@ -208,15 +206,6 @@ const TREE_WILTING: Variant[] = [
 const FRIEND_REQUEST: Variant[] = [
   { id: 'f01', title: '{vriend} wil vrienden worden', body: 'Een nieuw verzoek in je vriendenkring.', needs: ['vriend'] },
   { id: 'f02', title: 'Nieuw vriendschapsverzoek', body: 'Iemand wil vrienden worden. Je vindt het verzoek in je kring.', needs: [] },
-  { id: 'f03', title: 'Een verzoek voor je', body: 'Er wacht een vriendschapsverzoek in je kring.', needs: [] },
-  { id: 'f04', title: 'Iemand zocht je op', body: 'Er staat een nieuw vriendschapsverzoek voor je klaar.', needs: [] },
-];
-
-const FRIEND_ACCEPTED: Variant[] = [
-  { id: 'g01', title: '{vriend} is nu je vriend', body: 'Jullie zien vanaf nu elkaars mijlpalen in de kring.', needs: ['vriend'] },
-  { id: 'g02', title: 'Je verzoek is aangenomen', body: 'Jullie zijn nu vrienden in je kring.', needs: [] },
-  { id: 'g03', title: 'Nieuwe vriend in je kring', body: 'Je verzoek is geaccepteerd. Kijk wie erbij is gekomen.', needs: [] },
-  { id: 'g04', title: 'Jullie zijn nu vrienden', body: 'Vanaf nu zie je elkaars mijlpalen in de kring.', needs: [] },
 ];
 
 const POST_LIKE: Variant[] = [
@@ -299,9 +288,8 @@ export function poolFor(type: NotificationType, tokens: CopyTokens): Variant[] {
     case 'tree_wilting':
       return TREE_WILTING;
     case 'friend_request':
-      return FRIEND_REQUEST;
-    case 'friend_accepted':
-      return FRIEND_ACCEPTED;
+      // One wording with a name, one without: no rotation between them.
+      return tokens.vriend ? FRIEND_REQUEST.slice(0, 1) : FRIEND_REQUEST.slice(1);
     case 'post_like':
       return POST_LIKE;
     case 'post_comment':
@@ -370,9 +358,6 @@ function fill(template: string, tokens: CopyTokens): string {
  */
 export function deepLinkFor(type: NotificationType, tokens: CopyTokens): string {
   if (type === 'friend_request') return '/vriendenkring?tab=verzoeken';
-  if (type === 'friend_accepted') {
-    return tokens.vriendId ? `/vriendenkring/${encodeURIComponent(tokens.vriendId)}` : '/vriendenkring';
-  }
   // The contacts section sits at the top of the kring, and `/vriendenkring` is
   // on every installed build's notification whitelist.
   if (type === 'contact_joined') return '/vriendenkring';
