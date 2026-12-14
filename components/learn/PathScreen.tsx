@@ -1,12 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowLeftRight, Brain, ChevronRight, Flame, Play, RefreshCw, Star, X, Zap } from 'lucide-react';
 import { StreakFlame, StreakFrost } from '../kit/StreakIcons';
 import { LOCAL_ANSWERS_KEY } from '../../lib/learn/client';
+import { learnFetch } from '../../lib/learn/guestClient';
 import ChooseStudy from './ChooseStudy';
 import EnergyOffer from './EnergyOffer';
 import PathNodes from './PathNodes';
@@ -57,11 +58,17 @@ function Overlay({ children, onClose, label }: { children: React.ReactNode; onCl
 export default function PathScreen({
   initial,
   all,
+  guest = false,
 }: {
   initial: LearnState;
   all: StudyCard[];
+  /** No account: progress lives in this browser. */
+  guest?: boolean;
 }) {
   const router = useRouter();
+  const api = useMemo(() => learnFetch(guest), [guest]);
+  // A guest's state is only known once this browser has been read.
+  const [ready, setReady] = useState(!guest);
   const [state, setState] = useState(initial);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -70,12 +77,16 @@ export default function PathScreen({
   const [error, setError] = useState<string | null>(null);
   const [showPath, setShowPath] = useState(false);
 
-  useEffect(() => setState(initial), [initial]);
+  // The server's idea of a guest is empty; a refresh must not put it back.
+  useEffect(() => {
+    if (!guest) setState(initial);
+  }, [initial, guest]);
 
   const refresh = useCallback(async (level?: string | null) => {
-    const res = await fetch(`/api/v1/learn${level ? `?level=${level}` : ''}`);
+    const res = await api(`/api/v1/learn${level ? `?level=${level}` : ''}`);
     if (res.ok) setState((await res.json()) as LearnState);
-  }, []);
+    setReady(true);
+  }, [api]);
 
   // The onboarding answer lives in this browser; the suggestions follow it.
   // Also picks up whatever changed since the page was rendered.
@@ -87,7 +98,7 @@ export default function PathScreen({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/v1/learn', {
+      const res = await api('/api/v1/learn', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ studyId }),
@@ -96,7 +107,7 @@ export default function PathScreen({
       setState((await res.json()) as LearnState);
       setChoosing(false);
       setShowPath(false);
-      router.refresh();
+      if (!guest) router.refresh();
     } catch {
       setError('Kiezen is niet gelukt. Probeer het opnieuw.');
     } finally {
@@ -107,9 +118,11 @@ export default function PathScreen({
   const { study, energy } = state;
   const empty = !energy.unlimited && energy.left <= 0;
 
+  if (!ready) return <div className="min-h-[60vh]" />;
+
   if (!study || choosing) {
     return (
-      <>
+      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
         {error ? <p role="alert" className="mb-3 text-center text-[13px] text-[#b91c1c]">{error}</p> : null}
         <ChooseStudy
           suggestions={state.suggestions}
@@ -118,7 +131,7 @@ export default function PathScreen({
           onBegin={(id) => void choose(id)}
           onBack={study ? () => setChoosing(false) : undefined}
         />
-      </>
+      </div>
     );
   }
 
@@ -146,7 +159,7 @@ export default function PathScreen({
   async function claim() {
     if (!chest) return;
     setBusy(true);
-    const res = await fetch('/api/v1/learn/chest', {
+    const res = await api('/api/v1/learn/chest', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studyId: study!.id, part: chest.part }),
@@ -171,7 +184,7 @@ export default function PathScreen({
           <Dialog.Portal>
             <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[111] bg-surface outline-none">
               <Dialog.Title className="sr-only">Je energie is op</Dialog.Title>
-              <EnergyOffer onClose={() => setSheet(null)} />
+              <EnergyOffer onClose={() => setSheet(null)} guest={guest} />
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
@@ -214,6 +227,7 @@ export default function PathScreen({
   if (state.finished && !showPath) {
     const next = state.finished.next;
     return (
+      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
       <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3.5">
         {study.image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -238,6 +252,7 @@ export default function PathScreen({
           <Btn kind="secondary" onClick={() => setChoosing(true)}>Andere studie kiezen</Btn>
           <Btn kind="text" onClick={() => setShowPath(true)}>Bekijk je pad</Btn>
         </div>
+      </div>
       </div>
     );
   }

@@ -68,7 +68,7 @@ export interface SessionView {
   answered: string[];
 }
 
-function sessionTitle(study: CuratedStudy | null, kind: SessionKind, ref: number | null): string {
+export function sessionTitle(study: CuratedStudy | null, kind: SessionKind, ref: number | null): string {
   if (kind === 'review') return 'Herhalen';
   if (kind === 'test') return `Tussentoets deel ${ref}`;
   const index = study ? study.lessons.findIndex((l) => l.day === ref) : -1;
@@ -108,7 +108,7 @@ async function versesOf(book: string, chapter: number, from: number | null, to: 
  * answers are only ever read here and kept in the session, on the server.
  */
 async function questionsFor(
-  userId: string,
+  userId: string | null,
   study: CuratedStudy,
   lesson: Lesson,
   seed: string,
@@ -134,9 +134,11 @@ async function questionsFor(
   if (!graded) return [];
   const byId = new Map(graded.results.map((r) => [r.id, r]));
 
-  const state = await StudyLessonState.findOne({ userId, studyId: study.id, lessonDay: lesson.day })
-    .select('quiz.questionIds')
-    .lean<{ quiz?: { questionIds?: string[] } }>();
+  const state = userId
+    ? await StudyLessonState.findOne({ userId, studyId: study.id, lessonDay: lesson.day })
+        .select('quiz.questionIds')
+        .lean<{ quiz?: { questionIds?: string[] } }>()
+    : null;
   const asked = new Set(state?.quiz?.questionIds ?? []);
 
   const all = result.questions.flatMap((q) => {
@@ -162,7 +164,7 @@ async function questionsFor(
   return [...pool.filter((q) => !asked.has(q.id)), ...pool.filter((q) => asked.has(q.id))];
 }
 
-async function practiceExercises(userId: string, study: CuratedStudy, day: number, seed: string) {
+export async function practiceExercises(userId: string | null, study: CuratedStudy, day: number, seed: string) {
   const lesson = study.lessons.find((l) => l.day === day);
   if (!lesson) throw notFound();
   const passage = resolvePassage(lesson, getLessonContent(study.id, day));
@@ -173,7 +175,7 @@ async function practiceExercises(userId: string, study: CuratedStudy, day: numbe
   return buildRound(questions, verses, PRACTICE_SIZE, seed);
 }
 
-async function testExercises(userId: string, study: CuratedStudy, part: number, seed: string) {
+export async function testExercises(userId: string | null, study: CuratedStudy, part: number, seed: string) {
   const days = partsOf(study.lessons.map((l) => l.day))[part - 1];
   if (!days) throw notFound();
   const questions: SourceQuestion[] = [];

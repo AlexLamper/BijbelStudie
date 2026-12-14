@@ -204,19 +204,28 @@ export async function readLearnState(
   };
   if (!study) return base;
 
-  const { done, answered, correct } = await doneFor(userId, study.id);
+  const progress = await doneFor(userId, study.id);
+  const begun = new Set(
+    (
+      await StudyLessonState.find({ userId, studyId: study.id }).select('lessonDay').lean<{ lessonDay: number }[]>()
+    ).map((row) => row.lessonDay),
+  );
+  return withStudy(base, study, progress, begun);
+}
+
+/** `base` with the path of one study filled in. No database: a guest's too. */
+export function withStudy(
+  base: LearnState,
+  study: CuratedStudy,
+  { done, answered, correct }: { done: PathDone; answered: number; correct: number },
+  begun: Set<number>,
+): LearnState {
   const days = study.lessons.map((l) => l.day);
   const parts = partsOf(days);
   const path = pathFor(study, done);
   const count = study.lessons.length;
   const lessonsDone = days.filter((d) => done.lessons.has(d)).length;
   const numberOf = (day: number) => days.indexOf(day) + 1;
-
-  const begun = new Set(
-    (
-      await StudyLessonState.find({ userId, studyId: study.id }).select('lessonDay').lean<{ lessonDay: number }[]>()
-    ).map((row) => row.lessonDay),
-  );
 
   const nodes: LearnNode[] = path.map((node) => {
     const common = { id: node.id, kind: node.kind, state: node.state, day: node.day, part: node.part };

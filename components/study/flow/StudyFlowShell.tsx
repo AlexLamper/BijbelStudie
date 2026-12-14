@@ -941,9 +941,9 @@ export default function StudyFlowShell({
             <Menu size={19} />
           </button>
           <Link
-            href={chapterMode ? chapterMode.exitHref : guest ? `/studies/${lesson.study.id}` : '/studies'}
-            aria-label={chapterMode ? 'Terug naar lezen' : guest ? 'Terug naar de studie' : 'Terug naar mijn pad'}
-            title={chapterMode ? 'Terug naar lezen' : guest ? 'Terug naar de studie' : 'Terug naar mijn pad'}
+            href={chapterMode ? chapterMode.exitHref : '/studies'}
+            aria-label={chapterMode ? 'Terug naar lezen' : 'Terug naar mijn pad'}
+            title={chapterMode ? 'Terug naar lezen' : 'Terug naar mijn pad'}
             className={`max-md:hidden h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-les-card ${INK_FAINT} hover:text-les-ink no-underline flex-none ${FOCUS_RING}`}
           >
             <X size={17} />

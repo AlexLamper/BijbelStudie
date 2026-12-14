@@ -11,9 +11,9 @@ import {
 } from '../../lib/seo/structuredData'
 import AppShell from '../../components/shell/AppShell'
 import PathScreen from '../../components/learn/PathScreen'
-import GuestStudies from '../../components/learn/GuestStudies'
 import { readLearnState } from '../../lib/learn/state'
-import { allStudyCards, suggestionsFor } from '../../lib/learn/studies'
+import { guestState } from '../../lib/learn/guest'
+import { allStudyCards } from '../../lib/learn/studies'
 import connectMongoDB from '../../lib/mongodb'
 import User from '../../models/User'
 
@@ -77,12 +77,12 @@ export default async function StudiesPage() {
   }
 
   return (
-    <AppShell title="Studies" fit={Boolean(state?.study)}>
+    <AppShell title="Studies" fit={state ? Boolean(state.study) : true}>
       <JsonLd data={STUDIES_GRAPH} />
       {state ? (
         <PathScreen initial={state} all={all} />
       ) : (
-        <GuestStudies suggestions={suggestionsFor('stories')} all={all} />
+        <PathScreen initial={guestState({})} all={all} guest />
       )}
     </AppShell>
   )

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import StreakDialog from '../../learn/StreakDialog';
+import { learnFetch } from '../../../lib/learn/guestClient';
 import type { LearnState } from '../../learn/types';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowRight, Award, Check, NotebookPen, Trophy } from 'lucide-react';
@@ -103,88 +104,6 @@ function useCountUp(target: number, enabled: boolean): number {
   return value;
 }
 
-/**
- * Progress through the study, as a ring.
- *
- * This replaces both the decorative icon medallion that used to open the card
- * and the thin progress bar further down it - one figure, drawn once, instead
- * of an ornament plus a duplicate of a number already in the stats row. The
- * stroke animates from empty on mount, which is the only movement on the
- * screen and so reads as the accomplishment landing.
- */
-function ProgressRing({
-  pct,
-  done,
-  total,
-  accent,
-  ink,
-  animate,
-}: {
-  pct: number;
-  done: number;
-  total: number;
-  /** The stroke. A fill with no type on it, so it stays the plain brand. */
-  accent: string;
-  /** The figure inside it, which is type and so takes the on-dark shade. */
-  ink: string;
-  animate: boolean;
-}) {
-  const radius = 50;
-  const circumference = 2 * Math.PI * radius;
-  const [drawn, setDrawn] = useState(animate ? 0 : pct);
-
-  useEffect(() => {
-    if (!animate) {
-      setDrawn(pct);
-      return;
-    }
-    // A frame's delay so the browser paints the empty ring first; without it
-    // the transition has no start state to move from.
-    const id = requestAnimationFrame(() => setDrawn(pct));
-    return () => cancelAnimationFrame(id);
-  }, [pct, animate]);
-
-  return (
-    <div className="relative mx-auto h-[116px] w-[116px]">
-      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden>
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          strokeWidth="8"
-          className="stroke-les-line"
-        />
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          strokeWidth="8"
-          strokeLinecap="round"
-          stroke={accent}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference - (circumference * drawn) / 100}
-          style={{ transition: animate ? 'stroke-dashoffset 1100ms cubic-bezier(0.16,1,0.3,1)' : undefined }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span
-          className="text-[26px] font-extrabold leading-none tabular-nums"
-          style={{ color: ink }}
-        >
-          {pct}%
-        </span>
-        <span className={`mt-1 text-[11px] font-semibold tabular-nums ${INK_FAINT}`}>
-          {done}/{total} lessen
-        </span>
-      </div>
-      <span className="sr-only">
-        {done} van {total} lessen afgerond, {pct} procent
-      </span>
-    </div>
-  );
-}
 
 /** One figure and its label. No icon tile - see the note on density below. */
 function Stat({
@@ -333,25 +252,10 @@ export default function LessonCompleteCard({
     );
   }
 
-  if (guest) {
-    return (
-      <GuestSaveGate
-        studyId={studyId}
-        studyTitle={studyTitle}
-        lessonTitle={lessonTitle}
-        lessonDay={lessonDay}
-        lessonsTotal={lessonsTotal}
-        passageReference={passageReference}
-        nextLessonDay={summary.nextLessonDay}
-        lessonHref={lessonHref ?? `/studie/${studyId}/${lessonDay}`}
-        onContinue={onContinue}
-        animate={!reduceMotion}
-      />
-    );
-  }
-
   return (
     <SignedInCompletion
+      guest={guest}
+      lessonHref={lessonHref ?? `/studie/${studyId}/${lessonDay}`}
       studyId={studyId}
       studyTitle={studyTitle}
       lessonTitle={lessonTitle}
@@ -368,118 +272,9 @@ export default function LessonCompleteCard({
   );
 }
 
-/**
- * The end of a lesson for a GUEST: what they just did, and the one ask.
- *
- * This is the point the owner named - "only at the end, when they've completed
- * a lesson and want to save progress, that's where they are obligated to log
- * in". So there is no XP figure (none was awarded), no badge, no note link; the
- * ring shows the lesson as done, and the card says plainly what an account
- * would have kept. Registreren is primary: a guest who got this far has a
- * lesson to save, not a password to remember. Both links carry the lesson as
- * `next` (the parameter app/inloggen and app/registreren read).
- *
- * Continuing without an account stays possible, quietly - the gate is on
- * saving, not on reading.
- */
-function GuestSaveGate({
-  studyId,
-  studyTitle,
-  lessonTitle,
-  lessonDay,
-  lessonsTotal,
-  passageReference,
-  nextLessonDay,
-  lessonHref,
-  onContinue,
-  animate,
-}: {
-  studyId: string;
-  studyTitle: string;
-  lessonTitle: string;
-  lessonDay: number;
-  lessonsTotal: number;
-  passageReference: string;
-  nextLessonDay: number | null;
-  lessonHref: string;
-  onContinue: () => void;
-  animate: boolean;
-}) {
-  const next = encodeURIComponent(lessonHref);
-  // The one lesson just finished, as a share of the study: the ring has to
-  // show something happened, and one out of N is the honest figure.
-  const pct = lessonsTotal > 0 ? Math.round((1 / lessonsTotal) * 100) : 0;
-
-  return (
-    <div className={`h-full overflow-y-auto flex flex-col justify-center ${AMBER_SCOPE}`}>
-      <div className="mx-auto w-full max-w-[470px] px-5 py-6">
-        <header className="text-center">
-          <ProgressRing pct={pct} done={1} total={lessonsTotal} accent="var(--teal)" ink="var(--les-accent)" animate={animate} />
-          <p className="mt-4 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
-            Les {lessonDay} van {lessonsTotal} afgerond
-          </p>
-          <h1 className={`mt-1 text-[26px] font-bold leading-tight tracking-[-0.4px] text-balance ${INK}`}>
-            {lessonTitle}
-          </h1>
-          <p className={`mt-1.5 text-[13px] ${INK_MUTED}`}>
-            {studyTitle} · {passageReference}
-          </p>
-        </header>
-
-        <section
-          aria-labelledby="bewaar-titel"
-          className={`${SURFACE} mt-6 px-5 py-5 sm:px-6`}
-        >
-          <h2 id="bewaar-titel" className={`text-[15px] font-bold ${INK}`}>
-            Bewaar je voortgang
-          </h2>
-          <p className={`mt-1.5 text-[13.5px] leading-relaxed ${INK_MUTED}`}>
-            Je hebt deze les zonder account gedaan, dus er is nog niets bewaard. Met een gratis
-            account tellen je lessen mee, blijft je antwoord staan en groeit je boom vanaf hier.
-          </p>
-          <div className="mt-4 flex flex-col sm:flex-row gap-2">
-            <Link
-              href={`/registreren?next=${next}`}
-              data-track="guest_save_register"
-              className={`press inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-btn bg-teal text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-            >
-              Gratis account maken <ArrowRight size={15} />
-            </Link>
-            <Link
-              href={`/inloggen?next=${next}`}
-              data-track="guest_save_signin"
-              className={`press inline-flex h-11 items-center justify-center rounded-btn border border-les-card-line px-4 text-[14px] font-medium ${INK} no-underline hover:bg-les-card ${FOCUS_RING}`}
-            >
-              Inloggen
-            </Link>
-          </div>
-        </section>
-
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          {nextLessonDay != null && (
-            <button
-              type="button"
-              onClick={onContinue}
-              className={`inline-flex items-center gap-1.5 rounded-md text-[13px] font-medium ${INK_MUTED} transition-colors hover:text-les-ink ${FOCUS_RING}`}
-            >
-              Verder met les {nextLessonDay} zonder account <ArrowRight size={13} />
-            </button>
-          )}
-          {/* After the final lesson the study's own page has nothing further
-              to offer a guest, so the quiet way out is the catalogue. */}
-          <Link
-            href={nextLessonDay == null ? '/studies' : `/studies/${studyId}`}
-            className={`inline-flex items-center rounded-md text-[13px] font-medium ${INK_MUTED} no-underline transition-colors hover:text-les-ink ${FOCUS_RING}`}
-          >
-            {nextLessonDay == null ? 'Andere studies bekijken' : 'Overzicht'}
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function SignedInCompletion({
+  guest,
+  lessonHref,
   studyId,
   studyTitle,
   lessonTitle,
@@ -493,6 +288,8 @@ function SignedInCompletion({
   feedbackPrompt,
   reduceMotion,
 }: {
+  guest: boolean;
+  lessonHref: string;
   studyId: string;
   studyTitle: string;
   lessonTitle: string;
@@ -509,17 +306,19 @@ function SignedInCompletion({
   const router = useRouter();
   const finished = summary.studyCompleted;
   const hasQuiz = quizScore !== null && quizTotal !== null && quizTotal > 0;
-  const done = Math.min(lessonsCompleted, lessonsTotal);
-  const pct = lessonsTotal > 0 ? Math.round((done / lessonsTotal) * 100) : 0;
-  const xp = useCountUp(summary.xpAwarded, !reduceMotion);
   // The reeks, for its tile and for the sheet after "Verder". The completion
   // has already moved it server-side.
   const [learn, setLearn] = useState<LearnState | null>(null);
   const [reeksOpen, setReeksOpen] = useState(false);
+  // A guest's count and XP come from this browser, the server recorded nothing.
+  const done = Math.min(guest ? (learn?.lessonsDone ?? 1) : lessonsCompleted, lessonsTotal);
+  const awarded = guest ? 15 : summary.xpAwarded;
+  const xp = useCountUp(guest ? 15 : summary.xpAwarded, !reduceMotion);
+  const pct = lessonsTotal > 0 ? Math.round((done / lessonsTotal) * 100) : 0;
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/v1/learn?studyId=${encodeURIComponent(studyId)}`)
+    learnFetch(guest)(`/api/v1/learn?studyId=${encodeURIComponent(studyId)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data) setLearn(data as LearnState);
@@ -528,7 +327,7 @@ function SignedInCompletion({
     return () => {
       cancelled = true;
     };
-  }, [studyId]);
+  }, [studyId, guest]);
 
   const toPath = () => {
     router.push('/studies');
@@ -536,7 +335,7 @@ function SignedInCompletion({
   };
 
   const tiles = [
-    { value: summary.xpAwarded > 0 ? `+${xp}` : '0', label: 'XP verdiend' },
+    { value: awarded > 0 ? `+${xp}` : '0', label: 'XP verdiend' },
     hasQuiz
       ? { value: `${quizScore}/${quizTotal}`, label: 'goed beantwoord' }
       : { value: `${done}/${lessonsTotal}`, label: 'lessen af' },
@@ -603,9 +402,23 @@ function SignedInCompletion({
           </Link>
         )}
 
-        <div className="mt-5 flex justify-center">
-          <LessonThumbs studyId={studyId} lessonDay={lessonDay} />
-        </div>
+        {guest ? (
+          <p className={`mt-4 text-center text-[13px] ${INK_MUTED}`}>
+            Je voortgang staat alleen in deze browser.{' '}
+            <Link
+              href={`/registreren?next=${encodeURIComponent(lessonHref)}`}
+              data-track="guest_save_register"
+              className="font-semibold text-les-accent"
+            >
+              Maak een gratis account
+            </Link>{' '}
+            om hem te bewaren.
+          </p>
+        ) : (
+          <div className="mt-5 flex justify-center">
+            <LessonThumbs studyId={studyId} lessonDay={lessonDay} />
+          </div>
+        )}
 
         {feedbackPrompt && (
           <PromptCard

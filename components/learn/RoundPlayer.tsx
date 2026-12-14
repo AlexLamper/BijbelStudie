@@ -6,6 +6,7 @@ import { Reorder } from 'framer-motion';
 import { BookOpen, Brain, Check, GripHorizontal, RefreshCw, X } from 'lucide-react';
 import { CrownIcon } from './icons';
 import EnergyOffer from './EnergyOffer';
+import { learnFetch } from '../../lib/learn/guestClient';
 import { Btn, Card, Eyebrow, Medallion, Tile } from './ui';
 import type { FinishResult, PublicExercise, SessionKind, SessionView } from './types';
 
@@ -41,8 +42,9 @@ function readerHref(reference: string | null): string | null {
   return `/lezen?${params.toString()}`;
 }
 
-export default function RoundPlayer({ info }: { info: RoundInfo }) {
+export default function RoundPlayer({ info, guest = false }: { info: RoundInfo; guest?: boolean }) {
   const router = useRouter();
+  const api = useMemo(() => learnFetch(guest), [guest]);
   const [session, setSession] = useState<SessionView | null>(null);
   const [queue, setQueue] = useState<Turn[]>([]);
   const [position, setPosition] = useState(0);
@@ -62,24 +64,24 @@ export default function RoundPlayer({ info }: { info: RoundInfo }) {
   }, [router]);
 
   const finish = useCallback(async (id: string) => {
-    const res = await fetch(`/api/v1/learn/session/${id}/finish`, { method: 'POST' });
+    const res = await api(`/api/v1/learn/session/${id}/finish`, { method: 'POST' });
     if (!res.ok) {
       setError('Je resultaat kon niet worden opgeslagen. Probeer het opnieuw.');
       return;
     }
     const data = (await res.json()) as FinishResult;
     if (data.kind === 'review') {
-      const state = await fetch('/api/v1/learn').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const state = await api('/api/v1/learn').then((r) => (r.ok ? r.json() : null)).catch(() => null);
       setMoreDue(state?.review?.count ?? 0);
     }
     setResult(data);
-  }, []);
+  }, [api]);
 
   const start = useCallback(async () => {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/v1/learn/session', {
+      const res = await api('/api/v1/learn/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ kind: info.kind, studyId: info.studyId, ref: info.ref }),
@@ -103,7 +105,7 @@ export default function RoundPlayer({ info }: { info: RoundInfo }) {
     } finally {
       setBusy(false);
     }
-  }, [info, finish]);
+  }, [info, finish, api]);
 
   // A review has no intro screen.
   useEffect(() => {
@@ -126,7 +128,7 @@ export default function RoundPlayer({ info }: { info: RoundInfo }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/v1/learn/session/${session.id}/answer`, {
+      const res = await api(`/api/v1/learn/session/${session.id}/answer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ exerciseId: turn.exercise.id, answer: value }),
@@ -165,7 +167,7 @@ export default function RoundPlayer({ info }: { info: RoundInfo }) {
     return `VRAAG ${n} VAN ${total}${turn.exercise.type === 'tf' ? ' - JUIST OF ONJUIST' : ''}`;
   }, [session, turn, total, queue, position]);
 
-  if (outOfEnergy) return <EnergyOffer onClose={leave} />;
+  if (outOfEnergy) return <EnergyOffer onClose={leave} guest={guest} />;
 
   const header = (
     <header className="relative flex h-[52px] flex-none items-center border-b border-line bg-surface px-2.5">
