@@ -345,7 +345,6 @@ const REFS_PER_VERSE = 5;
  * deliberately not passed, which leaves every row an ordinary `rel="nofollow"`
  * link, and the way through to the real reader is one explicit
  * "Openen in Lezen" per verse, in a NEW TAB so the lesson stays open behind it.
- * `StudyExitGuard` lets a `target="_blank"` link past untouched.
  */
 function CrossRefPassagePanel({
   book,
