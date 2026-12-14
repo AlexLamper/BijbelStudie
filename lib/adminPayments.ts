@@ -10,13 +10,12 @@
  *    it ever made, including the ones that failed, and answers for them in one
  *    request - so there is nothing to mirror into Mongo and nothing that can
  *    drift. The plan a charge paid for comes off its invoice when it has one.
- *  - **App Store / Google Play**, through RevenueCat's webhook. Nothing on the
- *    server knows the amount of a store purchase after the fact: `User` keeps
- *    `storePremium` with a platform and an expiry and no money, and
- *    RevenueCat's v2 metrics endpoint reports totals, not transactions. So the
- *    webhook writes each payment down as it arrives (models/Payment) and this
- *    reads those rows back. Store payments from before that webhook change are
- *    therefore not in the log; `storePaymentsSince` says from when they are.
+ *  - **App Store / Google Play**, through RevenueCat, two ways. Its API is
+ *    asked for the transactions of every account that ever touched a store
+ *    (lib/revenuecatTransactions), and the webhook writes each payment down as
+ *    it arrives (models/Payment). The stored rows cover a deleted account and
+ *    an API that is down; the API covers every delivery that never landed. A
+ *    payment both know about is listed once.
  *
  * Neither source is allowed to take the other down: a failing Stripe call
  * still leaves the store rows listed, and the other way round, with the
@@ -27,6 +26,13 @@
 import connectMongoDB from "./mongodb";
 import Payment from "../models/Payment";
 import { intervalFromProductId } from "./revenuecatSync";
+import User from "../models/User";
+import {
+  fetchStoreTransactions,
+  isRevenueCatHistoryConfigured,
+  RevenueCatAccessError,
+  type StoreTransaction,
+} from "./revenuecatTransactions";
 
 export type PaymentSource = "stripe" | "app_store" | "play_store" | "store";
 
@@ -221,6 +227,86 @@ export function mapStorePayment(doc: PaymentDoc): PaymentRow {
   };
 }
 
+const SAME_PAYMENT_MS = 5 * 60 * 1000;
+
+/**
+ * The API's transactions that the webhook did not already write down: same
+ * account, same moment. Exported for tests.
+ */
+export function missingFromStored(
+  transactions: StoreTransaction[],
+  docs: { appUserId?: string; paidAt?: Date | string }[],
+): StoreTransaction[] {
+  return transactions.filter(
+    (tx) =>
+      !docs.some(
+        (doc) =>
+          doc.appUserId === tx.appUserId &&
+          doc.paidAt !== undefined &&
+          Math.abs(new Date(doc.paidAt).getTime() - tx.purchasedAt) < SAME_PAYMENT_MS,
+      ),
+  );
+}
+
+export function mapStoreTransaction(
+  tx: StoreTransaction,
+  who: { name?: string; email?: string } | undefined,
+): PaymentRow {
+  const plan = planLabel(intervalFromProductId(tx.productId)) ?? (tx.productId || "Pro");
+  return {
+    id: `rctx_${tx.id}`,
+    paidAt: new Date(tx.purchasedAt).toISOString(),
+    amountCents: tx.amountCents,
+    currency: tx.currency,
+    status: "paid",
+    source: tx.store,
+    description: `${plan} · ${tx.first ? "nieuw abonnement" : "verlenging"}`,
+    name: who?.name?.trim() ?? "",
+    email: who?.email?.trim() ?? "",
+    sandbox: tx.sandbox,
+  };
+}
+
+/** Store payments RevenueCat knows of that are not in models/Payment. */
+async function historyPayments(limit: number): Promise<PaymentRow[]> {
+  if (!isRevenueCatHistoryConfigured()) return [];
+  const connection = await connectMongoDB();
+  if (!connection) throw new Error("Geen databaseverbinding");
+
+  const users = await User.find({
+    $or: [
+      { storePremium: true },
+      { storePremiumPlatform: { $in: ["apple", "google"] } },
+      { storeTrialStartedAt: { $ne: null } },
+      { firstPaidAt: { $ne: null } },
+    ],
+  })
+    .select("_id name email")
+    .limit(500)
+    .lean<{ _id: { toString(): string }; name?: string; email?: string }[]>();
+  const byId = new Map(users.map((user) => [user._id.toString(), user]));
+
+  // Accounts the webhook has booked before may have dropped every flag above.
+  const booked = (await Payment.distinct("appUserId")) as string[];
+  const ids = [...new Set([...byId.keys(), ...booked])].filter((id) => /^[a-f0-9]{24}$/i.test(id));
+
+  const transactions = await fetchStoreTransactions(ids);
+  const docs = await Payment.find({ appUserId: { $in: ids } })
+    .select("appUserId paidAt userName userEmail")
+    .lean<(PaymentDoc & { appUserId?: string })[]>();
+
+  return missingFromStored(transactions, docs)
+    .map((tx) => {
+      const stored = docs.find((doc) => doc.appUserId === tx.appUserId);
+      return mapStoreTransaction(
+        tx,
+        byId.get(tx.appUserId) ?? { name: stored?.userName, email: stored?.userEmail },
+      );
+    })
+    .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
+    .slice(0, limit);
+}
+
 async function storePayments(limit: number): Promise<{ rows: PaymentRow[]; since: string | null }> {
   const connection = await connectMongoDB();
   if (!connection) throw new Error("Geen databaseverbinding");
@@ -239,7 +325,7 @@ async function storePayments(limit: number): Promise<{ rows: PaymentRow[]; since
 /* -- The log ------------------------------------------------------------ */
 
 /**
- * Both sources, merged and sorted newest first, cut to [limit].
+ * All sources, merged and sorted newest first, cut to [limit].
  *
  * Each source is asked for the full [limit] on its own: the merge then holds
  * the newest [limit] payments overall, whichever side they came from, instead
@@ -248,7 +334,7 @@ async function storePayments(limit: number): Promise<{ rows: PaymentRow[]; since
 export async function paymentLog(limit = DEFAULT_LIMIT): Promise<PaymentLog> {
   const degraded: string[] = [];
 
-  const [stripe, store] = await Promise.all([
+  const [stripe, store, history] = await Promise.all([
     stripePayments(limit).catch((error) => {
       console.error("[adminPayments] Stripe charges could not be read", error);
       degraded.push("Stripe-betalingen");
@@ -259,9 +345,18 @@ export async function paymentLog(limit = DEFAULT_LIMIT): Promise<PaymentLog> {
       degraded.push("App Store- en Play-betalingen");
       return { rows: [] as PaymentRow[], since: null };
     }),
+    historyPayments(limit).catch((error) => {
+      console.error("[adminPayments] RevenueCat history could not be read", error);
+      degraded.push(
+        error instanceof RevenueCatAccessError
+          ? "eerdere app-betalingen (de RevenueCat-sleutel mist leesrecht op klantgegevens)"
+          : "eerdere app-betalingen uit RevenueCat",
+      );
+      return [] as PaymentRow[];
+    }),
   ]);
 
-  const payments = [...stripe, ...store.rows]
+  const payments = [...stripe, ...store.rows, ...history]
     .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
     .slice(0, limit);
 

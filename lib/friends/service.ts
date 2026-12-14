@@ -16,7 +16,6 @@ import {
   notifyFriendRequest,
   notifyPostComment,
   notifyPostLike,
-  notifyRequestAccepted,
 } from './notify';
 import { REPORT_REASONS } from './types';
 import type {
@@ -1231,7 +1230,6 @@ export async function acceptRequest(userId: string, requestId: string, now = new
   );
   await FriendRequest.updateOne({ _id: request._id }, { $set: { status: 'accepted', respondedAt: now } });
   // The person who asked is the one told, not the one who accepted.
-  await notifyRequestAccepted(String(request.fromUserId), String(userId), String(request._id));
   return { ok: true, message: 'Jullie zijn nu vrienden.' };
 }
 

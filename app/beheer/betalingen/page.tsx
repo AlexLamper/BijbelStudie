@@ -64,15 +64,7 @@ export default async function PaymentsPage() {
           <h2 className={CARD_TITLE}>Alle betalingen</h2>
           <p className={CARD_SUBTITLE}>
             Website-betalingen komen rechtstreeks uit Stripe, inclusief mislukte en terugbetaalde. App Store- en
-            Play-betalingen worden vastgelegd zodra RevenueCat ze meldt
-            {log.storePaymentsSince
-              ? `, vanaf ${new Date(log.storePaymentsSince).toLocaleDateString("nl-NL", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}`
-              : "; er is er nog geen binnengekomen"}
-            . Een aankoop met &lsquo;test&rsquo; erachter is een sandbox-aankoop (TestFlight of Play-test): daar is geen
+            Play-betalingen komen uit RevenueCat. Een aankoop met &lsquo;test&rsquo; erachter is een sandbox-aankoop (TestFlight of Play-test): daar is geen
             geld mee gemoeid.
           </p>
 
