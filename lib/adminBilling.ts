@@ -3,6 +3,7 @@ import connectMongoDB from "./mongodb";
 import User from "../models/User";
 import { JOURNEY_FIELDS, billingJourney, type BillingJourney, type JourneyAccount } from "./billingJourney";
 import type { AdminPayload } from "./adminStats";
+import { REFERRAL_FIELDS, accountReferralReport, type AccountReferralReport, type ReferralSourceRow } from "./adminReferral";
 
 /**
  * The per-account billing answer behind "op welke stap zit deze gebruiker, en
@@ -77,9 +78,11 @@ export interface AccountBillingReport {
   /** The raw fields the journey was derived from, so nothing is hidden. */
   fields: Record<string, unknown>;
   stripe: StripeBillingView;
+  /** Who invited this account and whom it invited (read-only, lib/adminReferral). */
+  referral: AccountReferralReport;
 }
 
-type Row = JourneyAccount & { _id: unknown; name?: string; email?: string };
+type Row = JourneyAccount & { _id: unknown; name?: string; email?: string } & Omit<ReferralSourceRow, "_id">;
 
 function iso(value: unknown): string | null {
   if (!value) return null;
@@ -213,11 +216,14 @@ export async function accountBillingPayload(id: string): Promise<AdminPayload> {
   }
   await connectMongoDB();
   const user = await User.findById(id)
-    .select(`name email ${JOURNEY_FIELDS}`)
+    .select(`name email ${JOURNEY_FIELDS} ${REFERRAL_FIELDS}`)
     .lean<Row>();
   if (!user) return { status: 404, body: { error: "Gebruiker niet gevonden" } };
 
-  const stripe = await stripeBillingView(user.stripeCustomerId ?? null);
+  const [stripe, referral] = await Promise.all([
+    stripeBillingView(user.stripeCustomerId ?? null),
+    accountReferralReport(user),
+  ]);
 
   // Stripe's own price beats the local mirror for the amount in the sentence:
   // it is what will actually be charged.
@@ -266,6 +272,7 @@ export async function accountBillingPayload(id: string): Promise<AdminPayload> {
         : null,
     },
     stripe,
+    referral,
   };
 
   return { status: 200, body: report as unknown as Record<string, unknown> };

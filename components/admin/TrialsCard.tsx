@@ -22,6 +22,7 @@ type InviteRow = {
   email: string
   since: string | null
   endsAt: string | null
+  invitedBy?: string | null
 }
 
 const PLATFORM: Record<TrialRow["platform"], string> = { apple: "iPhone", google: "Android", web: "Website" }
@@ -31,13 +32,22 @@ const KIND: Record<TrialRow["kind"], string> = {
   store: "proef via de store",
 }
 
+/** What happens when the trial ends: the store and Stripe bill by themselves, the free days just stop. */
+const AFTER: Record<TrialRow["kind"], string> = {
+  reverse: "daarna gratis",
+  stripe: "daarna betaald, tenzij opgezegd",
+  store: "daarna betaald via de store, tenzij opgezegd",
+}
+
 const day = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })
 
 /**
- * "Pro via uitnodiging" on /beheer (Alex, Dec 2026). Free trials are switched
- * off, so the old "Proefperiodes" list only shows trials that are still
- * running - it empties itself as they end - and below them everyone who has
- * Pro right now through a friend's invite link. The RevenueCat button re-reads
+ * "Pro via uitnodiging" on /beheer (Alex, Dec 2026). The list above the
+ * invites shows the trials that are running right now, whatever their kind
+ * (the App Store and Play Store trials added in Dec 2026 are among them, and
+ * are the only ones that turn into a charge - each row says what follows).
+ * It empties itself as they end. Below it: everyone who has Pro right now
+ * through a friend's invite link, with whose code they entered. The RevenueCat button re-reads
  * every store-Pro account, for when a store webhook went missing.
  */
 export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string) => void }) {
@@ -122,7 +132,7 @@ export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string
       {rows !== null && rows.length > 0 && (
         <>
           <p className="mt-3 text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
-            Oude proefperiodes die nog lopen ({rows.length})
+            Lopende proefperiodes ({rows.length})
           </p>
           <ul className="mt-1 divide-y divide-line">
             {rows.map((r) => (
@@ -131,7 +141,7 @@ export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string
                 <span className="block truncate text-[13.5px] font-semibold text-ink">{r.name || r.email}</span>
                 <span className="block truncate text-[12px] text-ink-muted">
                   {r.email} · {PLATFORM[r.platform]} · {KIND[r.kind]} · gestart {day(r.startedAt)}
-                  {r.endsAt ? ` · eindigt ${day(r.endsAt)}` : ""}
+                  {r.endsAt ? ` · eindigt ${day(r.endsAt)}` : ""} · {AFTER[r.kind]}
                 </span>
               </button>
             </li>
@@ -152,7 +162,8 @@ export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string
               <span className="block truncate text-[13.5px] font-semibold text-ink">{r.name || r.email}</span>
               <span className="block truncate text-[12px] text-ink-muted">
                 {r.email}
-                {r.since ? ` · sinds ${day(r.since)} (${relativeTime(r.since)})` : ""}
+                {r.invitedBy ? ` · uitgenodigd door ${r.invitedBy}` : ""}
+                {r.since ? ` · laatste week gestart ${day(r.since)} (${relativeTime(r.since)})` : ""}
                 {r.endsAt ? ` · tot ${day(r.endsAt)}` : ""}
               </span>
             </button>

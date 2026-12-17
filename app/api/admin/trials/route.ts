@@ -19,6 +19,9 @@ import User from "../../../../models/User";
  *    `storeTrialStartedAt`, set by the RevenueCat webhook / sync.
  *
  * Status per row: still running, paying since, or stopped without paying.
+ *
+ * Each invite row also carries `invitedBy` (whose code that account entered),
+ * and `since` is the start of the latest week, not of the first Pro.
  */
 export const dynamic = "force-dynamic";
 
@@ -156,16 +159,29 @@ export async function GET() {
       { compSource: { $exists: false }, compedProUntil: { $gt: now, $lte: new Date(now.getTime() + 15 * DAY) } },
     ],
   })
-    .select("name email compedProUntil proGiftedAt")
+    .select("name email compedProUntil proGiftedAt referredBy")
     .sort({ compedProUntil: 1 })
     .limit(200)
-    .lean<{ _id: unknown; name?: string; email?: string; compedProUntil?: Date | null; proGiftedAt?: Date | null }[]>();
+    .lean<{ _id: unknown; name?: string; email?: string; compedProUntil?: Date | null; proGiftedAt?: Date | null; referredBy?: unknown }[]>();
+
+  // Whose code each of them entered, so the card can say "uitgenodigd door X".
+  // One extra query for the whole list; an account that only RECEIVED friends
+  // (the inviter) has no referredBy and simply shows no name.
+  const inviterIds = Array.from(new Set(invited.map((u) => (u.referredBy ? String(u.referredBy) : "")).filter(Boolean)));
+  const inviterRows = inviterIds.length
+    ? await User.find({ _id: { $in: inviterIds } }).select("name email").lean<{ _id: unknown; name?: string; email?: string }[]>()
+    : [];
+  const inviterName = new Map(inviterRows.map((u) => [String(u._id), (u.name ?? "").trim() || u.email || ""]));
+
   const invites = invited.map((u) => ({
     id: String(u._id),
     name: u.name ?? "",
     email: u.email ?? "",
+    // The start of the LATEST week: every new week overwrites `proGiftedAt`,
+    // so this is not when the account first had Pro.
     since: u.proGiftedAt ? new Date(u.proGiftedAt).toISOString() : null,
     endsAt: u.compedProUntil ? new Date(u.compedProUntil).toISOString() : null,
+    invitedBy: u.referredBy ? inviterName.get(String(u.referredBy)) || null : null,
   }));
 
   return NextResponse.json({
