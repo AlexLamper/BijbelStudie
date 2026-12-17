@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AlertTriangle, Clock, CreditCard, Info } from "lucide-react"
+import { AlertTriangle, Clock, CreditCard, Gift, Info } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog"
 import { Skeleton } from "../kit/primitives"
 import { DANGER, HUE_VARS, INSET, WARN, relativeTime, tint } from "./adminSurface"
@@ -118,6 +118,16 @@ export interface BillingReport {
     totalPaidCents: number | null
     error: string | null
   }
+  /** Who invited this account and whom it invited. Absent on an older server. */
+  referral?: ReferralReport
+}
+
+export interface ReferralReport {
+  code: string | null
+  invitedBy: { id: string; name: string | null; email: string | null; claimedAt: string | null; code: string | null } | null
+  invited: { id: string; name: string | null; email: string | null; claimedAt: string | null; creditedAt: string | null; createdAt: string | null }[]
+  invitedTotal: number
+  invitedCredited: number
 }
 
 export function euros(cents: number | null | undefined, currency = "EUR"): string {
@@ -339,6 +349,8 @@ export function BillingPanel({ userId }: { userId: string }) {
         <Field label="Stripe-status" value={sub ? `${sub.status} (${report.stripe.mode})` : "geen abonnement"} />
       </dl>
 
+      {report.referral && <ReferralSection referral={report.referral} />}
+
       {/* The money itself. A trial's EUR 0,00 invoice is marked, because it is
           what makes "heeft betaald" look true when nothing was collected. */}
       <div>
@@ -377,6 +389,51 @@ export function BillingPanel({ userId }: { userId: string }) {
           </p>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * "Uitnodigingen" in the billing panel: who invited this account, and whom it
+ * invited. Answers "hoe komt deze persoon aan Pro via een link?" - a week for
+ * entering someone's code, and a week for every friend who entered theirs
+ * (at most four a month, lib/referralRules). Hidden when the account has
+ * nothing to do with invites.
+ */
+function ReferralSection({ referral }: { referral: ReferralReport }) {
+  const who = (p: { name: string | null; email: string | null }) => p.name?.trim() || p.email || "onbekend"
+  if (!referral.invitedBy && referral.invitedTotal === 0) return null
+  return (
+    <div>
+      <h4 className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+        <Gift size={13} aria-hidden /> Uitnodigingen
+      </h4>
+      <p className="mt-1 text-[12px] text-ink-body">
+        {referral.invitedBy
+          ? `Uitgenodigd door ${who(referral.invitedBy)}${referral.invitedBy.claimedAt ? ` op ${shortDate(referral.invitedBy.claimedAt)}` : ""} - daarmee kreeg dit account een week Pro.`
+          : "Heeft zelf geen code ingevuld."}
+      </p>
+      {referral.invitedTotal > 0 && (
+        <>
+          <p className="mt-1 text-[12px] text-ink-body">
+            {referral.invitedTotal} {referral.invitedTotal === 1 ? "vriend heeft" : "vrienden hebben"} de code van dit account ingevuld; voor {referral.invitedCredited} is de week voor dit account verwerkt
+            (maximaal 4 per 30 dagen, en niets bij een betalend account).
+          </p>
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {referral.invited.map(f => (
+              <li key={f.id} className="flex flex-wrap items-center gap-2 text-[12px] text-ink-body">
+                <Clock size={11} className="flex-none text-ink-faint" aria-hidden />
+                <span className="text-ink-muted">{f.claimedAt ? shortDate(f.claimedAt) : "-"}</span>
+                <span className="font-semibold">{who(f)}</span>
+                <span className={FLAG}>{f.creditedAt ? "WEEK VERWERKT" : "NOG NIET VERWERKT"}</span>
+              </li>
+            ))}
+          </ul>
+          {referral.invitedTotal > referral.invited.length && (
+            <p className="mt-1 text-[12px] text-ink-muted">En nog {referral.invitedTotal - referral.invited.length} oudere.</p>
+          )}
+        </>
+      )}
     </div>
   )
 }
