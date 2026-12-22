@@ -1,8 +1,7 @@
 import { createHash } from "crypto";
 import { readFileSync } from "fs";
 import path from "path";
-import type { MetadataRoute } from "next";
-import { BRONNEN, sectionPath, workPath, BRONNEN_PATH } from "./catalog";
+import { BRONNEN } from "./catalog";
 import type { BronMeta, RawWork, WorkSummary } from "./types";
 
 /**
@@ -81,22 +80,4 @@ export function workSummary(work: PublishedWork): WorkSummary {
       title: s.title ?? null,
     })),
   };
-}
-
-export function bronnenSitemapEntries(baseUrl: string): MetadataRoute.Sitemap {
-  const lastModified = new Date(`${BRONNEN_DATE}T00:00:00Z`);
-  const works = publishedWorks();
-  if (works.length === 0) return [];
-  return [
-    { url: `${baseUrl}${BRONNEN_PATH}`, lastModified, changeFrequency: "monthly", priority: 0.8 },
-    ...works.flatMap(work => [
-      { url: `${baseUrl}${workPath(work.slug)}`, lastModified, changeFrequency: "yearly" as const, priority: 0.7 },
-      ...work.sectionIds.map(id => ({
-        url: `${baseUrl}${sectionPath(work.slug, id)}`,
-        lastModified,
-        changeFrequency: "yearly" as const,
-        priority: 0.5,
-      })),
-    ]),
-  ];
 }

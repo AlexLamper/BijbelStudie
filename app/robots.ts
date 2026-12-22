@@ -25,7 +25,7 @@ export default function robots(): MetadataRoute.Robots {
     "/wachtwoord-vergeten",
     "/wachtwoord-herstellen",
     "/dashboard",
-    // Anchored: a bare "/studie" would also block the public /studies page.
+    // Anchored: a bare "/studie" would also block /studies/<id>.
     // Googlebot and Bingbot both honour "$" as an end-of-URL anchor; a crawler
     // that does not simply matches nothing here, which fails safe.
     "/studie$",
@@ -34,8 +34,9 @@ export default function robots(): MetadataRoute.Robots {
     // sub-path, so without this the lesson pages are crawlable but redirect to
     // sign-in, which Search Console reports as "Pagina met omleiding".
     "/studie/",
-    // The learning path and the book studies need an account; the pages that
-    // introduce a theme study (/studies/<id>) are public.
+    // Need an account and were never indexed. The theme studies (/studies/<id>)
+    // and /bronnen were indexed until 22 December 2026 and are left out here on
+    // purpose: Google only drops them once it may fetch the sign-in redirect.
     "/studies$",
     "/studies/boek-",
     "/lezen",

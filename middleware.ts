@@ -35,17 +35,15 @@ const SESSION_COOKIES = [
  * sends a signed-out visitor to /inloggen and brings them back afterwards.
  *
  * What stays public is what Google and a new visitor need: the landing page,
- * prices, help, the guides, /bijbel, /bijbelboeken, /bronnen, and the pages that
- * introduce a theme study (/studies/<id>). A book study (/studies/boek-...) is
- * not indexed - /bijbelboeken/<slug> is its public page - so that one is closed.
+ * prices, help, the guides, /bijbel, /bijbel-over and /bijbelboeken. The library
+ * (/bronnen) and every study page (/studies/<id>) closed on 22 December 2026.
  */
 const ACCOUNT_ROUTES = [
-  "/beheer", "/dashboard", "/feedback", "/groepen", "/instellingen", "/lezen",
-  "/notities", "/profiel", "/studie", "/vriendenkring",
+  "/beheer", "/bronnen", "/dashboard", "/feedback", "/groepen", "/instellingen", "/lezen",
+  "/notities", "/profiel", "/studie", "/studies", "/vriendenkring",
 ];
 
 function needsAccount(pathname: string): boolean {
-  if (pathname === "/studies" || pathname.startsWith("/studies/boek-")) return true;
   // The route itself or a segment under it, never a bare prefix: "/studies"
   // starts with "/studie".
   return ACCOUNT_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`));

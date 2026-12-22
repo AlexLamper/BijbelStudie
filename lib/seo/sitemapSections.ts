@@ -2,10 +2,8 @@ import type { MetadataRoute } from "next";
 import { BASE_URL } from "./constants";
 import { GUIDE_HUB, GUIDES } from "../content/guides";
 import { BIBLE_BOOKS } from "../content/bibleBooks";
-import { curatedStudies } from "../data/curated-studies";
 import { chapterSitemapEntries } from "../chapterPages";
 import { topicSitemapEntries } from "../content/topics";
-import { bronnenSitemapEntries } from "../content/bronnen/published";
 
 /**
  * The sitemap, split per route family. `/sitemap.xml` is a sitemap index that
@@ -56,13 +54,6 @@ const PAGE_DATES = {
 } as const;
 
 /**
- * The authored study pages (/studies/<id>): about, outcomes and the "Meer
- * studies" card were written for all of them on this date. Bump it when the
- * study copy in lib/data/curated-studies.ts or the detail page changes.
- */
-const STUDY_PAGES_DATE = "2026-09-23";
-
-/**
  * /bijbelboeken and the 66 book pages, whose text lives in
  * lib/content/bibleBooks. Rewritten on this date.
  */
@@ -100,18 +91,6 @@ function guideRoutes(): MetadataRoute.Sitemap {
     lastModified: day(guide.dateModified),
     changeFrequency: "monthly" as const,
     priority: guide === GUIDE_HUB ? 0.9 : 0.8,
-  }));
-}
-
-// Each curated study has its own public detail page with hand-authored
-// description, outcomes and lesson list. The generated book studies
-// (/studies/boek-<slug>) are noindex and are not in curatedStudies.
-function studyRoutes(): MetadataRoute.Sitemap {
-  return curatedStudies.map(study => ({
-    url: `${BASE_URL}/studies/${study.id}`,
-    lastModified: day(STUDY_PAGES_DATE),
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
   }));
 }
 
@@ -155,12 +134,8 @@ export type SitemapSection = {
 export const SITEMAP_SECTIONS: readonly SitemapSection[] = [
   { id: "paginas",      label: "Vaste pagina's",               entries: staticRoutes },
   { id: "bijbelstudie", label: "Gidsen (/bijbelstudie)",       entries: guideRoutes },
-  { id: "studies",      label: "Studies (/studies)",           entries: studyRoutes },
   { id: "bijbelboeken", label: "Bijbelboeken (/bijbelboeken)", entries: bibleBookRoutes },
   { id: "bijbel-over",  label: "Onderwerpen (/bijbel-over)",   entries: () => topicSitemapEntries(BASE_URL) },
-  // Bronnen: the confessions, forms and catechism booklets. Dates in
-  // lib/content/bronnen/published.ts; a work without a data file is absent.
-  { id: "bronnen",      label: "Bronnen (/bronnen)",           entries: () => bronnenSitemapEntries(BASE_URL) },
   // Every chapter, /bijbel/<boek>/<n> (1189 URLs). Dates and priority are set
   // in lib/chapterPages.ts, which reads no data files.
   { id: "bijbel",       label: "Bijbelkapittels (/bijbel)",    entries: () => chapterSitemapEntries(BASE_URL) },
