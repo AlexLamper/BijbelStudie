@@ -98,7 +98,7 @@ export const TOPIC_HUB = {
   /** Crumb label. Reads as the start of every topic's question. */
   crumb: "Wat zegt de Bijbel over",
   h1: "Wat zegt de Bijbel?",
-  /** Without the "BijbelStudie | " prefix buildMetadata adds. */
+  /** Without the "BijbelStudie - " prefix buildMetadata adds. */
   title: "Wat zegt de Bijbel? Onderwerpen uitgelegd",
   description:
     "Wat zegt de Bijbel over angst, vergeving, gebed, rouw of twijfel? Per onderwerp de belangrijkste teksten uit het Oude en Nieuwe Testament, uitgelegd.",

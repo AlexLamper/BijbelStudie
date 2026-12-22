@@ -32,6 +32,12 @@ export const SITE_NAME = "BijbelStudie";
 export const SITE_ALTERNATE_NAMES = ["Bijbelstudie", "Bijbel Studie", "bijbelstudie.io"];
 
 /**
+ * Every tab title starts with the brand: "BijbelStudie - Lezen". The one place
+ * that decides the separator.
+ */
+export const TITLE_BRAND_PREFIX = "BijbelStudie - ";
+
+/**
  * The homepage <title>. Brand first, then the head term in the forms people
  * search it ("bijbelstudie online", "bijbelstudie app"). Also the root
  * layout's default title, so a page without its own title still carries it.

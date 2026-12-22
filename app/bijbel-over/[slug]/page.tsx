@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return buildMetadata({
     // The question itself is the title: it is the exact query, and at most
-    // 45 characters it fits Google's ~60 with the "BijbelStudie | " prefix.
+    // 45 characters it fits Google's ~60 with the "BijbelStudie - " prefix.
     title: topicHeading(topic),
     description: topic.description,
     path: topicPath(topic),

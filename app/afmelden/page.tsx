@@ -1,3 +1,4 @@
+import { fullTitleFor } from "../../lib/pageMetadata"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Card } from "../../components/kit/primitives"
@@ -5,7 +6,7 @@ import { isEmailKind, verifyUnsubscribeToken } from "../../lib/emailPrefs"
 import UnsubscribeButton from "./UnsubscribeButton"
 
 export const metadata: Metadata = {
-  title: "Afmelden voor e-mails | BijbelStudie",
+  title: { absolute: fullTitleFor("Afmelden voor e-mails") },
   robots: { index: false, follow: false },
 }
 

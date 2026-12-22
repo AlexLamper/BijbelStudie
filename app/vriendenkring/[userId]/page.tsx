@@ -1,3 +1,4 @@
+import { fullTitleFor } from "../../../lib/pageMetadata"
 import type { Metadata } from "next"
 import AppShell from "../../../components/shell/AppShell"
 import { FriendProfilePanel } from "../../../components/friends/FriendProfilePanel"
@@ -21,7 +22,7 @@ import { robotsFor } from "../../../lib/pageMetadata"
  * still be indexed URL-only, which is what this header is for.
  */
 export const metadata: Metadata = {
-  title: "Profiel",
+  title: { absolute: fullTitleFor("Profiel") },
   description: "Een vriend in je vriendenkring: waar ze lezen, en wie jullie samen kennen.",
   robots: robotsFor(false),
 }

@@ -22,7 +22,7 @@ const HOME_OG = ogImageUrl({
 })
 
 export const metadata: Metadata = {
-  // `absolute` bypasses the "%s | BijbelStudie" template so the homepage title
+  // `absolute` bypasses the "BijbelStudie - %s" template so the homepage title
   // is not brand-suffixed twice.
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,

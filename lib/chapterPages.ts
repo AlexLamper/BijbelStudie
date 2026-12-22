@@ -1,3 +1,4 @@
+import { TITLE_BRAND_PREFIX } from "./seo/constants";
 import type { MetadataRoute } from "next";
 import { BIBLE_BOOKS, getBibleBook, type BibleBook, type OutlineSection } from "./content/bibleBooks";
 import { formatCrossRefRange } from "./crossRefs/format";
@@ -28,7 +29,6 @@ export const CHAPTER_PAGES_UPDATED = "2026-09-23";
 export const CHAPTER_CROSSREF_LIMIT = 12;
 
 /** Google shows ~60 characters of a title and ~155 of a description. */
-export const TITLE_BRAND_PREFIX = "BijbelStudie | ";
 const MAX_TITLE = 60;
 const MAX_DESCRIPTION = 155;
 

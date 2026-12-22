@@ -1,3 +1,4 @@
+import { fullTitleFor } from "../../lib/pageMetadata"
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/authOptions";
@@ -5,7 +6,7 @@ import SessionProvider from "../../components/providers/SessionProvider";
 import GuestGateScene from "../../components/auth/GuestGateScene";
 
 export const metadata: Metadata = {
-  title: "Feedback | BijbelStudie",
+  title: { absolute: fullTitleFor("Feedback") },
   description:
     "Deel je feedback om BijbelStudie nog beter te maken. Meld bugs, vraag functies aan of laat ons weten wat je waardeert.",
   robots: { index: false, follow: true },

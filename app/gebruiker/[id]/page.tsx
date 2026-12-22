@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import mongoose from 'mongoose';
 import connectMongoDB from '../../../lib/mongodb';
 import User from '../../../models/User';
-import { buildMetadata, robotsFor } from '../../../lib/pageMetadata';
+import { buildMetadata, fullTitleFor, robotsFor } from '../../../lib/pageMetadata';
 import { badgeDescription, badgeLabel } from '../../../lib/badgeCatalog';
 import { PUBLIC_CARD_FIELDS, publicProgressTreeCard, type PublicCardSource } from '../../../lib/progressTree/publicCard';
 import { isPublicTree } from '../../../lib/progressTree/summary';
@@ -70,7 +70,7 @@ function firstName(name: string | undefined): string {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const user = await loadPublicUser(id);
-  if (!user) return { title: { absolute: 'BijbelStudie | Niet gevonden' }, robots: robotsFor(false) };
+  if (!user) return { title: { absolute: fullTitleFor('Niet gevonden') }, robots: robotsFor(false) };
   const card = publicProgressTreeCard(user);
   const species = catalogItem('species', card.avatar.species)?.name ?? 'Boom';
   return buildMetadata({

@@ -38,6 +38,7 @@ import {
   OG_IMAGE_WIDTH,
   OG_IMAGE_HEIGHT,
   HOME_TITLE,
+  TITLE_BRAND_PREFIX,
   ogImageUrl,
 } from "../lib/seo/constants";
 import {
@@ -134,7 +135,7 @@ export const metadata: Metadata = {
   },
   title: {
     default: HOME_TITLE,
-    template: "%s | BijbelStudie",
+    template: `${TITLE_BRAND_PREFIX}%s`,
   },
   description:
     "BijbelStudie is de plek voor bijbelstudie online en in de app. Lees de Bijbel in meerdere vertalingen, met bijbelcommentaren, de grondtekst, begeleide studies en een AI-assistent. Gratis te beginnen.",

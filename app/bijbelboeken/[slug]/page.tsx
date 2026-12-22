@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen } from "lucide-react";
-import { buildMetadata } from "../../../lib/pageMetadata";
+import { buildMetadata, fullTitleFor } from "../../../lib/pageMetadata";
 import {
   BIBLE_BOOKS,
   getBibleBook,
@@ -28,7 +28,7 @@ import {
 } from "../../../components/content/ContentShell";
 import { topicHeading, topicPath, topicsCiting } from "../../../lib/content/topics";
 import { JsonLd } from "../../../components/seo/JsonLd";
-import { absoluteUrl, SITE_NAME } from "../../../lib/seo/constants";
+import { absoluteUrl } from "../../../lib/seo/constants";
 import {
   graph,
   webPageNode,
@@ -83,7 +83,7 @@ function chapterPath(book: BibleBook, chapter: number): string {
 
 function bookTitle(name: string): string {
   const full = `${name}: samenvatting, schrijver en uitleg`;
-  return `${full} | ${SITE_NAME}`.length <= 60 ? full : `${name}: samenvatting en uitleg`;
+  return fullTitleFor(full).length <= 60 ? full : `${name}: samenvatting en uitleg`;
 }
 
 function chapterCount(n: number): string {

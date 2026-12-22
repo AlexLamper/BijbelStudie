@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import {
+  TITLE_BRAND_PREFIX,
   BASE_URL,
   SITE_NAME,
   SITE_LOCALE,
@@ -404,15 +405,12 @@ export function generatePageMetadata(
 }
 
 /**
- * "<page> | BijbelStudie": the words someone searched for first, the brand
- * last - the same order as the root layout's "%s | BijbelStudie" template.
- * Google shows roughly 60 characters; a title that is already that long drops
- * the brand rather than losing its own ending (Google shows the site name
- * above the result anyway).
+ * "BijbelStudie - <page>": the brand always comes first, so every browser tab
+ * reads the same way - the same as the root layout's template. A long title
+ * gets cut off at the end by Google and the tab, never at the brand.
  */
 export function fullTitleFor(pageTitle: string): string {
-  const branded = `${pageTitle} | ${SITE_NAME}`;
-  return branded.length <= 60 ? branded : pageTitle;
+  return `${TITLE_BRAND_PREFIX}${pageTitle}`;
 }
 
 /**
