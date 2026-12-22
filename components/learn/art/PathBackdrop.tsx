@@ -136,7 +136,7 @@ export function PathBackdrop({
   // screen when the parent is taller than that, as it does on a narrow screen.
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col justify-end">
-      <canvas ref={ref} className="sticky bottom-0 block h-[140px] max-h-full w-full flex-none" />
+      <canvas ref={ref} className="block h-[140px] max-h-full w-full flex-none" />
     </div>
   );
 }

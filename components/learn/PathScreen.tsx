@@ -281,7 +281,15 @@ export default function PathScreen({
   const top = state.top!;
   return (
     // md and up the two columns fill the screen and the path scrolls on its own.
-    <div className="flex min-h-0 flex-1 flex-col gap-3.5">
+    <>
+    {/* The hills lie at the foot of the whole page, from edge to edge: this one
+        is placed in the shell's body. On a phone that body scrolls, so there it
+        stands still above the tab bar. */}
+    <div className="pointer-events-none absolute inset-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--mobile-tabbar-h)] max-md:top-auto max-md:h-40">
+      <PathBackdrop mood={moodOf(study.title)} scrollRef={pane} />
+    </div>
+    {/* Down to the edge, so the path runs over the hills instead of stopping above it. */}
+    <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-3.5 md:-mb-[26px]">
       <div className="flex flex-none items-center gap-2 max-md:gap-1.5">
         <button
           type="button"
@@ -318,8 +326,8 @@ export default function PathScreen({
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 gap-[22px] max-lg:flex-col">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3.5">
+      <div className="flex min-h-0 flex-1 gap-[22px] max-lg:flex-col md:max-lg:overflow-y-auto">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3.5 max-lg:flex-none">
           <TopCard
             eyebrow={top.eyebrow}
             title={top.title}
@@ -349,18 +357,12 @@ export default function PathScreen({
               <ChevronRight size={18} className="text-ink-muted" />
             </Link>
           ) : null}
-          <div className="relative flex min-h-0 flex-1 flex-col max-lg:flex-none">
-          {/* On a phone the page scrolls, so there the hills stand still above the tab bar. */}
-          <div className="pointer-events-none max-lg:fixed max-lg:inset-x-0 max-lg:bottom-14 max-lg:h-40 lg:absolute lg:inset-0">
-            <PathBackdrop mood={moodOf(study.title)} scrollRef={pane} />
-          </div>
-          <div ref={pane} className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 max-lg:flex-none max-lg:overflow-visible">
+          <div ref={pane} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 max-lg:flex-none max-lg:overflow-visible">
             <PathNodes nodes={state.nodes} currentId={state.currentId} busy={busy} onStart={start} />
-          </div>
           </div>
         </div>
 
-        <aside className="flex w-[340px] flex-none flex-col gap-3.5 overflow-y-auto max-lg:w-full">
+        <aside className="flex w-[340px] flex-none flex-col gap-3.5 overflow-y-auto pb-[26px] max-lg:w-full">
           {state.nextLesson ? (
             <Card>
               <Eyebrow>Verder waar je was</Eyebrow>
@@ -417,5 +419,6 @@ export default function PathScreen({
       </div>
       {overlays}
     </div>
+    </>
   );
 }
