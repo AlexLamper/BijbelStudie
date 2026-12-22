@@ -103,7 +103,9 @@ export function ogImageUrl(opts: {
   subtitle?: string;
   eyebrow?: string;
 }): string {
-  const params = new URLSearchParams({ title: opts.title });
+  // `v` changes with the card design (here the logo): the images are cached for
+  // a year, per URL, by the edge and by WhatsApp, Discord and friends.
+  const params = new URLSearchParams({ title: opts.title, v: "2" });
   if (opts.subtitle) params.set("subtitle", opts.subtitle);
   if (opts.eyebrow) params.set("eyebrow", opts.eyebrow);
   return `${BASE_URL}/og?${params.toString()}`;

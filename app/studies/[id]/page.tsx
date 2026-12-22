@@ -206,7 +206,7 @@ export default async function StudyDetailPage({ params }: PageProps) {
           description: study.description,
           path,
           lessonCount: study.lessons.length,
-          image: `/og?${new URLSearchParams({ title: study.title, subtitle: study.description }).toString()}`,
+          image: `/og?${new URLSearchParams({ title: study.title, subtitle: study.description, v: "2" }).toString()}`,
           anchor: study.id,
         }),
       );
