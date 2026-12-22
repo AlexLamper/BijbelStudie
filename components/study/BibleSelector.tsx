@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
+import VersionPicker from './VersionPicker';
 import { normalizeBookName, BIBLE_BOOKS_ORDER } from '../../lib/book-mapping';
 
 type Props = {
@@ -16,13 +17,6 @@ type Props = {
   loadingBooks: boolean;
   loadingChapters: boolean;
   t: (key: string) => string;
-};
-
-const languageNames: Record<string, string> = {
-  nl: 'Nederlands',
-  de: 'Deutsch',
-  af: 'Afrikaans',
-  en: 'English',
 };
 
 /**
@@ -90,15 +84,6 @@ export default function BibleSelector({
   loadingBooks,
   loadingChapters,
 }: Props) {
-  const grouped = versions.reduce<Record<string, typeof versions>>((acc, v) => {
-    const lang = v.language || 'nl';
-    if (!acc[lang]) acc[lang] = [];
-    acc[lang].push(v);
-    return acc;
-  }, {});
-
-  const sortedLangs = Object.keys(grouped).sort(a => (a === 'nl' ? -1 : 1));
-
   const ot = books.filter(b => BIBLE_BOOKS_ORDER.indexOf(normalizeBookName(b)) < 39);
   const nt = books.filter(b => BIBLE_BOOKS_ORDER.indexOf(normalizeBookName(b)) >= 39);
 
@@ -107,20 +92,17 @@ export default function BibleSelector({
       {/* Below md the toolbar wraps into two rows (see BibleViewerSection):
           the translation fills the first, book and chapter the second. The
           `order` values place each box in that arrangement. */}
-      <SelectBox
-        className="w-[176px] max-md:order-1 max-md:w-auto max-md:min-w-0 max-md:flex-1"
-        value={selectedVersion ?? ''}
-        onChange={onVersionChange}
-        disabled={loadingVersions || versions.length === 0}
-        title="Bijbelvertaling"
-      >
-        {versions.length === 0 && <option value="" disabled>Laden...</option>}
-        {sortedLangs.map(lang => (
-          <optgroup key={lang} label={languageNames[lang] ?? lang.toUpperCase()}>
-            {grouped[lang].map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
-          </optgroup>
-        ))}
-      </SelectBox>
+      <VersionPicker versions={versions} current={selectedVersion} onPick={onVersionChange}>
+        <button
+          type="button"
+          disabled={loadingVersions || versions.length === 0}
+          title="Bijbelvertaling"
+          className="flex h-9 w-[176px] flex-none items-center gap-1.5 rounded-[9px] border border-line bg-surface pl-[11px] pr-[9px] text-left text-[13px] font-medium text-ink-body outline-none focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-50 dark:border-border dark:bg-secondary dark:text-foreground max-md:order-1 max-md:h-10 max-md:w-auto max-md:min-w-0 max-md:flex-1 max-md:text-[16px]"
+        >
+          <span className="min-w-0 flex-1 truncate">{versions.find(v => v.id === selectedVersion)?.name ?? 'Laden...'}</span>
+          <ChevronDown size={15} strokeWidth={2} className="flex-none text-ink-muted dark:text-muted-foreground" />
+        </button>
+      </VersionPicker>
 
       <SelectBox
         className="w-[140px] max-md:order-6 max-md:w-auto max-md:min-w-0 max-md:flex-1"

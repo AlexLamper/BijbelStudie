@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react"
 import { SectionHeading, Skeleton } from "../kit/primitives"
 import { friendsClient } from "../../lib/friends/client"
 import type { FriendsFeed } from "../../lib/friends/types"
-import { FriendPostCard } from "./FriendPostCard"
+import { FeedTimeline } from "./FeedTimeline"
 import { InviteFriendsCard } from "./InviteFriendsCard"
 
 /**
  * "Bij je vrienden" on the dashboard: the two newest posts in the kring, in
- * the same card the Vriendenkring page uses, or the invitation when there is
+ * the same timeline the Vriendenkring page uses, or the invitation when there is
  * no kring yet. Mirrors the app's Start tab, which shows the same two.
  *
  * Renders nothing at all while the feed has not answered yet - a reader with
@@ -37,11 +37,7 @@ export function FriendsDashboardSection({ maxPosts = 2 }: { maxPosts?: number })
       {loading ? (
         <Skeleton className="h-28 w-full rounded-card" />
       ) : posts.length > 0 ? (
-        <div className="space-y-3">
-          {posts.map((post) => (
-            <FriendPostCard key={post.id} post={post} onChanged={load} />
-          ))}
-        </div>
+        <FeedTimeline posts={posts} onChanged={load} />
       ) : (
         <InviteFriendsCard onJoined={load} />
       )}

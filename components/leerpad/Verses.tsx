@@ -5,6 +5,7 @@ import React, { createContext, useContext, useState } from 'react';
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import { BookOpen, ChevronDown, Type } from 'lucide-react';
+import VersionPicker from '../study/VersionPicker';
 import { btnClass, Eyebrow } from '../learn/ui';
 import { copyGuardProps, COPY_RESTRICTED_NOTICE, isCopyRestricted } from '../../lib/bibleCopyPolicy';
 import { getBibleAttribution } from '../../lib/bible-attribution';
@@ -115,23 +116,13 @@ export function ReaderControls() {
   const box = 'flex h-[43px] items-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-[14px] font-semibold text-ink';
   return (
     <div className="flex gap-2">
-      <div className={`${box} relative min-w-0 flex-1 focus-within:ring-2 focus-within:ring-teal`}>
-        <BookOpen size={18} className={`flex-none ${TEAL_TEXT}`} aria-hidden />
-        <span className="min-w-0 flex-1 truncate">{name ?? 'Vertaling'}</span>
-        <ChevronDown size={18} className="flex-none text-ink-muted" aria-hidden />
-        <select
-          aria-label="Vertaling kiezen"
-          value={reader.version}
-          onChange={(e) => reader.setVersion(e.target.value)}
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-        >
-          {reader.versions.map((v) => (
-            <option key={v.id} value={v.id} className="bg-white text-[#111827] dark:bg-[#212121] dark:text-[#E5E5E5]">
-              {v.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <VersionPicker versions={reader.versions} current={reader.version} onPick={reader.setVersion}>
+        <button type="button" aria-label="Vertaling kiezen" className={`${box} min-w-0 flex-1 text-left ${FOCUS}`}>
+          <BookOpen size={18} className={`flex-none ${TEAL_TEXT}`} aria-hidden />
+          <span className="min-w-0 flex-1 truncate">{name ?? 'Vertaling'}</span>
+          <ChevronDown size={18} className="flex-none text-ink-muted" aria-hidden />
+        </button>
+      </VersionPicker>
       <button type="button" aria-label="Lettertype en grootte" onClick={reader.openSettings} className={`${box} flex-none ${FOCUS}`}>
         <Type size={18} className={TEAL_TEXT} aria-hidden />
         Weergave

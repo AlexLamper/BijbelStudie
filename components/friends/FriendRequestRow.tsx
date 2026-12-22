@@ -36,7 +36,7 @@ export function FriendRequestRow({
   }
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3">
       <FriendLink
         person={request.user}
         name={name}
@@ -44,22 +44,22 @@ export function FriendRequestRow({
       >
         <FriendAvatar name={request.user.name} image={request.user.image} size={40} />
       </FriendLink>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[130px] flex-1">
         <p className="truncate text-[14px] font-semibold text-ink">
           <FriendLink person={request.user}>{name}</FriendLink>
         </p>
-        <p className="text-[12.5px] text-ink-faint">
+        <p className="truncate text-[12.5px] text-ink-muted">
           {direction === "incoming" ? "Wil vrienden worden" : "Verzoek verstuurd"}
         </p>
       </div>
 
       {direction === "incoming" ? (
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-2 max-[480px]:w-full max-[480px]:pl-[52px]">
           <button
             type="button"
             onClick={() => act("accept")}
             disabled={busy}
-            className="press rounded-btn bg-teal-dark px-3.5 py-1.5 text-[13px] font-semibold text-white outline-none transition-colors hover:bg-[#115E59] disabled:opacity-50"
+            className="press h-9 rounded-btn bg-teal px-3.5 text-[13.5px] font-semibold text-white outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-50"
           >
             Accepteren
           </button>
@@ -67,7 +67,7 @@ export function FriendRequestRow({
             type="button"
             onClick={() => act("decline")}
             disabled={busy}
-            className="press rounded-btn border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink-body outline-none hover:bg-line-soft disabled:opacity-50"
+            className="press rounded-btn border border-line bg-surface h-9 px-3 text-[13.5px] font-semibold text-ink-body outline-none hover:bg-line-soft disabled:opacity-50"
           >
             Weigeren
           </button>
@@ -77,7 +77,7 @@ export function FriendRequestRow({
           type="button"
           onClick={() => act("cancel")}
           disabled={busy}
-          className="press rounded-btn border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink-body outline-none hover:bg-line-soft disabled:opacity-50"
+          className="press rounded-btn border border-line bg-surface h-9 px-3 text-[13.5px] font-semibold text-ink-body outline-none hover:bg-line-soft disabled:opacity-50"
         >
           Intrekken
         </button>

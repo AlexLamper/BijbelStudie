@@ -1,5 +1,5 @@
 import type { CuratedStudy, Lesson, StudyRhythm } from './data/curated-studies';
-import { findAnyStudy } from './bookStudies';
+import { BOOK_STUDIES, findAnyStudy } from './bookStudies';
 import { CHAPTER_COUNTS } from './data/bible-chapter-counts';
 import { resolveLessonSteps } from './lessonPayload';
 import { toCanonicalDutchBook } from './readChaptersCanon';
@@ -390,7 +390,8 @@ function chapterItem(lastRead: ResumeLastRead, input: ResumeInput): ResumeItem |
     // The stored spelling, not the canonical one: it is the translation's own
     // name for the book, which is what the reader resolves the folder by.
     href: chapterHref(book, chapter, lastRead.version),
-    imageUrl: null,
+    // The photo of the study of that whole book.
+    imageUrl: BOOK_STUDIES.find((study) => study.startBook === canonical)?.image || null,
   };
 }
 

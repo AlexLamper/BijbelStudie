@@ -377,53 +377,6 @@ export function IconButton({
   );
 }
 
-/* ── HeatGrid ─────────────────────────────────────────────────────────────── */
-
-const HEAT = ["var(--heat-0)", "var(--heat-1)", "var(--heat-2)", "var(--heat-3)", "var(--heat-4)"];
-
-export function HeatGrid({
-  levels,
-  columns = 12,
-  titles,
-}: {
-  /** One 0-4 step per tile. */
-  levels: number[];
-  columns?: number;
-  /** Optional tooltip per tile, same order. */
-  titles?: string[];
-}) {
-  return (
-    <div
-      className="grid gap-[5px]"
-      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0,1fr))` }}
-    >
-      {levels.map((lvl, i) => (
-        <div
-          key={i}
-          title={titles?.[i]}
-          className="rounded-[4px]"
-          style={{
-            paddingTop: "100%",
-            backgroundColor: HEAT[Math.max(0, Math.min(4, lvl))],
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-export function HeatLegend() {
-  return (
-    <div className="flex items-center gap-[5px]">
-      <span className="text-[11px] text-ink-faint">Minder</span>
-      {HEAT.map((c) => (
-        <span key={c} className="h-[13px] w-[13px] rounded-[4px]" style={{ backgroundColor: c }} />
-      ))}
-      <span className="text-[11px] text-ink-faint">Meer</span>
-    </div>
-  );
-}
-
 /* ── WeekBars ─────────────────────────────────────────────────────────────── */
 
 const DAY_LABELS = ["Zo", "Ma", "Di", "Wo", "Do", "Vr", "Za"];

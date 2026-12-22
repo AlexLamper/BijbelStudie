@@ -21,6 +21,7 @@ import type {
   FriendsDiscover,
   FriendsFeed,
   FriendsKring,
+  PeopleResponse,
 } from './types';
 
 export type FriendsErrorKind = 'unauthorized' | 'not_found' | 'rate_limited' | 'unavailable' | 'server' | 'network';
@@ -176,6 +177,14 @@ export const friendsClient = {
    * to invite each other again.
    */
   unblock: (userId: string) => call<FriendMutationResponse>(`/${userId}/block`, { method: 'DELETE' }),
+
+  /** Find people by name; without `q`, friends of friends first and then other readers. */
+  people: (query: { q?: string; cursor?: string | null } = {}) => {
+    const params = new URLSearchParams({ limit: '20' });
+    if (query.q) params.set('q', query.q);
+    if (query.cursor) params.set('cursor', query.cursor);
+    return call<PeopleResponse>(`/people?${params}`);
+  },
 
   requests: () => call<FriendRequestsResponse>('/requests'),
   invite: (body: FriendRequestBody) => call<FriendMutationResponse>('/requests', post(body)),

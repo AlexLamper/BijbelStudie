@@ -157,11 +157,6 @@
   --grad-pro-badge:linear-gradient(180deg,#F7E6B6 0%,#E0B54A 8%,#F1D88F 40%,#C69512 100%);
   --grad-tree-scene:linear-gradient(#243A4A 0%,#3C5A60 42%,#5E7A63 74%,#2F4A3A 100%);
 
-  --heat-0:#E5E7EB;
-  --heat-1:#CCFBF1;
-  --heat-2:#99D9CE;
-  --heat-3:#4FB3A4;
-  --heat-4:#0D9488;
 
   --bar-empty:#E5E7EB;
   --bar-read:#9FD8CD;
@@ -250,7 +245,6 @@
   --badge-wash:rgba(124,58,237,.16);
   --highlight:rgba(250,204,21,.20);
 
-  --heat-0:#333333;
   --bar-empty:#333333;
 
   /* Sky-400 on the dark ground: sky-600 sinks into it. */

@@ -1,127 +1,81 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
-import { Card, ProgressBar } from "../kit/primitives"
+import { ChevronRight } from "lucide-react"
+import { BANNER, BANNER_CLIP, BannerPhoto } from "../learn/BannerSurface"
 import type { DashboardResume, ResumeItem } from "../../lib/resumeTypes"
 
 /**
- * "Verder waar je was" - the dashboard's one thing to carry on with.
+ * "Waar je gebleven was": the banner that says where the reader is, first on
+ * the dashboard, in the look of the banner above the learning path. The app's
+ * continue_study_card.dart.
  *
- * Deliberately the original minimal card: one row, the text block at `flex-1`
- * (eyebrow, title, a slim bar with "les 6 van 50" beside it) and a single teal
- * button on the right. The row wraps, so in a narrow work column the button
- * drops under the text instead of squeezing the title. No step bar, schedule
- * chip, "Vandaag gedaan" line or list of other studies - the owner wants this
- * card simple.
- *
- * The data is the server's `DashboardResume.primary` (lib/dashboardResume.ts),
- * so web and app agree on which lesson or chapter it names; only the wording
- * below is local. Three states: a running study lesson, the last chapter read,
- * or a start.
+ * The whole banner continues; "Verder" is the label on it that says so. The
+ * data is the server's `DashboardResume.primary` (lib/dashboardResume.ts), so
+ * web and app agree on the lesson or chapter. Nothing when there is nothing to
+ * carry on with.
  */
 
-const TEAL = "#0D9488"
-
-/** "Les 6 van 50 · Gerechtvaardigd door geloof" -> 6, 50, the lesson name. */
-function parseLesson(item: ResumeItem): { day: number; total: number; name: string } | null {
-  const m = item.subtitle?.match(/^Les (\d+) van (\d+)(?: · (.+))?$/)
-  if (m) return { day: Number(m[1]), total: Number(m[2]), name: m[3] ?? "" }
-  if (item.lessonDay && item.progress) return { day: item.lessonDay, total: item.progress.total, name: "" }
-  return null
+export function ResumeCardSkeleton() {
+  return <div aria-busy="true" className="skeleton-pulse mb-[5px] h-[112px] flex-none rounded-[18px] bg-line" />
 }
 
-const CARD = "flex flex-none flex-wrap items-center gap-x-8 gap-y-4 px-6 py-5 max-md:px-5"
-
-export function ResumeCardSkeleton() {
+/** A segment per lesson, or one bar for a long study, where fifty segments say nothing. */
+function LessonBar({ done, total }: { done: number; total: number }) {
+  if (total > 14) {
+    return (
+      <span className="block h-1.5 overflow-hidden rounded-full bg-white/30">
+        <span className="block h-full rounded-full bg-white" style={{ width: `${(done / total) * 100}%` }} />
+      </span>
+    )
+  }
   return (
-    <Card className={CARD}>
-      <div className="min-w-[min(100%,240px)] flex-1" aria-busy="true">
-        <div className="h-[11px] w-[130px] animate-pulse rounded bg-line-soft" />
-        <div className="mt-[10px] h-[24px] w-[min(100%,300px)] animate-pulse rounded bg-line-soft" />
-        <div className="mt-[14px] h-[6px] max-w-[340px] animate-pulse rounded-full bg-line-soft" />
-      </div>
-      <div className="h-12 w-[180px] flex-none animate-pulse rounded-btn bg-line-soft" />
-    </Card>
+    <span className="flex gap-1">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? "bg-white" : i === done ? "bg-[#99F6E4]" : "bg-white/30"}`} />
+      ))}
+    </span>
   )
 }
 
+function parts(item: ResumeItem): { title: string; line: string } {
+  if (item.kind === "chapter") {
+    // "Genesis 4" -> "Genesis" and "Hoofdstuk 4".
+    const m = /^(.*) (\d+)$/.exec(item.title)
+    if (m) return { title: m[1], line: `Hoofdstuk ${m[2]}` }
+  }
+  // "Les 6 van 50 · Gerechtvaardigd door geloof" -> "Les 6 van 50".
+  return { title: item.title, line: item.subtitle?.split(" · ")[0].trim() ?? "" }
+}
+
 export default function ResumeCard({ resume }: { resume: DashboardResume | null }) {
-  const item = resume?.primary ?? null
-  const study = item?.kind === "study" ? item : null
-  const chapter = item?.kind === "chapter" ? item : null
-  const lesson = study ? parseLesson(study) : null
-
-  const title = study
-    ? `${study.title}${lesson ? ` · les ${lesson.day}${lesson.name ? ` - ${lesson.name}` : ""}` : ""}`
-    : chapter
-      ? chapter.title
-      : "Kies een hoofdstuk of een studie"
-
-  const progress = (study ?? chapter)?.progress ?? null
-  const pct = progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0
-  const progressText = study
-    ? lesson
-      ? `les ${lesson.day} van ${lesson.total}`
-      : null
-    : progress
-      ? `${progress.done} van ${progress.total} hoofdstukken`
-      : null
-
-  const href = study ? study.href : chapter ? chapter.href : "/lezen"
-  const cta = study
-    ? lesson
-      ? `Verder met les ${lesson.day}`
-      : "Verder met de studie"
-    : chapter
-      ? "Verder lezen"
-      : "Beginnen met lezen"
+  const item = resume?.primary
+  if (!item || item.kind === "start") return null
+  const { title, line } = parts(item)
+  const progress = item.kind === "study" && item.progress && item.progress.total > 0 ? item.progress : null
 
   return (
-    <Card className={CARD}>
-      <div className="min-w-[min(100%,240px)] flex-1">
-        <div className="text-[11px] font-semibold uppercase tracking-[1.4px] text-teal dark:text-teal-400">
-          {study || chapter ? "Verder waar je was" : "Begin waar je wilt"}
-        </div>
-        <div className="mt-[6px] text-[22px] font-bold leading-[1.25] tracking-[-0.3px] text-ink [overflow-wrap:anywhere] max-md:text-[19px]">
-          {title}
-        </div>
-
-        {study || chapter ? (
-          progressText && (
-            <div className="mt-[14px] flex items-center gap-[14px]">
-              <ProgressBar value={pct} height={6} className="max-w-[340px] flex-1" />
-              <span className="flex-none whitespace-nowrap text-[13px] text-ink-muted tabular-nums">
-                {progressText}
-              </span>
-            </div>
-          )
-        ) : (
-          <div className="mt-[6px] text-[13px] text-ink-muted">Je laatst gelezen hoofdstuk verschijnt hier</div>
-        )}
-      </div>
-
-      <div className="flex flex-none flex-wrap items-center gap-x-5 gap-y-2 max-md:w-full">
-        {/* The second door to /studie stays wherever the card is not already
-            about a study. */}
-        {!study && (
-          <Link
-            href="/studie"
-            className="text-[14px] font-semibold text-ink-body no-underline transition-colors hover:text-teal dark:hover:text-teal-400"
-          >
-            Studie openen
-          </Link>
-        )}
-        <Link
-          href={href}
-          data-track={study ? "study_resume" : chapter ? "reading_resume" : undefined}
-          className="inline-flex h-12 items-center gap-[10px] rounded-[12px] px-[22px] text-[15px] font-semibold text-white no-underline transition-opacity hover:opacity-90 max-md:flex-1 max-md:justify-center"
-          style={{ backgroundColor: TEAL }}
-        >
-          {cta}
-          <ArrowRight size={17} strokeWidth={2.2} />
-        </Link>
-      </div>
-    </Card>
+    <Link
+      href={item.href}
+      data-track={item.kind === "study" ? "study_resume" : "reading_resume"}
+      aria-label={["Waar je gebleven was", title, line, "Verder"].filter(Boolean).join(", ")}
+      className={`${BANNER} transition-transform active:scale-[0.99] motion-reduce:transition-none`}
+      style={BANNER_CLIP}
+    >
+      <BannerPhoto image={item.imageUrl ?? ""} />
+      <span className="relative block px-4 py-3.5 md:px-5 md:py-4">
+        <span className="block text-[12.5px] font-semibold text-[#CCFBF1]">Waar je gebleven was</span>
+        <span className="mt-0.5 line-clamp-2 pr-9 text-[19px] font-bold leading-[1.25] md:text-[21px]">{title}</span>
+        <span className="mt-2.5 flex items-center gap-4">
+          <span className="min-w-0 flex-1">
+            {line ? <span className="block truncate text-[13px] font-semibold">{line}</span> : null}
+            {progress ? <span className="mt-2 block max-w-[420px]"><LessonBar {...progress} /></span> : null}
+          </span>
+          <span className="flex min-h-[42px] flex-none items-center gap-1 rounded-[12px] bg-white pl-4 pr-2.5 text-[15px] font-bold text-[#0F766E]">
+            Verder <ChevronRight size={20} strokeWidth={2.4} />
+          </span>
+        </span>
+      </span>
+    </Link>
   )
 }

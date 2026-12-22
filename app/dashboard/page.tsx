@@ -3,15 +3,12 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
-import { BookOpen, ChartNoAxesColumn, Snowflake } from "lucide-react"
-import {
-  NT_BOOKS,
-  OT_BOOKS,
-  useDashboardData,
-} from "../../hooks/useDashboardData"
+import { ChartNoAxesColumn, Snowflake } from "lucide-react"
+import { useDashboardData } from "../../hooks/useDashboardData"
 import type { DashboardResume } from "../../lib/resumeTypes"
 import ResumeCard, { ResumeCardSkeleton } from "../../components/dashboard/ResumeCard"
 import BillingNotices from "../../components/pricing/BillingNotices"
+import BibleCard from "../../components/dashboard/BibleCard"
 import DailyVerseCard from "../../components/dashboard/DailyVerseCard"
 import DashboardFeedbackSlot from "../../components/feedback/DashboardFeedbackSlot"
 import StoreReviewPopup from "../../components/feedback/StoreReviewPopup"
@@ -22,8 +19,6 @@ import AppShell from "../../components/shell/AppShell"
 import StreakPill from "../../components/kit/StreakPill"
 import {
   Card,
-  HeatGrid,
-  HeatLegend,
   WeekBars,
 } from "../../components/kit/primitives"
 
@@ -31,27 +26,14 @@ import {
  * The dashboard (design_handoff_web/PAGES.md §1).
  *
  * Two columns: the work at `flex-1` and a 320 px rail, 20 px apart. The work
- * column is the verse, the one thing to carry on with (ResumeCard) and the
+ * column is the one thing to carry on with (ResumeCard), the verse and the
  * friends block; the rail is today's goal, the week and the 66 books.
  *
  * Every number on this screen comes from the hooks that were already here -
  * `useDashboardData` and `useTreeSummary` are untouched. The one addition is
  * `useDashboardResume` below: the server-built `DashboardResume`, so "Verder
  * waar je was" names the running lesson or the last chapter.
- *
- * THE READING HEATMAP is the one derived value RULES.md §3 asks for: a 0-4 step
- * per book, computed here from `bookReadRatio`, which the hook already returns.
- * Read-only, no model change.
  */
-
-/** The five-step ramp, from the ratio of a book that has been read. */
-function heatStep(ratio: number): number {
-  if (ratio <= 0) return 0
-  if (ratio < 0.25) return 1
-  if (ratio < 0.5) return 2
-  if (ratio < 1) return 3
-  return 4
-}
 
 /**
  * The resume card's data, from GET /api/v1/dashboard/resume.
@@ -128,9 +110,6 @@ export default function DashboardPage() {
 
   const todayIndex = Math.max(0, d.weekDays.findIndex(day => day.isToday))
 
-  const otLevels = OT_BOOKS.map(b => heatStep(d.bookReadRatio(b)))
-  const ntLevels = NT_BOOKS.map(b => heatStep(d.bookReadRatio(b)))
-
   return (
     <AppShell title="Dashboard">
       <StoreReviewPopup />
@@ -148,15 +127,15 @@ export default function DashboardPage() {
             <BillingNotices />
           </div>
 
+          {/* First, as on the app's Start tab. Nothing when there is nothing to
+              carry on with. */}
+          {resumeLoading && !isGuest ? <ResumeCardSkeleton /> : <ResumeCard resume={resume} />}
+
           <DailyVerseCard verse={d.verse} loading={d.verseLoading} />
 
           {/* At most one feedback card: an unseen answer or a welcome-back
               question. Usually nothing. */}
           <DashboardFeedbackSlot />
-
-          {/* Verder waar je was: the original minimal one-row card (eyebrow,
-              title, slim bar, one teal button), fed by the server's resume. */}
-          {resumeLoading ? <ResumeCardSkeleton /> : <ResumeCard resume={resume} />}
 
           {/* Bij je vrienden: the two newest posts in the kring, or the
               invitation. The same block the app's Start tab carries, so the
@@ -222,42 +201,7 @@ export default function DashboardPage() {
             )}
           </Card>
 
-          {/* Bijbelboeken - `flex-none` so the card stops at its content
-              instead of stretching to the foot of the rail. */}
-          <Card className="flex-none p-[18px]">
-            <Link href="/profiel/bijbel" className="group flex items-center gap-[11px] no-underline">
-              <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-btn bg-teal-tint">
-                <BookOpen size={19} strokeWidth={1.8} className="text-teal" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-bold text-ink">Bijbelboeken</div>
-                <div className="mt-[2px] text-[12.5px] text-ink-muted tabular-nums">
-                  {d.booksWithProgress} van 66 boeken geopend
-                </div>
-              </div>
-              <span className="flex-none whitespace-nowrap text-[13px] font-semibold text-teal dark:text-teal-400 group-hover:text-teal-dark dark:group-hover:text-teal-300">
-                Bekijken →
-              </span>
-            </Link>
-
-            <div className="mt-[14px]">
-              <HeatLegend />
-            </div>
-
-            <div className="mt-4 text-[11px] font-semibold uppercase tracking-[0.9px] text-ink-faint">
-              Oude Testament <span className="font-normal">({OT_BOOKS.length} boeken)</span>
-            </div>
-            <div className="mt-2">
-              <HeatGrid levels={otLevels} columns={12} titles={OT_BOOKS as string[]} />
-            </div>
-
-            <div className="mt-[14px] text-[11px] font-semibold uppercase tracking-[0.9px] text-ink-faint">
-              Nieuwe Testament <span className="font-normal">({NT_BOOKS.length} boeken)</span>
-            </div>
-            <div className="mt-2">
-              <HeatGrid levels={ntLevels} columns={12} titles={NT_BOOKS as string[]} />
-            </div>
-          </Card>
+          <BibleCard readChapters={d.readChapters} />
         </aside>
       </div>
     </AppShell>

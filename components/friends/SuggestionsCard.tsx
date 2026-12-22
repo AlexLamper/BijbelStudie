@@ -1,107 +1,91 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { KringPanel } from "./KringPanel"
+import { Check, Plus, X } from "lucide-react"
 import { friendsClient, mutualLabel } from "../../lib/friends/client"
 import type { FriendSummary } from "../../lib/friends/types"
 import { FriendAvatar } from "./FriendAvatar"
 import { FriendLink } from "./FriendLink"
-import { SUGGESTIONS_COPY } from "./profileCopy"
+import { ADD_BUTTON, DONE_BUTTON, useRelation } from "./PersonRow"
 
 /**
- * "Misschien ken je" on the Ontdek tab: friends of the people already in the
- * kring, most shared friends first, from `GET /api/v1/friends/suggestions`.
+ * "Mensen die je misschien kent": friends of friends as a row of faces you can
+ * scroll sideways, each with its own button and a cross to hide it. The app's
+ * friend_suggestions_section.dart. The API has no "hide", so hidden people come
+ * back on the next visit.
  *
- * Renders nothing when it has nothing, and that includes every failure - no
- * skeleton that never resolves, no error plate. A suggestion is a courtesy,
- * and the rest of Vriendenkring degrades the same way.
- *
- * Structurally empty for a reader with no friends at all: the service answers
- * `[]` the moment their kring is, because a friend-of-a-friend needs a friend
- * first. The invite card is how a kring starts; this list only grows one.
- *
- * Replaces PeopleYouMayKnow, which drew the same list as a wide section under
- * the old centre-column Vrienden tab. There is no wide column left to draw it
- * in, and two components for one list is how copy drifts.
+ * Nothing at all while there is nobody to suggest or the call failed.
  */
+function Person({ person, onHide, onChanged }: { person: FriendSummary; onHide: () => void; onChanged?: () => void }) {
+  const { relation, busy, error, act } = useRelation(person.userId, "none", onChanged)
+  const name = person.name.trim() || "Een lezer"
+  const why = error ?? mutualLabel(person)?.replace("gezamenlijke vrienden", "vrienden samen").replace("gezamenlijke vriend", "vriend samen")
+  return (
+    <li className="flex w-[142px] flex-none flex-col items-center text-center">
+      <span className="relative">
+        <FriendLink person={person} name={name} className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal">
+          <FriendAvatar name={person.name} image={person.image} size={76} />
+        </FriendLink>
+        <button
+          type="button"
+          onClick={onHide}
+          aria-label={`Verberg ${name}`}
+          className="absolute -right-3 -top-1 grid h-6 w-6 place-items-center rounded-full border-2 border-surface bg-line text-ink-body outline-none after:absolute after:-inset-2.5 focus-visible:ring-2 focus-visible:ring-teal"
+        >
+          <X size={12} strokeWidth={2.5} />
+        </button>
+      </span>
+      <p className="mt-2.5 w-full truncate text-[15px] font-semibold text-ink">{name}</p>
+      {why ? <p className="w-full truncate text-[12.5px] text-ink-muted">{why}</p> : null}
+      <span className="mt-auto w-full pt-3">
+        {relation === "none" ? (
+          <button type="button" onClick={() => void act()} disabled={busy} className={`${ADD_BUTTON} w-full`}>
+            {busy ? "Versturen..." : <><Plus size={17} /> Toevoegen</>}
+          </button>
+        ) : (
+          <span className={`${DONE_BUTTON} w-full`}><Check size={16} /> Verstuurd</span>
+        )}
+      </span>
+    </li>
+  )
+}
 
-/** The design's three rows. More would make the column taller than the feed. */
-const SHOWN = 3
-
-export function SuggestionsCard({ onInvited }: { onInvited?: () => void }) {
+export function SuggestionsCard({ onAll, onChanged }: { onAll: () => void; onChanged?: () => void }) {
   const [people, setPeople] = useState<FriendSummary[]>([])
-  /** The ids invited from this card in this session, so the row can say so. */
-  const [sent, setSent] = useState<string[]>([])
-  const [busy, setBusy] = useState<string | null>(null)
+  const [hidden, setHidden] = useState<string[]>([])
 
   useEffect(() => {
     let alive = true
     void friendsClient.suggestions().then((result) => {
-      if (alive && result.ok) setPeople(result.data.suggestions.slice(0, SHOWN))
+      if (alive && result.ok) setPeople(result.data.suggestions)
     })
     return () => {
       alive = false
     }
   }, [])
 
-  async function invite(userId: string) {
-    if (busy) return
-    setBusy(userId)
-    const result = await friendsClient.invite({ userId, source: "link" })
-    setBusy(null)
-    if (!result.ok) return
-    // The row stays and reports the pending request rather than disappearing:
-    // a person who vanishes on a click reads as a mistake, not as a result.
-    setSent((current) => (current.includes(userId) ? current : [...current, userId]))
-    onInvited?.()
-  }
-
   if (people.length === 0) return null
-
+  const shown = people.filter((p) => !hidden.includes(p.userId))
   return (
-    <KringPanel title="Misschien ken je">
-      <ul className="flex flex-col gap-3">
-        {people.map((person) => {
-          const name = person.name || "Een lezer"
-          // Shared friends when the server counted them, otherwise the one
-          // other thing two strangers demonstrably have in common.
-          const why = mutualLabel(person) ?? "leest ook mee"
-          const invited = sent.includes(person.userId)
-          return (
-            <li key={person.userId} className="flex items-center gap-2.5">
-              <FriendLink
-                person={person}
-                name={name}
-                className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
-              >
-                <FriendAvatar name={person.name} image={person.image} size={34} />
-              </FriendLink>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-semibold text-ink">
-                  <FriendLink person={person}>{name}</FriendLink>
-                </p>
-                <p className="truncate text-[12px] text-ink-faint">{why}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void invite(person.userId)}
-                disabled={invited || busy === person.userId}
-                className={`press h-8 flex-none rounded-full border px-3 text-[12.5px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
-                  invited
-                    ? "cursor-default border-line bg-sunken text-ink-faint"
-                    : "border-line bg-surface text-ink-body hover:bg-line-soft disabled:opacity-50"
-                }`}
-              >
-                {invited
-                  ? SUGGESTIONS_COPY.sent
-                  : busy === person.userId
-                    ? SUGGESTIONS_COPY.inviting
-                    : "Toevoegen"}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    </KringPanel>
+    <section className="rounded-card border border-line bg-surface pb-4 pt-1.5">
+      <div className="flex min-h-11 items-center pl-4 pr-1.5">
+        <h2 className="flex-1 text-[15px] font-bold text-ink">Mensen die je misschien kent</h2>
+        <button type="button" onClick={onAll} className="h-11 rounded-btn px-2.5 text-[14px] font-semibold text-teal-dark outline-none hover:underline focus-visible:ring-2 focus-visible:ring-teal dark:text-teal-400">
+          Alles
+        </button>
+      </div>
+      {shown.length === 0 ? (
+        <div className="flex items-center pl-4 pr-1.5">
+          <p className="flex-1 text-[15px] text-ink-muted">Je bent helemaal bij.</p>
+          <button type="button" onClick={() => setHidden([])} className="h-10 px-2.5 text-[14px] font-semibold text-teal-dark dark:text-teal-400">Herstel</button>
+        </div>
+      ) : (
+        <ul className="flex gap-2.5 overflow-x-auto px-4 pb-1 pt-2 [scrollbar-width:thin]">
+          {shown.map((person) => (
+            <Person key={person.userId} person={person} onHide={() => setHidden([...hidden, person.userId])} onChanged={onChanged} />
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }

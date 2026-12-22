@@ -92,7 +92,6 @@ export default {
         danger: "#DC2626",
         scripture: "var(--scripture)",
         panel: { dark: "#152229" },
-        heat: { 0: "var(--heat-0)", 1: "#CCFBF1", 2: "#99D9CE", 3: "#4FB3A4", 4: "#0D9488" },
         bar: { empty: "var(--bar-empty)", read: "#9FD8CD", today: "#0F766E" },
         // The two Pro edges and the admin-table ground. Mirrors --pro-* in
         // app/globals.css; `badge` is the deep gold rim shared with the avatar
