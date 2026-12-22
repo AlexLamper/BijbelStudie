@@ -79,6 +79,19 @@ export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 
 /**
+ * The link preview of the home page: a designed card with a real app screen,
+ * 1200x630 drawn at 2x. A new design gets a new file name, because WhatsApp,
+ * Discord and friends cache the preview per image URL.
+ */
+export const HOME_OG_IMAGE = {
+  url: `${BASE_URL}/images/og/home-2026-12.jpg`,
+  width: 2400,
+  height: 1260,
+  alt: "BijbelStudie - Lees de Bijbel. Begrijp wat er staat.",
+  type: "image/jpeg",
+};
+
+/**
  * Logo used in Organization structured data. Google rejects .ico here and
  * wants a real raster image, so this points at the 512px PNG.
  */

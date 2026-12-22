@@ -4,7 +4,7 @@ import { reviewsDataFromSummary } from "../components/landing/ReviewsRow"
 import { getStoreReviewSummary } from "../lib/storeReviews"
 import { JsonLd } from "../components/seo/JsonLd"
 import { HOME_FAQS } from "../lib/content/homeFaq"
-import { BASE_URL, HOME_TITLE, ogImageUrl, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, SITE_NAME, TWITTER_HANDLE, SITE_LOCALE } from "../lib/seo/constants"
+import { BASE_URL, HOME_TITLE, HOME_OG_IMAGE, SITE_NAME, TWITTER_HANDLE, SITE_LOCALE } from "../lib/seo/constants"
 import { graph, webPageNode, faqNode } from "../lib/seo/structuredData"
 
 // The title is the brand first ("BijbelStudie - Bijbelstudie online en in de
@@ -14,12 +14,6 @@ import { graph, webPageNode, faqNode } from "../lib/seo/structuredData"
 // Kept under ~155 characters: Google cuts a longer snippet off mid-sentence.
 const HOME_DESCRIPTION =
   "BijbelStudie: bijbelstudie online en in de app. Lees de Bijbel met uitleg, commentaren, grondtekst, begeleide studies en een AI-assistent. Gratis beginnen."
-
-const HOME_OG = ogImageUrl({
-  title: "BijbelStudie",
-  subtitle:
-    "Bijbelstudie online en in de app: vertalingen, commentaren, grondtekst, begeleide studies en een AI-assistent.",
-})
 
 export const metadata: Metadata = {
   // `absolute` bypasses the "BijbelStudie - %s" template so the homepage title
@@ -40,13 +34,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
-    images: [{
-      url: HOME_OG,
-      width: OG_IMAGE_WIDTH,
-      height: OG_IMAGE_HEIGHT,
-      alt: "BijbelStudie - bijbelstudie online en in de app",
-      type: "image/png",
-    }],
+    images: [HOME_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
@@ -54,7 +42,7 @@ export const metadata: Metadata = {
     creator: TWITTER_HANDLE,
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
-    images: [HOME_OG],
+    images: [HOME_OG_IMAGE.url],
   },
 }
 
@@ -110,7 +98,7 @@ export default async function Page() {
       path: "/",
       name: HOME_TITLE,
       description: HOME_DESCRIPTION,
-      primaryImage: HOME_OG,
+      primaryImage: HOME_OG_IMAGE.url,
     }),
     // FAQPage must describe text that is actually on the page - the accordion
     // renders every answer into the HTML (collapsed, not unmounted) so this

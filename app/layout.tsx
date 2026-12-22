@@ -35,11 +35,9 @@ import {
   SITE_NAME,
   SITE_LOCALE,
   TWITTER_HANDLE,
-  OG_IMAGE_WIDTH,
-  OG_IMAGE_HEIGHT,
   HOME_TITLE,
   TITLE_BRAND_PREFIX,
-  ogImageUrl,
+  HOME_OG_IMAGE,
 } from "../lib/seo/constants";
 import {
   graph,
@@ -74,12 +72,6 @@ const merriweather = Merriweather({
 
 /** Safari on iOS turns this into its Smart App Banner (apple-itunes-app). */
 const APP_STORE_ID = appStoreIdFromUrl(APP_STORE_URL);
-
-const ROOT_OG_IMAGE = ogImageUrl({
-  title: "BijbelStudie",
-  subtitle:
-    "Bijbelstudie online en in de app: de Bijbel lezen met uitleg, commentaren, grondtekst en begeleide studies.",
-});
 
 /**
  * Explicit so the phone layout never depends on a framework default: the page
@@ -180,13 +172,7 @@ export const metadata: Metadata = {
     description:
       "Lees en bestudeer de Bijbel online: meerdere vertalingen, bijbelcommentaren, grondtekst, begeleide studies en een AI-assistent.",
     siteName: SITE_NAME,
-    images: [{
-      url: ROOT_OG_IMAGE,
-      width: OG_IMAGE_WIDTH,
-      height: OG_IMAGE_HEIGHT,
-      alt: "BijbelStudie - bijbelstudie online en in de app",
-      type: "image/png",
-    }],
+    images: [HOME_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
@@ -195,7 +181,7 @@ export const metadata: Metadata = {
     title: HOME_TITLE,
     description:
       "Bijbelstudie online: vertalingen, commentaren, grondtekst, begeleide studies en een AI-assistent.",
-    images: [ROOT_OG_IMAGE],
+    images: [HOME_OG_IMAGE.url],
   },
 };
 
