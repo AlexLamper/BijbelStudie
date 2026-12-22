@@ -25,7 +25,7 @@ import {
 } from './exercises';
 import { nextReview, partsOf, passMark, LESSON_QUIZ_SIZE, PRACTICE_SIZE, REVIEW_SIZE, TEST_SIZE } from './rules';
 import { hasEnergy, learnToday, readDay, spendEnergy } from './day';
-import { countAnswers, rememberMistake } from './review';
+import { ASKABLE_REVIEW, countAnswers, rememberMistake } from './review';
 import { upsertLessonState } from '../lessonStateWrite';
 import { doneFor, partReference, pathFor } from './state';
 import { lessonTitle } from './studies';
@@ -223,7 +223,7 @@ export async function testExercises(userId: string | null, study: CuratedStudy, 
 }
 
 async function reviewExercises(userId: string) {
-  const rows = await LearnReview.find({ userId, dueDay: { $lte: learnToday() } })
+  const rows = await LearnReview.find({ userId, dueDay: { $lte: learnToday() }, ...ASKABLE_REVIEW })
     .sort({ dueDay: 1, createdAt: 1 })
     .limit(REVIEW_SIZE)
     .lean<{ key: string; exercise: Exercise }[]>();
@@ -253,7 +253,9 @@ export async function startSession(
   })
     .sort({ createdAt: -1 })
     .lean<SessionDoc | null>();
-  if (open && Object.keys(open.results ?? {}).length > 0) return viewOf(open);
+  // One from before the missing words went is started afresh instead.
+  const stale = open?.exercises.some((e) => e.type === 'word' && !(e.id.replace(/[.$]/g, '_') in (open.results ?? {})));
+  if (open && !stale && Object.keys(open.results ?? {}).length > 0) return viewOf(open);
 
   if (study && kind !== 'lesson') {
     const { done } = await doneFor(userId, study.id);

@@ -1,7 +1,7 @@
 /**
  * Practice exercises, built from what already exists: the BijbelQuiz questions
  * (meerkeuze, juist of onjuist) and the Bible text of the lesson's passage
- * (ontbrekend woord, volgorde). Pure and seeded, nothing is authored here.
+ * (volgorde). Pure and seeded, nothing is authored here.
  */
 
 export type ExerciseType = 'mc' | 'tf' | 'word' | 'order';
@@ -213,10 +213,14 @@ export function orderExercise(passage: SourceVerse[], random: () => number): Exe
   };
 }
 
+/** Orderings in one round when the question bank cannot fill it. */
+const MAX_ORDERINGS = 3;
+
 /**
- * A round of `size` exercises: mostly questions, with one juist/onjuist, one
- * missing word and one ordering mixed in. Where the question bank is thin, the
- * Bible text fills the round.
+ * A round of at most `size` exercises: mostly questions, with one juist/onjuist
+ * and one ordering mixed in. Where the question bank is thin the round is
+ * shorter: it asks whether the reader understood the passage, so it is never
+ * filled up with missing words, which only test memory.
  */
 export function buildRound(
   questions: SourceQuestion[],
@@ -232,27 +236,12 @@ export function buildRound(
     if (exercise && !seen.has(exercise.id) && out.length < size) {
       seen.add(exercise.id);
       out.push(exercise);
-      return true;
     }
-    return false;
   };
 
-  const verses = shuffle(passage, random);
   const extras: Exercise[] = [];
   const tfSource = pool.length >= 2 ? pool.splice(pool.length - 1, 1)[0] : null;
   if (tfSource) extras.push(tfExercise(tfSource, random));
-  const usedVerses = new Set<number>();
-  const nextWord = (): Exercise | null => {
-    for (let i = 0; i < verses.length; i++) {
-      if (usedVerses.has(i)) continue;
-      usedVerses.add(i);
-      const exercise = wordExercise(verses[i], passage, random);
-      if (exercise) return exercise;
-    }
-    return null;
-  };
-  const word = nextWord();
-  if (word) extras.push(word);
   const order = orderExercise(passage, random);
   if (order) extras.push(order);
 
@@ -265,9 +254,14 @@ export function buildRound(
     if (mc.length) add(mc.shift() ?? null);
     add(extras.shift() ?? null);
   }
-  for (let guard = 0; out.length < size && guard < size * 3; guard++) {
-    const extra = guard % 3 === 2 ? orderExercise(passage, random) : nextWord();
-    add(extra);
+  const orderings = () => out.filter((e) => e.type === 'order').length;
+  for (let guard = 0; out.length < size && orderings() < MAX_ORDERINGS && guard < size * 3; guard++) {
+    add(orderExercise(passage, random));
+  }
+  // A chapter of two or three verses without a single question (Psalm 117):
+  // an empty round would lock the path, so only there a missing word stays.
+  if (out.length === 0) {
+    for (const verse of shuffle(passage, random)) add(wordExercise(verse, passage, random));
   }
   return out;
 }

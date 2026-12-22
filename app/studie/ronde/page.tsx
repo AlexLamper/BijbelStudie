@@ -34,7 +34,7 @@ export default async function RoundPage({ searchParams }: PageProps) {
     const reference = lessonReference(study.lessons[index], study.id);
     intro = {
       title: `Oefenen: les ${index + 1}`,
-      text: `8 korte vragen over ${reference}. Zo blijft het hangen.`,
+      text: `Korte vragen over ${reference}. Zo blijft het hangen.`,
     };
   } else {
     const parts = partsOf(study.lessons.map((l) => l.day));

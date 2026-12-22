@@ -4,6 +4,9 @@ import type { Exercise } from './exercises';
 import { addDays } from './rules';
 import { learnToday } from './day';
 
+/** Missing-word exercises are no longer asked, also not the ones stored earlier. */
+export const ASKABLE_REVIEW = { 'exercise.type': { $ne: 'word' } };
+
 /** A wrong answer: the question comes back tomorrow, from the first step. */
 export async function rememberMistake(userId: string, studyId: string, exercise: Exercise) {
   const key = `${studyId}:${exercise.id}`;

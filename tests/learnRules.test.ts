@@ -58,6 +58,20 @@ describe('oefenvragen', () => {
     },
   ];
 
+  it('vraagt nooit naar een ontbrekend woord zolang er iets anders is', () => {
+    for (const seed of ['a', 'b', 'c', 'd']) {
+      for (const set of [questions, []]) {
+        const round = buildRound(set, passage, 8, seed);
+        expect(round.length).toBeGreaterThan(0);
+        expect(round.some((e) => e.type === 'word')).toBe(false);
+      }
+    }
+  });
+
+  it('laat een heel kort hoofdstuk zonder vragen niet leeg', () => {
+    expect(buildRound([], passage.slice(0, 2), 8, 'seed').length).toBeGreaterThan(0);
+  });
+
   it('vult een ronde aan uit het gelezen gedeelte en lekt geen antwoorden', () => {
     const round = buildRound(questions, passage, 8, 'seed');
     expect(round.length).toBeGreaterThan(1);

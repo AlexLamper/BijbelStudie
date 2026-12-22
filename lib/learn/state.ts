@@ -21,15 +21,14 @@ import {
 } from '../streak';
 import { normaliseDashes } from '../textFormat';
 import { learnToday, readDay, type EnergyView } from './day';
+import { ASKABLE_REVIEW } from './review';
 import {
   buildPath,
   isBibleLevel,
   nodeStates,
   partsOf,
-  passMark,
   xpGoalFor,
   REVIEW_SIZE,
-  TEST_SIZE,
   type BibleLevel,
   type NodeKind,
   type NodeState,
@@ -161,7 +160,7 @@ export async function readLearnState(
   const today = learnToday();
   const [{ energy, xpToday }, due] = await Promise.all([
     readDay(userId, isPro, today),
-    LearnReview.countDocuments({ userId, dueDay: { $lte: today } }),
+    LearnReview.countDocuments({ userId, dueDay: { $lte: today }, ...ASKABLE_REVIEW }),
   ]);
   const reviewCount = Math.min(REVIEW_SIZE, due);
 
@@ -250,7 +249,7 @@ export function withStudy(
       return {
         ...common,
         title: `Oefenen: les ${numberOf(node.day as number)}`,
-        subtitle: '8 vragen over wat je net las',
+        subtitle: 'Korte vragen over wat je net las',
         button: node.state === 'done' ? 'Nog een keer oefenen' : 'Oefenen  +10 XP',
       };
     }
@@ -265,7 +264,7 @@ export function withStudy(
     return {
       ...common,
       title: `Tussentoets deel ${node.part}`,
-      subtitle: `${TEST_SIZE} vragen - ${passMark(TEST_SIZE)} goed om door te gaan`,
+      subtitle: 'Vragen over dit deel - 80% goed om door te gaan',
       button: node.state === 'done' ? 'Nog een keer' : 'Start de toets  +30 XP',
     };
   });
