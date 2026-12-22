@@ -1,16 +1,11 @@
 /**
- * The guest's lesson progress, and how it becomes account progress.
+ * Lessons a visitor finished before they had an account, and how they become
+ * account progress.
  *
- * A visitor can run a whole lesson without an account: every write the flow
- * would have sent to /api/v1/study-lesson-state is kept in localStorage
- * instead, one entry per lesson (see components/study/flow/StudyFlowShell.tsx).
- * Phase 1 stopped there - signing up afterwards started the lesson clean on the
- * server and the guest entry was simply never read again, so the reader lost
- * the lesson they had just finished at the exact moment they did what we asked
- * them to do.
- *
- * This module is phase 2: the reading side of those entries, plus the replay
- * that turns them into real progress.
+ * The web platform had a guest mode until 22 December 2026, with one
+ * localStorage entry per lesson. Nothing writes those any more; this replays
+ * what is still in a browser onto the account, once, so nobody loses a lesson
+ * now that signing in is required.
  *
  * THE REPLAY GOES THROUGH THE NORMAL ENDPOINTS, from the client, one lesson at
  * a time. There is no bulk import route. That is deliberate:
@@ -92,32 +87,6 @@ export function readGuestLesson(key: string): GuestLessonState | null {
     return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
     return null;
-  }
-}
-
-/** Applies one `patch` body to a stored guest entry, the way the API would. */
-export function writeGuestLesson(key: string, body: Record<string, unknown>): void {
-  try {
-    const current = readGuestLesson(key) ?? {};
-    const next: GuestLessonState = { ...current };
-    if (typeof body.currentStep === 'string') next.currentStep = body.currentStep;
-    if (typeof body.completeStep === 'string') {
-      const done = new Set(current.stepsCompleted ?? []);
-      done.add(body.completeStep);
-      next.stepsCompleted = [...done];
-    }
-    if ('viewTranslation' in body) next.viewTranslation = (body.viewTranslation as string | null) ?? null;
-    if ('depthPanel' in body) next.depthPanel = (body.depthPanel as string | null) ?? null;
-    if (typeof body.reflectionText === 'string') next.reflectionText = body.reflectionText;
-    if (Array.isArray(body.practicesDone)) {
-      next.practicesDone = body.practicesDone.filter(
-        (entry): entry is string => typeof entry === 'string',
-      );
-    }
-    if (body.complete === true) next.completedAt = new Date().toISOString();
-    localStorage.setItem(key, JSON.stringify(next));
-  } catch {
-    /* private mode: the step still happens, it is just not remembered */
   }
 }
 

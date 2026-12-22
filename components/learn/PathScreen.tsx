@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -8,7 +8,6 @@ import { ArrowLeftRight, Brain, ChevronRight, Flame, Play, RefreshCw, X, Zap } f
 import { StreakFlame, StreakFrost } from '../kit/StreakIcons';
 import { LOCAL_ANSWERS_KEY } from '../../lib/learn/client';
 import { isBookStudy } from '../../lib/learn/books';
-import { learnFetch } from '../../lib/learn/guestClient';
 import ChooseStudy from './ChooseStudy';
 import EnergyOffer from './EnergyOffer';
 import LessonGuide from './LessonGuide';
@@ -61,17 +60,12 @@ function Overlay({ children, onClose, label }: { children: React.ReactNode; onCl
 export default function PathScreen({
   initial,
   all,
-  guest = false,
 }: {
   initial: LearnState;
   all: StudyCard[];
   /** No account: progress lives in this browser. */
-  guest?: boolean;
 }) {
   const router = useRouter();
-  const api = useMemo(() => learnFetch(guest), [guest]);
-  // A guest's state is only known once this browser has been read.
-  const [ready, setReady] = useState(!guest);
   const [state, setState] = useState(initial);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -81,16 +75,12 @@ export default function PathScreen({
   const [showPath, setShowPath] = useState(false);
   const pane = useRef<HTMLDivElement>(null);
 
-  // The server's idea of a guest is empty; a refresh must not put it back.
-  useEffect(() => {
-    if (!guest) setState(initial);
-  }, [initial, guest]);
+  useEffect(() => setState(initial), [initial]);
 
   const refresh = useCallback(async (level?: string | null) => {
-    const res = await api(`/api/v1/learn${level ? `?level=${level}` : ''}`);
+    const res = await fetch(`/api/v1/learn${level ? `?level=${level}` : ''}`);
     if (res.ok) setState((await res.json()) as LearnState);
-    setReady(true);
-  }, [api]);
+  }, []);
 
   // The onboarding answer lives in this browser; the suggestions follow it.
   // Also picks up whatever changed since the page was rendered.
@@ -102,7 +92,7 @@ export default function PathScreen({
     setBusy(true);
     setError(null);
     try {
-      const res = await api('/api/v1/learn', {
+      const res = await fetch('/api/v1/learn', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ studyId }),
@@ -115,7 +105,7 @@ export default function PathScreen({
         for (let el: HTMLElement | null = pane.current; el; el = el.parentElement) el.scrollTop = 0;
       });
       setShowPath(false);
-      if (!guest) router.refresh();
+      router.refresh();
     } catch {
       setError('Kiezen is niet gelukt. Probeer het opnieuw.');
     } finally {
@@ -129,7 +119,6 @@ export default function PathScreen({
   const suggestions = state.suggestions.filter((s) => isBookStudy(s.id));
   const empty = !energy.unlimited && energy.left <= 0;
 
-  if (!ready) return <div className="min-h-[60vh]" />;
 
   if (!study || choosing) {
     return (
@@ -170,7 +159,7 @@ export default function PathScreen({
   async function claim() {
     if (!chest) return;
     setBusy(true);
-    const res = await api('/api/v1/learn/chest', {
+    const res = await fetch('/api/v1/learn/chest', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ studyId: study!.id, part: chest.part }),
@@ -205,7 +194,7 @@ export default function PathScreen({
           <Dialog.Portal>
             <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[111] bg-surface outline-none">
               <Dialog.Title className="sr-only">Je energie is op</Dialog.Title>
-              <EnergyOffer onClose={() => setSheet(null)} guest={guest} />
+              <EnergyOffer onClose={() => setSheet(null)} />
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>

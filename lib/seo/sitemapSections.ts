@@ -44,7 +44,6 @@ const PAGE_DATES = {
   // every authored study (2026-09-23), shorter description the same day.
   "/":                     "2026-12-10",
   // The "Bijbel in een jaar" row left the catalogue (2026-11-09).
-  "/studies":              "2026-11-09",
   "/abonnement":           "2026-09-20",
   // The FAQ text itself lives in lib/content/helpFaq.ts.
   "/help":                 "2026-09-23",
@@ -80,7 +79,6 @@ const page = (
 function staticRoutes(): MetadataRoute.Sitemap {
   return [
     page("/",                     "weekly",  1.0),
-    page("/studies",              "weekly",  0.8),
     page("/abonnement",           "monthly", 0.7),
     page("/help",                 "monthly", 0.6),
     // Its content is the review wall itself, which changes whenever a reader

@@ -15,10 +15,11 @@ import AuthShell, {
   PRIMARY_BUTTON,
   REVEAL_BUTTON,
 } from "../../components/auth/AuthShell"
-import ContinueAsGuest from "../../components/auth/ContinueAsGuest"
 
 function SignInPageInner() {
   const searchParams = useSearchParams()
+  /** Carried to the other form too, so a new account lands where the visitor was going. */
+  const rawNext = searchParams.get("next")
   // Validated to a same-site path: an unchecked value here would be an
   // open redirect on the page where the user types their password.
   const nextTarget = safeRedirect(searchParams.get("next"))
@@ -58,7 +59,7 @@ function SignInPageInner() {
       <h1 className="text-[26px] font-bold tracking-[-0.5px] text-ink">Welkom terug</h1>
       <p className="mb-[26px] mt-1.5 text-sm text-ink-muted">
         Nog geen account?{" "}
-        <Link href="/registreren" className={ACCENT_LINK}>
+        <Link href={rawNext ? `/registreren?next=${encodeURIComponent(rawNext)}` : "/registreren"} className={ACCENT_LINK}>
           Maak er gratis een aan
         </Link>
       </p>
@@ -132,11 +133,6 @@ function SignInPageInner() {
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />
-
-      {/* Guest mode: the app works without an account, so the auth page must
-          not be a wall. The raw `next` goes in; guestTarget decides whether a
-          guest can use that page or should land on the studies. */}
-      <ContinueAsGuest next={searchParams.get("next")} />
     </AuthShell>
   )
 }

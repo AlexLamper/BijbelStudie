@@ -25,8 +25,6 @@ interface PageProps {
  * app builds), and until this file existed every one of them was a 404.
  *
  *  - unknown study           -> /studies
- *  - guest                   -> /studies/<id>, the public detail page, which is
- *                               where a study is explained and started
  *  - signed in, not enrolled -> /studies/<id> (the detail page configures the
  *                               study; nothing is enrolled silently)
  *  - enrolled, finished      -> /studies/<id>
@@ -35,8 +33,7 @@ interface PageProps {
  *                               the v1 `resume` object use (lib/dashboardResume)
  *
  * Only a dynamic segment BESIDE the static `hoofdstuk` one, which Next matches
- * first, so /studie/hoofdstuk/... is unaffected. The middleware leaves /studie
- * open to guests, so nothing there shadows this.
+ * first, so /studie/hoofdstuk/... is unaffected.
  */
 export default async function StudyResumeRedirect({ params }: PageProps) {
   const { studyId } = await params;
@@ -46,7 +43,7 @@ export default async function StudyResumeRedirect({ params }: PageProps) {
   const detail = `/studies/${study.id}`;
 
   const session = await getServerSession(authOptions);
-  if (!session?.user?.email) redirect(detail);
+  if (!session?.user?.email) redirect('/inloggen');
 
   await connectMongoDB();
   const user = await User.findOne({ email: session.user.email })

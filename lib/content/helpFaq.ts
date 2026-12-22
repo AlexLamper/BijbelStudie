@@ -32,7 +32,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: "Heb ik een account nodig om de Bijbel te lezen?",
-        a: "Voor bijbellezen, notities en voortgang wel, omdat je voortgang aan je account wordt gekoppeld en op elk apparaat beschikbaar moet zijn. De begeleide studies zijn zonder account te bekijken.",
+        a: "Ja. Lezen, studies, notities en voortgang werken met een gratis account, omdat je voortgang aan je account wordt gekoppeld en op elk apparaat beschikbaar moet zijn.",
       },
       {
         q: "Waar begin ik het beste?",

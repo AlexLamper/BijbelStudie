@@ -162,7 +162,7 @@ export const GUIDE_FREE: Guide = {
     },
     {
       q: "Heb ik een account nodig om gratis te beginnen?",
-      a: "Voor bijbellezen, notities en voortgang wel, omdat je voortgang aan je account gekoppeld wordt. Aanmelden kost minder dan een minuut. De begeleide studies zijn zonder account te bekijken.",
+      a: "Ja. Lezen, studies, notities en voortgang werken met een gratis account, omdat je voortgang aan je account gekoppeld wordt. Aanmelden kost minder dan een minuut.",
     },
   ],
   related: [

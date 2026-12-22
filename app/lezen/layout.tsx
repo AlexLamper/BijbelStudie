@@ -28,9 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
  * lib/authOptions that attaches isAdmin, isSubscribed and studyStyle - so any
  * client-side check on those fields read undefined on this route, and a Pro
  * user rendered as not-Pro.
- *
- * No guest gate: /lezen is deliberately open to a visitor without an account,
- * and the shell shows them the way in where the account would be.
  */
 export default async function ReadLayout({
   children,

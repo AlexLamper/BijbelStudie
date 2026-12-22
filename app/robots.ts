@@ -34,6 +34,10 @@ export default function robots(): MetadataRoute.Robots {
     // sub-path, so without this the lesson pages are crawlable but redirect to
     // sign-in, which Search Console reports as "Pagina met omleiding".
     "/studie/",
+    // The learning path and the book studies need an account; the pages that
+    // introduce a theme study (/studies/<id>) are public.
+    "/studies$",
+    "/studies/boek-",
     "/lezen",
     "/notities",
     "/profiel",

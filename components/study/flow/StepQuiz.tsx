@@ -15,7 +15,6 @@ export default function StepQuiz({
   studyId,
   lessonDay,
   studyTitle,
-  guest = false,
   previousScore,
   previousTotal,
   onAnswered,
@@ -23,7 +22,6 @@ export default function StepQuiz({
   studyId: string;
   lessonDay: number;
   studyTitle: string;
-  guest?: boolean;
   previousScore: number | null;
   previousTotal: number | null;
   onAnswered: (score: number, total: number) => void;
@@ -49,7 +47,6 @@ export default function StepQuiz({
   return (
     <RoundPlayer
       info={{ kind: 'lesson', studyId, ref: lessonDay, studyTitle, intro: null }}
-      guest={guest}
       embedded={{ onDone: onAnswered }}
     />
   );

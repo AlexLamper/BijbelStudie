@@ -61,8 +61,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
       {/* 3. Search: the command palette. Hidden below md, like before. */}
       <CommandTrigger />
 
-      {/* 4-6, for a visitor without an account: /studies and /lezen are open,
-             and a streak, a bell and a tree are all meaningless there. */}
+      {/* 4-6 on a public page (help, prices, bronnen), for a visitor without an account. */}
       {status !== "loading" && !session?.user && (
         <Link
           href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}

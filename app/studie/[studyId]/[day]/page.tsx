@@ -16,7 +16,6 @@ import {
 import {
   buildLessonPayload,
   buildLessonState,
-  EMPTY_LESSON_STATE,
   type StoredLessonState,
 } from '../../../../lib/lessonPayload';
 import { findStudy, getEnrollment } from '../../../../lib/studyEnrollmentService';
@@ -37,7 +36,7 @@ export const metadata = generatePageMetadata('study');
 
 interface PageProps {
   params: Promise<{ studyId: string; day: string }>;
-  searchParams: Promise<{ stap?: string; vertaling?: string; uitleg?: string }>;
+  searchParams: Promise<{ stap?: string; uitleg?: string }>;
 }
 
 /**
@@ -46,23 +45,12 @@ interface PageProps {
  * Everything is resolved on the server - authored prose, the passage, which
  * commentary the depth setting implies - so the client bundle never carries the
  * study content and a client cannot ask for a passage the lesson is not about.
- *
- * A GUEST MAY OPEN IT.
- *
- * This page used to `redirect('/inloggen')` without a session, which meant a
- * visitor could browse every study and open none. The lesson content is the
- * same authored text and the same public passage a signed-in reader gets, so
- * there is nothing here to protect: a guest gets the lesson built from the
- * study's own defaults (its start translation, the default commentary, an
- * empty state) and no database is touched for them. The flow keeps their
- * progress in the browser and asks for an account only at the end, when there
- * is something to save - see StudyFlowShell.
  */
 export default async function StudyLessonPage({ params, searchParams }: PageProps) {
   const session = await getServerSession(authOptions);
 
   const { studyId, day } = await params;
-  const { stap, vertaling, uitleg } = await searchParams;
+  const { stap, uitleg } = await searchParams;
 
   const lessonDay = Number(day);
   const study = findStudy(studyId);
@@ -71,9 +59,7 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
   const lesson = findLesson(study, lessonDay);
   if (!lesson) redirect(`/studies/${studyId}`);
 
-  if (!session?.user?.email) {
-    return <GuestLesson study={study} lesson={lesson} stap={stap} vertaling={vertaling} uitleg={uitleg} />;
-  }
+  if (!session?.user?.email) redirect('/inloggen');
 
   await connectMongoDB();
   const user = await User.findOne({ email: session.user.email })
@@ -172,75 +158,5 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
       initialState={initialState}
       initialStep={initialStep}
     />
-  );
-}
-
-/**
- * The same lesson, for a visitor without an account.
- *
- * Built entirely from the study definition and the authored content - no User,
- * no enrollment, no StudyLessonState, no StudyProgress. The translation is the
- * study's own start version unless the study page handed one along in the URL
- * (`?vertaling=`, validated against the real list so an arbitrary id cannot be
- * asked for), and the commentary is whatever the default resolves to with no
- * preference on either side. The step comes from the URL or is the first;
- * anything the browser remembers is applied client-side by the shell.
- */
-async function GuestLesson({
-  study,
-  lesson,
-  stap,
-  vertaling,
-  uitleg,
-}: {
-  study: NonNullable<ReturnType<typeof findStudy>>;
-  lesson: NonNullable<ReturnType<typeof findLesson>>;
-  stap?: string;
-  vertaling?: string;
-  uitleg?: string;
-}) {
-  const versions = await getVersions().catch(
-    () => [] as { id: string; name: string; language: string }[],
-  );
-  const translation =
-    vertaling && versions.some((version) => version.id === vertaling)
-      ? vertaling
-      : study.startVersion;
-
-  const payload: LessonPayload = buildLessonPayload({
-    study,
-    lesson,
-    translation,
-    translations: versions,
-    commentaryId: resolveCommentaryId({ enrollmentCommentary: null, userPreference: null }),
-    completedDays: new Set<number>(),
-  });
-
-  const steps = payload.steps;
-
-  const interactive = !stap && uitleg !== '1' ? await loadLesson(study.id, lesson.day) : null;
-  if (interactive) {
-    return (
-      <LessonPlayer
-        key={`${study.id}:${lesson.day}`}
-        lesson={interactive}
-        studyId={study.id}
-        day={lesson.day}
-        steps={steps}
-        translation={payload.translation}
-        translations={payload.translations}
-        fixedTranslation={translation === vertaling}
-        guest
-      />
-    );
-  }
-
-  const initialStep: StepKey =
-    isStepKey(stap) && steps.includes(stap) ? (stap as StepKey) : steps[0];
-
-  const initialState: LessonStatePayload = { ...EMPTY_LESSON_STATE, currentStep: initialStep };
-
-  return (
-    <StudyFlowShell lesson={payload} initialState={initialState} initialStep={initialStep} guest />
   );
 }

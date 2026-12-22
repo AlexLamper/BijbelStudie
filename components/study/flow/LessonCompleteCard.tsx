@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import StreakDialog from '../../learn/StreakDialog';
-import { learnFetch } from '../../../lib/learn/guestClient';
 import type { LearnState } from '../../learn/types';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowRight, Award, Check, NotebookPen, Trophy } from 'lucide-react';
@@ -197,8 +196,6 @@ export default function LessonCompleteCard({
   quizScore,
   quizTotal,
   onContinue,
-  guest = false,
-  lessonHref,
   feedbackPrompt,
   chapter,
 }: {
@@ -214,14 +211,6 @@ export default function LessonCompleteCard({
   quizScore: number | null;
   quizTotal: number | null;
   onContinue: () => void;
-  /**
-   * No session. Nothing was awarded and nothing was written, so the reward
-   * figures would all read zero; the card shows the save gate instead - the
-   * one moment a guest is asked for an account.
-   */
-  guest?: boolean;
-  /** This lesson's URL, carried as `next` so signing in lands back here. */
-  lessonHref?: string;
   /**
    * One short question, decided server-side and carried on the completion
    * response (app/api/v1/study-lesson-state). Null on all but a small
@@ -244,8 +233,6 @@ export default function LessonCompleteCard({
         minutes={minutes}
         quizScore={quizScore}
         quizTotal={quizTotal}
-        guest={guest}
-        lessonHref={lessonHref ?? `/studie/${studyId}/${lessonDay}`}
         onContinue={onContinue}
         reduceMotion={!!reduceMotion}
       />
@@ -254,8 +241,6 @@ export default function LessonCompleteCard({
 
   return (
     <SignedInCompletion
-      guest={guest}
-      lessonHref={lessonHref ?? `/studie/${studyId}/${lessonDay}`}
       studyId={studyId}
       studyTitle={studyTitle}
       lessonTitle={lessonTitle}
@@ -273,8 +258,6 @@ export default function LessonCompleteCard({
 }
 
 function SignedInCompletion({
-  guest,
-  lessonHref,
   studyId,
   studyTitle,
   lessonTitle,
@@ -288,8 +271,6 @@ function SignedInCompletion({
   feedbackPrompt,
   reduceMotion,
 }: {
-  guest: boolean;
-  lessonHref: string;
   studyId: string;
   studyTitle: string;
   lessonTitle: string;
@@ -310,15 +291,14 @@ function SignedInCompletion({
   // has already moved it server-side.
   const [learn, setLearn] = useState<LearnState | null>(null);
   const [reeksOpen, setReeksOpen] = useState(false);
-  // A guest's count and XP come from this browser, the server recorded nothing.
-  const done = Math.min(guest ? (learn?.lessonsDone ?? 1) : lessonsCompleted, lessonsTotal);
-  const awarded = guest ? 15 : summary.xpAwarded;
-  const xp = useCountUp(guest ? 15 : summary.xpAwarded, !reduceMotion);
+  const done = Math.min(lessonsCompleted, lessonsTotal);
+  const awarded = summary.xpAwarded;
+  const xp = useCountUp(awarded, !reduceMotion);
   const pct = lessonsTotal > 0 ? Math.round((done / lessonsTotal) * 100) : 0;
 
   useEffect(() => {
     let cancelled = false;
-    learnFetch(guest)(`/api/v1/learn?studyId=${encodeURIComponent(studyId)}`)
+    fetch(`/api/v1/learn?studyId=${encodeURIComponent(studyId)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data) setLearn(data as LearnState);
@@ -327,7 +307,7 @@ function SignedInCompletion({
     return () => {
       cancelled = true;
     };
-  }, [studyId, guest]);
+  }, [studyId]);
 
   const toPath = () => {
     router.push('/studies');
@@ -402,23 +382,9 @@ function SignedInCompletion({
           </Link>
         )}
 
-        {guest ? (
-          <p className={`mt-4 text-center text-[13px] ${INK_MUTED}`}>
-            Je voortgang staat alleen in deze browser.{' '}
-            <Link
-              href={`/registreren?next=${encodeURIComponent(lessonHref)}`}
-              data-track="guest_save_register"
-              className="font-semibold text-les-accent"
-            >
-              Maak een gratis account
-            </Link>{' '}
-            om hem te bewaren.
-          </p>
-        ) : (
-          <div className="mt-5 flex justify-center">
-            <LessonThumbs studyId={studyId} lessonDay={lessonDay} />
-          </div>
-        )}
+        <div className="mt-5 flex justify-center">
+          <LessonThumbs studyId={studyId} lessonDay={lessonDay} />
+        </div>
 
         {feedbackPrompt && (
           <PromptCard
@@ -460,7 +426,7 @@ function SignedInCompletion({
  *
  * A book of one chapter (Obadja, Filémon, Judas, 2 en 3 Johannes) says so
  * honestly: this chapter was the whole book study, so there is nothing left to
- * follow. A guest gets the same save ask as at the end of any lesson.
+ * follow.
  */
 function ChapterCompletion({
   studyId,
@@ -471,8 +437,6 @@ function ChapterCompletion({
   minutes,
   quizScore,
   quizTotal,
-  guest,
-  lessonHref,
   onContinue,
   reduceMotion,
 }: {
@@ -484,27 +448,18 @@ function ChapterCompletion({
   minutes: number;
   quizScore: number | null;
   quizTotal: number | null;
-  guest: boolean;
-  lessonHref: string;
   onContinue: () => void;
   reduceMotion: boolean;
 }) {
-  const xp = useCountUp(summary.xpAwarded, !reduceMotion && !guest);
+  const xp = useCountUp(summary.xpAwarded, !reduceMotion);
   const hasQuiz = quizScore !== null && quizTotal !== null && quizTotal > 0;
   const wholeBook = chapter.bookChapters === 1;
-  const saveNext = encodeURIComponent(lessonHref);
 
   return (
     <div className={`h-full overflow-y-auto flex flex-col justify-center ${AMBER_SCOPE}`}>
       <div className="mx-auto w-full max-w-[470px] px-5 py-6">
         <header className="text-center">
-          {!guest && (
-            <LessonTreeMoment
-              xpAwarded={summary.xpAwarded}
-              levelledUp={summary.levelledUp}
-              fallback={null}
-            />
-          )}
+          <LessonTreeMoment xpAwarded={summary.xpAwarded} levelledUp={summary.levelledUp} fallback={null} />
           <p className="mt-4 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
             Hoofdstuk bestudeerd
           </p>
@@ -517,7 +472,7 @@ function ChapterCompletion({
               : `Losse studie · telt mee voor de studie ${chapter.bookName}`}
           </p>
 
-          {!guest && (summary.levelledUp || summary.newBadges.length > 0) && (
+          {(summary.levelledUp || summary.newBadges.length > 0) && (
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
               {summary.levelledUp && <RewardChip icon={Trophy} label="Nieuw level" detail="bereikt" />}
               {summary.newBadges.map((badge) => (
@@ -532,55 +487,25 @@ function ChapterCompletion({
           )}
         </header>
 
-        {guest ? (
-          <section aria-labelledby="bewaar-hoofdstuk" className={`${SURFACE} mt-6 px-5 py-5 sm:px-6`}>
-            <h2 id="bewaar-hoofdstuk" className={`text-[15px] font-bold ${INK}`}>
-              Bewaar je voortgang
-            </h2>
-            <p className={`mt-1.5 text-[13.5px] leading-relaxed ${INK_MUTED}`}>
-              Je hebt dit hoofdstuk zonder account bestudeerd, dus er is nog niets bewaard. Met een
-              gratis account telt het mee en blijft je antwoord staan.
-            </p>
-            <div className="mt-4 flex flex-col sm:flex-row gap-2">
-              <Link
-                href={`/registreren?next=${saveNext}`}
-                data-track="guest_save_register"
-                className={`press inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-btn bg-teal text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-              >
-                Gratis account maken <ArrowRight size={15} />
-              </Link>
-              <Link
-                href={`/inloggen?next=${saveNext}`}
-                data-track="guest_save_signin"
-                className={`press inline-flex h-11 items-center justify-center rounded-btn border border-les-card-line px-4 text-[14px] font-medium ${INK} no-underline hover:bg-les-card ${FOCUS_RING}`}
-              >
-                Inloggen
-              </Link>
-            </div>
-          </section>
-        ) : (
-          <div className="mt-6 grid grid-cols-3 gap-[11px]">
-            <Stat
-              value={summary.xpAwarded > 0 ? `+${xp}` : '0'}
-              label="XP verdiend"
-              accentInk="var(--les-accent)"
-            />
-            {hasQuiz ? (
-              <Stat value={`${quizScore}/${quizTotal}`} label={scoreLabel(quizScore, quizTotal)} />
-            ) : (
-              <Stat value={passageReference} label="Gelezen" />
-            )}
-            <Stat value={`${minutes} min`} label="Leestijd" />
-          </div>
-        )}
+        <div className="mt-6 grid grid-cols-3 gap-[11px]">
+          <Stat
+            value={summary.xpAwarded > 0 ? `+${xp}` : '0'}
+            label="XP verdiend"
+            accentInk="var(--les-accent)"
+          />
+          {hasQuiz ? (
+            <Stat value={`${quizScore}/${quizTotal}`} label={scoreLabel(quizScore, quizTotal)} />
+          ) : (
+            <Stat value={passageReference} label="Gelezen" />
+          )}
+          <Stat value={`${minutes} min`} label="Leestijd" />
+        </div>
 
-        {!guest && (
-          <div className="mt-4 flex justify-center">
-            <LessonThumbs studyId={studyId} lessonDay={lessonDay} />
-          </div>
-        )}
+        <div className="mt-4 flex justify-center">
+          <LessonThumbs studyId={studyId} lessonDay={lessonDay} />
+        </div>
 
-        {!guest && summary.noteId && (
+        {summary.noteId && (
           <Link
             href="/notities"
             className={`mt-4 flex items-center gap-2 rounded-md text-[12.5px] no-underline ${INK_MUTED} transition-colors hover:text-les-ink ${FOCUS_RING}`}

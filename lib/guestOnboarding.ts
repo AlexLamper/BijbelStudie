@@ -1,31 +1,16 @@
 /**
- * The guest's first-run answers, and how they become account preferences.
+ * First-run answers a visitor gave before they had an account.
  *
- * A visitor with no account answers exactly the same questions a new account
- * answers (components/onboarding/onboarding-modal.tsx, the app's setup flow)
- * and there is nowhere on the server to put those answers, so they are
- * kept in localStorage instead. Same shape as lib/guestLessons.ts: one
- * namespaced key, every read and write wrapped, and a replay that hands the
- * result to the normal endpoints the moment there is an account to hand it to.
- *
- * Nothing here ever throws. A browser that refuses storage (a private window,
- * blocked site data) falls back to the in-memory copy below, which lasts for
- * one page load - enough for the flow itself to finish correctly, and the
- * visitor simply gets asked again on the next visit rather than seeing an
- * error.
+ * The web platform had a guest mode until 22 December 2026. It is gone, but
+ * browsers still hold what those visitors answered; this moves it onto the
+ * account they make or sign in to, once, and clears it. Nothing writes it any
+ * more. Nothing here throws: a browser that refuses storage has nothing to move.
  */
 
-/** The answers themselves. Written once, when the flow ends. */
+/** The answers themselves. */
 export const GUEST_ONBOARDING_KEY = "bijbelstudie_guest_onboarding";
 
-/**
- * The one-shot handoff from "Doorgaan als gast".
- *
- * `ContinueAsGuest` sets it right before it sends a visitor into the app, so
- * the flow runs on the very next render whatever page they land on. A visitor
- * who arrives in the product some other way is covered by
- * `guestOnboardingRoute()` instead, so this key is a trigger, not the only one.
- */
+/** Left by the old "Doorgaan als gast"; only cleared now. */
 export const GUEST_ONBOARDING_PENDING_KEY = "bijbelstudie_guest_onboarding_pending";
 
 export type GuestStudyStyle = "guided" | "self";
@@ -59,36 +44,17 @@ const STUDY_STYLES: readonly string[] = ["guided", "self"];
 const SPECIES: readonly string[] = ["eik", "olijf"];
 const THEMES: readonly string[] = ["light", "dark", "system"];
 
-/**
- * The fallback for a browser that hands back nothing.
- *
- * It lives for one page load, which is exactly the window the flow itself
- * needs: the modal writes its answers as it closes and the wrapper must not
- * re-open on the next render of the same page.
- */
-const memory = new Map<string, string>();
-
 function readRaw(key: string): string | null {
   try {
     const stored = localStorage.getItem(key);
     if (stored !== null) return stored;
   } catch {
-    /* no storage: fall through to the in-memory copy */
+    /* no storage, so nothing to move */
   }
-  return memory.get(key) ?? null;
-}
-
-function writeRaw(key: string, value: string): void {
-  memory.set(key, value);
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* kept in memory for this page load only */
-  }
+  return null;
 }
 
 function removeRaw(key: string): void {
-  memory.delete(key);
   try {
     localStorage.removeItem(key);
   } catch {
@@ -135,20 +101,6 @@ export function readGuestOnboarding(): GuestOnboarding | null {
   }
 }
 
-/**
- * Records that this browser has been through the flow.
- *
- * Called on both exits, including "Overslaan": the record is what stops the
- * flow asking again, so a skip has to leave one too.
- */
-export function writeGuestOnboarding(answers: GuestOnboarding): void {
-  writeRaw(
-    GUEST_ONBOARDING_KEY,
-    JSON.stringify({ ...answers, answeredAt: answers.answeredAt ?? new Date().toISOString() }),
-  );
-  removeRaw(GUEST_ONBOARDING_PENDING_KEY);
-}
-
 export function clearGuestOnboarding(): void {
   removeRaw(GUEST_ONBOARDING_KEY);
   removeRaw(GUEST_ONBOARDING_PENDING_KEY);
@@ -156,37 +108,6 @@ export function clearGuestOnboarding(): void {
 
 export function hasGuestOnboarding(): boolean {
   return readGuestOnboarding() !== null;
-}
-
-/** Set by "Doorgaan als gast"; read and cleared by the wrapper on sight. */
-export function markGuestOnboardingPending(): void {
-  writeRaw(GUEST_ONBOARDING_PENDING_KEY, "1");
-}
-
-export function takeGuestOnboardingPending(): boolean {
-  const pending = readRaw(GUEST_ONBOARDING_PENDING_KEY) !== null;
-  if (pending) removeRaw(GUEST_ONBOARDING_PENDING_KEY);
-  return pending;
-}
-
-/**
- * Where a first-run flow may open itself over the page.
- *
- * The wrapper is mounted by the root layout, which is every signed-out page -
- * the marketing homepage, the pricing page, the legal pages and the auth forms
- * included. A full-screen flow over any of those would be an interruption of
- * something the visitor came to do, so it only opens on the product itself:
- * the studies, the reader and a lesson. Those are also where a guest lands
- * from the landing page's own buttons and from `guestTarget()`.
- */
-const GUEST_ONBOARDING_ROUTES = ["/studies", "/lezen", "/studie"];
-
-export function guestOnboardingRoute(pathname: string | null | undefined): boolean {
-  if (!pathname) return false;
-  const path = pathname.split(/[?#]/)[0];
-  return GUEST_ONBOARDING_ROUTES.some(
-    route => path === route || path.startsWith(`${route}/`),
-  );
 }
 
 /**

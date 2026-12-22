@@ -1,9 +1,9 @@
 import { fullTitleFor } from "../../lib/pageMetadata"
 import type { Metadata } from "next";
+import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/authOptions";
 import SessionProvider from "../../components/providers/SessionProvider";
-import GuestGateScene from "../../components/auth/GuestGateScene";
 
 export const metadata: Metadata = {
   title: { absolute: fullTitleFor("Feedback") },
@@ -35,16 +35,9 @@ export default async function FeedbackLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const session = await getServerSession(authOptions);
 
-  // Signed out: the GuestGate in the same chrome, instead of the middleware
-  // bouncing the visitor to "/" (see components/auth/GuestGate.tsx).
+  // The middleware already sent a signed-out visitor to sign in.
   if (!session?.user?.email) {
-    return (
-      <GuestGateScene
-        title="Feedback"
-        description="Vertel ons wat werkt en wat niet. Feedback hoort bij je account, zodat we kunnen reageren en jij kunt zien wat ermee gebeurd is."
-        next="/feedback"
-      />
-    );
+    redirect("/inloggen?next=%2Ffeedback")
   }
 
   return (

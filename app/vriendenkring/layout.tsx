@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../lib/authOptions"
 import SessionProvider from "../../components/providers/SessionProvider"
-import GuestGateScene from "../../components/auth/GuestGateScene"
 import { robotsFor } from "../../lib/pageMetadata"
 
 /**
@@ -28,14 +28,9 @@ export const metadata: Metadata = {
  */
 export default async function VriendenkringLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
+  // The middleware already sent a signed-out visitor to sign in.
   if (!session?.user?.email) {
-    return (
-      <GuestGateScene
-        title="Vriendenkring"
-        description="Lees samen met vrienden: zie waar zij lezen, moedig elkaar aan en vier elkaars mijlpalen."
-        next="/vriendenkring"
-      />
-    )
+    redirect("/inloggen?next=%2Fvriendenkring")
   }
   return <SessionProvider session={session}>{children}</SessionProvider>
 }

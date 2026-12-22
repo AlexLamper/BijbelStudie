@@ -91,7 +91,7 @@ export default function SpeakButton({
   // the status is simply unknown, and the 401 from /api/tts still opens the
   // same dialog through `tts.authRequired`.
   const sessionCtx = useContext(SessionContext);
-  const isGuest = sessionCtx?.status === 'unauthenticated';
+  const signedOut = sessionCtx?.status === 'unauthenticated';
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
   const closeLoginPrompt = () => {
     setLoginPromptOpen(false);
@@ -135,9 +135,9 @@ export default function SpeakButton({
 
   /** The one way this component starts a voice, so the text is never unrecorded. */
   const startSpeaking = (text: string, voiceOverride?: SelectedVoice) => {
-    // A known guest gets the sign-in dialog straight away instead of a request
+    // Signed out, the reader gets the sign-in dialog straight away instead of a request
     // that can only come back 401. The settings preview goes through here too.
-    if (isGuest) {
+    if (signedOut) {
       setSettingsOpen(false);
       setLoginPromptOpen(true);
       return;
@@ -331,7 +331,7 @@ export default function SpeakButton({
 }
 
 /**
- * What a guest sees when they press voorlezen.
+ * What a reader whose session ended sees when they press voorlezen.
  *
  * Voorlezen runs on the account (the cloud voices are billed per character and
  * /api/tts refuses anonymous calls), so a guest used to get the red failure
@@ -384,7 +384,7 @@ function SpeakLoginDialog({ open, onClose }: { open: boolean; onClose: () => voi
             <Link
               href={`/inloggen?next=${target}`}
               onClick={onClose}
-              data-track="tts_guest_signin"
+             
               className="inline-flex h-10 items-center justify-center rounded-lg px-5 text-sm font-semibold text-white no-underline transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
               style={{ backgroundColor: TEAL }}
             >
@@ -397,7 +397,7 @@ function SpeakLoginDialog({ open, onClose }: { open: boolean; onClose: () => voi
             <Link
               href={`/registreren?next=${target}`}
               onClick={onClose}
-              data-track="tts_guest_register"
+             
               className="font-semibold underline-offset-4 hover:underline text-[#0D9488] dark:text-teal-400"
             >
               Gratis registreren

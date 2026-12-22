@@ -1,8 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import { useSession } from "next-auth/react"
 import { ChartNoAxesColumn, Snowflake } from "lucide-react"
 import { useDashboardData } from "../../hooks/useDashboardData"
 import type { DashboardResume } from "../../lib/resumeTypes"
@@ -42,8 +40,7 @@ import {
  * same single indexed enrolment read, and the server builds the whole
  * `DashboardResume` (lib/dashboardResume.ts) - the exact object the app gets
  * inside GET /api/v1/dashboard - so lesson, step and schedule are resolved once,
- * on the server, with the lesson's real step list. A guest gets a 401 before
- * any query and the card shows its start prompt.
+ * on the server, with the lesson's real step list. 
  */
 function useDashboardResume() {
   const [resume, setResume] = useState<DashboardResume | null>(null)
@@ -65,42 +62,7 @@ function useDashboardResume() {
   return { resume, loading }
 }
 
-/**
- * The one line a guest sees at the top of the otherwise-generic dashboard:
- * everything below it is already the empty state a brand new account would
- * see (hooks/useDashboardData.ts fails closed with no session), this just
- * says why and offers the two doors GuestGate used to.
- */
-function GuestBanner() {
-  return (
-    <Card className="flex flex-none flex-wrap items-center justify-between gap-x-6 gap-y-3 border-teal/30 bg-teal-faint px-6 py-4 max-md:px-5">
-      <p className="min-w-[min(100%,260px)] flex-1 text-[13.5px] leading-[1.6] text-ink-body">
-        Dit is een voorbeelddashboard. Maak een gratis account om je leesstreak, voortgang en
-        tekst van de dag te bewaren.
-      </p>
-      <div className="flex flex-none items-center gap-3">
-        <Link
-          href="/registreren?next=%2Fdashboard"
-          data-track="guest_gate_register"
-          className="inline-flex h-9 items-center rounded-btn bg-teal px-4 text-[13px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
-        >
-          Gratis account maken
-        </Link>
-        <Link
-          href="/inloggen?next=%2Fdashboard"
-          data-track="guest_gate_signin"
-          className="text-[13px] font-semibold text-ink-body no-underline transition-colors hover:text-teal dark:hover:text-teal-400"
-        >
-          Ik heb al een account
-        </Link>
-      </div>
-    </Card>
-  )
-}
-
 export default function DashboardPage() {
-  const { status } = useSession()
-  const isGuest = status !== "authenticated"
   const d = useDashboardData()
   const tree = useTreeSummary()
   const { resume, loading: resumeLoading } = useDashboardResume()
@@ -118,8 +80,6 @@ export default function DashboardPage() {
         {/* Below md the page stacks: this column first at its own height, the
             rail under it, everything 20 px apart. */}
         <div className="flex min-w-0 flex-1 flex-col gap-[18px] max-md:flex-none max-md:gap-5">
-          {isGuest && <GuestBanner />}
-
           {/* A flex gap is not created for a `display:none` child, so on the
               usual screen - where there is no billing notice - the verse still
               starts flush with the rail beside it. */}
@@ -129,7 +89,7 @@ export default function DashboardPage() {
 
           {/* First, as on the app's Start tab. Nothing when there is nothing to
               carry on with. */}
-          {resumeLoading && !isGuest ? <ResumeCardSkeleton /> : <ResumeCard resume={resume} />}
+          {resumeLoading ? <ResumeCardSkeleton /> : <ResumeCard resume={resume} />}
 
           <DailyVerseCard verse={d.verse} loading={d.verseLoading} />
 
@@ -146,14 +106,12 @@ export default function DashboardPage() {
         {/* ── The rail ─────────────────────────────────────────────── */}
         <aside className="flex w-[320px] flex-none flex-col gap-4 max-md:w-full">
           {/* Vandaag: the daily goal ring and the level with its XP bar.
-              Signed in only - a guest has no goal to keep. */}
-          {!isGuest && (
-            <DailyGoalCard
-              level={level}
-              xpIntoLevel={d.level?.xpIntoLevel ?? 0}
-              xpForNextLevel={d.level?.xpForNextLevel ?? Math.max(1, remainingXp)}
-            />
-          )}
+ */}
+          <DailyGoalCard
+            level={level}
+            xpIntoLevel={d.level?.xpIntoLevel ?? 0}
+            xpForNextLevel={d.level?.xpForNextLevel ?? Math.max(1, remainingXp)}
+          />
 
           {/* Deze week */}
           <Card className="flex-none p-[18px]">

@@ -11,7 +11,7 @@ import { SearchField } from "./SearchField"
 /** "Ontdek": search readers by name, or browse. The app's friends_people_tab.dart. */
 const PAUSE = 350
 
-export function PeopleTab({ autoFocus, onChanged }: { autoFocus: boolean; onChanged: () => void }) {
+export function PeopleTab({ onChanged }: { onChanged: () => void }) {
   const [text, setText] = useState("")
   const [query, setQuery] = useState("")
   const [people, setPeople] = useState<PersonResult[] | null>(null)
@@ -58,7 +58,7 @@ export function PeopleTab({ autoFocus, onChanged }: { autoFocus: boolean; onChan
 
   return (
     <div className="flex flex-col gap-5">
-      <SearchField value={text} onChange={setText} placeholder="Zoek op naam" autoFocus={autoFocus} />
+      <SearchField value={text} onChange={setText} placeholder="Zoek op naam" />
       <section>
         <Heading title={query ? "Resultaten" : "Ontdek mensen"} description={query ? undefined : "Mensen uit de kring van je vrienden en andere lezers."} />
         <div className="mt-3">

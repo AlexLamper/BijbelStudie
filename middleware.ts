@@ -30,6 +30,36 @@ const SESSION_COOKIES = [
   "__Secure-next-auth.callback-url",
 ];
 
+/**
+ * The platform itself needs an account: no session, no way in. Anything here
+ * sends a signed-out visitor to /inloggen and brings them back afterwards.
+ *
+ * What stays public is what Google and a new visitor need: the landing page,
+ * prices, help, the guides, /bijbel, /bijbelboeken, /bronnen, and the pages that
+ * introduce a theme study (/studies/<id>). A book study (/studies/boek-...) is
+ * not indexed - /bijbelboeken/<slug> is its public page - so that one is closed.
+ */
+const ACCOUNT_ROUTES = [
+  "/beheer", "/dashboard", "/feedback", "/groepen", "/instellingen", "/lezen",
+  "/notities", "/profiel", "/studie", "/vriendenkring",
+];
+
+function needsAccount(pathname: string): boolean {
+  if (pathname === "/studies" || pathname.startsWith("/studies/boek-")) return true;
+  // The route itself or a segment under it, never a bare prefix: "/studies"
+  // starts with "/studie".
+  return ACCOUNT_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`));
+}
+
+function toSignIn(req: NextRequest) {
+  const url = new URL("/inloggen", req.url);
+  url.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
+  const res = NextResponse.redirect(url, 307);
+  // It depends on the session, so no browser or proxy may remember it.
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const host = req.headers.get("host");
@@ -92,7 +122,7 @@ export async function middleware(req: NextRequest) {
     session = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
   } catch {
     // Stale JWT cookie (wrong secret or old format) - clear it automatically
-    const clearResponse = NextResponse.next();
+    const clearResponse = needsAccount(pathname) ? toSignIn(req) : NextResponse.next();
     for (const name of SESSION_COOKIES) {
       clearResponse.cookies.set(name, "", { path: "/", maxAge: 0 });
     }
@@ -124,41 +154,7 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Without a session "/" is always the landing page - also for a guest who
-  // has already been inside the app. Only the session redirect above ever
-  // takes a visitor away from it.
-
-  // Only /beheer is closed at the edge. Everything else is open to a guest:
-  //
-  //  - /studies is the crawlable SEO surface.
-  //  - /studie and /lezen are the guest-mode shell: reading is client-side
-  //    against static /data/*.json, a lesson can be stepped through without an
-  //    account, and every account-bound WRITE underneath (AI chat, TTS,
-  //    study-progress, enrollment) gates itself with requireUser() in its own
-  //    API route.
-  //  - /notities, /profiel, /instellingen, /groepen and /feedback used to be
-  //    listed here and 307'd a guest to "/", which made every one of those
-  //    links in the rail a dead end. Each of their LAYOUTS now reads the
-  //    session itself and renders components/auth/GuestGate.tsx for a guest,
-  //    so the page component never mounts without a session. Do not add a
-  //    route back here without removing that guard, or the guard will never be
-  //    reached; do not remove a guard without adding the route back here.
-  //  - /dashboard is the one exception: its layout renders the real page for a
-  //    guest too, degraded to a generic empty state (app/dashboard/layout.tsx).
-  //
-  // The old English entries (/study, /notes, /plans, ...) are long gone: after
-  // the rename they prefix-matched nothing.
-  const protectedRoutes = ["/beheer"];
-  // Match the route itself or a path segment under it - never a bare prefix.
-  // `"/studies".startsWith("/studie")` is true, so the plain prefix test sent
-  // every anonymous visitor (and Googlebot) on /studies back to "/", which is
-  // exactly what the comment above says must not happen.
-  const isProtected = protectedRoutes.some(
-    route => pathname === route || pathname.startsWith(`${route}/`)
-  );
-  if (!session && isProtected) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
+  if (!session && needsAccount(pathname)) return toSignIn(req);
 
   return response;
 }

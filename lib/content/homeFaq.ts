@@ -38,7 +38,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "Heb ik een account nodig om te beginnen?",
-    a: "Voor bijbellezen, notities en voortgang is een gratis account nodig, zodat uw voortgang bewaard blijft. Aanmelden duurt minder dan een minuut. De begeleide studies kunt u zonder account bekijken.",
+    a: "Ja, een gratis account. Zo blijft uw voortgang bewaard, op de website en in de app. Aanmelden duurt minder dan een minuut.",
   },
   {
     q: "Is mijn persoonlijke data veilig?",

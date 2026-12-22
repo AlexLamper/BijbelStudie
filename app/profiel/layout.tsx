@@ -1,8 +1,8 @@
 ﻿import type { Metadata } from "next";
+import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/authOptions";
 import SessionProvider from "../../components/providers/SessionProvider";
-import GuestGateScene from "../../components/auth/GuestGateScene";
 import { generatePageMetadata } from "../../lib/pageMetadata";
 
 export const metadata: Metadata = generatePageMetadata("profile");
@@ -31,18 +31,9 @@ export default async function ProfileLayout({
   // Pro user rendered as not-Pro.
   const session = await getServerSession(authOptions);
 
-  // Signed out: the GuestGate in the same chrome, instead of the middleware
-  // bouncing the visitor to "/" (see components/auth/GuestGate.tsx). This
-  // covers /profiel/boom too, which is the reader's own tree and has no guest
-  // shape - the public one lives at /gebruiker/[id].
+  // The middleware already sent a signed-out visitor to sign in.
   if (!session?.user?.email) {
-    return (
-      <GuestGateScene
-        title="Profiel"
-        description="Je profiel toont je voortgang: je boom, je niveau, je badges en je studiestatistieken. Hier stel je ook in hoe je heet en of anderen je boom mogen zien."
-        next="/profiel"
-      />
-    );
+    redirect("/inloggen?next=%2Fprofiel")
   }
 
   return (

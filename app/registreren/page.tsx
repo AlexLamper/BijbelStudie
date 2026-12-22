@@ -15,11 +15,12 @@ import AuthShell, {
   PRIMARY_BUTTON,
   REVEAL_BUTTON,
 } from "../../components/auth/AuthShell"
-import ContinueAsGuest from "../../components/auth/ContinueAsGuest"
 
 function RegisterPageInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  /** Carried to the other form too, so a new account lands where the visitor was going. */
+  const rawNext = searchParams.get("next")
   // Validated: an unchecked `next` here would be an open redirect on the page
   // where the user has just typed a password.
   const nextTarget = safeRedirect(searchParams.get("next"))
@@ -92,7 +93,7 @@ function RegisterPageInner() {
       <h1 className="text-[26px] font-bold tracking-[-0.5px] text-ink">Account aanmaken</h1>
       <p className="mb-5 mt-1.5 text-sm text-ink-muted">
         Heb je al een account?{" "}
-        <Link href="/inloggen" className={ACCENT_LINK}>
+        <Link href={rawNext ? `/inloggen?next=${encodeURIComponent(rawNext)}` : "/inloggen"} className={ACCENT_LINK}>
           Log in
         </Link>
       </p>
@@ -170,9 +171,6 @@ function RegisterPageInner() {
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />
-
-      {/* Same guest way in as /inloggen - see components/auth/ContinueAsGuest. */}
-      <ContinueAsGuest next={searchParams.get("next")} />
     </AuthShell>
   )
 }

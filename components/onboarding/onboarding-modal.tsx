@@ -9,7 +9,6 @@ import { useProgressTree } from "../../hooks/useProgressTree"
 import { toast } from "../../hooks/use-toast"
 import { track } from "../../lib/analytics"
 import { getBibleAttribution } from "../../lib/bible-attribution"
-import { writeGuestOnboarding } from "../../lib/guestOnboarding"
 import { PLANS, euro } from "../../lib/pricing"
 import { openProOffer } from "../../lib/proOffer"
 import { cn } from "../../lib/utils"
@@ -254,13 +253,6 @@ interface OnboardingModalProps {
    * components/admin/OnboardingPreviewButton.tsx.
    */
   preview?: boolean
-  /**
-   * Run for a visitor with no account. Same questions, same order; the answers
-   * go to localStorage and are replayed onto the account the visitor later
-   * makes (lib/guestOnboarding.ts). The name is not carried over: the
-   * registration form asks for it again.
-   */
-  guest?: boolean
 }
 
 export function OnboardingModal({
@@ -268,7 +260,6 @@ export function OnboardingModal({
   onClose,
   onComplete,
   preview = false,
-  guest = false,
 }: OnboardingModalProps) {
   const [open, setOpen] = useState(initialIsOpen)
   const [step, setStep] = useState(1)
@@ -308,7 +299,6 @@ export function OnboardingModal({
 
   // Prefill the name with the account's first name, as the app does.
   useEffect(() => {
-    if (guest) return
     let cancelled = false
     fetch("/api/v1/me", { cache: "no-store" })
       .then(res => (res.ok ? res.json() : null))
@@ -320,7 +310,7 @@ export function OnboardingModal({
       })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [guest])
+  }, [])
 
   // The step-to-step transition: the question block fades and slides a few
   // pixels in the direction of travel; `motion-reduce` turns it off.
@@ -344,7 +334,7 @@ export function OnboardingModal({
   }
 
   const persistName = async () => {
-    if (preview || guest) return
+    if (preview) return
     const trimmed = name.trim()
     if (!trimmed || trimmed === savedName.current) return
     try {
@@ -389,30 +379,15 @@ export function OnboardingModal({
       }
       const patch = preferencesPatch()
       setStudyStyle(DEFAULT_STUDY_STYLE)
-      if (guest) {
-        writeGuestOnboarding(
-          complete
-            ? {
-                translation: typeof patch.translation === "string" ? patch.translation : undefined,
-                reminderMinutes: typeof patch.reminderMinutes === "number" ? patch.reminderMinutes : undefined,
-                reminderTimezone: typeof patch.reminderTimezone === "string" ? patch.reminderTimezone : undefined,
-                studyStyle: DEFAULT_STUDY_STYLE,
-                species: DEFAULT_SPECIES,
-              }
-            // A skip answered nothing worth carrying onto a later account.
-            : { skipped: true },
-        )
-      } else {
-        try {
-          await fetch("/api/v1/preferences", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...patch, onboardingCompleted: true }),
-          })
-          router.refresh()
-        } catch {}
-        if (complete) await plant(DEFAULT_SPECIES)
-      }
+      try {
+        await fetch("/api/v1/preferences", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...patch, onboardingCompleted: true }),
+        })
+        router.refresh()
+      } catch {}
+      if (complete) await plant(DEFAULT_SPECIES)
       setOpen(false)
       if (complete) onComplete()
       else onClose()
@@ -447,12 +422,6 @@ export function OnboardingModal({
       surface: "onboarding",
       reason: "Je plan is klaar. Met Pro gebruik je vanaf vandaag alles wat BijbelStudie heeft.",
     })
-  }
-
-  /** Guests only: keep the answers, then make an account for them. */
-  const registerInstead = async () => {
-    await finish(true)
-    router.push("/registreren")
   }
 
   const firstName = name.trim()
@@ -677,27 +646,6 @@ export function OnboardingModal({
                   >
                     Doorgaan
                   </button>
-
-                  {isPlanStep && guest && (
-                    <button
-                      onClick={registerInstead}
-                      disabled={busy}
-                      data-track="onboarding_guest_register"
-                      className={cn(
-                        "mt-3 block w-full rounded-xl border-2 py-3 text-center text-[15px] font-semibold transition-colors hover:bg-teal-50 disabled:opacity-60 motion-reduce:transition-none dark:hover:bg-[rgba(13,148,136,0.14)]",
-                        TEAL_INK,
-                      )}
-                      style={{ borderColor: TEAL }}
-                    >
-                      Gratis account maken
-                    </button>
-                  )}
-
-                  {isPlanStep && guest && (
-                    <p className="mt-4 text-center text-xs leading-relaxed text-gray-600 dark:text-muted-foreground">
-                      Je keuzes staan klaar in deze browser. Maak later gratis een account aan: je voorkeuren gaan dan mee.
-                    </p>
-                  )}
                 </div>
               </div>
             </div>

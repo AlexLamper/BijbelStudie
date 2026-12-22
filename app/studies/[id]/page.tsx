@@ -102,14 +102,7 @@ export default async function StudyDetailPage({ params }: PageProps) {
   if (!study) notFound();
 
   const session = await getServerSession(authOptions);
-  /**
-   * Signed in or not decides how the study STARTS, not whether the page has
-   * chrome. The header and the rail render for everyone (both are guest-aware
-   * now - see components/auth/GuestGate.tsx). A guest may open any lesson and
-   * step through it; only saving progress at the end asks for an account, so
-   * the start button for a guest goes straight to lesson one instead of
-   * creating an enrollment, and the lesson rows open rather than lock.
-   */
+  /** The introduction is public; starting the study needs an account. */
   const signedIn = Boolean(session?.user?.email);
 
   let enrolled = false;
@@ -204,7 +197,6 @@ export default async function StudyDetailPage({ params }: PageProps) {
         breadcrumbNode(
           [
             { name: 'Home', path: '/' },
-            { name: 'Studie', path: '/studies' },
             { name: study.title, path },
           ],
           url,
@@ -251,7 +243,7 @@ export default async function StudyDetailPage({ params }: PageProps) {
       suggestedRhythm={(settings.rhythm as never) ?? study.suggestedRhythm ?? 'dagelijks'}
       suggestedDepth={(settings.depth as never) ?? study.suggestedDepth ?? 'kort'}
       enrolled={enrolled}
-      guest={!signedIn}
+      signedOut={!signedIn}
       resumeHref={resumeHref}
       resumeDay={resumeDay}
       lessonsTotal={lessonsTotal}
@@ -397,7 +389,7 @@ export default async function StudyDetailPage({ params }: PageProps) {
                 completedDays={completedDays}
                 currentDay={enrolled ? resumeDay : null}
                 enrolled={enrolled}
-                guest={!signedIn}
+                signedOut={!signedIn}
               />
             </div>
 

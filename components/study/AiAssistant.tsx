@@ -172,7 +172,7 @@ export default function AiAssistant({
   // simply unknown and the proactive guard below never fires - the 401 the
   // API still returns for an anonymous call opens the same dialog.
   const sessionCtx = useContext(SessionContext);
-  const isGuest = sessionCtx?.status === 'unauthenticated';
+  const signedOut = sessionCtx?.status === 'unauthenticated';
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
   // True from the first streamed token until the answer ends. The skeleton is
   // for an empty panel; once words are arriving they are the better progress
@@ -228,10 +228,10 @@ export default function AiAssistant({
       const trimmed = text.trim();
       if (!trimmed || loading) return;
 
-      // A guest gets the sign-in dialog straight away instead of a request
+      // Signed out, the reader gets the sign-in dialog straight away instead of a request
       // that can only come back 401 - mirrors SpeakButton's guard for
       // voorlezen. The question stays in the composer, untouched.
-      if (isGuest) {
+      if (signedOut) {
         setLoginPromptOpen(true);
         return;
       }
@@ -408,7 +408,7 @@ export default function AiAssistant({
         setStreaming(false);
       }
     },
-    [messages, loading, book, chapter, version, isGuest],
+    [messages, loading, book, chapter, version, signedOut],
   );
 
   /**
@@ -621,7 +621,7 @@ export default function AiAssistant({
 }
 
 /**
- * What a guest sees on asking the AI-assistant a question.
+ * What a reader whose session ended sees on asking the AI-assistant a question.
  *
  * The chat and quota endpoints both refuse an anonymous caller with a plain
  * 401, which used to reach the reader as the raw "Niet geauthenticeerd" text
@@ -674,7 +674,7 @@ function AiLoginDialog({ open, onClose }: { open: boolean; onClose: () => void }
             <Link
               href={`/inloggen?next=${target}`}
               onClick={onClose}
-              data-track="ai_guest_signin"
+             
               className="inline-flex h-10 items-center justify-center rounded-lg px-5 text-sm font-semibold text-white no-underline transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
               style={{ backgroundColor: '#0D9488' }}
             >
@@ -687,7 +687,7 @@ function AiLoginDialog({ open, onClose }: { open: boolean; onClose: () => void }
             <Link
               href={`/registreren?next=${target}`}
               onClick={onClose}
-              data-track="ai_guest_register"
+             
               className="font-semibold underline-offset-4 hover:underline text-[#0D9488] dark:text-teal-400"
             >
               Gratis registreren

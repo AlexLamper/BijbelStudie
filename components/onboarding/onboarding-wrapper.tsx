@@ -8,7 +8,6 @@ import {
   hasGuestOnboarding,
   migrateGuestOnboarding,
 } from "../../lib/guestOnboarding"
-import { markKnownAccount } from "../../lib/knownAccount"
 import { useProgressTree } from "../../hooks/useProgressTree"
 import { useStudyStyle } from "../providers/study-style-provider"
 
@@ -65,12 +64,6 @@ export function OnboardingWrapper({ shouldShow }: OnboardingWrapperProps) {
   const router = useRouter()
   const { plant } = useProgressTree()
   const { setStudyStyle } = useStudyStyle()
-
-  // This browser belongs to an account now: the guest flow must never open in
-  // it again, not even after a sign-out or an expired session.
-  useEffect(() => {
-    markKnownAccount()
-  }, [])
 
   // Resolved once the guest handover below has had its say. Until then nothing
   // renders, so someone who already answered the questions as a guest never

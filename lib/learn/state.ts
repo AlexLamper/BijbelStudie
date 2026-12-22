@@ -212,7 +212,7 @@ export async function readLearnState(
   return withStudy(base, study, progress, begun);
 }
 
-/** `base` with the path of one study filled in. No database: a guest's too. */
+/** `base` with the path of one study filled in. */
 export function withStudy(
   base: LearnState,
   study: CuratedStudy,

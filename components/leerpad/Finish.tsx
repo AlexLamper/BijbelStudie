@@ -2,7 +2,6 @@
 
 /** The end of a lesson: a ring that fills to the score, the XP counting up, confetti. */
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useReducedMotion } from 'framer-motion';
 import { Check, Flame, Zap } from 'lucide-react';
 import { play, vibrate } from './sound';
@@ -21,7 +20,6 @@ export default function Finish({
   correct,
   total,
   streak,
-  saveHref,
   onDone,
 }: {
   title: string;
@@ -29,8 +27,6 @@ export default function Finish({
   correct: number;
   total: number;
   streak: number | null;
-  /** A guest's way to keep this in an account. */
-  saveHref?: string;
   onDone: () => void;
 }) {
   const still = useReducedMotion();
@@ -140,11 +136,6 @@ export default function Finish({
         </div>
       </div>
       <div className="relative flex-none">
-        {saveHref ? (
-          <Link href={saveHref} className={`mb-3 block rounded text-center text-[14px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-teal ${TEAL_TEXT}`}>
-            Bewaar je voortgang
-          </Link>
-        ) : null}
         <MainButton label="Verder op je pad" onClick={onDone} />
       </div>
     </div>

@@ -265,7 +265,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
               <p className="mt-1.5 text-[13.5px] leading-[1.6] text-ink-muted">
                 Een begeleide les bij dit hoofdstuk: inleiding, bijbelse context, verdieping, vragen
                 en toepassing. Of lees verder met commentaar, grondtekst en andere vertalingen
-                ernaast. Je kunt zonder account beginnen.
+                ernaast. Een account is gratis.
               </p>
               <div className="mt-4 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
                 {/* `?van=` makes the lesson's close button come back here rather

@@ -14,13 +14,13 @@ interface PageProps {
 /** A practice round, a part test or the herhaling, in the lesson's own frame. */
 export default async function RoundPage({ searchParams }: PageProps) {
   const session = await getServerSession(authOptions);
-  const guest = !session?.user?.email;
+  if (!session?.user?.email) redirect('/inloggen');
 
   const { kind, studie, ref } = await searchParams;
 
   if (kind === 'review') {
     const info: RoundInfo = { kind: 'review', studyId: null, ref: null, studyTitle: 'Herhalen', intro: null };
-    return <RoundPlayer info={info} guest={guest} />;
+    return <RoundPlayer info={info} />;
   }
 
   const study = studie ? findAnyStudy(studie) : null;
@@ -47,5 +47,5 @@ export default async function RoundPage({ searchParams }: PageProps) {
     };
   }
 
-  return <RoundPlayer info={{ kind, studyId: study.id, ref: number, studyTitle: study.title, intro }} guest={guest} />;
+  return <RoundPlayer info={{ kind, studyId: study.id, ref: number, studyTitle: study.title, intro }} />;
 }

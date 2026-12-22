@@ -125,7 +125,6 @@ const CLICK_LABELS: Record<string, string> = {
   ai_open: "AI-assistent geopend",
   ai_ask: "Vraag aan AI",
   onboarding_complete: "Onboarding afgerond",
-  onboarding_guest_register: "Onboarding: account maken (gast)",
 }
 
 function formatDate(d: string, short = true): string {

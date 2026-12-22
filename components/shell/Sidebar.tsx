@@ -221,8 +221,7 @@ export default function Sidebar({
         })}
       </nav>
 
-      {/* Account. /studies and /lezen are open to visitors without an account,
-          so the foot has two shapes: the account, or the way in. */}
+      {/* The account, or on a public page (help, prices, bronnen) the way in. */}
       {session?.user ? (
         <div
           className={
@@ -268,7 +267,7 @@ export default function Sidebar({
           }
         >
           <p className="px-1 text-[11.5px] leading-snug text-ink-faint">
-            Bewaar je voortgang met een gratis account.
+            Log in om te lezen en te studeren.
           </p>
           <Link
             href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}

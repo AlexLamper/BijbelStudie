@@ -3,11 +3,9 @@ import { Inter, Lora, Merriweather } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "../components/providers/theme-provider";
 import { getServerSession } from "next-auth";
-import { cookies } from "next/headers";
 import { authOptions } from "../lib/authOptions";
 import SessionProvider from "../components/providers/SessionProvider";
 import { OnboardingWrapper } from "../components/onboarding/onboarding-wrapper";
-import { GuestOnboardingWrapper } from "../components/onboarding/guest-onboarding-wrapper";
 import { shouldAskOnboarding } from "../lib/onboardingGate";
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
@@ -195,17 +193,6 @@ export default async function RootLayout({
   } catch {
     // non-critical - user will be treated as unauthenticated
   }
-  // A session cookie that did not turn into a session (expired, undecryptable,
-  // lookup failed) is still an account holder: they must not get the guest
-  // first-run flow. See shouldAskGuestOnboarding in lib/onboardingGate.ts.
-  let sessionCookie = false;
-  try {
-    const jar = await cookies();
-    sessionCookie =
-      jar.has("next-auth.session-token") || jar.has("__Secure-next-auth.session-token");
-  } catch {
-    /* unreadable cookies: the localStorage marker is the other signal */
-  }
   // Site-wide entity graph. Declared once here and referenced by @id from every
   // page-level graph, so Google resolves one Organization and one WebSite for
   // the whole domain instead of a different copy per URL. The Organization
@@ -282,16 +269,7 @@ export default async function RootLayout({
                       <OnboardingWrapper shouldShow={shouldAskOnboarding(session.user)} />
                     </SessionProvider>
                   </>
-                ) : (
-                  // The same first-run flow, for a visitor without an
-                  // account: same questions, answers kept in this browser until
-                  // there is an account to move them to - see
-                  // components/onboarding/guest-onboarding-wrapper.tsx. Idle on
-                  // the marketing, pricing, legal and auth pages.
-                  <SessionProvider session={null}>
-                    <GuestOnboardingWrapper sessionCookie={sessionCookie} />
-                  </SessionProvider>
-                )}
+                ) : null}
               </ProgressTreeProvider>
             </PrefetchProvider>
           </StudyStyleProvider>

@@ -6,7 +6,6 @@ import { feedCursor, friendsClient } from "../../lib/friends/client"
 import type { FriendPost, FriendRequestsResponse, FriendSummary } from "../../lib/friends/types"
 import { FeedTimeline } from "./FeedTimeline"
 import { FriendRequestRow } from "./FriendRequestRow"
-import { FriendsStrip } from "./FriendsStrip"
 import { InviteCard } from "./InviteCard"
 import { InviteFriendsCard } from "./InviteFriendsCard"
 import { Heading, KringTab, LIST } from "./KringTab"
@@ -14,8 +13,8 @@ import { PeopleTab } from "./PeopleTab"
 import { SuggestionsCard } from "./SuggestionsCard"
 
 /**
- * /vriendenkring in the app's three tabs (friends_screen.dart): Overzicht (the
- * faces of the kring, who you may know, the feed), Je vrienden and Ontdek.
+ * /vriendenkring in the app's three tabs (friends_screen.dart): Overzicht (who
+ * you may know and the feed), Je vrienden and Ontdek.
  *
  * On a wide screen Overzicht puts the people to act on beside the feed; on a
  * phone they come first, as in the app.
@@ -32,7 +31,6 @@ const PAGE = 20
 
 export function VriendenkringView() {
   const [tab, setTab] = useState<Tab>("overzicht")
-  const [searching, setSearching] = useState(false)
   const [posts, setPosts] = useState<FriendPost[]>([])
   const [hasFriends, setHasFriends] = useState(false)
   const [hasMore, setHasMore] = useState(false)
@@ -49,9 +47,8 @@ export function VriendenkringView() {
     if (match) setTab(match.key)
   }, [])
 
-  function open(next: Tab, search = false) {
+  function open(next: Tab) {
     setTab(next)
-    setSearching(search)
     scroller.current?.scrollTo({ top: 0 })
     const url = new URL(window.location.href)
     if (next === "overzicht") url.searchParams.delete("tab")
@@ -121,8 +118,6 @@ export function VriendenkringView() {
       </div>
 
       {tab === "overzicht" ? (
-        <>
-          <FriendsStrip friends={kring} onAdd={() => open("ontdek", true)} />
           <div className="mx-auto grid max-w-[1080px] gap-4 px-4 pb-10 pt-4 md:px-7 md:pt-6 min-[1101px]:grid-cols-[minmax(0,1fr)_380px] min-[1101px]:gap-7">
             <aside className="flex min-w-0 flex-col gap-4 min-[1101px]:col-start-2 min-[1101px]:row-start-1">
               {incoming.length > 0 ? (
@@ -168,13 +163,12 @@ export function VriendenkringView() {
               )}
             </div>
           </div>
-        </>
       ) : (
         <div className="mx-auto max-w-[720px] px-4 pb-10 pt-4 md:px-7 md:pt-6">
           {tab === "vrienden" ? (
             <KringTab friends={kring} requests={requests} loading={loading} onChanged={load} onDiscover={() => open("ontdek")} />
           ) : (
-            <PeopleTab key={String(searching)} autoFocus={searching} onChanged={load} />
+            <PeopleTab onChanged={load} />
           )}
         </div>
       )}

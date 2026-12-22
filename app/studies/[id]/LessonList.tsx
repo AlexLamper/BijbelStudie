@@ -61,7 +61,7 @@ export function bookPageSlug(book: string): string {
  * worth a click, and the design's action word on the right opens the lesson
  * directly, so neither affordance was lost.
  *
- * Enrolled (or a guest), a row opens the lesson in the study. Not enrolled, a
+ * Enrolled, a row opens the lesson in the study. Not enrolled, a
  * row of a book study opens the same lesson as a single-chapter study
  * (/studie/hoofdstuk/...), which needs no enrollment and still counts toward
  * this study. Only rows without such a route (theme studies) stay locked,
@@ -73,22 +73,18 @@ export default function LessonList({
   completedDays,
   currentDay,
   enrolled,
-  guest = false,
+  signedOut = false,
 }: {
   studyId: string;
   lessons: LessonRow[];
   completedDays: number[];
   currentDay: number | null;
   enrolled: boolean;
-  /**
-   * No session. A guest is never enrolled, but may open any lesson: the lesson
-   * page renders without an account and only asks for one when it is time to
-   * save. So the rows open rather than lock.
-   */
-  guest?: boolean;
+  /** No session: the page is an introduction, so nothing opens. */
+  signedOut?: boolean;
 }) {
   const router = useRouter();
-  const inStudy = enrolled || guest;
+  const inStudy = enrolled;
   const [expanded, setExpanded] = useState<number | null>(currentDay);
   const [tab, setTab] = useState<'lessen' | 'over'>('lessen');
 
@@ -108,10 +104,10 @@ export default function LessonList({
     return [...bySlug]
       .map(([slug, name]) => {
         const publicHref = `/bijbelboeken/${slug}`;
-        return { slug, name, href: guest ? publicHref : memberRedirectFor(publicHref) ?? publicHref };
+        return { slug, name, href: signedOut ? publicHref : memberRedirectFor(publicHref) ?? publicHref };
       })
       .filter((book) => book.href !== `/studies/${studyId}`);
-  }, [lessons, guest, studyId]);
+  }, [lessons, signedOut, studyId]);
 
   return (
     <section

@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Check, X } from 'lucide-react';
 import { PLANS, euro, type BillingInterval } from '../../lib/pricing';
-import { signupForCheckoutHref, startCheckout } from '../../lib/startCheckout';
+import { startCheckout } from '../../lib/startCheckout';
 import { track, trackNow } from '../../lib/analytics';
 import { Btn, Card, Eyebrow } from './ui';
 
@@ -17,8 +16,7 @@ const LINES = [
 ];
 
 /** "Je energie is op", with the two plans. Used as a page and as an overlay. */
-export default function EnergyOffer({ onClose, guest = false }: { onClose: () => void; guest?: boolean }) {
-  const router = useRouter();
+export default function EnergyOffer({ onClose }: { onClose: () => void }) {
   const [interval, setPlan] = useState<BillingInterval>('annual');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,10 +25,6 @@ export default function EnergyOffer({ onClose, guest = false }: { onClose: () =>
 
   async function take() {
     track('paywall_cta_clicked', { surface: 'lessons', platform: 'web' });
-    if (guest) {
-      router.push(signupForCheckoutHref(interval));
-      return;
-    }
     setBusy(true);
     setError(null);
     try {

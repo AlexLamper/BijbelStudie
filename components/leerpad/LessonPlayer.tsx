@@ -13,8 +13,7 @@ import { Eyebrow } from '../learn/ui';
 import StudySettingsMenu from '../study/flow/StudySettingsMenu';
 import { useReadingPreferences } from '../../hooks/useReadingPreferences';
 import { useProgressTree } from '../../hooks/useProgressTree';
-import { guestLessonKey, readGuestLesson } from '../../lib/guestLessons';
-import { readReaderVersion, rememberReaderVersion } from '../../lib/dailyVerseStore';
+import { rememberReaderVersion } from '../../lib/dailyVerseStore';
 import type { Lesson, Step } from '../../lib/leerpad/types';
 import type { StepKey } from '../../lib/studyFlow';
 import AnswerPanel from './AnswerPanel';
@@ -32,13 +31,10 @@ export interface LessonPlayerProps {
   lesson: Lesson;
   studyId: string;
   day: number;
-  guest?: boolean;
   /** The server's lesson steps; the completing write names the last one. */
   steps: StepKey[];
   translation: string;
   translations: { id: string; name: string; language?: string }[];
-  /** The translation was asked for in the URL, so nothing remembered overrides it. */
-  fixedTranslation?: boolean;
 }
 
 const isQuestion = (step: Step): step is Extract<Step, { t: 'mc' | 'order' | 'match' }> =>
@@ -51,17 +47,15 @@ export default function LessonPlayer({
   lesson,
   studyId,
   day,
-  guest = false,
   steps,
   translation,
   translations,
-  fixedTranslation = false,
 }: LessonPlayerProps) {
   const router = useRouter();
   const still = useReducedMotion();
   const { preferences, updatePreferences } = useReadingPreferences();
   const { applyXp } = useProgressTree();
-  const target = useMemo<Target>(() => ({ studyId, day, guest }), [studyId, day, guest]);
+  const target = useMemo<Target>(() => ({ studyId, day }), [studyId, day]);
 
   const [queue, setQueue] = useState<Step[]>(lesson.steps);
   const [index, setIndex] = useState(0);
@@ -98,21 +92,14 @@ export default function LessonPlayer({
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
 
-  // A guest's translation lives in this browser.
-  useEffect(() => {
-    if (!guest || fixedTranslation) return;
-    const saved = readGuestLesson(guestLessonKey(studyId, day))?.viewTranslation ?? readReaderVersion()?.id;
-    if (saved && translations.some((t) => t.id === saved)) setVersionState(saved);
-  }, [guest, fixedTranslation, studyId, day, translations]);
-
   // Opening a lesson is "where was I", and the dashboard's reading strip counts it.
   const opened = useRef(false);
   useEffect(() => {
-    if (guest || opened.current) return;
+    if (opened.current) return;
     opened.current = true;
     void patchLesson(target, { currentStep: steps[0] }).catch(() => {});
     fetch('/api/user/log-reading', { method: 'POST' }).catch(() => {});
-  }, [guest, target, steps]);
+  }, [target, steps]);
 
   const setVersion = useCallback(
     (next: string) => {
@@ -173,8 +160,6 @@ export default function LessonPlayer({
       return;
     }
     play('next');
-    // A guest's lesson counts as begun once the first step is behind them.
-    if (guest && index === 0) void patchLesson(target, { currentStep: steps[0] });
     setIndex(index + 1);
     setResult(null);
     setWillReturn(false);
@@ -235,7 +220,6 @@ export default function LessonPlayer({
             correct={questions - missed.current.size}
             total={questions}
             streak={done.streak}
-            saveHref={guest ? '/registreren?next=%2Fstudies' : undefined}
             onDone={leave}
           />
         </div>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../lib/authOptions"
 import SessionProvider from "../../components/providers/SessionProvider"
-import GuestGateScene from "../../components/auth/GuestGateScene"
 
 export const metadata: Metadata = {
   title: "Groepen",
@@ -20,10 +20,6 @@ export const metadata: Metadata = {
  * itself (it takes the page's title) - the same shape as
  * app/notities/layout.tsx and app/dashboard/layout.tsx.
  *
- * The signed-out branch below needs no change for that: GuestGateScene already
- * renders the GuestGate card inside the same AppShell, whose top bar shows
- * "Inloggen" in place of the account controls.
- *
  * `authOptions` is passed on purpose, not left off. Without it NextAuth returns
  * only the default session ({name, email, image}) and skips the `session`
  * callback in lib/authOptions that attaches isAdmin, isSubscribed and
@@ -32,16 +28,9 @@ export const metadata: Metadata = {
  */
 export default async function GroepenLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
-  // Signed out: the GuestGate in the same chrome, instead of the middleware
-  // bouncing the visitor to "/" (see components/auth/GuestGate.tsx).
+  // The middleware already sent a signed-out visitor to sign in.
   if (!session?.user?.email) {
-    return (
-      <GuestGateScene
-        title="Groepen"
-        description="In een groep studeer je samen: een studie, gedeelde voortgang en ruimte om notities met elkaar te delen."
-        next="/groepen"
-      />
-    )
+    redirect("/inloggen?next=%2Fgroepen")
   }
   return (
     <SessionProvider session={session}>

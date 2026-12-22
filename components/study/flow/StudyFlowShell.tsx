@@ -47,7 +47,6 @@ import {
   stepPosition,
   type StepKey,
 } from '../../../lib/studyFlow';
-import { guestLessonKey, readGuestLesson, writeGuestLesson } from '../../../lib/guestLessons';
 import type { ChapterStudyContext } from '../../../lib/chapterStudy';
 import { track } from '../../../lib/analytics';
 import { rememberReaderVersion } from '../../../lib/dailyVerseStore';
@@ -66,23 +65,6 @@ import { rememberReaderVersion } from '../../../lib/dailyVerseStore';
 const FULLSCREEN_HINT_KEY = 'study:fullscreen-hint';
 /** localStorage key for the sound toggle. Absent means on. */
 const SOUND_KEY = 'study:sound';
-
-/**
- * Where a GUEST's lesson state lives: one localStorage entry per lesson, the
- * same shape `StudyLessonState` has in Mongo for a signed-in reader, minus the
- * server-only fields. It is written by the same `patch` calls that would have
- * gone to /api/v1/study-lesson-state, so the flow itself never branches on
- * who is reading - only the writer does.
- *
- * localStorage rather than sessionStorage on purpose: a guest who closes the
- * tab after step three and comes back tomorrow should find step three, which is
- * the whole reason the signed-in flow moved OFF sessionStorage.
- *
- * The store itself lives in lib/guestLessons.ts, because signing in has to read
- * these same entries back and replay them onto the new account
- * (components/auth/GuestProgressMigration.tsx). Key format is part of that
- * contract - do not change it in one place only.
- */
 
 /**
  * The step transition: one page sliding over another, both moving at once.
@@ -197,32 +179,16 @@ export interface LessonStatePayload {
  * corner, directly on top of the "Volgende" button, which made the quiz step
  * impossible to leave.
  *
- * GUESTS RUN THE WHOLE LESSON. SAVING IS WHERE THE ACCOUNT COMES IN.
- *
- * With `guest`, the page rendered this shell without a session. Everything the
- * reader does still works - the steps, the passage, the commentary, the
- * reflection, the transitions - and every write that would have gone to an
- * account-bound endpoint is redirected: lesson state goes to localStorage (see
- * `guestLessonKey`), the reading log, the last-read cursor and the streak are
- * simply not sent (they would 401, and a console full of 401s reads as a broken
- * app). The quiz asks the server for graded questions per reader, so for a
- * guest it explains itself and steps aside. Finishing the lesson awards no XP
- * and shows the "bewaar je voortgang" card instead of the reward figures - that
- * card is the one place a guest is asked to sign in, and it carries the lesson
- * URL as `next`.
  */
 export default function StudyFlowShell({
   lesson,
   initialState,
   initialStep,
-  guest = false,
   chapterMode,
 }: {
   lesson: LessonPayload;
   initialState: LessonStatePayload;
   initialStep: StepKey;
-  /** No session: state stays in the browser, nothing account-bound is sent. */
-  guest?: boolean;
   /**
    * "Losse studie": header names the chapter, navigation is previous/next
    * chapter, the way out is the reader, and every write carries
@@ -245,8 +211,7 @@ export default function StudyFlowShell({
    * The one short question the server decided to ask on this completion, if
    * any. It arrives with the completion response rather than being fetched, so
    * the reward screen costs no extra round trip.
-   * Null for a guest (there is nobody to ask) and on all but a small fraction
-   * of completions.
+   * Null on all but a small fraction of completions.
    */
   const [feedbackPrompt, setFeedbackPrompt] = useState<SerialisedPrompt | null>(null);
   // The ProgressTree applies the grant at once, so the navbar and the tree on
@@ -301,7 +266,7 @@ export default function StudyFlowShell({
   /**
    * Held here rather than in the step, because the step unmounts on every
    * navigation: without this, walking back from Toepassing to Toetsing and
-   * forward again cleared the ticks a guest had just made.
+   * forward again cleared the ticks just made.
    */
   const [practicesDone, setPracticesDone] = useState(initialState.application.practicesDone);
   const [fullscreen, setFullscreen] = useState(false);
@@ -323,23 +288,11 @@ export default function StudyFlowShell({
     lesson.passage.verseRange ? `:${lesson.passage.verseRange}` : ''
   }`;
 
-  const guestKey = guestLessonKey(lesson.study.id, lesson.lesson.day);
   const isChapterMode = !!chapterMode;
 
-  /**
-   * One writer for every lesson-state change the flow makes.
-   *
-   * For a guest it writes the browser instead of the API and resolves to an
-   * empty object rather than `null`, so callers that read "did it save?" (the
-   * reflection's autosave) see a success - it did save, locally - and callers
-   * that read `data.completion` see nothing and fall back to the payload.
-   */
+  /** One writer for every lesson-state change the flow makes. */
   const patch = useCallback(
     async (body: Record<string, unknown>) => {
-      if (guest) {
-        writeGuestLesson(guestKey, body);
-        return {} as Record<string, unknown>;
-      }
       const res = await fetch('/api/v1/study-lesson-state', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -353,34 +306,8 @@ export default function StudyFlowShell({
       if (!res.ok) return null;
       return res.json();
     },
-    [guest, guestKey, lesson.study.id, lesson.lesson.day, isChapterMode],
+    [lesson.study.id, lesson.lesson.day, isChapterMode],
   );
-
-  // A guest's resume point. The server rendered this lesson from nothing, so
-  // whatever the browser remembers is applied here, once, on mount. Declared
-  // BEFORE the URL-sync effect below on purpose: effects run in order, and this
-  // one has to see the URL as the reader arrived with it - a `?stap=` there
-  // wins, the way it does for a signed-in reader; only its absence means
-  // "resume where I left off".
-  useEffect(() => {
-    if (!guest) return;
-    const saved = readGuestLesson(guestKey);
-    if (!saved) return;
-    if (saved.stepsCompleted?.length) setCompleted(saved.stepsCompleted);
-    if (typeof saved.reflectionText === 'string') setReflectionText(saved.reflectionText);
-    if (saved.practicesDone?.length) setPracticesDone(saved.practicesDone);
-    if (saved.viewTranslation) setVersion(saved.viewTranslation);
-    if (saved.depthPanel) setDepthPanel(saved.depthPanel);
-    const fromUrl = new URL(window.location.href).searchParams.get('stap');
-    if (
-      !fromUrl &&
-      saved.currentStep &&
-      isStepKey(saved.currentStep) &&
-      steps.includes(saved.currentStep)
-    ) {
-      setStep(saved.currentStep);
-    }
-  }, [guest, guestKey, steps]);
 
   // Keep the URL in step with the flow, so a refresh or a shared link lands in
   // the same place. replace, not push: the browser Back button should leave the
@@ -399,27 +326,18 @@ export default function StudyFlowShell({
   // cursor on lesson 3, and /studie sent the reader back there.
   //
   // Keyed on the lesson, so it fires once per lesson rather than once per step.
-  //
-  // Not for a guest: their cursor is whatever the browser remembered, and
-  // writing `initialStep` here would overwrite it before the resume effect
-  // above could read it.
   const cursorWrittenRef = useRef<string | null>(null);
   useEffect(() => {
-    if (guest) return;
     const key = `${lesson.study.id}:${lesson.lesson.day}`;
     if (cursorWrittenRef.current === key) return;
     cursorWrittenRef.current = key;
     void patch({ currentStep: initialStep });
-  }, [guest, patch, lesson.study.id, lesson.lesson.day, initialStep]);
+  }, [patch, lesson.study.id, lesson.lesson.day, initialStep]);
 
   // The dashboard's weekly strip is backed by ReadingSession documents. The old
   // /lezen page logs these through useBibleData, but the new guided /studie flow
   // bypasses that hook; without this, studying a lesson shows as "Geen activiteit".
-  //
-  // Both writes are account-bound and would 401 for a guest, so they are not
-  // sent at all - there is no dashboard for them to show up on.
   useEffect(() => {
-    if (guest) return;
     const key = `${lesson.study.id}:${lesson.lesson.day}:${lesson.passage.book}:${lesson.passage.chapter}`;
     if (loggedActivityKeyRef.current === key) return;
     loggedActivityKeyRef.current = key;
@@ -447,7 +365,7 @@ export default function StudyFlowShell({
         awardXp: false,
       }),
     }).catch(() => {});
-  }, [guest, lesson, version]);
+  }, [lesson, version]);
 
   // Full screen is offered rather than imposed: the whole point of the flow is
   // one lesson and nothing else on the glass, and the browser will only grant it
@@ -608,15 +526,10 @@ export default function StudyFlowShell({
     // exclusively in the guided flow kept a streak of zero while the badge rules
     // in lib/gamification handed out streak30/60/90 off that same zero.
     // Fire-and-forget: a lesson must never fail to complete because of a badge.
-    // A guest has no streak to advance and no session to advance it with.
-    if (!guest) void fetch('/api/streak', { method: 'POST' }).catch(() => {});
+    void fetch('/api/streak', { method: 'POST' }).catch(() => {});
     setFinishing(false);
     if (soundOnRef.current && !reduceMotion) playComplete();
 
-    // For a guest `data` is the empty object the local writer returns, so every
-    // field below falls through to its default: no XP, no badges, and the next
-    // lesson from the payload. That is exactly the summary the save-gate card
-    // needs.
     const completion = data?.completion;
     applyXp(completion?.xp ?? null);
     setSummary({
@@ -630,9 +543,9 @@ export default function StudyFlowShell({
     });
     setFeedbackPrompt((data?.feedbackPrompt as SerialisedPrompt | undefined) ?? null);
     if (isChapterMode) {
-      track('chapter_study_completed', { logged_in: guest ? 'no' : 'yes', platform: 'web' });
+      track('chapter_study_completed', { logged_in: 'yes', platform: 'web' });
     }
-  }, [steps, step, patch, guest, lesson.nextLessonDay, swipeSound, reduceMotion, applyXp, isChapterMode]);
+  }, [steps, step, patch, lesson.nextLessonDay, swipeSound, reduceMotion, applyXp, isChapterMode]);
 
   const onPrevious = useCallback(() => {
     const previous = goBack(steps, step);
@@ -772,7 +685,6 @@ export default function StudyFlowShell({
             studyId={lesson.study.id}
             lessonDay={lesson.lesson.day}
             studyTitle={lesson.study.title}
-            guest={guest}
             previousScore={quizScore}
             previousTotal={quizTotal}
             onAnswered={(score, total) => {
@@ -788,7 +700,6 @@ export default function StudyFlowShell({
     step,
     steps,
     lesson,
-    guest,
     version,
     changeVersion,
     depthPanel,
@@ -838,8 +749,6 @@ export default function StudyFlowShell({
         summary={summary}
         quizScore={quizScore}
         quizTotal={quizTotal}
-        guest={guest}
-        lessonHref={`/studie/${lesson.study.id}/${lesson.lesson.day}`}
         feedbackPrompt={feedbackPrompt}
         chapter={
           chapterMode

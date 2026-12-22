@@ -85,8 +85,8 @@ function Choice({
 /** What the action block reads, and the only way it changes anything. */
 interface StudySetup {
   enrolled: boolean;
-  /** No session. Starting opens lesson one directly; nothing is written. */
-  guest: boolean;
+  /** No session. Starting sends the visitor to make an account. */
+  signedOut: boolean;
   resumeHref: string;
   resumeDay: number;
   lessonsTotal: number;
@@ -102,7 +102,7 @@ interface StudySetup {
   openSettings: () => void;
   studyId: string;
   studyTitle: string;
-  /** This account has the study in its saved list. Always false for a guest. */
+  /** This account has the study in its saved list. Always false without a session. */
   saved: boolean;
   setSaved: (saved: boolean) => void;
   /** Creates the enrollment with the current settings and opens lesson one. */
@@ -152,7 +152,7 @@ export default function StudySetupProvider({
   suggestedRhythm,
   suggestedDepth,
   enrolled,
-  guest = false,
+  signedOut = false,
   resumeHref,
   resumeDay,
   lessonsTotal,
@@ -169,13 +169,8 @@ export default function StudySetupProvider({
   suggestedRhythm: StudyRhythm;
   suggestedDepth: StudyDepth;
   enrolled: boolean;
-  /**
-   * The visitor has no account. A guest may run a study - the lesson page
-   * renders without a session and keeps its state in the browser - so `start`
-   * goes straight to lesson one instead of POSTing an enrollment that would
-   * only 401. Saving progress is the moment the lesson asks them to sign in.
-   */
-  guest?: boolean;
+  /** No session: this page is only an introduction, starting asks for an account. */
+  signedOut?: boolean;
   resumeHref: string;
   resumeDay: number;
   lessonsTotal: number;
@@ -212,15 +207,8 @@ export default function StudySetupProvider({
   const depthLabel = DEPTHS.find((option) => option.value === depth)?.label ?? '';
 
   async function submit(mode: 'start' | 'save') {
-    // Nothing to save for a guest: no enrollment exists and the API would
-    // refuse to create one. The chosen translation travels in the URL so the
-    // lesson opens in it; rhythm and depth are account settings and wait.
-    if (guest) {
-      setOpen(false);
-      const params = new URLSearchParams();
-      if (translation && translation !== defaultTranslation) params.set('vertaling', translation);
-      const query = params.toString();
-      router.push(`/studie/${studyId}/1${query ? `?${query}` : ''}`);
+    if (signedOut) {
+      router.push(`/registreren?next=${encodeURIComponent(`/studies/${studyId}`)}`);
       return;
     }
 
@@ -270,7 +258,7 @@ export default function StudySetupProvider({
     <SetupContext.Provider
       value={{
         enrolled,
-        guest,
+        signedOut,
         resumeHref,
         resumeDay,
         lessonsTotal,
@@ -488,12 +476,12 @@ export function StudySettingsButton({ className = '' }: { className?: string }) 
  *
  * Bewaren toggles the study in the account's `savedStudies` list
  * (/api/v1/saved-studies) optimistically, rolling back if the write fails; a
- * guest is sent to sign in first. Delen opens the Web Share sheet where there
+ * visitor without a session signs in first. Delen opens the Web Share sheet where there
  * is one and copies the link everywhere else.
  */
 export function StudySaveShareButtons() {
   const router = useRouter();
-  const { guest, studyId, studyTitle, saved, setSaved } = useStudySetup('StudySaveShareButtons');
+  const { signedOut, studyId, studyTitle, saved, setSaved } = useStudySetup('StudySaveShareButtons');
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -504,7 +492,7 @@ export function StudySaveShareButtons() {
   }, [note]);
 
   async function toggleSaved() {
-    if (guest) {
+    if (signedOut) {
       router.push(`/inloggen?next=${encodeURIComponent(`/studies/${studyId}`)}`);
       return;
     }
@@ -557,7 +545,7 @@ export function StudySaveShareButtons() {
           type="button"
           onClick={() => void toggleSaved()}
           disabled={saving}
-          aria-pressed={guest ? undefined : saved}
+          aria-pressed={signedOut ? undefined : saved}
           data-track="study_save"
           className={CTA_SECONDARY}
         >
@@ -579,7 +567,7 @@ export function StudySaveShareButtons() {
       </p>
       {/* Where a saved study turns up again. Only once it is saved, so the
           card stays quiet for everyone else. */}
-      {!guest && saved && !note && (
+      {!signedOut && saved && !note && (
         <p className="mt-2 text-center text-[12px] text-slate-500 dark:text-ink-muted">
           Terug te vinden bij{' '}
           <Link href="/notities?tab=bewaard" className="font-semibold text-[#0D9488] underline-offset-2 hover:underline dark:text-teal-400">
@@ -607,7 +595,7 @@ export function StudySaveShareButtons() {
 export function StudyActionBar() {
   const {
     enrolled,
-    guest,
+    signedOut,
     resumeHref,
     resumeDay,
     lessonsTotal,
@@ -669,12 +657,9 @@ export function StudyActionBar() {
         <StudySaveShareButtons />
       </div>
 
-      {/* A guest is told up front where the account comes in, so the ask at
-          the end of the lesson is expected rather than a wall. */}
-      {guest && (
+      {signedOut && (
         <p className="mt-3 text-[12.5px] leading-relaxed text-ink-muted">
-          Je kunt deze studie zonder account beginnen. Aan het einde van de les kun je een
-          gratis account maken om je voortgang te bewaren.
+          Voor deze studie heb je een gratis account nodig. Zo blijft je voortgang bewaard.
         </p>
       )}
 

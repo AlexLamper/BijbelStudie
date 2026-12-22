@@ -19,7 +19,6 @@ import {
 import {
   buildLessonPayload,
   buildLessonState,
-  EMPTY_LESSON_STATE,
   resolveLessonSteps,
   type StoredLessonState,
 } from '../../../../../lib/lessonPayload';
@@ -49,9 +48,7 @@ interface PageProps {
  * the way out goes back to the reader, and every write carries
  * `entry: 'chapter'` so the resume cursor of a followed study is never moved.
  *
- * An unknown book or chapter goes to /studies. A guest gets the lesson the way
- * the guest lesson page builds it: study defaults, nothing read from or written
- * to the database.
+ * An unknown book or chapter goes to /studies.
  */
 export default async function ChapterStudyPage({ params, searchParams }: PageProps) {
   const { book, chapter } = await params;
@@ -75,31 +72,7 @@ export default async function ChapterStudyPage({ params, searchParams }: PagePro
   const urlStep = isStepKey(stap) && steps.includes(stap) ? (stap as StepKey) : null;
   const context = chapterStudyContext(target);
 
-  if (!session?.user?.email) {
-    const translation = fromUrlVersion ?? study.startVersion;
-    const initialStep = urlStep ?? steps[0];
-    return (
-      <StudyFlowShell
-        guest
-        lesson={buildLessonPayload({
-          study,
-          lesson,
-          translation,
-          translations: versions,
-          commentaryId: resolveCommentaryId({ enrollmentCommentary: null, userPreference: null }),
-          completedDays: new Set<number>(),
-          standalone: true,
-        })}
-        initialState={{ ...EMPTY_LESSON_STATE, currentStep: initialStep }}
-        initialStep={initialStep}
-        chapterMode={{
-          context,
-          enrolled: false,
-          exitHref: safeReturnPath(van) ?? readerChapterHref(target.book, target.chapter, translation),
-        }}
-      />
-    );
-  }
+  if (!session?.user?.email) redirect('/inloggen');
 
   await connectMongoDB();
   const user = await User.findOne({ email: session.user.email })
