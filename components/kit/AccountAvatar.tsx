@@ -4,7 +4,6 @@ import { useSession } from "next-auth/react";
 import NavTreeAvatar from "../progressTree/NavTreeAvatar";
 import UserPhoto from "./UserPhoto";
 import { useIsPro } from "../../hooks/useIsPro";
-import { useProgressTree } from "../../hooks/useProgressTree";
 import { ringColors } from "../../lib/progressTree/ring";
 
 /**
@@ -74,8 +73,7 @@ function ProMark({ size }: { size: number }) {
 /**
  * The frame every account avatar shares: the disc (photo or tree), a gap in the surface
  * colour, and the ring. Pro draws a thin teal-to-emerald ring with a barely
- * visible teal glow and a second hairline on the disc itself - or the same ring
- * in gold when the studio ring (`avatar.ring`) is `goud`; a free account
+ * visible teal glow and a second hairline on the disc itself; a free account
  * draws one hairline in `line`, at the same inset, so the tree is the same size
  * either way.
  *
@@ -104,16 +102,10 @@ export function AvatarFrame({
   const inset = stroke + gap;
   const inner = Math.max(1, Math.round(size - inset * 2));
 
-  // The studio ring. `avatar.ring` is already the resolved one: the server's
-  // `resolveAvatar()` only hands out `goud` to an account entitled to it, the
-  // same gate every other Pro cosmetic goes through, and swaps it back for teal
-  // when Pro lapses. So gold needs no second check here - gating it on the
-  // session's `pro` as well would hide a paid ring whenever the two disagree.
-  // A free account keeps its hairline; a Pro account on teal keeps teal.
-  const { data } = useProgressTree();
-  const gold = data?.levensboom?.avatar.ring === "goud";
-  const ringed = pro || gold;
-  const frame = ringColors(gold ? "goud" : "teal").frame;
+  // Always the brand green, also for an account that picked the gold studio
+  // ring: the owner wants one colour around the profile picture everywhere.
+  const ringed = pro;
+  const frame = ringColors("teal").frame;
 
   return (
     <span

@@ -470,8 +470,20 @@ input[type="search"]:focus-visible:not(.search-field *) { border-color: hsl(var(
 
 /* Hero's "Start gratis" button: hover colour as CSS, so the button (and the
    Hero section around it) can stay a server component. */
-.hero-cta-primary { background-color: #0d7a66; }
-.hero-cta-primary:hover { background-color: #095c4d; }
+/* The app's raised button: a flat face on a solid edge that sinks when
+   pressed. Used by the landing page's calls to action. */
+.btn-3d, .btn-3d-white, .btn-3d-line {
+  --edge: #0F766E;
+  box-shadow: 0 5px 0 var(--edge);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 150ms;
+}
+.btn-3d { background-color: #0D9488; color: #fff; }
+.btn-3d:hover { background-color: #0c877c; }
+.btn-3d-white { --edge: #99F6E4; background-color: #fff; color: #0F766E; }
+.btn-3d-white:hover { background-color: #F0FDFA; }
+.btn-3d-line { --edge: var(--line); background-color: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+.btn-3d-line:hover { background-color: var(--surface-sunken); }
+.btn-3d:active, .btn-3d-white:active, .btn-3d-line:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
 
 /* Sticky-header elevation. Also a scroll-progress timeline until now, and so
    also Chromium-only - the same observer that drives the reveals toggles

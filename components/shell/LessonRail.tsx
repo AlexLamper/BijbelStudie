@@ -54,7 +54,7 @@ export default function LessonRail() {
           aria-label="BijbelStudie"
           className="flex h-[52px] w-full flex-none items-center justify-center border-b border-les-line no-underline"
         >
-          <BrandIcon src="/app-icon.png" size={30} className="block rounded-[8px]" priority />
+          <BrandIcon size={30} className="block" priority />
         </Link>
 
         <div className="flex flex-1 flex-col items-center gap-1 overflow-y-auto py-3">

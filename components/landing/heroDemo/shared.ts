@@ -6,7 +6,7 @@
  *   uitleg      the explanation slides in beside it
  *   grondtekst  the Greek of the verse, word for word
  *   ai          the reader's own question, answered
- *   voortgang   the lesson ticked off, and how far the reader is
+ *   voortgang   "Mijn pad": the lesson ticked off on the path
  *
  * `HeroDemo.tsx` is the shell (frame, timer, scene tabs). `VersePane` stays
  * mounted through the first four scenes and reacts to `scene`; the three side
@@ -137,15 +137,12 @@ export const HERO_DEMO = {
       'Nee. "Haten" betekent hier: op de tweede plaats zetten. Genesis 29 noemt Lea "gehaat", terwijl het vers ervoor zegt dat Jakob Rachel liever had dan Lea. Het gaat om voorrang, niet om afkeer.',
   },
   voortgang: {
-    /** The six steps of lib/studyFlow.ts, in order. Keep in step by hand. */
-    steps: ['Inleiding', 'Bijbelse context', 'Lezen', 'Verdieping', 'Quiz', 'Toepassing'],
-    xp: 25,
-    chaptersRead: 14,
-    /** Days in a row, today included: the week's dots run from Monday, so
-        today is day `streakDays` of the week and lights up last. */
+    /** "Mijn pad" in the app: the banner's lesson, today's goal and the streak. */
+    lessonTitle: 'Wie wil Mij volgen?',
+    xp: 15,
+    xpBefore: 5,
+    goal: 15,
     streakDays: 5,
-    /** The app's own labels (`_kWeekdayLabels`, streak_detail_sheet.dart). */
-    weekdays: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'],
   },
 } as const;
 

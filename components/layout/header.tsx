@@ -37,9 +37,8 @@ function Wordmark() {
       className="flex items-center gap-2 no-underline"
     >
       <BrandIcon
-        src="/images/icon-192.png"
         size={24}
-        className="rounded-md flex-shrink-0"
+        className="flex-shrink-0"
         priority
       />
       <span className="text-[15px] font-bold tracking-tight text-foreground whitespace-nowrap">

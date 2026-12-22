@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronDown } from "lucide-react"
+import { Plus } from "lucide-react"
 
 /**
  * The one interactive element on the landing page, split out so the page around
@@ -18,6 +18,7 @@ export function FAQItem({
   a,
   id,
   borderColor,
+  cardColor,
   textColor,
   mutedColor,
 }: {
@@ -25,15 +26,16 @@ export function FAQItem({
   a: string
   id: string
   borderColor: string
+  cardColor: string
   textColor: string
   mutedColor: string
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-b" style={{ borderColor }}>
+    <div className="rounded-[14px] border px-5" style={{ borderColor, backgroundColor: cardColor }}>
       <h3>
         <button
-          className="w-full flex items-center justify-between gap-4 py-5 text-left font-semibold text-sm select-none transition-opacity hover:opacity-80"
+          className="w-full flex items-center justify-between gap-4 py-4 text-left font-semibold text-sm select-none transition-opacity hover:opacity-80"
           style={{ color: textColor }}
           onClick={() => setOpen(!open)}
           aria-expanded={open}
@@ -41,8 +43,8 @@ export function FAQItem({
           id={`${id}-question`}
         >
           <span>{q}</span>
-          <span className={`flex-shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}>
-            <ChevronDown className="h-4 w-4" style={{ color: mutedColor }} />
+          <span className={`flex-shrink-0 transition-transform duration-200 ${open ? "rotate-45" : ""}`}>
+            <Plus className="h-4 w-4" strokeWidth={2.5} style={{ color: "var(--lp-teal-text)" }} />
           </span>
         </button>
       </h3>

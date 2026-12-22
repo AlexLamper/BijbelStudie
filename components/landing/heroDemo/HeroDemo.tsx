@@ -288,7 +288,9 @@ export default function HeroDemo() {
               className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors hover:bg-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ borderColor: HD.border, color: HD.muted, outlineColor: HD.teal }}
             >
-              {held ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
+              {held
+                ? <Play size={14} fill="currentColor" strokeWidth={0} aria-hidden />
+                : <Pause size={14} fill="currentColor" strokeWidth={0} aria-hidden />}
             </button>
           )}
         </div>

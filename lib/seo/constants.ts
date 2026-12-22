@@ -84,7 +84,7 @@ export const OG_IMAGE_HEIGHT = 630;
  * Discord and friends cache the preview per image URL.
  */
 export const HOME_OG_IMAGE = {
-  url: `${BASE_URL}/images/og/home-2026-12.jpg`,
+  url: `${BASE_URL}/images/og/home-2026-12-b.jpg`,
   width: 2400,
   height: 1260,
   alt: "BijbelStudie - Lees de Bijbel. Begrijp wat er staat.",
@@ -95,7 +95,7 @@ export const HOME_OG_IMAGE = {
  * Logo used in Organization structured data. Google rejects .ico here and
  * wants a real raster image, so this points at the 512px PNG.
  */
-export const ORG_LOGO = `${BASE_URL}/images/icon-512.png`;
+export const ORG_LOGO = `${BASE_URL}/images/icon-512.png?v=2`;
 
 /** Absolute URL for a per-page OG card rendered by app/og/route.tsx. */
 export function ogImageUrl(opts: {

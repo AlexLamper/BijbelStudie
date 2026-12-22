@@ -151,9 +151,8 @@ export default function Sidebar({
       }
     >
       <BrandIcon
-        src="/app-icon.png"
         size={30}
-        className="block rounded-[8px]"
+        className="block"
         priority
       />
       <span className="text-[15.5px] font-bold tracking-[-0.2px] text-ink">

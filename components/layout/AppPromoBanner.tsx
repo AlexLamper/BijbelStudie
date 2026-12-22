@@ -90,9 +90,8 @@ export default function AppPromoBanner() {
     >
       <div className="mx-auto flex max-w-md items-start gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
         <BrandIcon
-          src="/app-icon.png"
           size={44}
-          className="h-11 w-11 shrink-0 rounded-xl"
+          className="h-11 w-11 shrink-0"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           <div className="min-w-0 flex-1">

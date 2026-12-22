@@ -27,7 +27,6 @@ export default function AppDownloadPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-line-soft px-5 py-16 dark:bg-background">
       <div className="w-full max-w-sm text-center">
         <BrandIcon
-          src="/images/logo.svg"
           size={44}
           className="mx-auto block"
           priority
