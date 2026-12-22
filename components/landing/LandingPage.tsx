@@ -263,7 +263,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
       {/* The paddings, the gap and the two column widths are sized together
           so both columns fit beside a scrollbar at 1024, 1152, 1280 and 1440px
           - change one and re-add the row. */}
-      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-5 py-7 sm:px-6 lg:min-h-[calc(100vh-112px)] lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:py-0 lg:pl-8 lg:pr-6 xl:gap-12 xl:pl-16 min-[1440px]:gap-12 min-[1440px]:pl-[96px] min-[1440px]:pr-12">
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-5 py-7 sm:px-6 lg:min-h-[calc(100svh-6.5rem-1px)] lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:py-0 lg:pl-8 lg:pr-6 xl:gap-12 xl:pl-16 min-[1440px]:gap-12 min-[1440px]:pl-[96px] min-[1440px]:pr-12">
         {/* Left column: 400px from 1024, 500px from 1280, 540px from 1440. */}
         <div className="flex flex-col items-start gap-[18px] lg:w-[440px] lg:flex-shrink-0 lg:gap-6 xl:w-[540px] min-[1440px]:w-[600px]">
           {/* The only h1 on the page - the LCP element, so it is never
