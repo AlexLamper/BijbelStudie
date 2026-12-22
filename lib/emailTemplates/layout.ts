@@ -119,7 +119,7 @@ export function render(params: {
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border:1px solid ${BORDER};border-radius:14px;">
     <tr>
       <td style="padding:32px 32px 0;">
-        <a href="${SITE_ORIGIN}" style="display:inline-block;margin:0 0 24px;text-decoration:none;"><img src="${SITE_ORIGIN}/images/logo-full.png" width="163" height="36" alt="BijbelStudie" style="display:block;border:0;width:163px;height:36px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};" /></a>
+        <a href="${SITE_ORIGIN}" style="display:inline-block;margin:0 0 24px;text-decoration:none;"><img src="${SITE_ORIGIN}/images/logo-pad-full.png" width="163" height="36" alt="BijbelStudie" style="display:block;border:0;width:163px;height:36px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};" /></a>
         <h1 style="margin:0 0 16px;font-family:${FONT};font-size:21px;line-height:1.35;font-weight:700;color:${SLATE_900};">${escapeHtml(params.heading)}</h1>
       </td>
     </tr>

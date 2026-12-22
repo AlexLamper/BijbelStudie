@@ -713,7 +713,7 @@ function AppIconWithPro() {
     <div className="relative mx-auto mb-6 h-16 w-16" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/app-icon.png"
+        src="/images/logo-pad.svg"
         alt=""
         width={64}
         height={64}

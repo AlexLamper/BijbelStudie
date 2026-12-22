@@ -30,7 +30,7 @@ export default function InvitePage() {
     <SessionProvider>
       <div className="flex min-h-screen flex-col items-center justify-center bg-line-soft px-5 py-16 dark:bg-background">
         <div className="w-full max-w-sm text-center">
-          <BrandIcon src="/images/logo.svg" size={44} className="mx-auto block" priority />
+          <BrandIcon size={44} className="mx-auto block" priority />
           <Suspense fallback={null}>
             <InviteDetails />
           </Suspense>

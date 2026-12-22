@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { BrandIcon, DARK_BRAND_ICON } from "../ui/BrandIcon"
+import { BrandIcon } from "../ui/BrandIcon"
 import CookieSettingsButton from "../ui/CookieSettingsButton"
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
 import { AL_DESIGN, FAMILY_PRODUCTS } from "../../lib/family"
@@ -42,22 +42,12 @@ export function Footer({ frame }: { frame?: string } = {}) {
 
           {/* Brand column */}
           <div className="space-y-4">
-            {/* The footer is #232325 in both themes, so it draws the
-                white-outlined tile (logo-icon-dark.svg, via BrandIcon's
-                `alwaysDark`) - the same dark-ground mark as the header,
-                sidebar and auth pages in dark mode. No radius class here:
-                the SVG carries its own rounded outline, and BrandIcon forces
-                `rounded-none` on it so the corners are never clipped.
-
-                The wordmark is not part of that asset - it is plain text
-                here, so it just stays white, same as the header splits it. */}
+            {/* The footer is #1F2937 in both themes, so the wordmark stays white. */}
             <Link href="/" className="inline-flex items-center gap-2" aria-label="BijbelStudie">
               <BrandIcon
-                src={DARK_BRAND_ICON}
                 alt="BijbelStudie"
                 size={26}
                 className="h-[26px] w-[26px]"
-                alwaysDark
               />
               <span className="text-base font-bold tracking-tight text-white">
                 Bijbel<span style={{ color: "#2DD4BF" }}>Studie</span>

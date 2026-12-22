@@ -96,25 +96,25 @@ export const metadata: Metadata = {
   // Every icon, declared here and only here: there is deliberately no
   // app/favicon.ico / app/icon.* / app/apple-icon.* file convention (it adds a
   // second <link rel="icon"> with a misleading sizes="16x16", and a public file
-  // on the same URL fails the build). One mark everywhere: the #262626 tile
-  // with the #F9F9F9 cross of public/images/logo.svg, which is the App Store
-  // icon's geometry. Google picks ANY of these for the search-result favicon
-  // (it had picked a touch icon whose cross was shrunk to 62%), so none may
+  // on the same URL fails the build). One mark everywhere: the green
+  // tile of public/images/logo-pad.svg, which is the App Store icon. `?v=2`
+  // makes browsers let go of the old black tile. Google picks ANY of these for
+  // the search-result favicon (it had picked a touch icon whose cross was shrunk to 62%), so none may
   // differ from the mark. The touch and maskable PNGs are that same mark full
   // bleed, because iOS and Android apply their own corner mask.
   icons: {
     icon: [
       {
-        url: "/favicon.ico",
+        url: "/favicon.ico?v=2",
         type: "image/x-icon",
         sizes: "16x16 32x32 48x48 64x64 96x96 128x128 256x256",
       },
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/images/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/images/icon-512.png", type: "image/png", sizes: "512x512" },
+      { url: "/icon.svg?v=2", type: "image/svg+xml" },
+      { url: "/images/icon-192.png?v=2", type: "image/png", sizes: "192x192" },
+      { url: "/images/icon-512.png?v=2", type: "image/png", sizes: "512x512" },
     ],
     // iOS ignores .ico for the home-screen icon and needs an opaque PNG.
-    apple: [{ url: "/images/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+    apple: [{ url: "/images/apple-touch-icon.png?v=2", type: "image/png", sizes: "180x180" }],
   },
   alternates: {
     canonical: "/",

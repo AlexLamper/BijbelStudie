@@ -69,7 +69,7 @@ function AuthFrame({ children }: { children: React.ReactNode }) {
 
         <div className="mx-auto mt-14 w-full max-w-md sm:mt-20">
           <div className="mb-6 flex items-center gap-2.5">
-            <BrandIcon src="/images/icon-192.png" alt="BijbelStudie" size={28} className="rounded-md" priority alwaysDark />
+            <BrandIcon alt="BijbelStudie" size={28} priority />
             <span className="text-lg font-bold text-white">
               Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
             </span>

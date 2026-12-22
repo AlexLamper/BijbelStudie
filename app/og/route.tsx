@@ -54,27 +54,16 @@ export async function GET(req: NextRequest) {
       >
         {/* Brand row */}
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 14,
-              backgroundColor: TEAL,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {/* Open-book glyph, drawn rather than fetched so the card never
-                depends on a network round-trip at render time. */}
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 6.5C10.5 5 8.2 4.3 5 4.3v13.4c3.2 0 5.5.7 7 2.2 1.5-1.5 3.8-2.2 7-2.2V4.3c-3.2 0-5.5.7-7 2.2Z"
-                stroke="#FFFFFF"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path d="M12 6.5V20" stroke="#FFFFFF" strokeWidth="1.8" />
+          {/* The brand mark (public/images/logo-pad.svg), drawn rather than fetched
+              so the card never depends on a network round-trip. */}
+          <div style={{ width: 56, height: 56, borderRadius: 13, overflow: "hidden", display: "flex" }}>
+            <svg width="56" height="56" viewBox="0 0 1024 1024">
+              <rect width="1024" height="1024" fill="#0D9488" />
+              <circle cx="512" cy="430" r="300" fill="#5FD0C2" opacity=".35" />
+              <path d="M0 676 C170 604 340 562 514 562 C688 562 854 604 1024 676 L1024 1024 L0 1024Z" fill="#0F766E" />
+              <path d="M330 1024 C370 900 700 860 640 740 C606 684 485 684 485 556 L543 556 C543 648 762 654 780 772 C800 880 640 930 640 1024Z" fill="#FBF3E4" />
+              <path fill="#FFFFFF" d="M485 562V244a12 12 0 0 1 12-12h34a12 12 0 0 1 12 12v318z" />
+              <rect fill="#FFFFFF" x="411.0" y="316" width="206" height="58" rx="12" />
             </svg>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>

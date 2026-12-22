@@ -1,5 +1,1 @@
-<svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M0 10C0 4.47715 4.47715 0 10 0H50C55.5228 0 60 4.47715 60 10V40C60 51.0457 51.0457 60 40 60H10C4.47715 60 0 55.5228 0 50V10Z" fill="#262626"/>
-<rect x="26.0453" y="6.69604" width="7.90945" height="47.7533" rx="1" fill="#F9F9F9"/>
-<rect x="15.4194" y="16.4758" width="29.0812" height="7.84141" rx="1" fill="#F9F9F9"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath><g clip-path="url(#tile)"><rect width="1024" height="1024" fill="#0D9488"/><circle cx="512" cy="430" r="300" fill="#5FD0C2" opacity=".35"/><path d="M0 676 C170 604 340 562 514 562 C688 562 854 604 1024 676 L1024 1024 L0 1024Z" fill="#0F766E"/><path d="M330 1024 C370 900 700 860 640 740 C606 684 485 684 485 556 L543 556 C543 648 762 654 780 772 C800 880 640 930 640 1024Z" fill="#FBF3E4"/><g fill="#FFFFFF" ><path d="M485 562V244a12 12 0 0 1 12-12h34a12 12 0 0 1 12 12v318z"/><rect x="411.0" y="316" width="206" height="58" rx="12"/></g></g></svg>

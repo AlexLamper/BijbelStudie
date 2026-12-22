@@ -95,7 +95,7 @@ const FLING = 0.3
 const SHARE_TREE_W = 540
 const SHARE_TREE_H = 960
 /** The app icon in the share image's wordmark. */
-const SHARE_LOGO = "/images/icon-192.png"
+const SHARE_LOGO = "/images/icon-512.png?v=2"
 const BACKGROUND_LABEL: Record<DailyVerseBackground, string> = {
   photo: "Natuurfoto",
   tree: "Jouw voortgang",

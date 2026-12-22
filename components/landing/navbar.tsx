@@ -44,10 +44,8 @@ export function Header({ frame }: { frame?: string } = {}) {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5">
             <BrandIcon
-              src="/images/icon-192.png"
               alt="BijbelStudie"
               size={28}
-              className="rounded-md"
               priority
             />
             <span className="font-bold text-lg text-foreground tracking-tight">

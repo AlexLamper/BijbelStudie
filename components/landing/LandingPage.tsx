@@ -171,7 +171,7 @@ function Navbar() {
       <div className={`${SHELL} h-16 flex items-center justify-between gap-3 md:grid md:grid-cols-3`}>
         {/* Logo - links uitgelijnd */}
         <Link href="/" className="flex items-center gap-2 flex-shrink-0 md:justify-self-start">
-          <BrandIcon src="/images/icon-192.png" size={26} className="rounded-md" priority />
+          <BrandIcon size={26} priority />
           <span className="font-bold text-base tracking-tight" style={{ color: T.text }}>
             Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
           </span>
