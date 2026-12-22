@@ -18,7 +18,8 @@ export type WinbackStage = 3 | 7 | 14;
 
 export type WinbackResume =
   | { kind: 'study'; title: string; lessonDay: number }
-  | { kind: 'chapter'; book: string; chapter: number };
+  /** `book`/`chapter` is what to read next, `lastRead` where the reader was. */
+  | { kind: 'chapter'; book: string; chapter: number; lastRead: { book: string; chapter: number } | null };
 
 export type WinbackEmailInput = {
   stage: WinbackStage;
@@ -39,10 +40,15 @@ export type WinbackEmailInput = {
 const FONT =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
+/** "Psalm 7", not "Psalmen 7": one psalm is singular. */
+function chapterName(at: { book: string; chapter: number }): string {
+  return `${at.book === 'Psalmen' ? 'Psalm' : at.book} ${at.chapter}`;
+}
+
 /** "Johannes 4" or "les 3 van Wie is Jezus?". */
 export function resumePlace(resume: WinbackResume): string {
   return resume.kind === 'chapter'
-    ? `${resume.book} ${resume.chapter}`
+    ? chapterName(resume)
     : `les ${resume.lessonDay} van ${resume.title}`;
 }
 
@@ -69,20 +75,28 @@ function copyFor(input: WinbackEmailInput): Copy {
   const place = input.resume ? resumePlace(input.resume) : null;
   const goal = input.goalMinutes;
   const level = input.level;
+  // Where the reader was, only when it differs from what comes next (past
+  // Openbaring 22 there is no next chapter).
+  const readBefore =
+    input.resume?.kind === 'chapter' && input.resume.lastRead && chapterName(input.resume.lastRead) !== place
+      ? chapterName(input.resume.lastRead)
+      : null;
 
   if (input.stage === 3) {
     const lines = [
       place
         ? input.resume!.kind === 'chapter'
-          ? `Je was gebleven bij ${place}. Het hoofdstuk ligt nog voor je klaar.`
+          ? readBefore
+            ? `Je was gebleven bij ${readBefore}. ${place} ligt voor je klaar.`
+            : `${place} ligt voor je klaar.`
           : `Je was gebleven bij ${place}. Je gaat verder precies waar je stopte.`
         : 'Je hebt een paar dagen niet gelezen. Geen probleem: je pakt het op wanneer het jou uitkomt.',
     ];
     lines.push(`Een paar minuten in de Bijbel is genoeg. Je dagdoel is ${goal} minuten, meer hoeft niet.`);
     return {
-      subject: place ? `Verder in ${place}?` : 'Even tijd voor het Woord?',
-      preheader: place ? `Je was gebleven bij ${place}. ${goal} minuten is genoeg.` : `${goal} minuten is genoeg om weer te beginnen.`,
-      heading: place ? `Verder in ${place}?` : 'Zin in een korte lezing?',
+      subject: place ? `Verder met ${place}?` : 'Even tijd voor het Woord?',
+      preheader: place ? `${place} ligt voor je klaar. ${goal} minuten is genoeg.` : `${goal} minuten is genoeg om weer te beginnen.`,
+      heading: place ? `Verder met ${place}?` : 'Zin in een korte lezing?',
       lines,
       cta: place ? 'Verder lezen' : 'Begin met lezen',
     };
@@ -95,10 +109,10 @@ function copyFor(input: WinbackEmailInput): Copy {
         : `Het is een week geleden dat je las. Je bent nog steeds niveau ${level}, en dat blijft zo.`,
     ];
     lines.push(`Gods Woord ligt voor je klaar. ${goal} minuten lezen is genoeg om de draad weer op te pakken.`);
-    if (place) lines.push(`Je kunt gewoon verder bij ${place}.`);
+    if (place) lines.push(`Je kunt gewoon verder met ${place}.`);
     return {
       subject: place ? `Even terug naar ${place}?` : 'Gods Woord ligt voor je klaar',
-      preheader: place ? `Verder bij ${place}, ${goal} minuten is genoeg.` : `${goal} minuten is genoeg.`,
+      preheader: place ? `Verder met ${place}, ${goal} minuten is genoeg.` : `${goal} minuten is genoeg.`,
       heading: 'Even terug naar de Bijbel?',
       lines,
       cta: place ? 'Verder lezen' : 'Open BijbelStudie',
@@ -107,7 +121,7 @@ function copyFor(input: WinbackEmailInput): Copy {
 
   const lines = [
     place
-      ? `Twee weken is lang, maar er is geen achterstand om in te halen. Je kunt verder bij ${place}, of je leest alleen de tekst van vandaag.`
+      ? `Twee weken is lang, maar er is geen achterstand om in te halen. Je kunt verder met ${place}, of je leest alleen de tekst van vandaag.`
       : 'Twee weken is lang, maar er is geen achterstand om in te halen. Lees gewoon de tekst van vandaag, en kijk dan verder.',
     goal > 5
       ? 'Tip: zet je dagdoel een tijdje op 5 minuten. Klein beginnen werkt het best.'

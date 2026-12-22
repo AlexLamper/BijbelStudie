@@ -211,8 +211,15 @@ async function composeWinbackMail(
       resume = { kind: 'study', title: ctx.study.title, lessonDay: ctx.study.lessonDay };
       path = `/studie/${encodeURIComponent(ctx.study.studyId)}/${ctx.study.lessonDay}`;
     } else if (ctx.chapter) {
-      resume = { kind: 'chapter', book: ctx.chapter.book, chapter: ctx.chapter.chapter };
-      path = '/lezen';
+      resume = {
+        kind: 'chapter',
+        book: ctx.chapter.book,
+        chapter: ctx.chapter.chapter,
+        lastRead: ctx.lastChapter ?? null,
+      };
+      // Open the chapter the mail names, not the one already read. %20, not
+      // "+": the click route only forwards percent-encoded queries.
+      path = `/lezen?book=${encodeURIComponent(ctx.chapter.book)}&chapter=${ctx.chapter.chapter}`;
     }
   } catch {
     // A mail without "where you left off" is still a fine mail.

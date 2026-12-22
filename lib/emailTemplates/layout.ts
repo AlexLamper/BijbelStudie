@@ -4,7 +4,7 @@
  * Email HTML is not web HTML. Mail clients strip `<style>` blocks, ignore
  * flexbox and grid, refuse web fonts, and Outlook still lays out with Word's
  * engine - so this is a table, inline CSS, 600px wide, with a system font
- * stack and no images. That is not conservatism for its own sake; it is the
+ * stack and one image, the logo in the header. That is not conservatism for its own sake; it is the
  * only layout that renders the same in Gmail, Apple Mail and Outlook.
  *
  * Deliberately plain template strings: no MJML, no React Email. Two email
@@ -119,7 +119,7 @@ export function render(params: {
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border:1px solid ${BORDER};border-radius:14px;">
     <tr>
       <td style="padding:32px 32px 0;">
-        <p style="margin:0 0 24px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};">BijbelStudie</p>
+        <a href="${SITE_ORIGIN}" style="display:inline-block;margin:0 0 24px;text-decoration:none;"><img src="${SITE_ORIGIN}/images/logo-full.png" width="163" height="36" alt="BijbelStudie" style="display:block;border:0;width:163px;height:36px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};" /></a>
         <h1 style="margin:0 0 16px;font-family:${FONT};font-size:21px;line-height:1.35;font-weight:700;color:${SLATE_900};">${escapeHtml(params.heading)}</h1>
       </td>
     </tr>
