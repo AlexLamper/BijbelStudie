@@ -399,11 +399,8 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
         aria-label="Scroll naar: zo werkt een les"
         className="group absolute bottom-[22px] left-1/2 hidden -translate-x-1/2 lg:flex lg:flex-col lg:items-center"
       >
-        <span
-          className="bs-bob flex h-8 w-8 items-center justify-center rounded-full"
-          style={{ border: "1.5px solid var(--lp-hero-scroll-border)" }}
-        >
-          <ChevronDown className="h-[14px] w-[14px]" style={{ color: "var(--lp-hero-scroll-icon)" }} />
+        <span className="bs-bob flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0F766E] shadow-[0_4px_0_#D1D5DB,0_10px_22px_rgba(15,23,42,0.14)] transition-transform group-hover:scale-105 dark:bg-neutral-800 dark:text-[#5EEAD4] dark:shadow-[0_4px_0_#0a0a0a]">
+          <ChevronDown className="h-5 w-5" strokeWidth={2.75} />
         </span>
       </a>
     </section>
