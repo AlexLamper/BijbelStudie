@@ -1,15 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowLeftRight, Brain, ChevronRight, Flame, Play, RefreshCw, Star, X, Zap } from 'lucide-react';
+import { ArrowLeftRight, Brain, ChevronRight, Flame, Play, RefreshCw, X, Zap } from 'lucide-react';
 import { StreakFlame, StreakFrost } from '../kit/StreakIcons';
 import { LOCAL_ANSWERS_KEY } from '../../lib/learn/client';
+import { isBookStudy } from '../../lib/learn/books';
 import { learnFetch } from '../../lib/learn/guestClient';
 import ChooseStudy from './ChooseStudy';
 import EnergyOffer from './EnergyOffer';
+import LessonGuide from './LessonGuide';
+import { PathBackdrop, moodOf } from './art/PathBackdrop';
 import PathNodes from './PathNodes';
 import StreakDialog from './StreakDialog';
 import TopCard from './TopCard';
@@ -72,10 +75,11 @@ export default function PathScreen({
   const [state, setState] = useState(initial);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [sheet, setSheet] = useState<'reeks' | 'how' | 'energy' | 'chest' | null>(null);
+  const [sheet, setSheet] = useState<'reeks' | 'how' | 'energy' | 'chest' | 'guide' | null>(null);
   const [chest, setChest] = useState<LearnNode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showPath, setShowPath] = useState(false);
+  const pane = useRef<HTMLDivElement>(null);
 
   // The server's idea of a guest is empty; a refresh must not put it back.
   useEffect(() => {
@@ -106,6 +110,7 @@ export default function PathScreen({
       if (!res.ok) throw new Error();
       setState((await res.json()) as LearnState);
       setChoosing(false);
+      window.scrollTo({ top: 0 });
       setShowPath(false);
       if (!guest) router.refresh();
     } catch {
@@ -115,7 +120,10 @@ export default function PathScreen({
     }
   }
 
-  const { study, energy } = state;
+  const { energy } = state;
+  // A theme study chosen earlier is not on the path any more.
+  const study = state.study && isBookStudy(state.study.id) ? state.study : null;
+  const suggestions = state.suggestions.filter((s) => isBookStudy(s.id));
   const empty = !energy.unlimited && energy.left <= 0;
 
   if (!ready) return <div className="min-h-[60vh]" />;
@@ -125,7 +133,7 @@ export default function PathScreen({
       <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
         {error ? <p role="alert" className="mb-3 text-center text-[13px] text-[#b91c1c]">{error}</p> : null}
         <ChooseStudy
-          suggestions={state.suggestions}
+          suggestions={suggestions}
           all={all}
           busy={busy}
           onBegin={(id) => void choose(id)}
@@ -178,6 +186,16 @@ export default function PathScreen({
 
   const overlays = (
     <>
+      {sheet === 'guide' ? (
+        <LessonGuide
+          state={state}
+          onClose={() => setSheet(null)}
+          onStart={(node) => {
+            setSheet(null);
+            start(node);
+          }}
+        />
+      ) : null}
       <StreakDialog state={state} open={sheet === 'reeks'} onClose={() => setSheet(null)} />
       {sheet === 'energy' ? (
         <Dialog.Root open onOpenChange={(open) => !open && setSheet(null)}>
@@ -225,7 +243,7 @@ export default function PathScreen({
   );
 
   if (state.finished && !showPath) {
-    const next = state.finished.next;
+    const next = state.finished.next && isBookStudy(state.finished.next.id) ? state.finished.next : null;
     return (
       <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
       <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3.5">
@@ -249,7 +267,7 @@ export default function PathScreen({
         ) : null}
         <div className="mt-3 flex flex-col gap-1.5">
           {next ? <Btn onClick={() => void choose(next.id)} disabled={busy}>Begin met {next.title}</Btn> : null}
-          <Btn kind="secondary" onClick={() => setChoosing(true)}>Andere studie kiezen</Btn>
+          <Btn kind="secondary" onClick={() => setChoosing(true)}>Ander bijbelboek kiezen</Btn>
           <Btn kind="text" onClick={() => setShowPath(true)}>Bekijk je pad</Btn>
         </div>
       </div>
@@ -274,21 +292,17 @@ export default function PathScreen({
           ) : (
             <span className="h-8 w-8 flex-none rounded-[8px] bg-banner" />
           )}
-          <b className="truncate text-[14.5px] text-ink">{study.title}</b>
+          <b className="truncate text-[14.5px] text-ink">{study.title.split(' - ')[0]}</b>
           <ArrowLeftRight size={15} className="flex-none text-ink-muted" />
         </button>
         <span className="flex-1" />
-        <button type="button" onClick={() => setSheet('reeks')} className={CHIP} aria-label={`Leesreeks: ${state.streak}`}>
-          {state.reeks.freezeHolding ? <StreakFrost size={15} className="text-[#0284c7]" /> : <StreakFlame size={15} className={state.streak > 0 ? 'text-[#ea580c]' : 'text-ink-faint'} />}
-          {state.streak}
-        </button>
-        <span className={CHIP} title="XP in totaal">
-          <Star size={14} className="fill-[#CA9A16] text-[#CA9A16]" />
-          {state.xp}
-        </span>
         <button type="button" onClick={() => setSheet('how')} className={`${CHIP} !pl-1`} aria-label={`Dagdoel: ${state.xpToday} van ${state.xpGoal} XP`}>
           <GoalRing value={state.xpToday} goal={state.xpGoal} />
           {state.xpToday}/{state.xpGoal}
+        </button>
+        <button type="button" onClick={() => setSheet('reeks')} className={CHIP} aria-label={`Leesreeks: ${state.streak}`}>
+          {state.reeks.freezeHolding ? <StreakFrost size={15} className="text-[#0284c7]" /> : <StreakFlame size={15} className={state.streak > 0 ? 'text-[#ea580c]' : 'text-ink-faint'} />}
+          {state.streak}
         </button>
         <button
           type="button"
@@ -307,9 +321,7 @@ export default function PathScreen({
             eyebrow={top.eyebrow}
             title={top.title}
             image={study.image}
-            done={top.done}
-            total={top.total}
-            explainHref={top.day != null ? `${lessonHref(top.day)}?stap=depth` : `/studies/${study.id}`}
+            onGuide={() => setSheet('guide')}
           />
           {state.review.count > 0 ? (
             <Link
@@ -334,8 +346,14 @@ export default function PathScreen({
               <ChevronRight size={18} className="text-ink-muted" />
             </Link>
           ) : null}
-          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 max-lg:flex-none max-lg:overflow-visible">
+          <div className="relative flex min-h-0 flex-1 flex-col max-lg:flex-none">
+          {/* On a phone the page scrolls, so there the hills stand still above the tab bar. */}
+          <div className="pointer-events-none max-lg:fixed max-lg:inset-x-0 max-lg:bottom-14 max-lg:h-40 lg:absolute lg:inset-0">
+            <PathBackdrop mood={moodOf(study.title)} scrollRef={pane} />
+          </div>
+          <div ref={pane} className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 max-lg:flex-none max-lg:overflow-visible">
             <PathNodes nodes={state.nodes} currentId={state.currentId} busy={busy} onStart={start} />
+          </div>
           </div>
         </div>
 

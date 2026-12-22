@@ -20,28 +20,37 @@ export function btnClass(kind: Kind = 'primary') {
   return `flex h-12 w-full flex-none items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-bold no-underline outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-60 ${KIND[kind]}`;
 }
 
+/** On a darker edge that it sinks into when pressed, like the path's tiles. */
+const RAISED: Partial<Record<Kind, string>> = {
+  primary: 'shadow-[0_4px_0_#0a766d] active:shadow-[0_1px_0_#0a766d]',
+  secondary: 'shadow-[0_4px_0_var(--line-strong)] active:shadow-[0_1px_0_var(--line-strong)]',
+};
+
 export function Btn({
   kind = 'primary',
+  raised = false,
   href,
   onClick,
   disabled,
   children,
 }: {
   kind?: Kind;
+  raised?: boolean;
   href?: string;
   onClick?: () => void;
   disabled?: boolean;
   children: React.ReactNode;
 }) {
+  const className = `${btnClass(kind)}${raised ? ` mb-1 transition-[transform,box-shadow] duration-75 active:translate-y-[3px] ${RAISED[kind] ?? ''}` : ''}`;
   if (href) {
     return (
-      <Link href={href} className={btnClass(kind)} onClick={onClick}>
+      <Link href={href} className={className} onClick={onClick}>
         {children}
       </Link>
     );
   }
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={btnClass(kind)}>
+    <button type="button" onClick={onClick} disabled={disabled} className={className}>
       {children}
     </button>
   );

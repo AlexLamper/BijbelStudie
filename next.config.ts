@@ -85,6 +85,8 @@ const nextConfig: NextConfig = {
   // listed here or the files are missing at runtime. Bibles and commentaries
   // are split so a bible route doesn't carry KingComments' 46 MB.
   outputFileTracingIncludes: {
+    "/studie/[studyId]/[day]": ["./lib/leerpad/lessons/**/*"],
+    "/api/v1/learn/guide": ["./lib/leerpad/lessons/**/*"],
     "/api/bible/**": ["./private/data/bibles/**/*"],
     "/api/ai/**": ["./private/data/bibles/**/*"],
     "/api/v1/ai/**": ["./private/data/bibles/**/*"],

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Search } from 'lucide-react';
 import ChapterStudyPicker from '../study/ChapterStudyPicker';
 import { Btn } from './ui';
+import { isBookStudy, LEADING_BOOKS } from '../../lib/learn/books';
 import type { StudyCard } from './types';
 
 const PAGE = 9;
@@ -27,7 +28,7 @@ function Card({ study, on, fits, onPick }: { study: StudyCard; on: boolean; fits
         )}
         {fits ? (
           <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-[5px] text-[11px] font-bold text-[#0F766E]">
-            Past bij jou
+            Goed om mee te beginnen
           </span>
         ) : null}
       </span>
@@ -57,8 +58,8 @@ function Card({ study, on, fits, onPick }: { study: StudyCard; on: boolean; fits
 
 /** "Waarmee wil je beginnen?": three suggestions, the rest below on request. */
 export default function ChooseStudy({
-  suggestions,
-  all,
+  suggestions: fitting,
+  all: every,
   busy,
   onBegin,
   onBack,
@@ -70,6 +71,12 @@ export default function ChooseStudy({
   /** Back to the path, when one is already being followed. */
   onBack?: () => void;
 }) {
+  const all = useMemo(() => every.filter((s) => isBookStudy(s.id)), [every]);
+  // A few books to start with lead the list, as in the app.
+  const suggestions = useMemo(() => {
+    const leading = LEADING_BOOKS.flatMap((id) => all.find((s) => s.id === id) ?? []);
+    return [...leading, ...fitting.filter((s) => !LEADING_BOOKS.includes(s.id))].slice(0, 6);
+  }, [all, fitting]);
   const [picked, setPicked] = useState<string>(suggestions[0]?.id ?? '');
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
@@ -108,9 +115,9 @@ export default function ChooseStudy({
           </button>
         ) : null}
         <h1 className="text-[32px] font-bold tracking-[-0.4px] text-ink max-md:text-[24px]">
-          {onBack ? 'Kies een studie' : 'Waarmee wil je beginnen?'}
+          {onBack ? 'Kies een bijbelboek' : 'Met welk bijbelboek wil je beginnen?'}
         </h1>
-        <p className="mt-1 text-[16px] text-ink-body max-md:text-[14px]">Kies 1 studie. Wisselen kan altijd.</p>
+        <p className="mt-1 text-[16px] text-ink-body max-md:text-[14px]">Wisselen kan altijd. Je voortgang blijft bewaard.</p>
       </div>
 
       {grid(suggestions)}
@@ -126,7 +133,7 @@ export default function ChooseStudy({
         aria-expanded={expanded}
         className="flex items-center justify-center gap-1.5 p-3.5 text-[14px] font-semibold text-ink-muted hover:text-ink"
       >
-        {expanded ? 'Verberg alle studies' : 'Laat alle studies zien'}
+        {expanded ? 'Verberg alle bijbelboeken' : 'Laat alle bijbelboeken zien'}
         <ChevronDown size={18} className={expanded ? 'rotate-180' : ''} />
       </button>
 
@@ -141,8 +148,8 @@ export default function ChooseStudy({
                   setQuery(e.target.value);
                   setShown(PAGE);
                 }}
-                placeholder="Bijbelboek, persoon of thema"
-                aria-label="Zoek een studie"
+                placeholder="Zoek een bijbelboek"
+                aria-label="Zoek een bijbelboek"
                 className="min-w-0 flex-1 border-0 bg-transparent text-[14px] text-ink outline-none"
               />
             </label>
@@ -150,7 +157,7 @@ export default function ChooseStudy({
           </div>
           {rest.length === 0 ? (
             <p className="py-8 text-center text-[14px] text-ink-muted">
-              Niets gevonden. Probeer de naam van een bijbelboek, een persoon of een thema.
+              Niets gevonden. Probeer de naam van een bijbelboek.
             </p>
           ) : (
             grid(rest.slice(0, shown))

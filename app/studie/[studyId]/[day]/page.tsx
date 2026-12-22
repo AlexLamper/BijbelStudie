@@ -27,6 +27,8 @@ import StudyFlowShell, {
 import { generatePageMetadata } from '../../../../lib/pageMetadata';
 import { lessonAccess } from '../../../../lib/lessonAllowance';
 import EnergyEmpty from '../../../../components/learn/EnergyEmpty';
+import LessonPlayer from '../../../../components/leerpad/LessonPlayer';
+import { loadLesson } from '../../../../lib/leerpad/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +37,7 @@ export const metadata = generatePageMetadata('study');
 
 interface PageProps {
   params: Promise<{ studyId: string; day: string }>;
-  searchParams: Promise<{ stap?: string; vertaling?: string }>;
+  searchParams: Promise<{ stap?: string; vertaling?: string; uitleg?: string }>;
 }
 
 /**
@@ -60,7 +62,7 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
   const session = await getServerSession(authOptions);
 
   const { studyId, day } = await params;
-  const { stap, vertaling } = await searchParams;
+  const { stap, vertaling, uitleg } = await searchParams;
 
   const lessonDay = Number(day);
   const study = findStudy(studyId);
@@ -70,7 +72,7 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
   if (!lesson) redirect(`/studies/${studyId}`);
 
   if (!session?.user?.email) {
-    return <GuestLesson study={study} lesson={lesson} stap={stap} vertaling={vertaling} />;
+    return <GuestLesson study={study} lesson={lesson} stap={stap} vertaling={vertaling} uitleg={uitleg} />;
   }
 
   await connectMongoDB();
@@ -132,6 +134,23 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
   // flow is not rendering.
   const steps = payload.steps;
 
+  // The interactive lesson, where there is one. `?stap=` and `?uitleg=1` ask for
+  // the classic flow.
+  const interactive = !stap && uitleg !== '1' ? await loadLesson(studyId, lessonDay) : null;
+  if (interactive) {
+    return (
+      <LessonPlayer
+        key={`${studyId}:${lessonDay}`}
+        lesson={interactive}
+        studyId={studyId}
+        day={lessonDay}
+        steps={steps}
+        translation={state?.viewTranslation ?? payload.translation}
+        translations={payload.translations}
+      />
+    );
+  }
+
   // The URL wins when it names a real step, so a shared or refreshed link lands
   // where it says; otherwise resume where the reader left off.
   const fromUrl = isStepKey(stap) && steps.includes(stap) ? (stap as StepKey) : null;
@@ -172,11 +191,13 @@ async function GuestLesson({
   lesson,
   stap,
   vertaling,
+  uitleg,
 }: {
   study: NonNullable<ReturnType<typeof findStudy>>;
   lesson: NonNullable<ReturnType<typeof findLesson>>;
   stap?: string;
   vertaling?: string;
+  uitleg?: string;
 }) {
   const versions = await getVersions().catch(
     () => [] as { id: string; name: string; language: string }[],
@@ -196,6 +217,24 @@ async function GuestLesson({
   });
 
   const steps = payload.steps;
+
+  const interactive = !stap && uitleg !== '1' ? await loadLesson(study.id, lesson.day) : null;
+  if (interactive) {
+    return (
+      <LessonPlayer
+        key={`${study.id}:${lesson.day}`}
+        lesson={interactive}
+        studyId={study.id}
+        day={lesson.day}
+        steps={steps}
+        translation={payload.translation}
+        translations={payload.translations}
+        fixedTranslation={translation === vertaling}
+        guest
+      />
+    );
+  }
+
   const initialStep: StepKey =
     isStepKey(stap) && steps.includes(stap) ? (stap as StepKey) : steps[0];
 
