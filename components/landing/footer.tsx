@@ -12,7 +12,7 @@ import { AL_DESIGN, FAMILY_PRODUCTS } from "../../lib/family"
  * path of the most-crawled routes in order to look up fourteen Dutch strings.
  */
 /**
- * Link colour. #9CA3AF on #1F2937 clears 4.5:1; the hover target is plain
+ * Link colour. #9CA3AF on #232325 clears 4.5:1; the hover target is plain
  * white, so the state change is a real contrast step rather than a tint.
  */
 const FOOTER_MUTED = "#9CA3AF"
@@ -24,7 +24,7 @@ const FOOTER_MUTED = "#9CA3AF"
  */
 export function Footer({ frame }: { frame?: string } = {}) {
   return (
-    <footer style={{ backgroundColor: "#1F2937", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+    <footer style={{ backgroundColor: "#232325", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
       {/* Matches the landing page's shell exactly, so the footer's outer margin
           lines up with every section above it instead of sitting 1rem wider. */}
       <div className={`${frame ?? "mx-auto w-full max-w-6xl xl:max-w-[76rem] px-5 sm:px-6 lg:px-8"} py-16 lg:py-20`}>
@@ -42,7 +42,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
 
           {/* Brand column */}
           <div className="space-y-4">
-            {/* The footer is #1F2937 in both themes, so it draws the
+            {/* The footer is #232325 in both themes, so it draws the
                 white-outlined tile (logo-icon-dark.svg, via BrandIcon's
                 `alwaysDark`) - the same dark-ground mark as the header,
                 sidebar and auth pages in dark mode. No radius class here:
@@ -60,7 +60,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 alwaysDark
               />
               <span className="text-base font-bold tracking-tight text-white">
-                Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+                Bijbel<span style={{ color: "#2DD4BF" }}>Studie</span>
               </span>
             </Link>
             <p className="max-w-xs text-sm leading-relaxed" style={{ color: FOOTER_MUTED }}>

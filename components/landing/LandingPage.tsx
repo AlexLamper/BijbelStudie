@@ -5,14 +5,9 @@ import { Footer } from "./footer"
 import { BrandIcon } from "../ui/BrandIcon"
 import { FAQItem } from "./FAQItem"
 import { ScrollEffects } from "./ScrollEffects"
-import { StudyDiscovery } from "./StudyDiscovery"
 import { HOME_FAQS } from "../../lib/content/homeFaq"
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
-import { opstandingLessons } from "../../lib/data/study-lessons/opstanding"
-import { buildLessonContext } from "../../lib/lessonContext"
-import { chapterStudyTemplate } from "../../lib/chapterStudyTemplate"
 import StudyFlowDemo, { type DemoLesson } from "./StudyFlowDemo"
-import { renderTreeSvg } from "../../lib/progressTree/svg"
 import { LP_THEME_VARS } from "./studyLandingShared"
 import { PLANS, euro } from "../../lib/pricing"
 import { PromoBanner } from "./PromoBanner"
@@ -219,7 +214,7 @@ function Navbar() {
             Inloggen
           </Link>
           <Link href="/inloggen"
-            className="press inline-flex items-center gap-1.5 text-sm font-semibold text-white px-4 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 transition-colors whitespace-nowrap max-[380px]:px-3">
+            className="btn-3d inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2.5 rounded-xl whitespace-nowrap max-[380px]:px-3">
             Gratis beginnen
             <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 max-[380px]:hidden" />
           </Link>
@@ -258,9 +253,6 @@ function Navbar() {
   )
 }
 
-/** One fixed seed for every tree on this page, so the build output is stable. */
-const LANDING_SEED = "bijbelstudie-levensboom"
-
 /* ─── Hero ───────────────────────────────────────────────────── */
 /**
  * `reviews` is the real, imported App Store summary, handed down from
@@ -274,12 +266,18 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
       className="relative overflow-x-clip"
       style={{ backgroundColor: "var(--lp-hero-bg)" }}
     >
+      {/* The app's calm hills. Decoration only. */}
+      <svg aria-hidden viewBox="0 0 1200 220" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-[150px] w-full lg:h-[240px] dark:opacity-50">
+        <path d="M0 110 C180 40 320 150 520 105 C740 55 900 140 1200 60 V220 H0 Z" fill="#66B36B" fillOpacity="0.10" />
+        <path d="M0 170 C220 110 420 200 660 160 C880 125 1040 190 1200 140 V220 H0 Z" fill="#66B36B" fillOpacity="0.16" />
+      </svg>
+
       {/* The paddings, the gap and the two column widths are sized together
           so both columns fit beside a scrollbar at 1024, 1152, 1280 and 1440px
           - change one and re-add the row. */}
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-5 py-7 sm:px-6 lg:min-h-[calc(100vh-112px)] lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:py-0 lg:pl-8 lg:pr-6 xl:gap-12 xl:pl-16 min-[1440px]:gap-16 min-[1440px]:pl-[120px] min-[1440px]:pr-16">
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-5 py-7 sm:px-6 lg:min-h-[calc(100vh-112px)] lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:py-0 lg:pl-8 lg:pr-6 xl:gap-12 xl:pl-16 min-[1440px]:gap-12 min-[1440px]:pl-[96px] min-[1440px]:pr-12">
         {/* Left column: 400px from 1024, 500px from 1280, 540px from 1440. */}
-        <div className="flex flex-col items-start gap-[18px] lg:w-[400px] lg:flex-shrink-0 lg:gap-6 xl:w-[500px] min-[1440px]:w-[540px]">
+        <div className="flex flex-col items-start gap-[18px] lg:w-[440px] lg:flex-shrink-0 lg:gap-6 xl:w-[540px] min-[1440px]:w-[600px]">
           {/* The only h1 on the page - the LCP element, so it is never
               inside a `.reveal` and always painted from the served HTML.
 
@@ -291,12 +289,9 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
               moved. The sr-only colon keeps the two from running together as
               one sentence for screen readers and crawlers.
 
-              Headline size: fluid below 1024px, where it has the full width.
-              Beside the demo the column is a fixed 400/500/540px, so the size
-              steps with it: 45/54/56px keeps the headline on three lines at
-              every width ("Bijbellezen zonder" has to fit on one), where the
-              old fluid 60px tipped into four at 1024-1279 and again around
-              1366. */}
+              The headline is two lines at every width: each half is kept
+              whole, and the size is what fits "zonder het te begrijpen" in the
+              column (the screen below lg, then 440 / 540 / 600px). */}
           <h1 className="flex flex-col gap-[18px] lg:gap-6">
             <span
               className="block text-[11px] font-bold uppercase leading-normal lg:text-[13px]"
@@ -306,14 +301,15 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
             </span>
             <span className="sr-only">: </span>
             <span
-              className="block text-balance text-[length:clamp(2.5rem,1.6rem_+_2.6vw,3.75rem)] font-extrabold lg:text-[2.8125rem] xl:text-[3.375rem] min-[1440px]:text-[3.5rem]"
+              className="block text-[length:min(7.4vw,2.75rem)] font-extrabold lg:text-[2.25rem] xl:text-[2.75rem] min-[1440px]:text-[3.0625rem]"
               style={{
-                lineHeight: 1.05,
+                lineHeight: 1.1,
                 letterSpacing: "-0.035em",
                 color: "var(--lp-hero-heading)",
               }}
             >
-              Stop met Bijbellezen zonder het te <span style={{ color: "var(--lp-hero-accent)" }}>begrijpen</span>
+              <span className="block whitespace-nowrap">Stop met Bijbellezen</span>{" "}
+              <span className="block whitespace-nowrap">zonder het te <span style={{ color: "var(--lp-hero-accent)" }}>begrijpen</span></span>
             </span>
           </h1>
 
@@ -336,11 +332,8 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
             <Link
               href="/inloggen"
               data-track="hero_cta_signup"
-              className="hero-cta-primary flex h-[52px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[10px] text-[16px] font-bold text-white transition-colors sm:w-[202px] lg:h-[60px] lg:w-[297px] lg:text-[17px]"
-              style={{
-                letterSpacing: "-0.01em",
-                boxShadow: "0 10px 24px -8px rgba(13,122,102,0.55)",
-              }}
+              className="btn-3d flex h-[52px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[14px] text-[16px] font-bold sm:w-[202px] lg:h-[60px] lg:w-[297px] lg:text-[17px]"
+              style={{ letterSpacing: "-0.01em" }}
             >
               Start gratis
               <ArrowRight className="h-[15px] w-[15px] flex-shrink-0 lg:h-[17px] lg:w-[17px]" />
@@ -405,8 +398,8 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
             620px and scaled down with a transform between 1024 and 1151px so
             its two columns keep their proportions. Its height is fixed, so it
             never moves the copy. */}
-        <div className="w-full min-w-0 pt-1 lg:w-[510px] lg:flex-shrink-0 lg:pt-0 min-[1152px]:w-[620px]">
-          <div className="mx-auto w-full max-w-[640px] lg:mx-0 lg:w-[620px] lg:max-w-none lg:origin-left lg:scale-[0.82] min-[1152px]:scale-100">
+        <div className="w-full min-w-0 pt-1 lg:w-[484px] lg:flex-shrink-0 lg:pt-0 xl:w-[588px] min-[1440px]:w-[620px]">
+          <div className="mx-auto w-full max-w-[640px] lg:mx-0 lg:w-[620px] lg:max-w-none lg:origin-left lg:scale-[0.78] xl:scale-[0.948] min-[1440px]:scale-100">
             <HeroDemo />
           </div>
         </div>
@@ -477,16 +470,16 @@ function LibraryGroup({
   footnote: string
 }) {
   return (
-    <div>
+    <div className="rounded-[18px] border px-6 py-6 sm:px-7" style={{ borderColor: T.border, backgroundColor: T.card }}>
       <p
         className="text-[0.6875rem] font-bold uppercase"
         style={{ color: T.tealText, letterSpacing: "0.16em" }}
       >
         {label}
       </p>
-      <ul className="mt-6 space-y-6">
+      <ul className="mt-3">
         {items.map(({ name, meta, note, tag }) => (
-          <li key={name}>
+          <li key={name} className="border-b py-3" style={{ borderColor: T.border }}>
             <p className="text-[15px] font-bold leading-snug tracking-tight" style={{ color: T.text }}>
               {name}
               {meta && <span className="ml-2 text-xs font-semibold" style={{ color: T.muted }}>{meta}</span>}
@@ -503,7 +496,7 @@ function LibraryGroup({
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-xs leading-relaxed" style={{ color: T.muted }}>{footnote}</p>
+      <p className="mt-4 text-xs leading-relaxed" style={{ color: T.muted }}>{footnote}</p>
     </div>
   )
 }
@@ -532,10 +525,7 @@ function BibleLibrary() {
         />
 
         <FadeUp className="mx-auto max-w-4xl">
-          <div
-            className="grid gap-y-12 rounded-3xl px-6 py-9 md:grid-cols-2 md:gap-x-16 md:px-12 md:py-12"
-            style={{ backgroundColor: T.light }}
-          >
+          <div className="grid gap-6 md:grid-cols-2">
             <LibraryGroup
               label="Vertalingen"
               items={TRANSLATIONS.map(({ name, year, note, tag }) => ({ name, meta: year, note, tag }))}
@@ -566,82 +556,63 @@ function BibleLibrary() {
 
 /* ─── Zo werkt een les ───────────────────────────────────────── */
 /**
- * The lesson the demo plays: les 1 of "De opstanding van Jezus", built from the
- * same authored prose the real flow serves (lib/data/study-lessons/opstanding)
- * and the Statenvertaling text of Johannes 20:1-3. Assembled on the server at
- * build time - the page is static - so the browser receives finished copy and
- * an SVG of the tree, and only the playback runs on the client.
+ * The lesson the demo plays: Johannes 20 as the app's "Mijn pad" teaches it,
+ * copied from the app's assets/leerpad/boek-johannes.json (keep in step by
+ * hand). The verses are the Statenvertaling (public domain).
  */
-function demoLesson(): DemoLesson {
-  const authored = opstandingLessons[1]
-  // The context step, off the same builder the real lesson uses, so what the
-  // landing page shows about Johannes is what a reader actually gets.
-  const context = buildLessonContext(
-    { book: "Johannes", chapter: 20, verseStart: 1, verseEnd: 18 },
-    authored,
-  )
-  return {
-    studyTitle: "De opstanding van Jezus",
-    lessonsTotal: 3,
-    lesson: { day: 1, title: "Het lege graf", reference: "Johannes 20:1–18", minutes: 15 },
-    intro: {
-      headline: authored.intro?.headline ?? "Het lege graf",
-      body: authored.intro?.body ?? [],
-      watchFor: authored.intro?.watchFor ?? [],
-    },
-    context: {
-      bookName: context?.book?.name ?? "Johannes",
-      body: context?.body[0] ?? "",
-      // Four facts is a grid of two by two; the step itself shows the rest.
-      facts: (context?.facts ?? []).slice(0, 4),
-      outline: (context?.outline ?? []).map((section) => ({
-        range: section.range,
-        title: section.title,
-        current: section.current,
-      })),
-    },
-    readingCue: authored.word?.readingCue ?? "Lees rustig.",
+const DEMO_LESSON: DemoLesson = {
+  book: "Johannes",
+  chapter: 20,
+  title: "Jezus leeft",
+  context: {
+    title: "De derde dag",
+    body: "Jezus is gestorven en begraven. Voor het graf ligt een steen. De leerlingen verwachten niet dat Hij zal opstaan.",
+    facts: [
+      { label: "Eerste dag", value: "De zondag, de dag na de sabbat" },
+      { label: "Maria Magdalena", value: "Een volgeling die ook bij het kruis stond" },
+      { label: "Thomas", value: "Een van de twaalf leerlingen" },
+    ],
+  },
+  story: {
+    title: "Het graf is open",
+    reference: "Johannes 20:1-10",
+    beats: [
+      "Als het nog donker is, ziet Maria dat de steen weg is. Zij rent naar Petrus en de leerling die Jezus liefhad.",
+      "De twee rennen naar het graf. De andere leerling is er het eerst, maar Petrus gaat als eerste naar binnen.",
+      "De andere leerling gaat ook naar binnen, ziet het en gelooft. Toch begrijpen zij de Schrift nog niet.",
+    ],
+  },
+  read: {
+    cue: "Kijk hoe verschillend Maria, de leerlingen en Thomas tot geloof komen.",
     translation: "Statenvertaling",
+    reference: "Johannes 20:1-3",
     verses: [
       { n: 1, text: "En op den eersten dag der week ging Maria Magdalena vroeg, als het nog duister was, naar het graf; en zag den steen van het graf weggenomen." },
       { n: 2, text: "Zij liep dan, en kwam tot Simon Petrus en tot den anderen discipel, welken Jezus liefhad, en zeide tot hen: Zij hebben den Heere weggenomen uit het graf, en wij weten niet, waar zij Hem gelegd hebben." },
       { n: 3, text: "Petrus dan ging uit, en de andere discipel, en zij kwamen tot het graf." },
     ],
-    depth: {
-      body: authored.depth?.body ?? [],
-      terms: authored.depth?.terms ?? [],
-    },
-    greek: [
-      { word: "μιᾷ", translit: "mia", meaning: "eerste", strong: "G1520" },
-      { word: "σαββάτων", translit: "sabbatōn", meaning: "van de week", strong: "G4521" },
-      { word: "πρωΐ", translit: "prōi", meaning: "vroeg", strong: "G4404" },
-      { word: "σκοτίας", translit: "skotias", meaning: "duisternis", strong: "G4653" },
-      { word: "μνημεῖον", translit: "mnēmeion", meaning: "graf", strong: "G3419" },
-      { word: "λίθον", translit: "lithon", meaning: "steen", strong: "G3037" },
+  },
+  quiz: {
+    question: "Waarom schreef Johannes deze dingen op, volgens het slot van dit hoofdstuk?",
+    answers: [
+      "Om alles te vertellen wat Jezus ooit deed",
+      "Om de namen van de soldaten te bewaren",
+      "Zodat de lezer gelooft in Jezus en leven krijgt",
     ],
-    reflection: {
-      question: authored.reflection?.question ?? "",
-      prompts: authored.reflection?.prompts ?? [],
-      placeholder: authored.reflection?.placeholder ?? "Schrijf op wat je opviel...",
-      sample: "Maria zoekt een lichaam en vindt een stem. Ik herken Hem ook vaker in wat ik lees dan in wat ik zie.",
-      // The same fallback the flow applies: an evangelie lesson with no
-      // authored practices gets the genre template.
-      practices: authored.reflection?.practices ?? [...chapterStudyTemplate("Evangelie").practices],
-    },
-    quiz: {
-      question: "Wie komt in Johannes 20 als eerste bij het graf?",
-      answers: ["Maria Magdalena", "Simon Petrus", "De andere discipel", "Thomas"],
-      correct: 0,
-    },
-    xp: 25,
-    nextLesson: { day: 2, title: "\u201cMijn Heer en mijn God\u201d", reference: "Johannes 20:19–31" },
-    tree: {
-      svg: renderTreeSvg({ seed: LANDING_SEED, level: 12, frac: 0.7, species: "eik", framing: "portrait", width: 176, height: 176, rootAttributes: 'aria-hidden="true"' }),
-      seed: LANDING_SEED,
-      level: 12,
-      species: "eik",
-    },
-  }
+    correct: 2,
+    explanation: "Er zijn veel meer tekenen gedaan. Deze staan er met een doel (20:30-31).",
+  },
+  depth: {
+    title: "Adem van God",
+    body: "Jezus blaast op zijn leerlingen als Hij over de Geest spreekt. Veel uitleggers denken daarbij aan het begin, toen God de eerste mens levensadem gaf. Zo past het bij een nieuw begin.",
+    reference: "Genesis 2:7",
+  },
+  reflection: {
+    question: "Thomas had vragen en sprak die eerlijk uit. Welke vraag over dit hoofdstuk zou jij willen stellen?",
+    sample: "Waarom herkende Maria Jezus pas toen Hij haar naam noemde?",
+  },
+  xp: 15,
+  streak: 5,
 }
 
 /**
@@ -657,10 +628,10 @@ function StudyFlowSection() {
         <SectionHeader
           label="Zo werkt een les"
           title="Zes stappen, van lezen naar begrijpen"
-          subtitle="Elke les leidt je in dezelfde zes stappen door één bijbelgedeelte: inleiding, bijbelse context, lezen, verdieping, quiz en toepassing. Hieronder speelt de eerste les van De opstanding van Jezus vanzelf af - de echte les, geen schermafbeelding."
+          subtitle="In de app neemt elke les je in zes stappen door een hoofdstuk: context, verhaallijn, lezen, begrip, verdieping en toepassing. Hieronder speelt de les over Johannes 20 vanzelf af."
         />
         <FadeUp>
-          <StudyFlowDemo lesson={demoLesson()} />
+          <StudyFlowDemo lesson={DEMO_LESSON} />
         </FadeUp>
         <FadeUp className="mx-auto mt-8 max-w-2xl text-center">
           <p className="text-sm leading-relaxed text-pretty" style={{ color: T.muted }}>
@@ -679,11 +650,8 @@ function StudyFlowSection() {
 /** One row of a plan's feature list, so both columns space identically. */
 function PlanFeature({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <li className="flex items-start gap-3 text-sm leading-relaxed" style={{ color: dark ? "#FFFFFF" : T.text }}>
-      <span className="h-5 w-5 rounded-full flex items-center justify-center flex-shrink-0 mt-px"
-        style={{ backgroundColor: dark ? "rgba(13,148,136,0.30)" : T.tealLight }}>
-        <Check className="h-3 w-3" style={{ color: dark ? "#2DD4BF" : T.teal }} />
-      </span>
+    <li className="flex items-start gap-2 text-sm leading-relaxed" style={{ color: dark ? "#FFFFFF" : T.text }}>
+      <span aria-hidden className="flex-none font-bold" style={{ color: dark ? "#99F6E4" : T.tealText }}>✓</span>
       {children}
     </li>
   )
@@ -714,7 +682,7 @@ function Pricing() {
   ]
 
   return (
-    <section id="prijzen" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.light, ...EDGE }}>
+    <section id="prijzen" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: "var(--lp-band)", ...EDGE }}>
       <div className={SHELL}>
         <div className="mx-auto max-w-4xl">
           <SectionHeader
@@ -733,8 +701,8 @@ function Pricing() {
                 pair look unbalanced. Both cards sit still. */}
             <FadeUp className="h-full">
               <div
-                className="flex h-full flex-col rounded-2xl border p-8 max-md:p-6"
-                style={{ borderColor: T.border, backgroundColor: T.card, boxShadow: SHADOW.card }}
+                className="flex h-full flex-col rounded-[20px] border p-8 max-md:p-6"
+                style={{ borderColor: T.border, backgroundColor: T.card, boxShadow: "0 6px 0 var(--line)" }}
               >
                 <p className="text-[0.6875rem] font-bold uppercase" style={{ color: T.muted, letterSpacing: "0.16em" }}>
                   Gratis
@@ -750,8 +718,7 @@ function Pricing() {
                 </ul>
 
                 <Link href="/inloggen"
-                  className="press block rounded-xl border py-3 text-center text-sm font-semibold transition-colors hover:bg-sunken"
-                  style={{ borderColor: T.border, color: T.text }}>
+                  className="btn-3d block rounded-[14px] py-3.5 text-center text-sm font-bold">
                   Gratis beginnen
                 </Link>
               </div>
@@ -759,35 +726,29 @@ function Pricing() {
 
             <FadeUp className="h-full">
               <div
-                className="relative flex h-full flex-col overflow-hidden rounded-2xl p-8 max-md:p-6"
-                style={{
-                  backgroundColor: T.sidebar,
-                  boxShadow: "0 24px 48px -24px rgba(15,23,42,0.45)",
-                }}
+                className="relative flex h-full flex-col overflow-hidden rounded-[20px] p-8 max-md:p-6"
+                style={{ backgroundColor: T.tealDark, boxShadow: "0 6px 0 #0a4f49" }}
               >
-                <div aria-hidden className="absolute top-0 right-0 w-40 h-40 rounded-full opacity-10"
-                  style={{ background: `radial-gradient(circle, ${T.teal}, transparent)`, transform: "translate(30%, -30%)" }} />
                 <div className="absolute -top-px left-8 max-md:left-6">
-                  <span className="text-[11px] font-bold px-3 py-1 rounded-b-lg"
-                    style={{ backgroundColor: T.tealDark, color: "white" }}>
+                  <span className="text-[11px] font-bold px-3 py-1 rounded-b-lg bg-white" style={{ color: T.tealDark }}>
                     Meest populair
                   </span>
                 </div>
 
-                <p className="mt-3 text-[0.6875rem] font-bold uppercase" style={{ color: "#9CA3AF", letterSpacing: "0.16em" }}>
+                <p className="mt-3 text-[0.6875rem] font-bold uppercase" style={{ color: "#CCFBF1", letterSpacing: "0.16em" }}>
                   Pro
                 </p>
                 <div className="mt-3 flex items-baseline gap-1">
                   <span className="text-4xl font-extrabold tracking-tight text-white">
                     {euro(PLANS.weekly.amountCents)}
                   </span>
-                  <span className="text-sm" style={{ color: "#9CA3AF" }}>/week</span>
+                  <span className="text-sm" style={{ color: "#CCFBF1" }}>/week</span>
                 </div>
                 {/* Both amounts come from lib/pricing, which is what Stripe is
                     actually charged against, and both name their own billing
                     period - the price-indication rules do not allow one tariff
                     to be quoted through the other's period. */}
-                <p className="mt-2 text-xs" style={{ color: "#9CA3AF" }}>
+                <p className="mt-2 text-xs" style={{ color: "#CCFBF1" }}>
                   of {euro(PLANS.annual.amountCents)} per jaar
                 </p>
 
@@ -796,7 +757,8 @@ function Pricing() {
                 </ul>
 
                 <Link href="/abonnement"
-                  className="press block rounded-xl py-3 text-center text-sm font-semibold text-white transition-colors bg-teal-700 hover:bg-teal-800">
+                  className="btn-3d-white block rounded-[14px] py-3.5 text-center text-sm font-bold"
+                  style={{ ["--edge" as string]: "#99F6E4" }}>
                   Pro proberen
                 </Link>
               </div>
@@ -831,20 +793,20 @@ function AboutSection() {
         <div className="mx-auto max-w-3xl">
           <SectionHeader label="Over BijbelStudie" title="Bijbelstudie, online en in de app" />
           <FadeUp className="space-y-5 text-pretty">
-            <p style={{ color: T.muted, fontSize: TYPE.lead, lineHeight: 1.7 }}>
+            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>
               BijbelStudie is een Nederlands platform voor bijbelstudie. Je leest de Bijbel in
               de vertaling die je kent, met bij elk vers de uitleg uit bijbelcommentaren en de
               Hebreeuwse of Griekse grondtekst ernaast. Begeleide studies nemen je stap voor stap
               mee door een bijbelboek, het leven van een persoon of een thema, en je notities
               bewaar je bij het hoofdstuk waar ze bij horen.
             </p>
-            <p style={{ color: T.muted, fontSize: TYPE.lead, lineHeight: 1.7 }}>
+            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>
               Je gebruikt BijbelStudie in de browser op bijbelstudie.io en in de app voor
               iPhone, iPad en Android. Je account, je voortgang en je notities zijn op elk
               apparaat hetzelfde: je begint thuis aan een studie en leest onderweg verder op je
               telefoon.
             </p>
-            <p style={{ color: T.muted, fontSize: TYPE.lead, lineHeight: 1.7 }}>
+            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>
               Nog nooit een bijbelstudie gedaan? In de gids{" "}
               <InlineLink href="/bijbelstudie">Bijbelstudie: wat het is en hoe je begint</InlineLink>{" "}
               lees je welke methoden er zijn en hoe je een eerste studie opzet. Of kies meteen een
@@ -862,19 +824,12 @@ function AboutSection() {
 /* ─── FAQ ────────────────────────────────────────────────────── */
 function FAQ() {
   return (
-    <section id="faq" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.page, ...EDGE }}>
+    <section id="faq" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: "var(--lp-band)", ...EDGE }}>
       <div className={SHELL}>
         <div className="mx-auto max-w-3xl">
           <SectionHeader label="FAQ" title="Veelgestelde vragen over BijbelStudie" />
           <FadeUp>
-            {/* The questions sit in one bordered panel rather than as bare
-                underlined rows: the accordion then has an edge to open inside
-                of, which is what stops the last answer from looking like it
-                belongs to the section below. */}
-            <div
-              className="rounded-2xl border px-5 sm:px-7 [&>div:last-child]:border-b-0"
-              style={{ borderColor: T.border, backgroundColor: T.card, boxShadow: SHADOW.card }}
-            >
+            <div className="space-y-2.5">
               {HOME_FAQS.map((item, i) => (
                 <FAQItem
                   key={item.q}
@@ -882,6 +837,7 @@ function FAQ() {
                   a={item.a}
                   id={`faq-${i}`}
                   borderColor={T.border}
+                  cardColor={T.card}
                   textColor={T.text}
                   mutedColor={T.muted}
                 />
@@ -904,62 +860,43 @@ function FAQ() {
 /* ─── CTA ────────────────────────────────────────────────────── */
 function CTA() {
   return (
-    <section className={SECTION_Y} style={{ backgroundColor: T.light, ...EDGE }}>
+    <section className={SECTION_Y} style={{ backgroundColor: T.page, ...EDGE }}>
       <div className={SHELL}>
-        {/* Narrower than the shell on purpose: a closing panel that runs the
-            full 1216px reads as another section rather than as one thing to
-            act on, and the eye has to travel too far from the heading to the
-            button. */}
         <FadeUp className="mx-auto max-w-5xl">
-          {/* A single panel rather than five loose centred blocks on the section
-              background. The closing ask should look like one object you can
-              act on, and it also keeps the page from fading straight from a
-              flat tint into the dark footer. */}
           <div
-            className="relative overflow-hidden rounded-3xl border px-6 py-14 text-center sm:px-12"
-            style={{ borderColor: T.border, backgroundColor: T.card, boxShadow: SHADOW.card }}
+            className="relative overflow-hidden rounded-3xl px-6 py-14 text-center text-white sm:px-12"
+            style={{ backgroundColor: T.tealDark, boxShadow: "0 6px 0 #0a4f49" }}
           >
-            <div aria-hidden className="pointer-events-none absolute inset-0"
-              style={{ background: "radial-gradient(ellipse 65% 85% at 50% 0%, rgba(13,148,136,0.10), transparent 70%)" }} />
+            <Image src="/images/study-photos/p-10615213.webp" alt="" fill sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
+            <div aria-hidden className="absolute inset-0"
+              style={{ background: "linear-gradient(180deg, rgba(9,66,60,0.82), rgba(15,118,110,0.70))" }} />
 
             <div className="relative mx-auto max-w-2xl">
-              {/* Plain eyebrow, matching every other section label on the page
-                  (SectionHeader, LibraryGroup) - no pill background, no dot.
-                  The rounded chip-with-bullet-dot treatment this replaced was
-                  the only badge like it on the page and read as a marketing
-                  gimmick rather than as this site's own design language. */}
-              <p className="text-[0.6875rem] font-bold uppercase" style={{ color: T.tealText, letterSpacing: "0.16em" }}>
+              <p className="text-[0.6875rem] font-bold uppercase" style={{ color: "#CCFBF1", letterSpacing: "0.16em" }}>
                 Begin vandaag nog
               </p>
-
               <h2
                 className="mt-6 font-extrabold text-balance"
-                style={{ color: T.text, fontSize: TYPE.h2, lineHeight: 1.15, letterSpacing: "-0.02em" }}
+                style={{ fontSize: TYPE.h2, lineHeight: 1.15, letterSpacing: "-0.02em" }}
               >
                 Klaar om de Bijbel te bestuderen?
               </h2>
-
-              <p className="mt-4 text-pretty" style={{ color: T.muted, fontSize: TYPE.lead, lineHeight: 1.65 }}>
+              <p className="mt-4 text-pretty" style={{ fontSize: TYPE.lead, lineHeight: 1.65 }}>
                 Maak in minder dan een minuut een gratis account aan en begin vandaag nog.
               </p>
-
-              <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+              <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/inloggen"
-                  className="press inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-8 py-3.5 font-semibold text-white transition-colors hover:bg-teal-800"
-                  style={{ boxShadow: "0 12px 28px -14px rgba(13,148,136,0.9)" }}>
+                  className="btn-3d inline-flex items-center justify-center gap-2 rounded-[14px] px-8 py-3.5 font-bold"
+                  style={{ ["--edge" as string]: "#0a4f49" }}>
                   Gratis beginnen
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="#faq"
-                  className="press inline-flex items-center justify-center gap-2 rounded-xl border bg-surface px-8 py-3.5 font-semibold transition-colors hover:bg-sunken"
-                  style={{ borderColor: T.border, color: T.text }}>
+                  className="btn-3d-line inline-flex items-center justify-center gap-2 rounded-[14px] px-8 py-3.5 font-bold">
                   Meer informatie
                 </Link>
               </div>
-
-              <p className="mt-6 text-xs" style={{ color: T.muted }}>
-                Gratis te gebruiken · Bijbel lezen blijft altijd gratis
-              </p>
+              <p className="mt-6 text-xs">Gratis te gebruiken - Bijbel lezen blijft altijd gratis</p>
             </div>
           </div>
         </FadeUp>
@@ -983,7 +920,6 @@ export default function LandingPage({ reviews }: { reviews?: ReviewsData }) {
       <main>
         <Hero reviews={reviews} />
         <StudyFlowSection />
-        <StudyDiscovery />
         <BibleLibrary />
         <Pricing />
         <AboutSection />
