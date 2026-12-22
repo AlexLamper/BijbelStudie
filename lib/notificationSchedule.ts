@@ -132,6 +132,8 @@ export type ScheduleTask = StudyTask | ChapterTask | { kind: 'verse' };
 export type ScheduleContext = {
   study: StudyTask | null;
   chapter: ChapterTask | null;
+  /** The chapter the reader last opened; `chapter` above is the one after it. */
+  lastChapter?: { book: string; chapter: number } | null;
   /**
    * The reader's chosen daily goal in minutes (lib/dailyGoal.ts), or null when
    * they never picked one. With a goal, the evening's first variant names it.
@@ -529,7 +531,12 @@ export async function loadScheduleContext(
   const goal = user?.dailyGoal?.minutes;
   const goalMinutes = typeof goal === 'number' && [5, 10, 15, 20].includes(goal) ? goal : null;
 
-  return { study, chapter, goalMinutes };
+  const lastChapter =
+    last?.book && typeof last.chapter === 'number'
+      ? { book: toCanonicalDutchBook(last.book) ?? last.book, chapter: last.chapter }
+      : null;
+
+  return { study, chapter, lastChapter, goalMinutes };
 }
 
 /** The reader's habit from their sittings of the last four weeks (ReadingSession). */
