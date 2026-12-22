@@ -17,29 +17,30 @@ function Card({ study, on, fits, onPick }: { study: StudyCard; on: boolean; fits
       type="button"
       onClick={onPick}
       aria-pressed={on}
-      className={`flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-surface text-left outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 ${on ? 'border-2 border-teal' : 'border border-line'}`}
+      className={`flex min-w-0 flex-col overflow-hidden rounded-[18px] max-md:flex-row max-md:items-center max-md:gap-3 max-md:rounded-card max-md:p-2 bg-surface text-left outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 ${on ? 'border-2 border-teal' : 'border border-line'}`}
     >
-      <span className="relative block w-full">
+      <span className="relative block w-full max-md:w-24 max-md:flex-none">
         {study.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={study.image} alt="" loading="lazy" className="block h-[200px] w-full object-cover max-md:h-[110px]" />
+          <img src={study.image} alt="" loading="lazy" className="block h-[200px] w-full object-cover max-md:h-[74px] max-md:rounded-[10px]" />
         ) : (
-          <span className="block h-[200px] w-full bg-banner max-md:h-[110px]" />
+          <span className="block h-[200px] w-full bg-banner max-md:h-[74px] max-md:rounded-[10px]" />
         )}
         {fits ? (
-          <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-[5px] text-[11px] font-bold text-[#0F766E]">
+          <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-[5px] text-[11px] font-bold text-[#0F766E] max-md:hidden">
             Goed om mee te beginnen
           </span>
         ) : null}
       </span>
-      <span className="block p-4">
+      <span className="block p-4 max-md:min-w-0 max-md:flex-1 max-md:p-0 max-md:pr-2">
+        {fits ? <span className="block text-[11px] font-bold text-teal-dark md:hidden dark:text-teal-400">Goed om mee te beginnen</span> : null}
         <span className="flex items-center gap-2.5">
           <span className="min-w-0 flex-1 text-[18px] font-bold text-ink">{study.title}</span>
           <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full ${on ? 'bg-teal text-white' : 'border-2 border-line-strong bg-surface'}`}>
             {on ? <Check size={14} strokeWidth={3} /> : null}
           </span>
         </span>
-        <span className="mb-2.5 mt-[3px] block text-[13px] text-ink-muted">
+        <span className="mb-2.5 mt-[3px] block text-[13px] max-md:mb-0 text-ink-muted">
           {study.lessonCount} {study.lessonCount === 1 ? 'les' : 'lessen'} · ±{study.avgMinutes} min per les
         </span>
         <span className="mb-3 block text-[14px] leading-[1.5] text-ink-body max-md:hidden">{study.description}</span>
@@ -99,7 +100,7 @@ export default function ChooseStudy({
     </div>
   );
   const grid = (list: StudyCard[]) => (
-    <div className="grid grid-cols-3 gap-[18px] max-lg:grid-cols-2 max-md:grid-cols-1">
+    <div className="grid grid-cols-3 gap-[18px] max-lg:grid-cols-2 max-md:grid-cols-1 max-md:gap-2.5">
       {list.map((study) => (
         <Card key={study.id} study={study} on={picked === study.id} fits={study.id === suggestions[0]?.id} onPick={() => setPicked(study.id)} />
       ))}
@@ -108,7 +109,7 @@ export default function ChooseStudy({
 
   return (
     <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-5">
-      <div className="text-center">
+      <div className="text-center max-md:text-left">
         {onBack ? (
           <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal-dark dark:text-teal-400">
             <ArrowLeft size={16} /> Mijn pad

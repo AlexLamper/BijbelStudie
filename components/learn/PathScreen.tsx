@@ -20,7 +20,7 @@ import { ChestIcon, CrownIcon } from './icons';
 import { Btn, Card, Eyebrow, Medallion, Tile } from './ui';
 import { localBibleLevel, type LearnNode, type LearnState, type StudyCard } from './types';
 
-const CHIP = 'inline-flex h-[30px] items-center gap-[5px] rounded-full border border-line bg-surface px-2.5 text-[13px] font-bold tabular-nums text-ink';
+const CHIP = 'inline-flex h-[30px] flex-none items-center gap-[5px] rounded-full border border-line bg-surface px-2.5 text-[13px] font-bold tabular-nums text-ink';
 
 function GoalRing({ value, goal }: { value: number; goal: number }) {
   const part = Math.min(1, goal ? value / goal : 0);
@@ -110,7 +110,10 @@ export default function PathScreen({
       if (!res.ok) throw new Error();
       setState((await res.json()) as LearnState);
       setChoosing(false);
-      window.scrollTo({ top: 0 });
+      // The shell scrolls on a phone; the list left it at the button.
+      requestAnimationFrame(() => {
+        for (let el: HTMLElement | null = pane.current; el; el = el.parentElement) el.scrollTop = 0;
+      });
       setShowPath(false);
       if (!guest) router.refresh();
     } catch {
@@ -279,11 +282,11 @@ export default function PathScreen({
   return (
     // md and up the two columns fill the screen and the path scrolls on its own.
     <div className="flex min-h-0 flex-1 flex-col gap-3.5">
-      <div className="flex flex-none flex-wrap items-center gap-2">
+      <div className="flex flex-none items-center gap-2 max-md:gap-1.5">
         <button
           type="button"
           onClick={() => setChoosing(true)}
-          className="flex h-11 min-w-0 items-center gap-2.5 rounded-[12px] border border-line bg-surface pl-1.5 pr-3.5 text-left hover:bg-line-soft"
+          className="flex h-11 min-w-0 items-center gap-2.5 rounded-[12px] border border-line bg-surface pl-1.5 pr-3.5 text-left max-md:gap-2 max-md:pr-2.5 hover:bg-line-soft"
           aria-label={`Studie: ${study.title}. Wissel van studie`}
         >
           {study.image ? (
