@@ -3,11 +3,11 @@
  *
  * Engagement mail, so it carries the unsubscribe footer and the cron adds the
  * one-click `List-Unsubscribe` header. Every mail is about this reader: where
- * they left off, their streak or level, and the verse of the day.
+ * they left off, their streak, and the verse of the day.
  *
  * Copy rules, as in lib/notificationCopy.ts and the push copy: Dutch, warm, no
- * guilt and no deadline, no exclamation marks, plain hyphens only. A level is
- * never at stake. The mails never mention the progress tree: the copy stays
+ * guilt and no deadline, no exclamation marks, plain hyphens only. The mails
+ * never mention the reader's level or the progress tree: the copy stays
  * about the Bible and the reader's own place in it. The third mail says it is
  * the last one.
  */
@@ -27,6 +27,7 @@ export type WinbackEmailInput = {
   resume: WinbackResume | null;
   /** Null when the reader switched the tree off. Not used in the copy. */
   tree: { thirsty: boolean } | null;
+  /** Not used in the copy. */
   level: number;
   /** The run that ended while they were away, when it was worth naming (3+ days). */
   lostStreak: number | null;
@@ -74,7 +75,6 @@ type Copy = {
 function copyFor(input: WinbackEmailInput): Copy {
   const place = input.resume ? resumePlace(input.resume) : null;
   const goal = input.goalMinutes;
-  const level = input.level;
   // Where the reader was, only when it differs from what comes next (past
   // Openbaring 22 there is no next chapter).
   const readBefore =
@@ -105,8 +105,8 @@ function copyFor(input: WinbackEmailInput): Copy {
   if (input.stage === 7) {
     const lines = [
       input.lostStreak && input.lostStreak >= 3
-        ? `Het is een week geleden dat je las. Je reeks van ${input.lostStreak} dagen is gestopt, maar alles wat je hebt opgebouwd blijft staan: je bent nog steeds niveau ${level}.`
-        : `Het is een week geleden dat je las. Je bent nog steeds niveau ${level}, en dat blijft zo.`,
+        ? `Het is een week geleden dat je las. Je reeks van ${input.lostStreak} dagen is gestopt, maar alles wat je hebt opgebouwd blijft staan.`
+        : 'Het is een week geleden dat je las.',
     ];
     lines.push(`Gods Woord ligt voor je klaar. ${goal} minuten lezen is genoeg om de draad weer op te pakken.`);
     if (place) lines.push(`Je kunt gewoon verder met ${place}.`);
@@ -126,11 +126,10 @@ function copyFor(input: WinbackEmailInput): Copy {
     goal > 5
       ? 'Tip: zet je dagdoel een tijdje op 5 minuten. Klein beginnen werkt het best.'
       : 'Vijf minuten per dag is genoeg.',
-    `Je staat nog op niveau ${level}, dat blijft van jou.`,
     'Dit is de laatste mail hierover. Daarna laten we je met rust tot je zelf weer langskomt.',
   ];
   return {
-    subject: 'Nog steeds welkom bij BijbelStudie',
+    subject: 'Zullen we weer een stukje lezen?',
     preheader: 'Geen achterstand, gewoon opnieuw beginnen.',
     heading: 'Begin gewoon opnieuw, op je eigen tempo',
     lines,
