@@ -1,6 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowRight, Check, Menu, X, ChevronDown } from "lucide-react"
+import { ArrowRight, Menu, X, ChevronDown } from "lucide-react"
 import { Footer } from "./footer"
 import { BrandIcon } from "../ui/BrandIcon"
 import { FAQItem } from "./FAQItem"
@@ -38,18 +38,6 @@ const T = {
   // reached only 4.39:1 on the latter.
   muted:    "var(--lp-muted)",        // #4B5563
   light:    "var(--surface-sunken)",  // #F9FAFB
-}
-
-/**
- * Elevation, in exactly two steps. Cards get theirs from `.lp-card` in
- * globals.css because they need a hover state; these two are for surfaces that
- * only ever rest. The page previously invented a new rgba per component, which
- * is why the feature cards, the pricing table and the product shots all looked
- * like they had been designed by different people.
- */
-const SHADOW = {
-  card:   "0 1px 2px rgba(15,23,42,0.04)",
-  raised: "0 28px 56px -28px rgba(15,23,42,0.30), 0 10px 22px -14px rgba(15,23,42,0.12)",
 }
 
 /**
