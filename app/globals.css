@@ -716,7 +716,7 @@ html.is-stuck .nav-shadow {
   .bs-switch.bs-on { background:var(--teal) }
   .bs-switch.bs-on::after { transform:translateX(18px) }
   .bs-ava { display:inline-flex; align-items:center; justify-content:center; border-radius:999px; color:#fff; font-weight:700; flex:none; overflow:hidden; background:#0F766E }
-  .bs-node { position:relative; display:flex; align-items:center; justify-content:center; width:60px; height:55px; border-radius:999px; background:var(--teal); color:#fff; box-shadow:0 6px 0 var(--teal-edge); margin-bottom:6px; transition:transform .08s,box-shadow .08s }
+  .bs-node { position:relative; display:flex; align-items:center; justify-content:center; width:60px; height:55px; border-radius:50%; background:var(--teal); color:#fff; box-shadow:0 6px 0 var(--teal-edge); margin-bottom:6px; transition:transform .08s,box-shadow .08s }
   .bs-node:active { transform:translateY(5px); box-shadow:0 1px 0 var(--teal-edge) }
   .bs-node.bs-lock { background:var(--line); color:var(--ink-faint); box-shadow:0 6px 0 #b8babe }
   .dark .bs-node.bs-lock { background:#454545; box-shadow:0 6px 0 #2d2d2d }

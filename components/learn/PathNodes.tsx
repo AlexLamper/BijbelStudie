@@ -221,6 +221,8 @@ export default function PathNodes({
         const size = 2 * px(node.kind === 'lesson' ? 30 : 26);
         const ring = size + px(22);
         const depth = px(6);
+        // The face is less tall than wide, so it needs 50% corners: `rounded-full`
+        // leaves a flat piece at the top and bottom. With its edge it is round.
         const locked = node.state === 'locked';
         const current = node.id === currentId;
         const open = node.id === openId;
@@ -237,7 +239,7 @@ export default function PathNodes({
                   height={ring}
                   viewBox="0 0 100 100"
                   className="pointer-events-none absolute"
-                  style={{ left: x - ring / 2, top: -ring / 2 - 2 }}
+                  style={{ left: x - ring / 2, top: (1 - ring) / 2 }}
                 >
                   <circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" strokeWidth="7" />
                   <circle cx="50" cy="50" r="45" fill="none" stroke="#0D9488" strokeWidth="7" strokeLinecap="round" strokeDasharray="113 283" transform="rotate(-90 50 50)" />
@@ -273,7 +275,7 @@ export default function PathNodes({
               style={{ left: x - size / 2, top: -size / 2, width: size, height: size + 1 }}
             >
               <span
-                className={`flex items-center justify-center rounded-full bg-[var(--face)] [box-shadow:0_var(--depth)_0_var(--edge)] transition-[transform,box-shadow] duration-75 group-active:translate-y-[calc(var(--depth)-1px)] group-active:[box-shadow:0_1px_0_var(--edge)] ${locked ? 'text-ink-faint' : 'text-white'}`}
+                className={`flex items-center justify-center rounded-[50%] bg-[var(--face)] [box-shadow:0_var(--depth)_0_var(--edge)] transition-[transform,box-shadow] duration-75 group-active:translate-y-[calc(var(--depth)-1px)] group-active:[box-shadow:0_1px_0_var(--edge)] ${locked ? 'text-ink-faint' : 'text-white'}`}
                 style={{ width: size, height: size + 1 - depth, '--depth': `${depth}px` } as CSSProperties}
               >
                 <Icon node={node} size={Math.round(size * (node.kind === 'lesson' ? (locked ? 0.4 : 0.43) : 0.45))} />

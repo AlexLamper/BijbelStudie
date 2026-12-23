@@ -580,7 +580,7 @@ function Emblem({ kind, pop = false }: { kind: SessionKind; pop?: boolean }) {
       initial={pop && !still ? { scale: 0 } : false}
       animate={{ scale: 1 }}
       transition={SPRING}
-      className="mx-auto mb-1.5 flex h-[66px] w-[72px] flex-none items-center justify-center rounded-full bg-teal text-white shadow-[0_6px_0_var(--teal-edge)]"
+      className="mx-auto mb-1.5 flex h-[66px] w-[72px] flex-none items-center justify-center rounded-[50%] bg-teal text-white shadow-[0_6px_0_var(--teal-edge)]"
     >
       {kind === 'test' ? <CrownIcon size={32} /> : kind === 'review' ? <RefreshCw size={30} aria-hidden /> : kind === 'lesson' ? <Check size={32} aria-hidden /> : <Brain size={32} aria-hidden />}
     </motion.span>
