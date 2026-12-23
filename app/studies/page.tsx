@@ -7,12 +7,14 @@ import { readLearnState } from '../../lib/learn/state'
 import { allStudyCards } from '../../lib/learn/studies'
 import connectMongoDB from '../../lib/mongodb'
 import User from '../../models/User'
+import { isBookStudy } from '../../lib/learn/books'
 
 /**
  * "Mijn pad": the study being followed, as a path. Without one (a new reader) it
- * is the choice of a book.
+ * is the choice of a book. `?boek=<study id>` (the old study pages redirect here
+ * with it) offers that book when another one is being followed.
  */
-export default async function StudiesPage() {
+export default async function StudiesPage({ searchParams }: { searchParams: Promise<{ boek?: string }> }) {
   // `authOptions` is required: without it the session callback that attaches
   // isAdmin/isSubscribed is skipped.
   const session = await getServerSession(authOptions)
@@ -24,9 +26,13 @@ export default async function StudiesPage() {
   if (!user) redirect('/inloggen?next=%2Fstudies')
   const state = await readLearnState(String(user._id), Boolean(session.user.isSubscribed))
 
+  const { boek } = await searchParams
+  const offer =
+    boek && isBookStudy(boek) && boek !== state.study?.id && all.some((s) => s.id === boek) ? boek : null
+
   return (
     <AppShell title="Studie" fit={Boolean(state.study)}>
-      <PathScreen initial={state} all={all} />
+      <PathScreen key={offer ?? 'path'} initial={state} all={all} offer={offer} />
     </AppShell>
   )
 }

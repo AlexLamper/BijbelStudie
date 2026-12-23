@@ -25,11 +25,14 @@ export function PathArt({
   mirrored = false,
   awake = true,
   size = ART_SIZE,
+  ground = true,
 }: {
   name: string;
   mirrored?: boolean;
   awake?: boolean;
   size?: number;
+  /** The soft patch below the drawing. */
+  ground?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -55,7 +58,7 @@ export function PathArt({
           ctx.translate(200, 0);
           ctx.scale(-1, 1);
         }
-        paintArtGround(board, getComputedStyle(canvas).getPropertyValue('--line').trim() || '#E5E7EB');
+        if (ground) paintArtGround(board, getComputedStyle(canvas).getPropertyValue('--line').trim() || '#E5E7EB');
         ART[name]?.(board, t);
         if (!awake) grey(ctx, pixels, pixels);
       };
@@ -85,7 +88,7 @@ export function PathArt({
       gone = true;
       cleanup();
     };
-  }, [name, mirrored, awake, size]);
+  }, [name, mirrored, awake, size, ground]);
 
   return (
     <canvas

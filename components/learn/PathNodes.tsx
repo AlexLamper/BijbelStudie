@@ -116,6 +116,8 @@ export default function PathNodes({
   const box = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
+  const currentIndex = nodes.findIndex((n) => n.id === currentId);
+  const labelled = useMemo(() => sectionLabels(nodes).has(currentIndex), [nodes, currentIndex]);
 
   useEffect(() => setOpenId(currentId), [currentId]);
   useEffect(() => {
@@ -126,13 +128,33 @@ export default function PathNodes({
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    // Only where the path scrolls by itself: on a narrow screen this would
-    // scroll the whole page past the banner and the counters.
-    if (window.matchMedia('(min-width: 1024px)').matches) {
-      currentRef.current?.scrollIntoView({ block: 'center' });
+    // The current step comes right under the banner, with nothing of the step
+    // before it peeking out. Another scale moves every node, so again then.
+    const el = currentRef.current;
+    if (!el) return;
+    const scrollers: HTMLElement[] = [];
+    for (let up = el.parentElement; up; up = up.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(up).overflowY)) scrollers.push(up);
     }
-    // Another scale moves every node, so centre again.
-  }, [currentId, scale]);
+    // The choice of a book may have left the page scrolled down.
+    if (currentIndex === 0) {
+      for (const s of scrollers) s.scrollTop = 0;
+      return;
+    }
+    const scroller = scrollers.find((s) => s.scrollHeight > s.clientHeight);
+    if (!scroller) return;
+    const settle = () => {
+      const banner = document.querySelector('[data-path-banner]')?.getBoundingClientRect().bottom ?? 0;
+      const edge = Math.max(banner + 12, scroller.getBoundingClientRect().top);
+      const top = scroller.scrollTop + el.getBoundingClientRect().top - scaler(scale)(labelled ? 124 : 87) - edge;
+      // Not smooth: the second time measures where the first one ended.
+      scroller.scrollTo({ top, behavior: 'instant' });
+    };
+    settle();
+    // Again: on a narrow screen the banner only sticks once the page has moved.
+    const frame = requestAnimationFrame(settle);
+    return () => cancelAnimationFrame(frame);
+  }, [currentId, currentIndex, labelled, scale]);
   useEffect(() => {
     if (!lockedId) return;
     const timer = setTimeout(() => setLockedId(null), 4000);
@@ -155,7 +177,7 @@ export default function PathNodes({
         lines.push({ label, y: i === 0 ? s(22) : y - s(22) });
         y += i === 0 ? s(40) : s(44);
       }
-      if (i === currentIndex) y += s(30);
+      if (i === currentIndex) y += s(42);
       const spot = { node, x: width / 2 + s(WAVE[i % WAVE.length] - base), y };
       y += s(STEP) + (i === openIndex && node.state !== 'locked' ? cardSpace : 0);
       return spot;

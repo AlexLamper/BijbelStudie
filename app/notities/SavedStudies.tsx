@@ -8,8 +8,8 @@ import { Skeleton } from "../../components/kit/primitives"
 import type { SavedStudyCard } from "../../lib/savedStudies"
 
 /**
- * The "Bewaard" tab on /notities: the studies saved with the Bewaren button on
- * /studies/[id].
+ * The "Bewaard" tab on /notities: the studies saved earlier, on the study pages
+ * that made way for the path. A card opens its Bible book on the path.
  *
  * One GET /api/v1/saved-studies?expand=1 resolves the ids server-side (studies
  * are static data, so no lookup per id). Removing uses the same POST the study
@@ -82,13 +82,13 @@ export default function SavedStudies() {
           <div className="max-w-[34rem] px-[22px] py-10 max-md:px-4">
             <h3 className="text-[15.5px] font-bold text-ink">Nog geen bewaarde studies</h3>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-              Tik op een studiepagina op Bewaren om een studie hier terug te vinden, ook als je er nog niet mee begonnen bent.
+              Je volgt een bijbelboek op je pad. Je kunt altijd van boek wisselen.
             </p>
             <Link
               href="/studies"
               className="mt-5 inline-flex items-center rounded-btn border border-line px-4 py-2.5 text-[13.5px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft max-md:min-h-11"
             >
-              Bekijk alle studies
+              Naar je pad
             </Link>
           </div>
         )
