@@ -189,7 +189,14 @@ export function ordinal(ref) {
 //
 // Rule shape: SEGMENTS[code][englishChapter] = [{ upto, c, d }, ...]
 //   English verse v (v <= upto, first match wins) becomes { c, v: v + d }.
+//   `e: { c, d }` marks an English verse the Dutch text cuts in two: it runs
+//   from { c, v: v + d } up to and including { c: e.c, v: v + e.d }.
 // A chapter with no entry maps 1:1.
+//
+// Dec 2026: every verse was compared on content with the Leidse Vertaling 1917
+// and the Canisiusbijbel. That added Psalm 13 and the chapters with a verse cut
+// in two, which were read as one extra verse at the end. The lessons use the
+// same table the other way round: lib/leerpad/verseNumbering.ts.
 // ---------------------------------------------------------------------------
 
 const INF = Number.MAX_SAFE_INTEGER;
@@ -213,10 +220,20 @@ export const SV_PSALM_TITLE_OFFSET = {
 export const SV_SEGMENTS = {
   // eng Exod 6:1 is the last verse of SV Exodus 5.
   EXOD: { 6: [{ upto: 1, c: 5, d: 23 }, { upto: INF, c: 6, d: -1 }] },
-  // eng 1Sam 23:29 opens SV 1 Samuel 24.
+  // eng 1Sam 20:42 is SV 20:42-43; eng 1Sam 23:29 opens SV 1 Samuel 24.
   '1SAM': {
+    20: [{ upto: 41, c: 20, d: 0 }, { upto: INF, c: 20, d: 0, e: { c: 20, d: 1 } }],
     23: [{ upto: 28, c: 23, d: 0 }, { upto: INF, c: 24, d: -28 }],
     24: [{ upto: INF, c: 24, d: 1 }],
+  },
+  // eng 1Kgs 22:43 is SV 22:43-44; the rest of the chapter shifts.
+  '1KGS': {
+    22: [{ upto: 42, c: 22, d: 0 }, { upto: 43, c: 22, d: 0, e: { c: 22, d: 1 } }, { upto: INF, c: 22, d: 1 }],
+  },
+  // The second half of eng Neh 7:73 opens SV Nehemia 8.
+  NEH: {
+    7: [{ upto: 72, c: 7, d: 0 }, { upto: INF, c: 7, d: 0, e: { c: 8, d: -72 } }],
+    8: [{ upto: INF, c: 8, d: 1 }],
   },
   // Job 38-41 are re-partitioned; the verse sequence is identical, the
   // chapter cuts differ. 41+30+24+34 eng verses == 38+38+28+25 SV verses.
@@ -244,6 +261,12 @@ export const SV_SEGMENTS = {
   },
   // eng Mic 5:1 is SV Micha 4:14.
   MIC: { 5: [{ upto: 1, c: 4, d: 13 }, { upto: INF, c: 5, d: -1 }] },
+  // eng John 1:38 is SV 1:38-39; the rest of the chapter shifts.
+  JOHN: {
+    1: [{ upto: 37, c: 1, d: 0 }, { upto: 38, c: 1, d: 0, e: { c: 1, d: 1 } }, { upto: INF, c: 1, d: 1 }],
+  },
+  // eng Rom 7:25 is SV 7:25-26.
+  ROM: { 7: [{ upto: 24, c: 7, d: 0 }, { upto: INF, c: 7, d: 0, e: { c: 7, d: 1 } }] },
   // eng Acts 19:40-41 are one verse in the Dutch text.
   ACTS: { 19: [{ upto: 40, c: 19, d: 0 }, { upto: INF, c: 19, d: -1 }] },
   // eng 2Cor 13:12-13 are one verse; eng 13:14 is Dutch 13:13.
@@ -301,14 +324,17 @@ function applySegments(segments, ref) {
   const rules = forBook && forBook[ref.c];
   if (!rules) return { c: ref.c, v: ref.v };
   for (const rule of rules) {
-    if (ref.v <= rule.upto) return { c: rule.c, v: ref.v + rule.d };
+    if (ref.v > rule.upto) continue;
+    const at = { c: rule.c, v: ref.v + rule.d };
+    return rule.e ? { ...at, ec: rule.e.c, ev: ref.v + rule.e.d } : at;
   }
   return { c: ref.c, v: ref.v };
 }
 
 /**
  * A mapper takes an English { code, c, v } and returns { c, v } in the
- * profile's numbering, or null when the verse has no counterpart.
+ * profile's numbering, or null when the verse has no counterpart. A verse that
+ * is two verses there also carries { ec, ev }, the second one.
  */
 export function createMapper(profile, { hebrewMap } = {}) {
   if (profile === 'eng') return (ref) => ({ c: ref.c, v: ref.v });
@@ -322,6 +348,8 @@ export function createMapper(profile, { hebrewMap } = {}) {
       : SV_SEGMENTS;
     return (ref) => {
       if (ref.code === 'PS') {
+        // Title as verse 1, and the last two English verses are one.
+        if (ref.c === 13) return { c: 13, v: Math.min(ref.v + 1, 6) };
         const offset = SV_PSALM_TITLE_OFFSET[ref.c] || 0;
         return { c: ref.c, v: ref.v + offset };
       }
@@ -455,24 +483,29 @@ export function buildProfile(rows, { profile, mapper, counts, minVotes = MIN_VOT
     if (!start || !exists(row.start.code, start.c, start.v)) { stats.droppedTargetMissing++; continue; }
 
     let ec = 0, ev = 0;
-    if (row.end) {
-      const end = mapper(row.end);
-      if (end && (end.c > start.c || (end.c === start.c && end.v > start.v))) {
+    const last = mapper(row.end || row.start);
+    if (last) {
+      const end = last.ev ? { c: last.ec, v: last.ev } : last;
+      if (end.c > start.c || (end.c === start.c && end.v > start.v)) {
         ev = end.v;
         if (end.c !== start.c) ec = end.c;
       }
     }
 
-    const key = `${row.from.code}/${src.c}`;
-    let byVerse = grouped.get(key);
-    if (!byVerse) { byVerse = new Map(); grouped.set(key, byVerse); }
-    let list = byVerse.get(src.v);
-    if (!list) { list = []; byVerse.set(src.v, list); }
-    list.push({
-      b: CODE_TO_INDEX[row.start.code], c: start.c, v: start.v,
-      ec, ev, w: row.votes,
-      sourceBook: CODE_TO_INDEX[row.from.code],
-    });
+    // A source verse that is two verses here lends its references to both.
+    const sources = src.ev ? [src, { c: src.ec, v: src.ev }] : [src];
+    for (const at of sources) {
+      const key = `${row.from.code}/${at.c}`;
+      let byVerse = grouped.get(key);
+      if (!byVerse) { byVerse = new Map(); grouped.set(key, byVerse); }
+      let list = byVerse.get(at.v);
+      if (!list) { list = []; byVerse.set(at.v, list); }
+      list.push({
+        b: CODE_TO_INDEX[row.start.code], c: start.c, v: start.v,
+        ec, ev, w: row.votes,
+        sourceBook: CODE_TO_INDEX[row.from.code],
+      });
+    }
   }
 
   const shards = new Map();

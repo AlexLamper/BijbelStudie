@@ -39,10 +39,17 @@ import { toAnyBookCode, toBookIndex } from '../lib/readChaptersCanon';
 /**
  * Where the shards live. Mirrors `CROSSREF_DATA_ROOT` in
  * `lib/crossRefs/loadShard.ts`, which cannot be imported here (it pulls in
- * `fs`). The `v1` in the path is the dataset version: a data change ships as
- * `v2` rather than overwriting these files, so the year-long CDN cache is safe.
+ * `fs`). The `v1` in the path is the dataset version: another dataset ships as
+ * `v2` rather than overwriting these files.
  */
 const CROSSREF_ROOT = '/data/crossrefs/v1';
+
+/**
+ * Raise this when shards of the same dataset are corrected in place. The fetch
+ * below is `force-cache`, so a browser would keep the old file for good.
+ * 2: verse numbers of the Dutch profile in John 1, 1 Kings 22, Nehemiah 8, Psalm 13.
+ */
+const CROSSREF_REVISION = 2;
 
 /** Decoded shard bodies, keyed `<profile>/<BOOK>/<chapter>`. */
 const shardCache = new Map<string, Record<string, CrossRef[]> | null>();
@@ -70,7 +77,7 @@ async function fetchShard(key: string): Promise<Record<string, CrossRef[]> | nul
 
   const promise = (async () => {
     try {
-      const res = await fetch(`${CROSSREF_ROOT}/${key}.json`, { cache: 'force-cache' });
+      const res = await fetch(`${CROSSREF_ROOT}/${key}.json?r=${CROSSREF_REVISION}`, { cache: 'force-cache' });
       // A chapter with no references is a missing file, not an error: most of
       // the source data is dense, but Psalm-length shards are not guaranteed.
       if (res.status === 404) {
