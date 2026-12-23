@@ -33,6 +33,7 @@ export type IconKey =
   | "bookmark"
   | "group"
   | "library"
+  | "trophy"
   | "user"
   | "settings"
   | "subscription"

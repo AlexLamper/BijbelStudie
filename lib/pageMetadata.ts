@@ -98,6 +98,13 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
     type: 'profile',
     indexable: false
   },
+  ranking: {
+    title: 'Ranglijst',
+    description: 'Zie wie deze maand de meeste XP verdiende en waar jij staat.',
+    path: '/ranglijst',
+    type: 'website',
+    indexable: false
+  },
   settings: {
     title: 'Instellingen',
     description: 'Beheer je accountinstellingen en voorkeuren.',

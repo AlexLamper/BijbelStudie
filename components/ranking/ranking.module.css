@@ -1,0 +1,33 @@
+/* The podium: calm white steps with the coins of the rewards. The steps grow
+   (3, 2, 1), then the readers pop up and the crown lands. */
+.tabs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line) }
+.tabs button { height: 48px; font-size: 14.5px; font-weight: 600; text-align: center; color: var(--ink-muted) }
+.tabs button[aria-selected="true"] { color: var(--accent-ink); font-weight: 700 }
+.line { position: absolute; left: 0; bottom: -1px; width: 50%; height: 3px; background: var(--teal); transition: transform .26s cubic-bezier(.33, 1, .68, 1) }
+
+.stage { position: relative; overflow: hidden; background: var(--ground) }
+/* As high as the podium, so nothing jumps when the list arrives. */
+.empty { min-height: 307px }
+.podium { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; max-width: 560px; margin: 0 auto; padding: 26px 24px 0 }
+.place { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center }
+.first { --m1: #FBEBC0; --m2: #F4C95D; --m3: #DFAA38; --m4: #7A5208; --d1: .3s; --d2: .55s }
+.second { --m1: #EEF1F5; --m2: #C3CBD6; --m3: #98A3B3; --m4: #475569; --d1: .15s; --d2: .4s }
+.third { --m1: #F8E0CF; --m2: #E0A177; --m3: #B97545; --m4: #7C3F17; --d1: 0s; --d2: .25s }
+.photo { display: flex; animation: plop .5s cubic-bezier(.3, 1.5, .5, 1) var(--d2) backwards }
+.crown { position: relative; z-index: 1; margin-bottom: -5px; animation: crown .55s cubic-bezier(.3, 1.4, .5, 1) .85s backwards }
+.step { position: relative; width: 100%; margin-top: 12px; border-radius: 16px 16px 0 0; display: flex; justify-content: center; padding-top: 16px; background: var(--surface); border: 1px solid var(--line); border-bottom: 0; transform-origin: 50% 100%; animation: grow .5s cubic-bezier(.2, .9, .3, 1) var(--d1) backwards }
+.first .step { height: 116px }
+.second .step { height: 90px }
+.third .step { height: 70px }
+.coin { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 99px; background: var(--m1); border: 3px solid var(--m2); box-shadow: 0 4px 0 var(--m3); color: var(--m4); font-size: 17px; font-weight: 800; line-height: 1 }
+
+.row { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 22px; border-top: 1px solid var(--line) }
+.mine { position: sticky; bottom: 0; z-index: 2; color: var(--accent-ink); background: linear-gradient(var(--teal-tint), var(--teal-tint)), var(--surface) }
+
+@keyframes grow { from { transform: scaleY(.15) } }
+@keyframes plop { 0% { transform: scale(.6) } }
+@keyframes crown { 0% { transform: translateY(-22px) rotate(-14deg) } }
+@media (prefers-reduced-motion: reduce) {
+  .photo, .crown, .step { animation: none }
+  .line { transition: none }
+}

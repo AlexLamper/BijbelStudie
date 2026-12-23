@@ -1,5 +1,6 @@
 import { addDayXp, readDay } from './learn/day';
 import { xpGoalFor } from './learn/rules';
+import { addMonthXp } from './ranking';
 import { recordTrialUsage } from './reverseTrial';
 import connectMongoDB from './mongodb';
 import User from '../models/User';
@@ -249,6 +250,9 @@ export async function grantXp(
 
   const xp = updated.xp ?? 0;
   const level = levelForXp(xp);
+
+  // The Ranglijst counts this month's XP, whoever takes part. Never throws.
+  await addMonthXp(String(userId), amount);
 
   // The daily goal ring on the path counts what was earned there today.
   if (LEARN_EVENTS.has(event)) {

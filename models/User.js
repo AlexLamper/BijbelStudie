@@ -50,6 +50,17 @@ const UserSchema = new mongoose.Schema(
     // is understanding a small portion, not covering a large one.
     xp: { type: Number, default: 0 },
     level: { type: Number, default: 1 },
+    // The Ranglijst (lib/ranking.ts). Opt-in, so no default on purpose: a missing
+    // `participate` is "never chosen", which counts as not taking part.
+    ranking: {
+      participate: { type: Boolean },
+    },
+    // XP earned in the Dutch calendar month `key` ("2026-12"). Written only by
+    // `addMonthXp`, next to the `$inc` of `xp`; a new month overwrites it.
+    rankingMonth: {
+      key: { type: String },
+      xp: { type: Number },
+    },
     // ProgressTree. Nothing about the tree's *shape* lives
     // here - that is a pure function of xp, level, lastStreakDate and the user
     // id, so an existing account renders its grown tree with no migration. All
@@ -351,6 +362,17 @@ const UserSchema = new mongoose.Schema(
     },
   },
   { timestamps: true },
+)
+
+// The Ranglijst, this month and ever. Partial: only readers who take part are in
+// the index, so it costs nothing on any other account's XP write.
+UserSchema.index(
+  { "ranking.participate": 1, "rankingMonth.key": 1, "rankingMonth.xp": -1, _id: 1 },
+  { name: "ranking_month", partialFilterExpression: { "ranking.participate": true } },
+)
+UserSchema.index(
+  { "ranking.participate": 1, xp: -1, _id: 1 },
+  { name: "ranking_all", partialFilterExpression: { "ranking.participate": true } },
 )
 
 /**
