@@ -263,9 +263,9 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
       {/* The paddings, the gap and the two column widths are sized together
           so both columns fit beside a scrollbar at 1024, 1152, 1280 and 1440px
           - change one and re-add the row. */}
-      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-5 py-7 sm:px-6 lg:min-h-[calc(100svh-6.5rem-1px)] lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:py-0 lg:pl-8 lg:pr-6 xl:gap-12 xl:pl-16 min-[1440px]:gap-12 min-[1440px]:pl-[96px] min-[1440px]:pr-12">
-        {/* Left column: 400px from 1024, 500px from 1280, 540px from 1440. */}
-        <div className="flex flex-col items-start gap-[18px] lg:w-[440px] lg:flex-shrink-0 lg:gap-6 xl:w-[540px] min-[1440px]:w-[600px]">
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-[18px] px-5 py-7 sm:px-6 lg:min-h-[calc(100svh-6.5rem-1px)] lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:py-0 lg:pl-8 lg:pr-4 xl:gap-6 xl:pl-12 min-[1440px]:gap-6 min-[1440px]:pl-[72px] min-[1440px]:pr-6">
+        {/* Left column: 400px from 1024, 480px from 1280, 560px from 1440. */}
+        <div className="flex flex-col items-start gap-[18px] lg:w-[400px] lg:flex-shrink-0 lg:gap-6 xl:w-[480px] min-[1440px]:w-[560px]">
           {/* The only h1 on the page - the LCP element, so it is never
               inside a `.reveal` and always painted from the served HTML.
 
@@ -279,7 +279,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
 
               The headline is two lines at every width: each half is kept
               whole, and the size is what fits "zonder het te begrijpen" in the
-              column (the screen below lg, then 440 / 540 / 600px). */}
+              column (the screen below lg, then 400 / 480 / 560px). */}
           <h1 className="flex flex-col gap-[18px] lg:gap-6">
             <span
               className="block text-[11px] font-bold uppercase leading-normal lg:text-[13px]"
@@ -289,7 +289,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
             </span>
             <span className="sr-only">: </span>
             <span
-              className="block text-[length:min(7.4vw,2.75rem)] font-extrabold lg:text-[2.25rem] xl:text-[2.75rem] min-[1440px]:text-[3.0625rem]"
+              className="block text-[length:min(7.4vw,2.75rem)] font-extrabold lg:text-[2.25rem] xl:text-[2.75rem] min-[1440px]:text-[2.9375rem]"
               style={{
                 lineHeight: 1.1,
                 letterSpacing: "-0.035em",
@@ -379,15 +379,14 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
           <ReviewsRow data={reviews} />
         </div>
 
-        {/* Right side: the product, playing itself - one hard verse, the
-            explanation beside it, the Greek, a question answered, and the
-            progress. One component at every width: under the copy below
-            1024px, beside it from there up, where it is laid out at a fixed
-            620px and scaled down with a transform between 1024 and 1151px so
-            its two columns keep their proportions. Its height is fixed, so it
-            never moves the copy. */}
-        <div className="w-full min-w-0 pt-1 lg:w-[484px] lg:flex-shrink-0 lg:pt-0 xl:w-[588px] min-[1440px]:w-[620px]">
-          <div className="mx-auto w-full max-w-[640px] lg:mx-0 lg:w-[620px] lg:max-w-none lg:origin-left lg:scale-[0.78] xl:scale-[0.948] min-[1440px]:scale-100">
+        {/* Right side: the reader on a tablet with a drawing from the learning
+            path in front of it. Under the copy below 1024px, beside it from
+            there up, where it is laid out at a fixed 734px (626 for the tablet,
+            the rest for the drawing) and scaled down with a transform below
+            1440px so its columns keep their proportions. Its height is fixed,
+            so it never moves the copy. */}
+        <div className="w-full min-w-0 pt-1 lg:w-[543px] lg:flex-shrink-0 lg:pt-0 xl:w-[694px] min-[1440px]:w-[734px]">
+          <div className="mx-auto w-full max-w-[440px] md:max-w-[734px] lg:mx-0 lg:w-[734px] lg:max-w-none lg:origin-left lg:scale-[0.74] xl:scale-[0.945] min-[1440px]:scale-100">
             <HeroDemo />
           </div>
         </div>

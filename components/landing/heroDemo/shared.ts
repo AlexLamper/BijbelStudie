@@ -1,171 +1,81 @@
 /**
- * The contract for the hero demo: one hard verse, and what the product does
- * with it. Five scenes, played in this order:
+ * What the hero demo shows: three verses in the reader, each with a piece of
+ * commentary beside it and the matching drawing from the learning path in front
+ * of the tablet.
  *
- *   verse       the passage, with the word nobody understands marked
- *   uitleg      the explanation slides in beside it
- *   grondtekst  the Greek of the verse, word for word
- *   ai          the reader's own question, answered
- *   voortgang   "Mijn pad": the lesson ticked off on the path
- *
- * `HeroDemo.tsx` is the shell (frame, timer, scene tabs). `VersePane` stays
- * mounted through the first four scenes and reacts to `scene`; the three side
- * panels and `VoortgangPanel` are mounted fresh each time their scene starts,
- * so their entrance animations simply run from mount.
- *
- * Everything on screen comes from HERO_DEMO below - no panel invents copy.
- * The verses are the Statenvertaling (public domain), checked against the
- * chapter page the site serves. Never swap in a licensed translation here:
- * this ships in the landing bundle (see CLAUDE.md, licensing and HSV rules).
+ * The verses are the Statenvertaling (public/data/bibles/statenvertaling) and
+ * the commentary is Matthew Henry (matthew_henry_nl in bijbelapi-data), word
+ * for word; "[...]" marks what is left out. Both are public domain. Never put a
+ * licensed text here - HSV, NBG 1951 or KingComments - because this ships in
+ * the bundle of a public page.
  */
 
-export type HeroScene = 'verse' | 'uitleg' | 'grondtekst' | 'ai' | 'voortgang';
-
-export const HERO_SCENES: HeroScene[] = ['verse', 'uitleg', 'grondtekst', 'ai', 'voortgang'];
-
-/** The tab under the frame, and the caption read out for the scene. One word
-    each: five tabs share one row, and a label that wraps to two lines there
-    reads as a caption rather than as a tab. */
-export const SCENE_LABEL: Record<HeroScene, string> = {
-  verse: 'Vers',
-  uitleg: 'Uitleg',
-  grondtekst: 'Grondtekst',
-  ai: 'Vraag',
-  voortgang: 'Voortgang',
+export type HeroScene = {
+  /** Drawing from components/learn/art. */
+  art: string;
+  book: string;
+  chapter: number;
+  /** The verse the commentary is about. */
+  focus: number;
+  /** The words in that verse it explains. They occur once. */
+  words: string;
+  verses: { n: number; text: string }[];
+  commentary: string;
 };
 
-/** How long each scene stays, in ms. The ones that type or tick get longer. */
-export const SCENE_DWELL: Record<HeroScene, number> = {
-  verse: 2500,
-  uitleg: 3900,
-  grondtekst: 3600,
-  ai: 5600,
-  voortgang: 4000,
-};
-
-/** Props of the three side panels (UitlegPanel, GrondtekstPanel, AiPanel). */
-export type PanelProps = {
-  /** prefers-reduced-motion: render the finished state, start no timers. */
-  reduce: boolean;
-};
-
-export type VersePaneProps = { scene: HeroScene; reduce: boolean };
-
-export type VoortgangPanelProps = PanelProps;
-
-/* Colours. Neutrals are the global tokens so the demo follows dark mode; the
-   `--lp-*` set comes from LP_THEME_VARS on the landing page root. */
-export const HD = {
-  teal: '#0D9488',
-  tealText: 'var(--lp-teal-text, #0F766E)',
-  /** Text ON `tealLight`: `tealText` only reaches 4.43:1 there. */
-  tealDeep: 'var(--lp-teal-deep, #115E59)',
-  tealLight: 'var(--lp-teal-light, #CCFBF1)',
-  text: 'var(--ink)',
-  muted: 'var(--lp-muted, #4B5563)',
-  faint: 'var(--ink-faint)',
-  border: 'var(--line)',
-  surface: 'var(--surface)',
-  sunken: 'var(--surface-sunken)',
-  /** The streak orange - the same flame as StreakPill and /profiel. */
-  warn: 'var(--warn, #EA580C)',
-  warnWash: 'var(--warn-wash, #FFF7ED)',
-} as const;
-
-export const HERO_DEMO = {
-  book: 'Lukas',
-  chapter: 14,
-  chaptersInBook: 24,
-  reference: 'Lukas 14:26',
-  translation: 'Statenvertaling',
-  focusVerse: 26,
-  /** The word in the focus verse the whole demo turns on. Occurs once. */
-  hardWord: 'haat',
-  verses: [
-    { n: 25, text: 'En vele scharen gingen met Hem; en Hij, Zich omkerende, zeide tot hen:' },
-    {
-      n: 26,
-      text: 'Indien iemand tot Mij komt en niet haat zijn vader, en moeder, en vrouw, en kinderen, en broeders, en zusters, ja, ook zelfs zijn eigen leven, die kan Mijn discipel niet zijn.',
-    },
-    { n: 27, text: 'En wie zijn kruis niet draagt, en Mij navolgt, die kan Mijn discipel niet zijn.' },
-  ],
-  uitleg: {
-    eyebrow: 'Uitleg',
-    title: 'Bij vers 26',
-    body: [
-      'Jezus vraagt hier geen afkeer van je familie. "Haten" is in het Hebreeuwse spraakgebruik ook een manier van vergelijken: het een op de tweede plaats zetten, achter het ander.',
-      'Hij vraagt de eerste plaats. Wie Hem volgt, stelt zelfs zijn dierbaarsten niet boven Hem.',
+export const HERO_SCENES: HeroScene[] = [
+  {
+    art: 'mat',
+    book: 'Markus',
+    chapter: 2,
+    focus: 5,
+    words: 'hun geloof',
+    verses: [
+      {
+        n: 4,
+        text: 'En niet kunnende tot Hem genaken, overmits de schare, ontdekten zij het dak, waar Hij was; en dat opgebroken hebbende, lieten zij het beddeken neder, daar de geraakte op lag.',
+      },
+      { n: 5, text: 'En Jezus, hun geloof ziende, zeide tot den geraakte: Zoon, uw zonden zijn u vergeven.' },
+      { n: 6, text: 'En sommigen van de Schriftgeleerden zaten aldaar, en overdachten in hun harten:' },
     ],
-    crossRef: {
-      reference: 'Mattheüs 10:37',
-      text: 'Die vader of moeder liefheeft boven Mij, is Mijns niet waardig',
-    },
+    commentary:
+      'Hij zag hun geloof, wellicht niet zozeer het geloof van de zieke, want zijn kwaal hinderde hem in de oefening des geloofs, maar dat van hen, die hem brachten. [...] Hier prees Hij hun geloof, wijl zij hun vriend in weerwil van zo grote moeilijkheden tot Hem brachten.',
   },
-  grondtekst: {
-    eyebrow: 'Grondtekst',
-    language: 'Grieks',
-    /**
-     * Nine words of the verse around the hard one, in reading order, exactly
-     * as the Grondtekst tab serves them (data/original/Luke/14, verse 26):
-     * surface form, transliteration, the English gloss and the Strong number.
-     * The glosses are English because the product's are - the demo shows the
-     * tab as it is, not a Dutch lexicon it does not have.
-     */
-    tokens: [
-      { word: 'καὶ', translit: 'kai', gloss: 'and', strong: 'G2532' },
-      { word: 'οὐ', translit: 'ou', gloss: 'not', strong: 'G3756' },
-      { word: 'μισεῖ', translit: 'misei', gloss: 'he hates', strong: 'G3404' },
-      { word: 'τὸν', translit: 'ton', gloss: 'the', strong: 'G3588' },
-      { word: 'πατέρα', translit: 'patera', gloss: 'father', strong: 'G3962' },
-      { word: 'ἑαυτοῦ', translit: "he'autou", gloss: 'of himself', strong: 'G1438' },
-      { word: 'καὶ', translit: 'kai', gloss: 'and', strong: 'G2532' },
-      { word: 'τὴν', translit: 'tēn', gloss: 'the', strong: 'G3588' },
-      { word: 'μητέρα', translit: 'mētera', gloss: 'mother', strong: 'G3384' },
+  {
+    art: 'shepherd',
+    book: 'Psalmen',
+    chapter: 23,
+    focus: 1,
+    words: 'mijn Herder',
+    verses: [
+      { n: 1, text: 'Een psalm van David. De HEERE is mijn Herder, mij zal niets ontbreken.' },
+      { n: 2, text: 'Hij doet mij nederliggen in grazige weiden; Hij voert mij zachtjes aan zeer stille wateren.' },
+      { n: 3, text: 'Hij verkwikt mijn ziel; Hij leidt mij in het spoor der gerechtigheid, om Zijns Naams wil.' },
     ],
-    /** Index into `tokens` of the word behind `hardWord`. */
-    focus: 2,
-    /** The tab's own hint, verbatim (components/study/flow/OriginalVersePanel). */
-    hint: 'Tik op een Strong-nummer voor het lexicon.',
+    commentary:
+      'Er was een tijd, dat David zelf herder is geweest, [...] en zo wist hij bij ervaring welke zorg en tere liefde een goede herder heeft voor zijn schapen. Hij herinnerde zich hoe nodig zij een herder hebben, en hoe goed het voor hen was om er een te hebben, die bekwaam en getrouw was.',
   },
-  ai: {
-    /** The product's own labels, verbatim (components/study/AiAssistant, AiDock). */
-    title: 'AI-assistent',
-    placeholder: 'Stel een vraag over de Bijbel…',
-    caveat: 'Antwoorden kunnen fouten bevatten, toets alles aan de Schrift.',
-    question: 'Moet ik mijn familie dan echt haten?',
-    answer:
-      'Nee. "Haten" betekent hier: op de tweede plaats zetten. Genesis 29 noemt Lea "gehaat", terwijl het vers ervoor zegt dat Jakob Rachel liever had dan Lea. Het gaat om voorrang, niet om afkeer.',
+  {
+    art: 'sower',
+    book: 'Markus',
+    chapter: 4,
+    focus: 14,
+    words: 'De zaaier',
+    verses: [
+      {
+        n: 13,
+        text: 'En Hij zeide tot hen: Weet gij deze gelijkenis niet, en hoe zult gij al de gelijkenissen verstaan?',
+      },
+      { n: 14, text: 'De zaaier is, die het Woord zaait.' },
+      {
+        n: 15,
+        text: 'En dezen zijn, die bij den weg bezaaid worden, waarin het Woord gezaaid wordt; en als zij het gehoord hebben, zo komt de satan terstond, en neemt het Woord weg, hetwelk in hun harten gezaaid was.',
+      },
+    ],
+    commentary:
+      'Voor een wijle heeft Christus zelf gezaaid, toen Hij rondtrok om te leren en te prediken, thans zendt Hij zijn dienaren en zaait door hun hand. Evangeliepredikers zijn zaaiers, zij hebben de bekwaamheid en voorzichtigheid nodig van de landman [...]',
   },
-  voortgang: {
-    /** "Mijn pad" in the app: the banner's lesson, today's goal and the streak. */
-    lessonTitle: 'Wie wil Mij volgen?',
-    xp: 15,
-    xpBefore: 5,
-    goal: 15,
-    streakDays: 5,
-  },
-} as const;
+];
 
-/**
- * The shared animation vocabulary, injected once by the shell. Every class
- * sits behind the reduced-motion query, so without motion each element is
- * simply in its final state. Stagger with an inline `animationDelay`.
- * A panel that needs one more keyframe adds its own, prefixed `hd-<panel>-`.
- */
-export const HERO_DEMO_CSS = `
-@keyframes hd-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes hd-slide { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-@keyframes hd-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes hd-caret { 50% { opacity: 0; } }
-@keyframes hd-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes hd-mark { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
-@media (prefers-reduced-motion: no-preference) {
-  .hd-rise { animation: hd-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .hd-slide { animation: hd-slide 460ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .hd-pop { animation: hd-pop 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .hd-caret { animation: hd-caret 1s steps(1) infinite; }
-  .hd-bar { animation: hd-bar 900ms cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: left; }
-  .hd-mark { animation: hd-mark 600ms ease-out both; }
-}
-.hd-mark { background-repeat: no-repeat; background-size: 100% 100%; }
-`;
+/** How long each verse stays, in ms: long enough to read the commentary. */
+export const SCENE_DWELL = 7000;
