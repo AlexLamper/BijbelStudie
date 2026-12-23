@@ -5,7 +5,9 @@ import { Check, X } from 'lucide-react';
 import { PLANS, euro, type BillingInterval } from '../../lib/pricing';
 import { startCheckout } from '../../lib/startCheckout';
 import { track, trackNow } from '../../lib/analytics';
-import { Btn, Card, Eyebrow } from './ui';
+import { Btn } from '../kit/Btn';
+import { PathArt } from './art/PathArt';
+import SandGround from './SandGround';
 
 const LINES = [
   'Onbeperkte energie',
@@ -43,45 +45,57 @@ export default function EnergyOffer({ onClose }: { onClose: () => void }) {
         type="button"
         onClick={() => setPlan(key)}
         aria-pressed={on}
-        className={`flex min-h-[56px] items-center gap-2.5 rounded-[14px] px-4 py-2.5 text-left text-[15px] font-semibold text-ink ${on ? 'border-2 border-teal bg-teal-faint' : 'border border-line bg-surface'}`}
+        className={`bs-tile !mb-0 !flex min-h-[60px] w-full flex-none items-center gap-3 text-left ${on ? 'bs-on !px-[15px] !py-[9px]' : '!px-4 !py-2.5'}`}
       >
-        <span className="flex-1">
-          <span className="block">{title}</span>
-          {sub ? <span className="block text-[13px] font-normal text-ink-muted">{sub}</span> : null}
+        <span className="min-w-0 flex-1">
+          <span className="bs-num block font-bold">{title}</span>
+          {sub ? <span className="bs-meta bs-num block">{sub}</span> : null}
         </span>
-        {on ? <Check size={20} className="text-teal-dark" /> : null}
+        {on ? (
+          <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-teal text-white">
+            <Check size={14} strokeWidth={3} aria-hidden />
+          </span>
+        ) : null}
       </button>
     );
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-auto bg-surface">
-      <div className="flex-none px-4 py-3">
-        <button type="button" onClick={onClose} aria-label="Sluiten" className="flex h-9 w-9 items-center justify-center rounded-btn text-ink-muted hover:bg-line-soft">
-          <X size={18} />
-        </button>
-      </div>
-      <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center gap-3.5 px-5 pb-10">
-        <Eyebrow>Je energie is op</Eyebrow>
-        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.3px] text-ink">Morgen is je energie weer vol</h1>
-        <p className="text-[14.5px] leading-[1.5] text-ink-body">
-          Bijbellezen blijft altijd gratis, en een les die je al begonnen bent maak je gewoon af.
-        </p>
-        <Card>
-          {LINES.map((line) => (
-            <div key={line} className="flex items-center gap-2.5 py-[5px] text-[14.5px] text-ink">
-              <Check size={19} className="flex-none text-teal-dark" />
-              {line}
-            </div>
-          ))}
-        </Card>
-        {option('annual', `Per jaar - ${price('annual')}`, `${euro(Math.round(PLANS.annual.amountCents / 12))} per maand`)}
-        {option('weekly', `Per week - ${price('weekly')}`)}
-        {error ? <p role="alert" className="text-[13px] text-[#b91c1c]">{error}</p> : null}
-        <div className="mt-2 flex flex-col gap-1">
-          <Btn onClick={() => void take()} disabled={busy}>{busy ? 'Even geduld...' : 'Neem Pro'}</Btn>
-          <Btn kind="text" onClick={onClose}>Morgen verder</Btn>
+    <div className="bs relative h-full min-h-0 bg-surface">
+      <SandGround height={104} />
+      <div className="relative flex h-full flex-col overflow-y-auto">
+        <div className="flex-none px-4 py-3">
+          <button type="button" onClick={onClose} aria-label="Sluiten" className="bs-icon-btn">
+            <X size={22} />
+          </button>
         </div>
+        <main className="mx-auto flex w-full max-w-[460px] flex-[1_0_auto] flex-col justify-center gap-3.5 px-5 pb-12">
+          <PathArt name="bolt" size={120} awake={false} className="mx-auto" />
+          <div className="text-center">
+            <p className="bs-eyebrow">Je energie is op</p>
+            <h1 className="bs-h1 mt-0.5">Morgen is je energie weer vol</h1>
+            <p className="bs-body mt-1.5">
+              Bijbellezen blijft altijd gratis, en een les die je al begonnen bent maak je gewoon af.
+            </p>
+          </div>
+          <ul className="bs-card" aria-label="Wat je krijgt met Pro">
+            {LINES.map((line) => (
+              <li key={line} className="bs-row py-[5px]">
+                <Check size={18} strokeWidth={2.6} className="flex-none text-link" aria-hidden />
+                {line}
+              </li>
+            ))}
+          </ul>
+          {option('annual', `Per jaar - ${price('annual')}`, `${euro(Math.round(PLANS.annual.amountCents / 12))} per maand`)}
+          {option('weekly', `Per week - ${price('weekly')}`)}
+          {error ? <p role="alert" className="bs-meta text-center !text-danger-ink">{error}</p> : null}
+          <div className="flex flex-col gap-1">
+            <Btn full kind={busy ? 'off' : 'p'} aria-busy={busy} onClick={() => !busy && void take()}>
+              {busy ? 'Even geduld...' : 'Neem Pro'}
+            </Btn>
+            <Btn full kind="t" onClick={onClose}>Morgen verder</Btn>
+          </div>
+        </main>
       </div>
     </div>
   );

@@ -24,7 +24,7 @@ import { StopLessonDialog } from './StopLessonDialog';
 import { answerFeel, play, SOUND_KEY, soundEnabled, tapFeel } from './sound';
 import { Info, Outline, Read, Reflect } from './Steps';
 import { PassageChip, ReaderContext, type Reader } from './Verses';
-import { COLUMN, Eyebrow, FOCUS, MainButton, RAIL_BALANCE } from './ui';
+import { BODY, COLUMN, Foot, MainButton, RAIL_BALANCE, SHAKE, SHAKE_TIME } from './ui';
 
 export interface LessonPlayerProps {
   lesson: Lesson;
@@ -67,6 +67,7 @@ export default function LessonPlayer({
   const [result, setResult] = useState<boolean | null>(null);
   const [willReturn, setWillReturn] = useState(false);
   const [mapDone, setMapDone] = useState(false);
+  const [nextPlace, setNextPlace] = useState<(() => void) | null>(null);
   const [combo, setCombo] = useState(0);
   const [check, setCheck] = useState<(() => boolean) | null>(null);
   const [reflection, setReflection] = useState('');
@@ -88,6 +89,7 @@ export default function LessonPlayer({
 
   const onReady = useCallback((next: (() => boolean) | null) => setCheck(() => next), []);
   const onMapDone = useCallback(() => setMapDone(true), []);
+  const onNextPlace = useCallback((next: (() => void) | null) => setNextPlace(() => next), []);
 
   useEffect(() => {
     setSoundOn(soundEnabled());
@@ -169,6 +171,7 @@ export default function LessonPlayer({
     setResult(null);
     setWillReturn(false);
     setMapDone(false);
+    setNextPlace(null);
     setCheck(null);
     scroll.current?.scrollTo(0, 0);
   }
@@ -203,21 +206,22 @@ export default function LessonPlayer({
 
   const label = saving ? 'Opslaan...' : index + 1 >= queue.length ? 'Les afronden' : 'Doorgaan';
   const progress = (index + (result === null ? 0.4 : 1)) / queue.length;
+  const stage = step.stage || STAGE[step.t];
   const ready = step.t !== 'map' || mapDone || !step.tasks?.length;
   const failed = error ? (
-    <div role="alert" className="mb-2 flex items-center gap-3 rounded-[12px] bg-ink px-4 py-2.5 text-[length:calc(14*var(--u,1px))] text-surface">
+    <div role="alert" className="mb-2 flex w-full max-w-[420px] items-center gap-3 rounded-[12px] bg-ink px-4 py-2.5 text-[14px] text-surface">
       <span className="min-w-0 flex-1">{error}</span>
-      <button type="button" onClick={() => void finish()} className={`rounded font-bold underline ${FOCUS}`}>
+      <button type="button" onClick={() => void finish()} className="rounded font-bold underline">
         Opnieuw
       </button>
     </div>
   ) : null;
 
-  const column = `${COLUMN} flex h-full flex-col`;
+  const column = `${COLUMN} relative flex h-full flex-col`;
 
   if (done) {
     return (
-      <div ref={root} className={`h-full bg-background text-ink ${RAIL_BALANCE}`}>
+      <div ref={root} className={`bs h-full bg-ground ${RAIL_BALANCE}`}>
         <div className={column}>
           <Finish
             title={lesson.title}
@@ -235,9 +239,9 @@ export default function LessonPlayer({
   return (
     <ReaderContext.Provider value={reader}>
       {/* `data-ready` tells the tests the player listens. */}
-      <div ref={root} data-ready={shown || undefined} data-step={step.t} data-index={index} className={`h-full bg-background text-ink ${RAIL_BALANCE}`}>
+      <div ref={root} data-ready={shown || undefined} data-step={step.t} data-index={index} className={`bs h-full bg-ground ${RAIL_BALANCE}`}>
         <div className={column}>
-          <header className="relative flex flex-none items-center gap-1 px-1.5 pb-1.5 pt-1 md:pt-3">
+          <header className="relative flex h-16 flex-none items-center gap-2.5 px-2.5">
             <button
               type="button"
               aria-label="Les stoppen"
@@ -246,9 +250,9 @@ export default function LessonPlayer({
                 if (index === 0) leave();
                 else setLeaving(true);
               }}
-              className={`flex h-12 w-12 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-line-soft ${FOCUS}`}
+              className="bs-icon-btn flex-none"
             >
-              <X size={23} aria-hidden />
+              <X size={22} aria-hidden />
             </button>
             <div
               role="progressbar"
@@ -256,14 +260,9 @@ export default function LessonPlayer({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress * 100)}
-              className="h-[calc(10*var(--u,1px))] min-w-0 flex-1 overflow-hidden rounded-full bg-line"
+              className="bs-bar min-w-0 flex-1"
             >
-              <motion.div
-                className="h-full bg-teal"
-                initial={false}
-                animate={{ width: `${progress * 100}%` }}
-                transition={{ duration: still ? 0 : 0.45, ease: [0.33, 1, 0.68, 1] }}
-              />
+              <i style={{ width: `${progress * 100}%`, transition: 'width .45s cubic-bezier(.33,1,.68,1)' }} />
             </div>
             <button
               type="button"
@@ -273,9 +272,9 @@ export default function LessonPlayer({
                 tapFeel();
                 setSettingsOpen((open) => !open);
               }}
-              className={`flex h-12 w-12 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-line-soft ${FOCUS}`}
+              className="bs-icon-btn flex-none"
             >
-              <Type size={22} aria-hidden />
+              <Type size={20} aria-hidden />
             </button>
             <StudySettingsMenu
               open={settingsOpen}
@@ -309,30 +308,28 @@ export default function LessonPlayer({
             <Journey key={index} step={step} chapter={lesson.chapter} onDone={next} />
           ) : (
             <>
-              <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5 pb-6 pt-2.5">
-                {step.t !== 'map' ? <Eyebrow className="mb-2">{step.stage || STAGE[step.t]}</Eyebrow> : null}
+              <div ref={scroll} className={`${BODY} pt-[max(8px,calc((100dvh-640px)*.26))]`}>
                 <motion.div
                   key={index}
-                  // A wrong answer shakes, the way a head says no.
-                  animate={result === false && !still ? { x: [0, 6, -5, 4, -3, 1, 0] } : { x: 0 }}
-                  transition={{ duration: 0.42 }}
+                  animate={result === false && !still ? SHAKE : { x: 0 }}
+                  transition={SHAKE_TIME}
                 >
                   {step.t === 'info' ? (
-                    <Info step={step} />
+                    <Info step={step} stage={stage} chapter={lesson.chapter} first={index === 0} />
                   ) : step.t === 'outline' ? (
-                    <Outline step={step} chapter={lesson.chapter} />
+                    <Outline step={step} stage={stage} chapter={lesson.chapter} />
                   ) : step.t === 'read' ? (
-                    <Read step={step} />
+                    <Read step={step} stage={stage} />
                   ) : step.t === 'reflect' ? (
-                    <Reflect step={step} value={reflection} onChange={setReflection} />
+                    <Reflect step={step} stage={stage} value={reflection} onChange={setReflection} />
                   ) : step.t === 'map' ? (
-                    <MapStep step={step} chapter={lesson.chapter} onDone={onMapDone} />
+                    <MapStep step={step} stage={stage ?? 'Verhaallijn'} chapter={lesson.chapter} onDone={onMapDone} onNextPlace={onNextPlace} />
                   ) : step.t === 'mc' ? (
-                    <Choice step={step} locked={result !== null} onReady={onReady} />
+                    <Choice step={step} stage={stage} locked={result !== null} onReady={onReady} />
                   ) : step.t === 'order' ? (
-                    <Order step={step} locked={result !== null} onReady={onReady} />
+                    <Order step={step} stage={stage} locked={result !== null} onReady={onReady} />
                   ) : (
-                    <Match step={step} locked={result !== null} onReady={onReady} />
+                    <Match step={step} stage={stage} locked={result !== null} onReady={onReady} />
                   )}
                 </motion.div>
               </div>
@@ -352,16 +349,18 @@ export default function LessonPlayer({
                   onNext={next}
                   footer={failed}
                 />
-              ) : isQuestion(step) ? (
-                <div className="flex-none px-5 pb-4 pt-2">
-                  <MainButton key="check" label="Controleer" off={!check} arrow={false} onClick={checked} />
-                </div>
-              ) : ready ? (
-                <div className="flex-none px-5 pb-4 pt-2">
+              ) : (
+                <Foot>
                   {failed}
-                  <MainButton key="next" label={label} busy={saving} onClick={next} />
-                </div>
-              ) : null}
+                  {isQuestion(step) ? (
+                    <MainButton key="check" label="Controleer" off={!check} arrow={false} onClick={checked} />
+                  ) : nextPlace ? (
+                    <MainButton key="next" label="Volgende plaats" onClick={nextPlace} />
+                  ) : (
+                    <MainButton key="next" label={label} off={!ready} busy={saving} onClick={next} />
+                  )}
+                </Foot>
+              )}
             </>
           )}
         </div>

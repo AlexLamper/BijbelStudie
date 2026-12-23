@@ -1,68 +1,56 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Brain, Flame, Play, X, Zap } from 'lucide-react';
 import { StreakFlame, StreakFrost } from '../kit/StreakIcons';
+import RankingCard from '../ranking/RankingCard';
 import { LOCAL_ANSWERS_KEY } from '../../lib/learn/client';
 import { isBookStudy } from '../../lib/learn/books';
 import ChooseStudy from './ChooseStudy';
 import EnergyOffer from './EnergyOffer';
+import LearnModal from './LearnModal';
 import LessonGuide from './LessonGuide';
-import { PathBackdrop, moodOf } from './art/PathBackdrop';
+import { PathArt } from './art/PathArt';
 import PathNodes from './PathNodes';
+import SandGround from './SandGround';
 import { ContinueCard, DailyGoalCard, StudyFactsCard } from './SideCards';
 import StreakDialog from './StreakDialog';
 import TopCard from './TopCard';
-import { ChestIcon, CrownIcon } from './icons';
-import { Btn, Card, Eyebrow, Medallion, Tile } from './ui';
+import { Btn, Card, Eyebrow, Tile } from './ui';
 import { localBibleLevel, type LearnNode, type LearnState, type StudyCard } from './types';
 
-const CHIP = 'inline-flex h-8 flex-none items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[14px] font-bold tabular-nums text-ink hover:bg-line-soft';
-
+/** The daily goal as a ring that fills; the same one as in the top bar. */
 function GoalRing({ value, goal }: { value: number; goal: number }) {
-  const part = Math.min(1, goal ? value / goal : 0);
+  const part = goal > 0 ? Math.min(1, value / goal) : 0;
   return (
-    <svg width="18" height="18" viewBox="0 0 36 36" aria-hidden>
-      <circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" strokeWidth="4" />
-      <circle cx="18" cy="18" r="15" fill="none" stroke="#0D9488" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${part * 94.2} 95`} transform="rotate(-90 18 18)" />
+    <svg width="24" height="24" viewBox="0 0 24 24" className="flex-none" aria-hidden>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--line)" strokeWidth="4.2" />
+      {part > 0 ? (
+        <circle cx="12" cy="12" r="9" fill="none" stroke="#0D9488" strokeWidth="4.2" strokeLinecap="round" strokeDasharray={`${(part * 56.6).toFixed(1)} 56.6`} transform="rotate(-90 12 12)" />
+      ) : null}
     </svg>
   );
 }
 
 const HOW = [
-  { icon: Play, title: 'Les afronden: +15 XP', text: 'De volgende stap gaat open' },
-  { icon: Brain, title: 'Oefenen: +10 XP', text: 'Vragen over de les die je net deed' },
-  { icon: CrownIcon, title: 'Tussentoets: +30 XP', text: '8 van de 10 goed om door te gaan' },
-  { icon: ChestIcon, title: 'Beloning na 3 lessen', text: 'Extra XP en een reeks-bevriezer' },
-  { icon: Flame, title: 'Reeks', text: 'Minstens 1 les of ronde per dag' },
+  { art: 'bookOpen', title: 'Les afronden: +15 XP', text: 'De volgende stap gaat open' },
+  { art: 'lamp', title: 'Oefenen: +10 XP', text: 'Vragen over de les die je net deed' },
+  { art: 'trail', title: 'Test je Bijbelkennis: +30 XP', text: '8 van de 10 goed om door te gaan' },
+  { art: 'chestClosed', title: 'Beloning na 3 lessen', text: 'Extra XP en een reeks-bevriezer' },
+  { art: null, title: 'Reeks', text: 'Minstens 1 les of ronde per dag' },
 ];
-
-function Overlay({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
-  return (
-    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[110] bg-slate-900/45" />
-        <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[111] overflow-auto bg-surface text-ink outline-none md:inset-auto md:left-1/2 md:top-1/2 md:max-h-[calc(100dvh-2rem)] md:w-[520px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[20px] md:shadow-xl">
-          <Dialog.Title className="sr-only">{label}</Dialog.Title>
-          <button type="button" onClick={onClose} aria-label="Sluiten" className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-btn text-ink-muted hover:bg-line-soft">
-            <X size={18} />
-          </button>
-          <div className="flex min-h-full flex-col justify-center gap-3.5 px-6 pb-6 pt-14">{children}</div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
 
 export default function PathScreen({
   initial,
   all,
+  progress,
   offer = null,
 }: {
   initial: LearnState;
   all: StudyCard[];
+  /** Finished lessons per study id. */
+  progress: Record<string, number>;
   /** A link named this book and it is not the one being followed: ask about it first. */
   offer?: string | null;
 }) {
@@ -74,7 +62,6 @@ export default function PathScreen({
   const [chest, setChest] = useState<LearnNode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showPath, setShowPath] = useState(false);
-  const pane = useRef<HTMLDivElement>(null);
 
   useEffect(() => setState(initial), [initial]);
 
@@ -113,19 +100,24 @@ export default function PathScreen({
   const { energy } = state;
   // A theme study chosen earlier is not on the path any more.
   const study = state.study && isBookStudy(state.study.id) ? state.study : null;
-  const suggestions = state.suggestions.filter((s) => isBookStudy(s.id));
   const empty = !energy.unlimited && energy.left <= 0;
 
+  // With a study the shell does not scroll (`fit`), so these screens do that
+  // themselves, over the whole body. Without one the shell scrolls.
+  const scroller = initial.study
+    ? 'md:-mx-[28px] md:-my-[26px] md:min-h-0 md:flex-1 md:overflow-y-auto md:overflow-x-hidden md:px-[28px] md:py-[26px]'
+    : '';
 
   if (!study || choosing) {
     return (
-      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
-        {error ? <p role="alert" className="mb-3 text-center text-[13px] text-[#b91c1c]">{error}</p> : null}
+      <div className={scroller}>
         <ChooseStudy
-          suggestions={suggestions}
           all={all}
+          progress={progress}
           busy={busy}
+          error={error}
           offer={offer}
+          following={study ? { id: study.id, done: state.lessonsDone } : null}
           onBegin={(id) => void choose(id)}
           onBack={study ? () => setChoosing(false) : undefined}
         />
@@ -190,7 +182,7 @@ export default function PathScreen({
       {sheet === 'energy' ? (
         <Dialog.Root open onOpenChange={(open) => !open && setSheet(null)}>
           <Dialog.Portal>
-            <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[111] bg-surface outline-none">
+            <Dialog.Content aria-describedby={undefined} className="bs fixed inset-0 z-[111] bg-surface outline-none">
               <Dialog.Title className="sr-only">Je energie is op</Dialog.Title>
               <EnergyOffer onClose={() => setSheet(null)} />
             </Dialog.Content>
@@ -198,36 +190,36 @@ export default function PathScreen({
         </Dialog.Root>
       ) : null}
       {sheet === 'how' ? (
-        <Overlay onClose={() => setSheet(null)} label="Zo maak je vooruitgang">
-          <h2 className="text-[27px] font-bold leading-tight">Zo maak je vooruitgang</h2>
-          <Card>
-            {HOW.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="flex items-center gap-3.5 py-2.5">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-btn bg-line-soft text-ink-muted">
-                  <Icon size={22} />
+        <LearnModal label="Zo maak je vooruitgang" side="right" onClose={() => setSheet(null)}>
+          <h2 className="bs-h1 mb-3 pr-10">Zo maak je vooruitgang</h2>
+          <div className="bs-rows">
+            {HOW.map(({ art, title, text }) => (
+              <div key={title} className="bs-row py-2.5">
+                <span className="flex h-10 w-10 flex-none items-center justify-center">
+                  {art ? <PathArt name={art} size={40} ground={false} still /> : <StreakFlame size={30} />}
                 </span>
-                <span>
-                  <b className="block text-[16px]">{title}</b>
-                  <span className="text-[14.5px] text-ink-muted">{text}</span>
+                <span className="min-w-0">
+                  <b className="block font-bold">{title}</b>
+                  <span className="bs-meta block">{text}</span>
                 </span>
               </div>
             ))}
-          </Card>
-          <p className="text-[14.5px] text-ink-muted">Geen hartjes en geen competitie: van een fout leer je.</p>
+          </div>
+          <p className="bs-meta mb-4 mt-2.5">Geen hartjes: van een fout leer je.</p>
           <Btn onClick={() => setSheet(null)}>Begrepen</Btn>
-        </Overlay>
+        </LearnModal>
       ) : null}
       {sheet === 'chest' && chest ? (
-        <Overlay onClose={() => setSheet(null)} label="Beloning">
-          <Medallion><ChestIcon size={28} /></Medallion>
-          <h2 className="text-center text-[28px] font-bold">Beloning!</h2>
-          <p className="text-center text-[15px] text-ink-body">{chest.subtitle}.</p>
-          <div className="flex gap-2.5">
+        <LearnModal label="Beloning" width={420} onClose={() => setSheet(null)}>
+          <PathArt name="chestOpen" size={132} className="mx-auto" />
+          <h2 className="bs-h1 mt-2 text-center">Beloning!</h2>
+          <p className="bs-body mt-0.5 text-center">{chest.subtitle}.</p>
+          <div className="my-4 flex gap-2.5">
             <Tile value="+20" label="extra XP" />
             <Tile value="1" label="reeks-bevriezer" accent />
           </div>
           <Btn onClick={() => void claim()} disabled={busy}>Pak je beloning</Btn>
-        </Overlay>
+        </LearnModal>
       ) : null}
     </>
   );
@@ -235,108 +227,115 @@ export default function PathScreen({
   if (state.finished && !showPath) {
     const next = state.finished.next && isBookStudy(state.finished.next.id) ? state.finished.next : null;
     return (
-      <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3.5">
-        {study.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={study.image} alt="" className="h-[170px] w-full rounded-card object-cover" />
-        ) : null}
-        <Eyebrow>Na les {count}</Eyebrow>
-        <h1 className="text-[26px] font-bold leading-tight">{study.title} afgerond</h1>
-        <div className="flex gap-2.5">
-          <Tile value={`${count}`} label={count === 1 ? 'les' : 'lessen'} accent />
-          <Tile value={`${state.xp}`} label="XP" />
-          {state.finished.percentCorrect != null ? <Tile value={`${state.finished.percentCorrect}%`} label="goed" /> : null}
+      <div className={scroller}>
+        <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3.5">
+          {study.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={study.image} alt="" className="h-[170px] w-full rounded-card object-cover" />
+          ) : null}
+          <div>
+            <Eyebrow>Na les {count}</Eyebrow>
+            <h1 className="bs-h1">{study.title} afgerond</h1>
+          </div>
+          <div className="flex gap-2.5">
+            <Tile value={`${count}`} label={count === 1 ? 'les' : 'lessen'} accent />
+            <Tile value={state.xp.toLocaleString('nl-NL')} label="XP" />
+            {state.finished.percentCorrect != null ? <Tile value={`${state.finished.percentCorrect}%`} label="goed" /> : null}
+          </div>
+          {next ? (
+            <Card>
+              <Eyebrow>Volgende op je pad</Eyebrow>
+              <div className="bs-h3 mt-0.5">{next.title}</div>
+              <div className="bs-meta">Je kunt ook zelf iets anders kiezen</div>
+            </Card>
+          ) : null}
+          {error ? <p role="alert" className="bs-meta text-center !text-danger-ink">{error}</p> : null}
+          <div className="mt-3 flex flex-col gap-1.5">
+            {next ? <Btn onClick={() => void choose(next.id)} disabled={busy}>Begin met {next.title}</Btn> : null}
+            <Btn kind="secondary" onClick={() => setChoosing(true)}>Ander bijbelboek kiezen</Btn>
+            <Btn kind="text" onClick={() => setShowPath(true)}>Bekijk je pad</Btn>
+          </div>
         </div>
-        {next ? (
-          <Card>
-            <Eyebrow>Volgende op je pad</Eyebrow>
-            <div className="mt-1 text-[16px] font-bold">{next.title}</div>
-            <div className="text-[13px] text-ink-muted">Je kunt ook zelf iets anders kiezen</div>
-          </Card>
-        ) : null}
-        <div className="mt-3 flex flex-col gap-1.5">
-          {next ? <Btn onClick={() => void choose(next.id)} disabled={busy}>Begin met {next.title}</Btn> : null}
-          <Btn kind="secondary" onClick={() => setChoosing(true)}>Ander bijbelboek kiezen</Btn>
-          <Btn kind="text" onClick={() => setShowPath(true)}>Bekijk je pad</Btn>
-        </div>
-      </div>
       </div>
     );
   }
 
   const top = state.top!;
-  const counters = (
-    <>
-      <button type="button" onClick={() => setSheet('how')} className={CHIP} aria-label={`Dagdoel: ${state.xpToday} van ${state.xpGoal} XP`}>
-        <GoalRing value={state.xpToday} goal={state.xpGoal} />
-        {state.xpToday}/{state.xpGoal}
-      </button>
-      {/* From md the top bar already shows the streak. */}
-      <button type="button" onClick={() => setSheet('reeks')} className={`${CHIP} md:hidden`} aria-label={`Leesreeks: ${state.streak}`}>
-        {state.reeks.freezeHolding ? <StreakFrost size={15} className="text-[#0284c7]" /> : <StreakFlame size={15} className={state.streak > 0 ? 'text-[#ea580c]' : 'text-ink-faint'} />}
-        {state.streak}
-      </button>
-      <button
-        type="button"
-        onClick={() => !energy.unlimited && setSheet('energy')}
-        className={CHIP}
-        aria-label={energy.unlimited ? 'Onbeperkte energie' : `Energie: ${energy.left} van ${energy.max}`}
-      >
-        <Zap size={15} strokeWidth={2.4} className="text-teal" />
-        {energy.unlimited ? '∞' : energy.left}
-      </button>
-    </>
-  );
   return (
     // md and up the two columns fill the screen and the path scrolls on its own.
     <>
-    {/* The hills lie at the foot of the whole page, from edge to edge: this one
-        is placed in the shell's body. On a phone that body scrolls, so there it
-        stands still above the tab bar. */}
-    <div className="pointer-events-none absolute inset-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--mobile-tabbar-h)] max-md:top-auto max-md:h-40">
-      <PathBackdrop mood={moodOf(study.title)} scrollRef={pane} />
-    </div>
-    {/* Down to the edge, so the path runs over the hills instead of stopping above it. */}
-    <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-3.5 md:-mb-[26px]">
-      <div className="flex flex-none justify-end gap-2 lg:hidden">{counters}</div>
-
-      <div className="flex min-h-0 flex-1 gap-[22px] max-lg:flex-col md:max-lg:overflow-y-auto">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3.5 max-lg:flex-none">
-          <TopCard
-            eyebrow={top.eyebrow}
-            title={top.title}
-            image={study.image}
-            onChoose={() => setChoosing(true)}
-            onGuide={() => setSheet('guide')}
-          />
-          <div ref={pane} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 max-lg:flex-none max-lg:overflow-visible lg:pb-[45vh]">
-            <PathNodes nodes={state.nodes} currentId={state.currentId} busy={busy} onStart={start} />
-          </div>
+      {/* The sand lies at the foot of the whole page, from edge to edge, and stands
+          still while the path runs over it. On a phone the body scrolls, so there
+          it is fixed above the tab bar. */}
+      <div className="pointer-events-none absolute inset-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--mobile-tabbar-h)] max-md:top-auto max-md:h-[150px]">
+        <SandGround />
+      </div>
+      {/* Down to the edge, so the path runs over the sand instead of stopping above it. */}
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-3.5 md:-mb-[26px]">
+        {/* From md the top bar has these. */}
+        <div className="-mt-2 flex flex-none items-center justify-end gap-1 md:hidden">
+          <button type="button" onClick={() => setSheet('how')} className="bs-stat" aria-label={`Dagdoel: ${state.xpToday} van ${state.xpGoal} XP`}>
+            <GoalRing value={state.xpToday} goal={state.xpGoal} />
+            <span className="bs-num">
+              {state.xpToday}
+              <span className="font-semibold text-ink-muted">/{state.xpGoal} XP</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => setSheet('reeks')} className="bs-stat" aria-label={`Leesreeks: ${state.streak}`}>
+            {state.reeks.freezeHolding && state.streak > 0 ? (
+              <StreakFrost size={22} style={{ color: 'var(--frost)' }} />
+            ) : (
+              <StreakFlame size={24} quiet={state.streak <= 0} className="text-ink-faint" />
+            )}
+            <span className="bs-num">{state.streak}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => !energy.unlimited && setSheet('energy')}
+            className="bs-stat"
+            aria-label={energy.unlimited ? 'Onbeperkte energie' : `Energie: ${energy.left} van ${energy.max}`}
+          >
+            <PathArt name="bolt" size={20} ground={false} still />
+            <span className="bs-num">{energy.unlimited ? '∞' : energy.left}</span>
+          </button>
         </div>
 
-        <aside className="flex w-[340px] flex-none flex-col gap-3.5 overflow-y-auto pb-[26px] max-lg:w-full xl:w-[380px]">
-          <div className="flex flex-none justify-end gap-2 max-lg:hidden">{counters}</div>
-          {state.nextLesson ? (
-            <ContinueCard
-              number={nextNumber}
-              count={count}
-              pct={pct}
-              onContinue={() => {
-                const node = state.nodes.find((n) => n.kind === 'lesson' && n.day === state.nextLesson!.day);
-                // A test or chest in between comes first.
-                const current = state.nodes.find((n) => n.id === state.currentId);
-                if (current && (current.kind === 'test' || current.kind === 'chest')) start(current);
-                else if (node) start(node);
-              }}
+        <div className="flex min-h-0 flex-1 gap-[22px] max-lg:flex-col md:max-lg:-mt-[26px] md:max-lg:overflow-y-auto md:max-lg:pt-[26px]">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col max-lg:flex-none">
+            <TopCard
+              eyebrow={top.eyebrow}
+              title={top.title}
+              image={study.image}
+              onChoose={() => setChoosing(true)}
+              onGuide={() => setSheet('guide')}
             />
-          ) : null}
-          <DailyGoalCard xpToday={state.xpToday} xpGoal={state.xpGoal} xpTotal={state.xp} onClick={() => setSheet('how')} />
-          <StudyFactsCard onClick={() => setSheet('guide')} type={study.type} count={count} hours={hours} done={state.lessonsDone} />
-        </aside>
+            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-[17px] [scrollbar-width:thin] max-lg:flex-none max-lg:overflow-visible lg:pb-[45vh]">
+              <PathNodes nodes={state.nodes} currentId={state.currentId} busy={busy} onStart={start} />
+            </div>
+          </div>
+
+          <aside className="flex w-[360px] flex-none flex-col gap-3.5 overflow-y-auto pb-[26px] [scrollbar-width:none] max-lg:w-full max-lg:overflow-visible">
+            {state.nextLesson ? (
+              <ContinueCard
+                number={nextNumber}
+                count={count}
+                pct={pct}
+                onContinue={() => {
+                  const node = state.nodes.find((n) => n.kind === 'lesson' && n.day === state.nextLesson!.day);
+                  // A test or chest in between comes first.
+                  const current = state.nodes.find((n) => n.id === state.currentId);
+                  if (current && (current.kind === 'test' || current.kind === 'chest')) start(current);
+                  else if (node) start(node);
+                }}
+              />
+            ) : null}
+            <DailyGoalCard xpToday={state.xpToday} xpGoal={state.xpGoal} xpTotal={state.xp} onClick={() => setSheet('how')} />
+            <RankingCard />
+            <StudyFactsCard onClick={() => setSheet('guide')} type={study.type} count={count} hours={hours} done={state.lessonsDone} />
+          </aside>
+        </div>
+        {overlays}
       </div>
-      {overlays}
-    </div>
     </>
   );
 }

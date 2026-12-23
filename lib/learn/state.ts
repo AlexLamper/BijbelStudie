@@ -93,6 +93,18 @@ export function partReference(study: CuratedStudy, days: number[]): string {
   return `${first.book} ${first.chapter} t/m ${last.chapter}`;
 }
 
+/** Finished lessons per study, for the progress in "Kies een bijbelboek". */
+export async function lessonsDonePerStudy(userId: string): Promise<Record<string, number>> {
+  await connectMongoDB();
+  // One row per lesson: (userId, studyId, lessonDay) is unique and the index serves the query.
+  const rows = await StudyProgress.find({ userId, studyId: { $type: 'string' }, lessonDay: { $ne: null } })
+    .select('studyId -_id')
+    .lean<{ studyId: string }[]>();
+  const done: Record<string, number> = {};
+  for (const { studyId } of rows) done[studyId] = (done[studyId] ?? 0) + 1;
+  return done;
+}
+
 export async function doneFor(userId: string, studyId: string) {
   const [lessonDays, progress] = await Promise.all([
     StudyProgress.distinct('lessonDay', { userId, studyId }) as Promise<(number | null)[]>,
@@ -263,8 +275,8 @@ export function withStudy(
     }
     return {
       ...common,
-      title: `Tussentoets deel ${node.part}`,
-      subtitle: 'Vragen over dit deel - 80% goed om door te gaan',
+      title: 'Test je Bijbelkennis',
+      subtitle: `Vragen over deel ${node.part} - 80% goed om door te gaan`,
       button: node.state === 'done' ? 'Nog een keer' : 'Start de toets  +30 XP',
     };
   });
@@ -275,7 +287,7 @@ export function withStudy(
   if (current?.kind === 'test') {
     top = {
       eyebrow: `DEEL ${current.part} BIJNA KLAAR - ${partReference(study, parts[current.part - 1]).toUpperCase()}`,
-      title: 'Tussentoets',
+      title: 'Test je Bijbelkennis',
       day: parts[current.part - 1][0],
       done: lessonsDone,
       total: count,

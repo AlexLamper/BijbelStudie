@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSPro
 import { motion, useReducedMotion } from 'framer-motion';
 import { Brain, Check, Lock, Play, RotateCcw } from 'lucide-react';
 import { ChestIcon, CrownIcon } from './icons';
-import { Btn } from './ui';
+import { Btn } from '../kit/Btn';
 import { PathArt } from './art/PathArt';
 import { placeArt, type ArtRect as Rect } from './art/layout';
 import type { LearnNode } from './types';
@@ -15,8 +15,8 @@ import type { LearnNode } from './types';
 const WAVE = [0, -48, -70, -40, 12, 56, 62, 30];
 const STEP = 86;
 /** Room the open card takes under its node: the part that scales, and its button, which does not. */
-const CARD_SPACE = 98;
-const CARD_BUTTON = 52;
+const CARD_SPACE = 121;
+const CARD_BUTTON = 48;
 const CARD_WIDTH = 300;
 /** Max steps in one block before a long run gets a neutral split. */
 const MAX_BLOCK = 5;
@@ -146,7 +146,7 @@ export default function PathNodes({
     const settle = () => {
       const banner = document.querySelector('[data-path-banner]')?.getBoundingClientRect().bottom ?? 0;
       const edge = Math.max(banner + 12, scroller.getBoundingClientRect().top);
-      const top = scroller.scrollTop + el.getBoundingClientRect().top - scaler(scale)(labelled ? 124 : 87) - edge;
+      const top = scroller.scrollTop + el.getBoundingClientRect().top - scaler(scale)(labelled ? 122 : 92) - edge;
       // Not smooth: the second time measures where the first one ended.
       scroller.scrollTo({ top, behavior: 'instant' });
     };
@@ -170,12 +170,12 @@ export default function PathNodes({
     const lines: { label: string; y: number }[] = [];
     const s = scaler(scale);
     const cardSpace = s(CARD_SPACE) + CARD_BUTTON;
-    let y = s(60);
+    let y = s(26);
     const at = nodes.map((node, i) => {
       const label = labels.get(i);
       if (label) {
-        lines.push({ label, y: i === 0 ? s(22) : y - s(22) });
-        y += i === 0 ? s(40) : s(44);
+        lines.push({ label, y: y - s(22) });
+        y += s(44);
       }
       if (i === currentIndex) y += s(42);
       const spot = { node, x: width / 2 + s(WAVE[i % WAVE.length] - base), y };
@@ -186,8 +186,8 @@ export default function PathNodes({
     for (const { node, x, y: top } of at) {
       const side = s(node.id === currentId ? 92 : 68);
       taken.push({ left: x - side / 2, top: top + s(2) - side / 2, width: side, height: side });
-      if (node.id === currentId) taken.push({ left: x - s(48), top: top - s(86), width: s(96), height: s(40) });
-      if (node.id === openId && node.state !== 'locked') taken.push({ left: 0, top: top + s(42), width, height: cardSpace });
+      if (node.id === currentId) taken.push({ left: x - s(48), top: top - s(91), width: s(96), height: s(40) });
+      if (node.id === openId && node.state !== 'locked') taken.push({ left: 0, top: top + s(48), width, height: cardSpace });
     }
     return {
       placed: at,
@@ -210,7 +210,7 @@ export default function PathNodes({
         </div>
       ))}
       {dividers.map(({ label, y }) => (
-        <div key={label + y} className="absolute inset-x-0 flex items-center font-bold text-ink-muted" style={{ top: y - px(12), height: px(24), gap: px(12), fontSize: px(12) }}>
+        <div key={label + y} className="absolute inset-x-0 flex items-center font-bold text-ink-muted" style={{ top: y - px(12), height: px(24), gap: px(12), fontSize: scale * 11.8 }}>
           <span className="h-0.5 flex-1 bg-line" />
           {label}
           <span className="h-0.5 flex-1 bg-line" />
@@ -237,15 +237,15 @@ export default function PathNodes({
                   height={ring}
                   viewBox="0 0 100 100"
                   className="pointer-events-none absolute"
-                  style={{ left: x - ring / 2, top: -ring / 2 + 1 }}
+                  style={{ left: x - ring / 2, top: -ring / 2 - 2 }}
                 >
                   <circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" strokeWidth="7" />
                   <circle cx="50" cy="50" r="45" fill="none" stroke="#0D9488" strokeWidth="7" strokeLinecap="round" strokeDasharray="113 283" transform="rotate(-90 50 50)" />
                 </svg>
-                <div className="absolute z-[2] flex justify-center" style={{ left: x - px(60), top: -px(84), width: px(120) }}>
+                <div className="absolute z-[2] flex justify-center" style={{ left: x - px(60), top: -px(86), width: px(120) }}>
                   <span
-                    className="border border-line bg-surface font-bold text-teal-dark shadow-[0_2px_8px_rgba(17,24,39,.10)] dark:text-teal-400"
-                    style={{ borderRadius: px(10), padding: `${px(6)}px ${px(14)}px`, fontSize: px(14) }}
+                    className="bs-a-bob border border-line bg-surface text-center font-bold leading-[1.5] text-link shadow-[0_2px_8px_rgba(17,24,39,.10)]"
+                    style={{ borderRadius: px(10), padding: `${px(5.5)}px 0`, width: px(73), fontSize: scale * 13.2 }}
                   >
                     START
                   </span>
@@ -269,30 +269,28 @@ export default function PathNodes({
               }}
               aria-label={`${node.title}${locked ? ', op slot' : node.state === 'done' ? ', klaar' : ''}`}
               aria-expanded={locked ? bubble : open}
-              className={`absolute rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 ${locked ? '[--edge:#b8babe] [--face:var(--line)] dark:[--edge:#2d2d2d] dark:[--face:#454545]' : '[--edge:#0a766d] [--face:#0D9488]'} group`}
+              className={`absolute rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 ${locked ? '[--edge:#b8babe] [--face:var(--line)] dark:[--edge:#2d2d2d] dark:[--face:#454545]' : '[--edge:var(--teal-edge)] [--face:#0D9488]'} group`}
               style={{ left: x - size / 2, top: -size / 2, width: size, height: size + 1 }}
             >
               <span
                 className={`flex items-center justify-center rounded-full bg-[var(--face)] [box-shadow:0_var(--depth)_0_var(--edge)] transition-[transform,box-shadow] duration-75 group-active:translate-y-[calc(var(--depth)-1px)] group-active:[box-shadow:0_1px_0_var(--edge)] ${locked ? 'text-ink-faint' : 'text-white'}`}
                 style={{ width: size, height: size + 1 - depth, '--depth': `${depth}px` } as CSSProperties}
               >
-                <Icon node={node} size={Math.round(size * 0.45)} />
+                <Icon node={node} size={Math.round(size * (node.kind === 'lesson' ? (locked ? 0.4 : 0.43) : 0.45))} />
               </span>
             </motion.button>
             {open && !locked ? (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="absolute z-[3] rounded-card border border-line bg-surface text-left shadow-[0_8px_24px_rgba(17,24,39,.12)]"
-                style={{ left: cardLeft, width: cardWidth, top: px(45), padding: `${px(14)}px ${px(16)}px` }}
+                className="bs-a-rise absolute z-[3] rounded-card border border-line bg-surface text-left shadow-pop"
+                style={{ left: cardLeft, width: cardWidth, top: px(56), padding: '16px 18px' }}
               >
                 <Caret at={x - cardLeft} size={px(12)} className="bg-surface" />
-                <div className="font-bold text-ink" style={{ fontSize: px(16) }}>{node.title}</div>
-                <div className="text-ink-muted" style={{ fontSize: px(13), marginTop: px(2), marginBottom: px(12) }}>
-                  {withoutTime(node.subtitle)}
-                </div>
+                <h2 className="bs-h2">{node.title}</h2>
+                <p className="bs-meta mb-3 mt-0.5">{withoutTime(node.subtitle)}</p>
                 <Btn
-                  raised
-                  kind={node.state === 'done' ? 'secondary' : 'primary'}
+                  full
+                  kind={node.state === 'done' ? 's' : 'p'}
                   disabled={busy || (node.kind === 'chest' && node.state === 'done')}
                   onClick={() => onStart(node)}
                 >

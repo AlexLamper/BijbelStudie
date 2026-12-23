@@ -4,10 +4,13 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Flame, RotateCcw, X } from 'lucide-react';
-import { BAD_FILL, BAD_TEXT, MainButton, OK_FILL, OK_TEXT } from './ui';
+import { MainButton, SOFT } from './ui';
 
 const PRAISE = ['Goed zo!', 'Helemaal goed!', 'Mooi!', 'Precies!', 'Sterk!', 'Uitstekend!'];
 const COMFORT = ['Net niet', 'Nog niet goed', 'Bijna', 'Helaas'];
+
+/** Past its size and back. */
+const SPRING: [number, number, number, number] = [0.34, 1.56, 0.64, 1];
 
 export default function AnswerPanel({
   correct,
@@ -37,6 +40,7 @@ export default function AnswerPanel({
 }) {
   const still = useReducedMotion();
   const words = correct ? PRAISE : COMFORT;
+  const wash = correct ? 'var(--success-wash)' : 'var(--danger-wash)';
   return (
     <motion.div
       data-panel={correct ? 'ok' : 'bad'}
@@ -44,48 +48,52 @@ export default function AnswerPanel({
       animate={{ height: 'auto' }}
       transition={{ duration: 0.32, ease: [0.33, 1, 0.68, 1] }}
       // The shadow falls on the question above, so the box itself does not clip it.
-      className={`relative z-10 flex-none overflow-hidden rounded-t-[22px] shadow-[0_-4px_24px_rgba(17,24,39,0.12)] ${
-        correct ? 'bg-[#ECFDF5] dark:bg-[#10312A]' : 'bg-surface'
-      }`}
+      className="relative z-10 flex-none overflow-hidden rounded-t-[22px] shadow-[0_-4px_24px_rgba(17,24,39,0.12)]"
+      style={{ background: `linear-gradient(${wash}, ${wash}), var(--surface)` }}
     >
-      <div className="px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-[18px]">
-        <div role="status" className="flex items-center gap-3">
+      <div className="px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4">
+        <div className="flex gap-3.5">
           <Verdict correct={correct} />
-          <p className={`min-w-0 flex-1 text-[length:calc(21*var(--u,1px))] font-bold leading-[1.2] tracking-[-0.5px] ${correct ? OK_TEXT : BAD_TEXT}`}>
-            {words[seed % words.length]}
-          </p>
-          {correct && combo >= 3 ? (
-            <motion.span
-              initial={still ? false : { scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 14, delay: 0.22 }}
-              className="flex flex-none items-center gap-1 rounded-full bg-surface py-1.5 pl-2 pr-3 text-[length:calc(14*var(--u,1px))] font-bold text-ink"
-            >
-              <Flame size={18} className="fill-[#EA580C] text-[#EA580C]" aria-hidden />
-              {combo} op rij
-            </motion.span>
-          ) : null}
-        </div>
-        {/* A long explanation scrolls here, so the button stays on screen. */}
-        <div className="max-h-[30dvh] overflow-y-auto">
-          {!correct && rightAnswer ? (
-            <div className="mt-3">
-              <p className="text-[length:calc(12*var(--u,1px))] font-bold text-ink-muted">Goede antwoord</p>
-              <p className="mt-0.5 text-[length:calc(16*var(--u,1px))] font-semibold leading-[1.35] text-ink">{rightAnswer}</p>
+          {/* A long explanation scrolls here, so the button stays on screen. */}
+          <div className="max-h-[30dvh] min-w-0 flex-1 overflow-y-auto">
+            <div role="status" className="flex min-h-9 items-center gap-3">
+              <p className={`text-[18px] font-bold leading-[1.5] tracking-[-0.2px] ${correct ? 'text-success' : 'text-danger-ink'}`}>
+                {words[seed % words.length]}
+              </p>
+              {correct && combo >= 3 ? (
+                <motion.span
+                  initial={still ? false : { scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 0.45, ease: SPRING, delay: 0.22 }}
+                  className="inline-flex h-[30px] flex-none items-center gap-1 rounded-full bg-surface pl-2 pr-3 text-[13.5px] font-bold"
+                >
+                  <Flame size={17} className="fill-flame text-flame" aria-hidden />
+                  {combo} op rij
+                </motion.span>
+              ) : null}
             </div>
-          ) : null}
-          {explanation ? <p className="mt-2.5 text-[length:calc(15*var(--u,1px))] leading-[1.45] text-ink">{explanation}</p> : null}
-          {link ? <div className="mt-2.5">{link}</div> : null}
-          {note ? (
-            <p className="mt-2.5 flex items-center gap-1.5 text-[length:calc(12*var(--u,1px))] text-ink-muted">
-              <RotateCcw size={16} className="flex-none" aria-hidden />
-              {note}
-            </p>
-          ) : null}
+            {!correct && rightAnswer ? (
+              <p className="text-[14.5px] leading-[1.45]">
+                <span className="text-ink-muted">Goede antwoord:</span> <b>{rightAnswer}</b>
+              </p>
+            ) : null}
+            {explanation ? <p className="mt-0.5 text-[14.5px] leading-[1.5]">{explanation}</p> : null}
+            {link || note ? (
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-2">
+                {link}
+                {note ? (
+                  <p className={`flex items-center gap-1.5 ${SOFT}`}>
+                    <RotateCcw size={15} className="flex-none" aria-hidden />
+                    {note}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
-        <div className="mt-4">
+        <div className="mt-3.5 flex flex-col items-center">
           {footer}
-          <MainButton label={buttonLabel} busy={busy} onClick={onNext} />
+          <MainButton label={buttonLabel} kind={correct ? 'ok' : 'bad'} busy={busy} onClick={onNext} />
         </div>
       </div>
     </motion.div>
@@ -97,7 +105,7 @@ function Verdict({ correct }: { correct: boolean }) {
   const still = useReducedMotion();
   const Icon = correct ? Check : X;
   return (
-    <span className="relative flex-none">
+    <span className="relative h-9 w-9 flex-none">
       {correct && !still
         ? Array.from({ length: 9 }, (_, i) => {
             const angle = (i * 2 * Math.PI) / 9 - Math.PI / 2;
@@ -106,9 +114,9 @@ function Verdict({ correct }: { correct: boolean }) {
               <motion.span
                 key={i}
                 aria-hidden
-                className="absolute left-[18px] top-[18px] h-1.5 w-1.5 rounded-full"
-                style={{ background: ['#059669', '#0D9488', '#EA580C'][i % 3] }}
-                initial={{ x: Math.cos(angle) * 21, y: Math.sin(angle) * 21, scale: 1 }}
+                className="absolute left-[15px] top-[15px] h-1.5 w-1.5 rounded-full"
+                style={{ background: ['#059669', '#0D9488', '#F4C95D'][i % 3] }}
+                initial={{ x: Math.cos(angle) * 18, y: Math.sin(angle) * 18, scale: 1 }}
                 animate={{ x: Math.cos(angle) * reach, y: Math.sin(angle) * reach, scale: 0 }}
                 transition={{ duration: 0.72, ease: 'easeOut' }}
               />
@@ -118,10 +126,10 @@ function Verdict({ correct }: { correct: boolean }) {
       <motion.span
         initial={still ? false : { scale: 0 }}
         animate={{ scale: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 13 }}
-        className={`flex h-[42px] w-[42px] items-center justify-center rounded-full text-white ${correct ? OK_FILL : BAD_FILL}`}
+        transition={{ duration: 0.5, ease: SPRING }}
+        className={`flex h-9 w-9 items-center justify-center rounded-full text-white ${correct ? 'bg-success-fill' : 'bg-danger'}`}
       >
-        <Icon size={27} strokeWidth={3} aria-hidden />
+        <Icon size={22} strokeWidth={3} aria-hidden />
       </motion.span>
     </span>
   );

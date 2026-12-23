@@ -9,12 +9,14 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Undo2, X } from 'lucide-react';
 import type { Step } from '../../lib/leerpad/types';
 import { selectFeel, vibrate } from './sound';
-import { BAD_BORDER_SOFT, BAD_FILL, BAD_TEXT, FOCUS, OK_BORDER, OK_FILL, Question } from './ui';
+import { Dot, optionClass, SOFT, Stage, TITLE, type OptionState } from './ui';
 
 type Of<T extends Step['t']> = Extract<Step, { t: T }>;
 
 interface QuestionProps<T extends Step['t']> {
   step: Of<T>;
+  /** The part of the lesson it belongs to. */
+  stage?: string;
   locked: boolean;
   /** The check of this question, or null while it is not complete. */
   onReady: (check: (() => boolean) | null) => void;
@@ -38,27 +40,11 @@ function shuffled(n: number, seed: string): number[] {
   return list;
 }
 
-const CARD = `w-full rounded-[14px] text-left transition-[background-color,border-color,opacity,transform] duration-200 ${FOCUS}`;
-const LIVE = 'cursor-pointer active:scale-[0.98] motion-reduce:transform-none';
-
-function Mark({ right }: { right: boolean }) {
-  const Icon = right ? Check : X;
-  return (
-    <span className={`flex h-[calc(24*var(--u,1px))] w-[calc(24*var(--u,1px))] flex-none items-center justify-center rounded-full text-white ${right ? OK_FILL : BAD_FILL}`}>
-      <Icon size={15} strokeWidth={3} className="h-[calc(15*var(--u,1px))] w-[calc(15*var(--u,1px))]" aria-hidden />
-      <span className="sr-only">{right ? 'Goed' : 'Fout'}</span>
-    </span>
-  );
-}
-
 // ── Choose ──────────────────────────────────────────────────────────────
 
-export function Choice({ step, locked, onReady }: QuestionProps<'mc'>) {
-  const [order] = useState(() =>
-    step.options.length === 2 && step.options[0] === 'Waar' && step.options[1] === 'Onwaar'
-      ? [0, 1]
-      : shuffled(step.options.length, step.id),
-  );
+export function Choice({ step, stage, locked, onReady }: QuestionProps<'mc'>) {
+  const statement = step.options.length === 2 && step.options[0] === 'Waar' && step.options[1] === 'Onwaar';
+  const [order] = useState(() => (statement ? [0, 1] : shuffled(step.options.length, step.id)));
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => {
     onReady(picked === null ? null : () => picked === step.answer);
@@ -66,50 +52,41 @@ export function Choice({ step, locked, onReady }: QuestionProps<'mc'>) {
 
   return (
     <div>
-      <Question eyebrow={step.kind} title={step.q} />
-      {order.map((i, place) => {
-        const mine = picked === i;
-        const right = locked && i === step.answer;
-        const wrong = locked && mine && !right;
-        const border = right
-          ? `border-2 ${OK_BORDER}`
-          : wrong
-            ? `border-[1.5px] ${BAD_BORDER_SOFT}`
-            : mine
-              ? 'border-2 border-teal'
-              : 'border-[1.5px] border-line';
-        return (
-          <button
-            key={i}
-            type="button"
-            data-option={locked ? undefined : place + 1}
-            data-index={i}
-            disabled={locked}
-            aria-pressed={mine}
-            onClick={() => {
-              selectFeel();
-              setPicked(i);
-            }}
-            className={`${CARD} mb-2.5 flex items-center gap-3 px-4 py-[calc(14*var(--u,1px))] ${border} ${
-              mine && !locked ? 'bg-[var(--teal-wash)]' : 'bg-surface'
-            } ${locked ? (right || wrong ? '' : 'opacity-55') : `${LIVE} ${mine ? '' : 'hover:border-line-strong'}`}`}
-          >
-            {right || wrong ? (
-              <Mark right={right} />
-            ) : (
-              <span
-                aria-hidden
-                className={`flex h-[calc(24*var(--u,1px))] w-[calc(24*var(--u,1px))] flex-none items-center justify-center rounded-full text-[length:calc(12*var(--u,1px))] font-bold ${
-                  mine ? 'bg-teal text-white' : 'bg-line-soft text-ink-muted'
-                }`}
-              >
-                {String.fromCharCode(65 + place)}
-              </span>
-            )}
-            <span className="min-w-0 flex-1 text-[length:calc(16*var(--u,1px))] font-semibold leading-[1.35] text-ink">{step.options[i]}</span>
-          </button>
-        );
-      })}
+      <Stage kind={step.kind}>{stage}</Stage>
+      <h1 className={`mb-4 mt-1 ${TITLE}`}>{step.q}</h1>
+      <div className={`grid gap-3 ${statement ? 'grid-cols-2' : step.options.length === 2 ? 'sm:grid-cols-2' : ''}`}>
+        {order.map((i, place) => {
+          const mine = picked === i;
+          const state: OptionState = !locked ? (mine ? 'on' : 'idle') : i === step.answer ? 'ok' : mine ? 'bad' : 'dim';
+          return (
+            <button
+              key={i}
+              type="button"
+              data-option={locked ? undefined : place + 1}
+              data-index={i}
+              disabled={locked}
+              aria-pressed={mine}
+              onClick={() => {
+                selectFeel();
+                setPicked(i);
+              }}
+              className={`min-h-12 text-[15px] ${optionClass(state, locked)}`}
+            >
+              <Dot state={state}>
+                {state === 'ok' ? (
+                  <Check size={15} strokeWidth={3} aria-hidden />
+                ) : state === 'bad' ? (
+                  <X size={15} strokeWidth={3} aria-hidden />
+                ) : (
+                  <span aria-hidden>{String.fromCharCode(65 + place)}</span>
+                )}
+                {state === 'ok' || state === 'bad' ? <span className="sr-only">{state === 'ok' ? 'Goed' : 'Fout'}</span> : null}
+              </Dot>
+              <span className="min-w-0 flex-1">{step.options[i]}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -120,7 +97,7 @@ export function Choice({ step, locked, onReady }: QuestionProps<'mc'>) {
  * One list that sorts itself: a tapped card takes the next number and glides up
  * behind the numbered ones. Another tap lets it go again.
  */
-export function Order({ step, locked, onReady }: QuestionProps<'order'>) {
+export function Order({ step, stage, locked, onReady }: QuestionProps<'order'>) {
   const [pool] = useState(() => shuffled(step.items.length, step.id));
   const [placed, setPlaced] = useState<number[]>([]);
   const [short, setShort] = useState(false);
@@ -156,15 +133,19 @@ export function Order({ step, locked, onReady }: QuestionProps<'order'>) {
   return (
     <div>
       {tight ? null : (
-        <Question eyebrow="Volgorde" title={step.q} hint={locked ? undefined : 'Tik aan wat eerst komt, dan wat volgt.'} compact />
+        <>
+          <Stage kind="Volgorde">{stage}</Stage>
+          <h1 className={`mt-1 ${TITLE}`}>{step.q}</h1>
+          <p className={`mb-3.5 mt-[3px] ${SOFT}`}>Tik aan wat eerst komt, dan wat volgt.</p>
+        </>
       )}
-      <div ref={list} className={`grid auto-rows-fr ${tight ? 'gap-1.5' : 'gap-2'}`}>
+      <div ref={list} className={`grid auto-rows-fr pb-[3px] ${tight ? 'gap-2' : 'gap-2.5'}`}>
         {rows.map((item, row) => {
           const slot = placed.indexOf(item);
           const is = slot >= 0;
           const checked = locked && is;
           const right = checked && step.items[item] === step.items[slot];
-          const border = checked ? (right ? OK_BORDER : BAD_BORDER_SOFT) : is ? 'border-ink-faint' : 'border-line';
+          const state: OptionState = !checked ? 'idle' : right ? 'ok' : 'bad';
           return (
             <motion.button
               key={item}
@@ -176,29 +157,21 @@ export function Order({ step, locked, onReady }: QuestionProps<'order'>) {
               disabled={locked}
               aria-pressed={is}
               onClick={(e) => tap(item, e.detail === 0)}
-              className={`flex w-full items-center rounded-[14px] border-[1.5px] bg-surface px-3 text-left ${tight ? 'min-h-[calc(44*var(--u,1px))] py-1' : 'min-h-[calc(46*var(--u,1px))] py-2'} ${FOCUS} ${border} ${locked ? '' : 'cursor-pointer'}`}
+              className={`text-[15px] ${tight ? '!min-h-11 !py-1' : 'min-h-12'} ${optionClass(state, locked)}`}
             >
-              <span
-                className={`flex h-[calc(26*var(--u,1px))] w-[calc(26*var(--u,1px))] flex-none items-center justify-center rounded-full border-[1.5px] text-[length:calc(13*var(--u,1px))] font-bold text-ink-muted ${
-                  is ? 'border-line bg-line' : 'border-line-strong'
-                }`}
-              >
-                {is ? slot + 1 : null}
-              </span>
-              <span className="mx-3 min-w-0 flex-1 text-[length:calc(15*var(--u,1px))] font-semibold leading-[1.25] text-ink">{step.items[item]}</span>
-              <span className="flex w-6 flex-none justify-center">
-                {!checked ? (
-                  is ? <Undo2 size={18} className="text-ink-faint" aria-hidden /> : null
-                ) : right ? (
-                  <Mark right />
-                ) : (
-                  // Where this one belongs.
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-[#FEF2F2] text-[length:calc(12*var(--u,1px))] font-bold dark:bg-[#3A1A1A] ${BAD_TEXT}`}>
-                    <span className="sr-only">Hoort op plaats </span>
-                    {item + 1}
-                  </span>
-                )}
-              </span>
+              <Dot state={checked ? state : is ? 'on' : 'empty'}>{is ? slot + 1 : null}</Dot>
+              <span className="min-w-0 flex-1">{step.items[item]}</span>
+              {!checked ? (
+                is ? <Undo2 size={18} className="flex-none text-ink-faint" aria-hidden /> : null
+              ) : right ? (
+                <span className="flex-none text-success">
+                  <Check size={19} strokeWidth={3} aria-hidden />
+                  <span className="sr-only">Goed</span>
+                </span>
+              ) : (
+                // Where this one belongs.
+                <span className="bs-small flex-none font-bold text-danger-ink">Plaats {item + 1}</span>
+              )}
             </motion.button>
           );
         })}
@@ -228,7 +201,7 @@ interface Line {
 }
 
 /** Two columns joined by drawn lines: tap a card, then the one it belongs to. */
-export function Match({ step, locked, onReady }: QuestionProps<'match'>) {
+export function Match({ step, stage, locked, onReady }: QuestionProps<'match'>) {
   const n = step.pairs.length;
   const [rightOrder] = useState(() => shuffled(n, step.id));
   const [links, setLinks] = useState<Record<number, number>>({});
@@ -272,7 +245,7 @@ export function Match({ step, locked, onReady }: QuestionProps<'match'>) {
           ? PAIRS[l % PAIRS.length]
           : good
             ? '[--pair:#059669] dark:[--pair:#34D399]'
-            : '[--pair:rgba(220,38,38,.45)] dark:[--pair:#7A3B3B]';
+            : '[--pair:#EE9C9C] dark:[--pair:#7A3B3B]';
         next.push(curve(l, links[l], `${l}-${links[l]}`, colour, false));
         // Where it should have gone.
         if (locked && !good) next.push(curve(l, l, `answer-${l}`, '[--pair:#059669] dark:[--pair:#34D399]', true));
@@ -326,19 +299,9 @@ export function Match({ step, locked, onReady }: QuestionProps<'match'>) {
   }
 
   function card(side: 'left' | 'right', i: number, text: string, selected: boolean, linked: number | null, onClick: () => void) {
-    const good = linked !== null && locked && linkRight(linked);
-    const border =
-      linked !== null
-        ? !locked
-          ? 'border-2 border-[var(--pair)]'
-          : good
-            ? `border-2 ${OK_BORDER}`
-            : `border-2 ${BAD_BORDER_SOFT}`
-        : selected
-          ? 'border-2 border-teal'
-          : 'border-[1.5px] border-line-strong';
-    const fill = selected ? 'bg-[var(--teal-wash)]' : 'bg-surface';
-    const tint = linked !== null && !locked ? { backgroundImage: 'linear-gradient(color-mix(in srgb, var(--pair) 8%, transparent), color-mix(in srgb, var(--pair) 8%, transparent))' } : undefined;
+    const state: OptionState = locked ? (linked !== null && linkRight(linked) ? 'ok' : 'bad') : selected ? 'on' : 'idle';
+    // A pair not checked yet carries the colour of its line.
+    const paired = linked !== null && !locked;
     return (
       <button
         key={i}
@@ -351,8 +314,9 @@ export function Match({ step, locked, onReady }: QuestionProps<'match'>) {
         aria-pressed={selected || linked !== null}
         aria-label={linked !== null ? `${text}, gekoppeld aan ${side === 'left' ? step.pairs[links[linked]][1] : step.pairs[linked][0]}` : undefined}
         onClick={onClick}
-        style={tint}
-        className={`${CARD} flex min-h-[calc(64*var(--u,1px))] items-center px-[calc(13*var(--u,1px))] py-[calc(13*var(--u,1px))] text-[length:calc(15*var(--u,1px))] font-semibold leading-[1.3] text-ink ${fill} ${border} ${linked !== null ? PAIRS[linked % PAIRS.length] : ''} ${locked ? '' : LIVE}`}
+        className={`min-h-14 text-[15px] ${optionClass(state, locked)} ${
+          paired ? `!border-2 !border-[var(--pair)] !px-[13px] !py-[9px] !shadow-[0_3px_0_var(--pair)] ${PAIRS[linked % PAIRS.length]}` : ''
+        }`}
       >
         {text}
       </button>
@@ -361,12 +325,14 @@ export function Match({ step, locked, onReady }: QuestionProps<'match'>) {
 
   return (
     <div>
-      <Question eyebrow="Koppelen" title="Wat hoort bij elkaar?" hint={locked ? undefined : 'Tik links en dan rechts op wat erbij hoort.'} />
-      <div ref={board} className="relative grid grid-cols-2 items-center gap-x-[52px] lg:gap-x-[max(52px,14%)]">
-        <div className="flex flex-col gap-3.5">
+      <Stage kind="Koppelen">{stage}</Stage>
+      <h1 className={`mt-1 ${TITLE}`}>Wat hoort bij elkaar?</h1>
+      <p className={`mb-3.5 mt-[3px] ${SOFT}`}>Tik links en dan rechts op wat erbij hoort.</p>
+      <div ref={board} className="relative grid grid-cols-2 items-center gap-x-[52px] pb-[3px] sm:gap-x-24">
+        <div className="flex flex-col gap-3">
           {step.pairs.map(([text], i) => card('left', i, text, left === i, i in links ? i : null, () => tapLeft(i)))}
         </div>
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-3">
           {rightOrder.map((r) => card('right', r, step.pairs[r][1], right === r, leftOf(r), () => tapRight(r)))}
         </div>
         <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>

@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '../../lib/authOptions'
 import AppShell from '../../components/shell/AppShell'
 import PathScreen from '../../components/learn/PathScreen'
-import { readLearnState } from '../../lib/learn/state'
+import { lessonsDonePerStudy, readLearnState } from '../../lib/learn/state'
 import { allStudyCards } from '../../lib/learn/studies'
 import connectMongoDB from '../../lib/mongodb'
 import User from '../../models/User'
@@ -24,7 +24,10 @@ export default async function StudiesPage({ searchParams }: { searchParams: Prom
   await connectMongoDB()
   const user = await User.findOne({ email: session.user.email }).select('_id').lean<{ _id: unknown }>()
   if (!user) redirect('/inloggen?next=%2Fstudies')
-  const state = await readLearnState(String(user._id), Boolean(session.user.isSubscribed))
+  const [state, progress] = await Promise.all([
+    readLearnState(String(user._id), Boolean(session.user.isSubscribed)),
+    lessonsDonePerStudy(String(user._id)),
+  ])
 
   const { boek } = await searchParams
   const offer =
@@ -32,7 +35,7 @@ export default async function StudiesPage({ searchParams }: { searchParams: Prom
 
   return (
     <AppShell title="Studie" fit={Boolean(state.study)}>
-      <PathScreen key={offer ?? 'path'} initial={state} all={all} offer={offer} />
+      <PathScreen key={offer ?? 'path'} initial={state} all={all} progress={progress} offer={offer} />
     </AppShell>
   )
 }

@@ -3,9 +3,10 @@
 /** The end of a lesson: a ring that fills to the score, the XP counting up, confetti. */
 import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { Check, Flame, Zap } from 'lucide-react';
+import { Check, Flame } from 'lucide-react';
+import { PathArt } from '../learn/art/PathArt';
 import { play, vibrate } from './sound';
-import { MainButton, TEAL_TEXT } from './ui';
+import { Foot, MainButton } from './ui';
 
 const LENGTH = 2800;
 /** The point in the timeline where the ring is full. */
@@ -72,11 +73,11 @@ export default function Finish({
   const arc = 2 * Math.PI * 84;
 
   return (
-    <div data-finish className="relative flex h-full flex-col px-5 py-4">
+    <div data-finish className="relative flex h-full flex-col">
       <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-5 text-center">
         <div
-          className="relative h-[calc(230*var(--u,1px))] w-[calc(230*var(--u,1px))] flex-none"
+          className="relative h-[200px] w-[200px] flex-none"
           role="img"
           aria-label={total === 0 ? 'Klaar' : `${correct} van ${total} goed`}
         >
@@ -104,7 +105,7 @@ export default function Finish({
                       transform={`rotate(${i * 30 + 15})`}
                       strokeWidth={4}
                       strokeLinecap="round"
-                      className="stroke-[#EA580C] dark:stroke-[#FB923C]"
+                      className="stroke-[#F4C95D]"
                     />
                   );
                 })
@@ -112,41 +113,42 @@ export default function Finish({
           </svg>
           <div aria-hidden className="absolute inset-0 flex items-center justify-center" style={{ transform: `scale(${bump})` }}>
             {total === 0 ? (
-              <Check size={96} className="text-teal" />
+              <Check size={84} className="text-teal" />
             ) : (
-              <span className="flex items-baseline font-bold leading-none tabular-nums">
-                <span className="text-[length:calc(68*var(--u,1px))] text-ink">{Math.round(correct * fill)}</span>
-                <span className="text-[length:calc(28*var(--u,1px))] text-ink-muted">/{total}</span>
+              <span className="flex items-center font-bold leading-none tabular-nums">
+                <span className="text-[56px]">{Math.round(correct * fill)}</span>
+                <span className="text-[24px] text-ink-muted">/{total}</span>
               </span>
             )}
           </div>
         </div>
-        <h1 className="mt-[34px] max-w-[calc(320*var(--u,1px))] text-[length:calc(28*var(--u,1px))] font-bold leading-[1.2] tracking-[-0.5px] text-ink">{title}</h1>
-        <div className="mt-[22px] flex gap-3" style={{ opacity: below, transform: `translateY(${18 * (1 - below)}px)` }}>
+        <h1 className="bs-h1 mt-[22px] max-w-[420px]">{title}</h1>
+        <div className="mt-4 flex gap-3" style={{ opacity: below, transform: `translateY(${18 * (1 - below)}px)` }}>
           {xp > 0 ? (
-            <Reward icon={<Zap size={26} className={`fill-current ${TEAL_TEXT}`} aria-hidden />} text={`+${Math.round(xp * easeOut(part(LANDED, 0.72)))} XP`} />
+            <Reward className="pl-3" icon={<PathArt name="bolt" size={34} ground={false} />} text={`+${Math.round(xp * easeOut(part(LANDED, 0.72)))} XP`} />
           ) : null}
           {streak ? (
             <Reward
+              className="pl-3.5"
               label={`Leesreeks: ${streak}`}
-              icon={<Flame size={26} className="fill-[#EA580C] text-[#EA580C] dark:fill-[#FB923C] dark:text-[#FB923C]" aria-hidden />}
+              icon={<Flame size={26} className="fill-flame text-flame" aria-hidden />}
               text={String(streak)}
             />
           ) : null}
         </div>
       </div>
-      <div className="relative flex-none">
+      <Foot>
         <MainButton label="Verder op je pad" onClick={onDone} />
-      </div>
+      </Foot>
     </div>
   );
 }
 
-function Reward({ icon, text, label }: { icon: React.ReactNode; text: string; label?: string }) {
+function Reward({ icon, text, label, className }: { icon: React.ReactNode; text: string; label?: string; className: string }) {
   return (
-    <div aria-label={label} className="flex items-center gap-[7px] rounded-[16px] border border-line bg-surface py-2.5 pl-3.5 pr-[18px]">
+    <div aria-label={label} className={`flex h-[52px] items-center gap-2 rounded-[16px] border border-line bg-surface pr-[18px] ${className}`}>
       {icon}
-      <span className="text-[length:calc(21*var(--u,1px))] font-bold leading-none tabular-nums text-ink">{text}</span>
+      <span className="text-[18px] font-bold tabular-nums">{text}</span>
     </div>
   );
 }
@@ -165,7 +167,7 @@ function drawConfetti(canvas: HTMLCanvasElement | null, t: number) {
   const out = easeOut(t);
   let seed = 7;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-  const colours = ['#0D9488', '#EA580C', '#059669', '#7C3AED'];
+  const colours = ['#0D9488', '#F4C95D', '#059669', '#EA580C'];
   ctx.globalAlpha = t < 0.7 ? 1 : (1 - t) / 0.3;
   for (let i = 0; i < 54; i += 1) {
     const angle = -Math.PI / 2 + (random() - 0.5) * Math.PI * 1.7;
