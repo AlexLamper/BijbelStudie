@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import { Switch } from '../ui/switch';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { FriendAvatar } from '../friends/FriendAvatar';
@@ -32,13 +33,9 @@ import {
  * so a toggle never shows a state the server does not hold.
  */
 
-/** The design's toggle. Copied from PublicProfileSection - same panel, same control. */
-const TOGGLE =
-  'h-[27px] w-[46px] border-0 px-[3px] data-[state=checked]:bg-teal data-[state=unchecked]:bg-line-strong focus-visible:ring-teal focus-visible:ring-offset-0 [&>span]:h-[21px] [&>span]:w-[21px] [&>span]:bg-white [&>span]:shadow-none [&>span[data-state=checked]]:translate-x-[19px]';
-
 /** One row of the settings page, repeated here so the columns line up. */
 const ROW =
-  'flex flex-col gap-2.5 py-[14px] first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-8';
+  'flex items-center justify-between gap-6 py-[14px] last:pb-1 max-sm:flex-wrap';
 
 export default function VriendenkringSection() {
   const [settings, setSettings] = useState<FriendSettings | null>(null);
@@ -152,7 +149,7 @@ export default function VriendenkringSection() {
 
   return (
     <>
-      <div className="divide-y divide-line-soft">
+      <div className="bs-rows">
         <Row
           id="instelling-vindbaar"
           label={DISCOVERABLE_COPY.label}
@@ -210,9 +207,9 @@ export default function VriendenkringSection() {
         {/* Not a switch: throwing the fingerprints away is a one-way action, and
             a toggle would suggest it can be slid back. */}
         <div id="instelling-contacten-vergeten" className={`${ROW} scroll-mt-6`}>
-          <div className="min-w-0 sm:max-w-[26rem]">
-            <p className="text-[14.5px] text-ink">{FORGET_CONTACTS_COPY.label}</p>
-            <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">{FORGET_CONTACTS_COPY.hint}</p>
+          <div className="min-w-0 max-w-[620px] flex-1">
+            <p className="font-semibold text-ink">{FORGET_CONTACTS_COPY.label}</p>
+            <p className="bs-meta mt-0.5">{FORGET_CONTACTS_COPY.hint}</p>
             {forgotten && (
               <p role="status" className="mt-[6px] text-[12px] font-semibold text-teal dark:text-teal-400">
                 {FORGET_CONTACTS_COPY.done}
@@ -224,7 +221,7 @@ export default function VriendenkringSection() {
               type="button"
               onClick={() => setConfirmForget(true)}
               disabled={busy || !(settings?.hasContactHashes || (settings?.contactBookSize ?? 0) > 0)}
-              className="flex h-9 items-center rounded-[9px] border border-line bg-surface px-[14px] text-[13px] font-semibold text-ink-body transition-colors hover:bg-line-soft disabled:cursor-not-allowed disabled:opacity-60"
+              className="bs-btn bs-btn-s bs-btn-sm"
             >
               {FORGET_CONTACTS_COPY.action}
             </button>
@@ -232,7 +229,7 @@ export default function VriendenkringSection() {
         </div>
       </div>
 
-      <p className="mt-4 border-t border-line-soft pt-4 text-[12px] leading-relaxed text-ink-muted">
+      <p className="bs-meta border-t border-line py-[14px]">
         {AUTO_SHARE_FOOTNOTE}
       </p>
 
@@ -240,9 +237,9 @@ export default function VriendenkringSection() {
           always: an empty "Geblokkeerd" heading on a settings page reads as a
           feature the reader has to think about. */}
       {blocked.length > 0 && (
-        <div className="mt-4 border-t border-line-soft pt-4">
-          <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink-faint">{BLOCKED_COPY.heading}</h3>
-          <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">{BLOCKED_COPY.hint}</p>
+        <div className="border-t border-line py-[14px]">
+          <h3 className="bs-h3 text-ink">{BLOCKED_COPY.heading}</h3>
+          <p className="bs-meta mt-0.5">{BLOCKED_COPY.hint}</p>
           <ul className="mt-2 divide-y divide-line-soft">
             {blocked.map((person) => (
               <li key={person.userId} className="flex items-center gap-3 py-[10px]">
@@ -251,7 +248,7 @@ export default function VriendenkringSection() {
                 <button
                   type="button"
                   onClick={() => void unblock(person.userId)}
-                  className="flex h-8 items-center rounded-[9px] border border-line bg-surface px-3 text-[12.5px] font-semibold text-ink-body transition-colors hover:bg-line-soft"
+                  className="bs-btn bs-btn-s bs-btn-sm"
                 >
                   {BLOCKED_COPY.unblock}
                 </button>
@@ -267,12 +264,12 @@ export default function VriendenkringSection() {
         </p>
       )}
 
-      <div className="mt-4 border-t border-line-soft pt-4">
+      <div className="border-t border-line pt-[14px]">
         <Link
           href="/vriendenkring"
-          className="inline-block text-[13px] font-semibold text-teal dark:text-teal-400 no-underline underline-offset-4 transition-colors hover:underline"
+          className="bs-link inline-flex items-center gap-1 no-underline"
         >
-          Naar je vriendenkring →
+          Naar je vriendenkring <ChevronRight size={16} strokeWidth={2.4} aria-hidden />
         </Link>
       </div>
 
@@ -309,9 +306,9 @@ function Row({
 }) {
   return (
     <div id={id} className={`${ROW} scroll-mt-6`}>
-      <div className="min-w-0 sm:max-w-[26rem]">
-        <p className="text-[14.5px] text-ink">{label}</p>
-        <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">{hint}</p>
+      <div className="min-w-0 max-w-[620px] flex-1">
+        <p className="font-semibold text-ink">{label}</p>
+        <p className="bs-meta mt-0.5">{hint}</p>
       </div>
       <div className="flex flex-shrink-0 items-center sm:justify-end">
         <Switch
@@ -319,7 +316,6 @@ function Row({
           disabled={disabled}
           onCheckedChange={onChange}
           aria-label={label}
-          className={TOGGLE}
         />
       </div>
     </div>

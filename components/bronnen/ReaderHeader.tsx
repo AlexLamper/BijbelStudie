@@ -12,7 +12,6 @@ import {
 import { Switch } from "../ui/switch";
 import { isBookmarked } from "../../lib/content/bronnen/progress";
 import { TEXT_SIZES } from "./BronBlocks";
-import { LABEL } from "./parts";
 import { toggleBookmark, useBronPref, useBronProgress } from "./useBronProgress";
 
 /**
@@ -24,7 +23,7 @@ import { toggleBookmark, useBronPref, useBronProgress } from "./useBronProgress"
  */
 
 const ICON_BTN =
-  "flex h-9 w-9 flex-none items-center justify-center rounded-[9px] border border-line bg-surface text-ink-body transition-colors hover:bg-line-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] data-[state=open]:bg-line-soft disabled:cursor-not-allowed disabled:opacity-40 max-md:h-10 max-md:w-10";
+  "bs-icon-btn flex-none data-[state=open]:bg-[var(--line-soft)] disabled:cursor-not-allowed disabled:opacity-40";
 
 const SIZES = Object.keys(TEXT_SIZES);
 
@@ -84,23 +83,23 @@ export function ReaderHeader({
   };
 
   return (
-    <header className="mb-8 border-b border-line-soft pb-6">
+    <header className="mb-6 border-b border-line pb-5">
       <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className={`${LABEL} mb-1.5 !text-teal-dark dark:!text-teal-400`}>{kicker}</p>
-          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.4px] text-ink sm:text-[30px]">{title}</h1>
-          {subtitle && <p className="mt-1.5 font-serif text-[17px] italic leading-snug text-ink-muted">{subtitle}</p>}
+        <div className="min-w-0 flex-1">
+          <p className="bs-eyebrow mb-1">{kicker}</p>
+          <h1 className="bs-h1">{title}</h1>
+          {subtitle && <p className="mt-[3px] font-lora text-[16px] italic leading-[1.4] text-ink-muted">{subtitle}</p>}
         </div>
 
-        <div className="flex flex-none gap-1.5" role="toolbar" aria-label="Leesopties">
+        <div className="relative flex flex-none gap-1.5" role="toolbar" aria-label="Leesopties">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className={ICON_BTN} aria-label="Tekstgrootte" title="Tekstgrootte">
-                <Type className="h-4 w-4" strokeWidth={1.9} aria-hidden />
+                <Type size={18} aria-hidden />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuLabel className="text-[12px] font-semibold text-ink-muted">Tekstgrootte</DropdownMenuLabel>
+            <DropdownMenuContent align="end" className="bs w-[280px] !rounded-[16px] p-2">
+              <DropdownMenuLabel className="bs-meta font-bold">Tekstgrootte</DropdownMenuLabel>
               <div className="flex items-center gap-1 px-2 pb-2">
                 <button
                   type="button"
@@ -109,9 +108,9 @@ export function ReaderHeader({
                   disabled={sizeIndex === 0}
                   onClick={() => setSize(SIZES[sizeIndex - 1])}
                 >
-                  <Minus className="h-3.5 w-3.5" aria-hidden />
+                  <Minus size={16} aria-hidden />
                 </button>
-                <span className="flex-1 text-center font-serif tabular-nums text-ink" aria-live="polite">
+                <span className="flex-1 text-center font-lora leading-10 text-ink" aria-live="polite">
                   <span style={{ fontSize: `${TEXT_SIZES[SIZES[sizeIndex]]}px` }}>Aa</span>
                 </span>
                 <button
@@ -121,7 +120,7 @@ export function ReaderHeader({
                   disabled={sizeIndex === SIZES.length - 1}
                   onClick={() => setSize(SIZES[sizeIndex + 1])}
                 >
-                  <Plus className="h-3.5 w-3.5" aria-hidden />
+                  <Plus size={16} aria-hidden />
                 </button>
               </div>
               {hasRefs && (
@@ -129,8 +128,8 @@ export function ReaderHeader({
                   <DropdownMenuSeparator />
                   <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[7px] px-2 py-2 transition-colors hover:bg-line-soft">
                     <span className="min-w-0">
-                      <span className="block text-[13.5px] font-medium text-ink-body">Schriftteksten voluit</span>
-                      <span className="block text-[12px] leading-snug text-ink-muted">
+                      <span className="block text-[14.5px] font-semibold text-ink">Schriftteksten voluit</span>
+                      <span className="bs-small block">
                         Toon de bijbelverzen direct onder de tekst
                       </span>
                     </span>
@@ -154,8 +153,8 @@ export function ReaderHeader({
             onClick={() => toggleBookmark(slug, sectionId)}
           >
             <Bookmark
-              className={`h-4 w-4 ${bookmarked ? "fill-current text-teal-dark dark:text-teal-400" : ""}`}
-              strokeWidth={1.9}
+              size={18}
+              className={bookmarked ? "fill-current text-[color:var(--accent-ink)]" : ""}
               aria-hidden
             />
           </button>
@@ -169,30 +168,37 @@ export function ReaderHeader({
             title="Notitie"
             onClick={() => setNoteOpen(v => !v)}
           >
-            <NotebookPen className="h-4 w-4" strokeWidth={1.9} aria-hidden />
+            <NotebookPen size={18} aria-hidden />
             {note.trim() && (
-              <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full" style={{ backgroundColor: "#0D9488" }} />
+              <span aria-hidden className="absolute right-[7px] top-[7px] h-[7px] w-[7px] rounded-full" style={{ backgroundColor: "#0D9488" }} />
             )}
           </button>
 
           <button type="button" className={ICON_BTN} aria-label="Delen" title="Delen" onClick={share}>
             {copied ? (
-              <Check className="h-4 w-4 text-teal-dark dark:text-teal-400" aria-hidden />
+              <Check size={18} strokeWidth={2.6} className="text-[color:var(--accent-ink)]" aria-hidden />
             ) : (
-              <Share2 className="h-4 w-4" strokeWidth={1.9} aria-hidden />
+              <Share2 size={18} aria-hidden />
             )}
           </button>
-          <span className="sr-only" aria-live="polite">
+          <span
+            role="status"
+            className={
+              copied
+                ? "bs-a-rise absolute right-0 top-12 z-[6] whitespace-nowrap rounded-[10px] bg-ink px-[11px] py-1.5 text-[12px] font-bold text-surface"
+                : "sr-only"
+            }
+          >
             {copied ? "Link gekopieerd" : ""}
           </span>
         </div>
       </div>
 
       {noteOpen && (
-        <div id="bron-notitie" className="mt-5">
+        <div id="bron-notitie" className="bs-a-rise mt-[18px]">
           <label htmlFor="bron-notitie-tekst" className="mb-1.5 flex items-baseline justify-between gap-3">
-            <span className={LABEL}>Notitie</span>
-            <span className="text-[11.5px] text-ink-faint">Alleen bewaard in deze browser</span>
+            <span className="bs-eyebrow !text-ink-muted">Notitie</span>
+            <span className="bs-small">Alleen bewaard in deze browser</span>
           </label>
           <textarea
             id="bron-notitie-tekst"
@@ -201,7 +207,7 @@ export function ReaderHeader({
             onChange={e => setNote(e.target.value)}
             rows={4}
             placeholder="Wat valt je op in dit onderdeel?"
-            className="w-full resize-y rounded-btn border border-line bg-surface px-3 py-2.5 text-[14px] leading-[1.6] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-faint hover:border-line-strong focus:border-teal focus:ring-[3px] focus:ring-teal/15"
+            className="bs-field !text-[14.5px] !leading-[1.55]"
           />
         </div>
       )}

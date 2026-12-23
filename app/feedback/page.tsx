@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
-import { Star, Loader2, CheckCircle2, AlertCircle, Check } from "lucide-react"
+import { Star, CheckCircle2, AlertCircle, Mail } from "lucide-react"
 import AppShell from "../../components/shell/AppShell"
-import { Card } from "../../components/kit/primitives"
+import { Switch } from "../../components/ui/switch"
+import { PathArt } from "../../components/learn/art/PathArt"
 import MyFeedbackList from "../../components/feedback/MyFeedbackList"
 
 type Category = "bug" | "feature" | "praise" | "other"
@@ -144,10 +145,12 @@ export default function FeedbackPage() {
     }
   }
 
+  const canSend = message.trim().length >= 4 && status !== "sending"
+
   return (
     <AppShell title="Feedback">
       {/* Tabs: the form, and what became of earlier feedback. */}
-      <div role="tablist" aria-label="Feedback" className="mb-4 inline-flex max-w-full rounded-[10px] border border-line bg-surface p-[3px]">
+      <div role="tablist" aria-label="Feedback" className="bs-tabs -mt-[26px] mb-[18px] max-md:-mt-5">
         {([
           { id: "nieuw", label: "Nieuw bericht" },
           { id: "mijn", label: "Mijn feedback" },
@@ -158,9 +161,7 @@ export default function FeedbackPage() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => switchTab(t.id)}
-            className={`h-8 rounded-[8px] px-3.5 text-[13px] font-semibold transition-colors ${
-              tab === t.id ? "bg-teal text-white" : "text-ink-muted hover:bg-line-soft hover:text-ink-body"
-            }`}
+            className={tab === t.id ? "bs-on" : ""}
           >
             {t.label}
           </button>
@@ -168,14 +169,14 @@ export default function FeedbackPage() {
       </div>
 
       {/* Below lg the rail stacks under the form instead of squeezing it. */}
-      <div className="flex min-h-full gap-5 max-lg:flex-col">
+      <div className="grid items-start gap-[22px] [grid-template-columns:minmax(0,1fr)] lg:[grid-template-columns:minmax(0,1fr)_320px]">
         {tab === "mijn" ? (
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0">
             <MyFeedbackList />
           </div>
         ) : (
         /* ── The form ─────────────────────────────────────────────── */
-        <form onSubmit={handleSubmit} className="min-w-0 flex-1">
+        <form onSubmit={handleSubmit} className="bs-card bs-a-rise flex min-w-0 flex-col gap-[18px] !p-[22px]">
           {/* Honeypot: off-screen rather than display:none, which some bots
               skip, and aria-hidden + tabIndex so it is invisible to assistive
               technology and to the keyboard. */}
@@ -190,50 +191,46 @@ export default function FeedbackPage() {
             style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
           />
 
-          <Card className="p-[22px]">
-            <h2 className="text-[19px] font-bold tracking-[-0.2px] text-ink">Wat kan er beter?</h2>
-            <p className="mt-[6px] max-w-[520px] text-[13.5px] leading-[1.6] text-ink-muted">
-              Alles wordt gelezen. Vertel gerust wat er misgaat of wat je mist - hoe concreter, hoe beter.
-            </p>
-
-            {/* Rating */}
-            <div className="mt-[18px] flex flex-wrap items-center gap-x-[18px] gap-y-3 rounded-[12px] border border-line bg-sunken px-[18px] py-[15px]">
-              <div className="min-w-0 flex-1">
-                <p className="text-[14.5px] font-semibold text-ink">Hoe beoordeel je BijbelStudie?</p>
-                <p className="mt-[3px] text-[12px] text-ink-faint">Optioneel - één tik</p>
-              </div>
-              <div className="flex gap-[5px]">
-                {[1, 2, 3, 4, 5].map((n) => {
-                  const filled = (hoverRating || rating) >= n
-                  return (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setRating(n === rating ? 0 : n)}
-                      onMouseEnter={() => setHoverRating(n)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      className="rounded-[6px] outline-none transition-transform hover:scale-110"
-                      aria-label={`${n} sterren`}
-                      aria-pressed={rating >= n}
-                    >
-                      <Star
-                        size={30}
-                        strokeWidth={1.5}
-                        aria-hidden
-                        className={filled ? "fill-gold text-gold" : "fill-transparent text-line-strong"}
-                      />
-                    </button>
-                  )
-                })}
-              </div>
-              <span className="w-6 text-right text-[15px] font-bold text-gold-ink tabular-nums">
-                {rating || ""}
-              </span>
+          <div className="bs-row">
+            <div className="flex-1">
+              <h2 className="bs-h2 text-ink">Wat kan er beter?</h2>
+              <p className="bs-meta mt-1 max-w-[520px]">
+                Alles wordt gelezen. Vertel gerust wat er misgaat of wat je mist - hoe concreter, hoe beter.
+              </p>
             </div>
+            <PathArt name="letter" size={76} />
+          </div>
 
-            {/* Kind */}
-            <FieldLabel className="mt-5">Soort</FieldLabel>
-            <div className="mt-[9px] grid grid-cols-2 gap-[10px] sm:grid-cols-4">
+          <div className="bs-row flex-wrap border-y border-line py-[14px]">
+            <div className="min-w-0 flex-1">
+              <h3 className="text-[14.5px] font-bold text-ink">Hoe beoordeel je BijbelStudie?</h3>
+              <p className="bs-small">Optioneel - één tik</p>
+            </div>
+            <div className="flex gap-[5px]">
+              {[1, 2, 3, 4, 5].map((n) => {
+                const filled = (hoverRating || rating) >= n
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setRating(n === rating ? 0 : n)}
+                    onMouseEnter={() => setHoverRating(n)}
+                    onMouseLeave={() => setHoverRating(0)}
+                    className={`rounded-[6px] transition-[color,transform] duration-150 motion-reduce:transition-none ${filled ? "scale-[1.06]" : ""}`}
+                    style={{ color: filled ? "var(--straw)" : "var(--line)" }}
+                    aria-label={`${n} sterren`}
+                    aria-pressed={rating >= n}
+                  >
+                    <Star size={30} strokeWidth={1.6} fill="currentColor" aria-hidden />
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="bs-meta mb-2 !font-semibold">Soort</h3>
+            <div role="group" aria-label="Soort" className="grid grid-cols-2 gap-[10px] sm:grid-cols-4">
               {CATEGORIES.map((c) => {
                 const active = category === c.value
                 return (
@@ -242,174 +239,108 @@ export default function FeedbackPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setCategory(c.value)}
-                    className={[
-                      "rounded-[11px] p-[13px] text-center text-[13.5px] font-semibold transition-colors",
-                      active
-                        ? "border-2 border-teal bg-[var(--teal-wash-2)] text-teal dark:text-teal-400"
-                        : "border border-line bg-surface text-ink-body hover:border-line-strong",
-                    ].join(" ")}
+                    className={`bs-tile text-center font-bold text-ink ${active ? "bs-on" : ""}`}
                   >
                     {c.label}
                   </button>
                 )
               })}
             </div>
+          </div>
 
-            {/* Subject */}
-            <FieldLabel className="mt-[18px]" htmlFor="feedback-onderwerp">Onderwerp</FieldLabel>
-            <input
-              id="feedback-onderwerp"
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              maxLength={120}
-              placeholder="Kort samengevat"
-              className="mt-2 h-11 w-full rounded-btn border border-line px-[14px] text-[14px] text-ink outline-none transition-colors placeholder:text-ink-faint focus-visible:border-teal"
-            />
+          <label className="block">
+            <span className="bs-meta mb-[7px] block !font-semibold">Onderwerp</span>
+            <span className="bs-field">
+              <input
+                type="text"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                maxLength={120}
+                placeholder="Kort samengevat"
+                className="text-ink"
+              />
+            </span>
+          </label>
 
-            {/* Message */}
-            <FieldLabel className="mt-4" htmlFor="feedback-tekst">Toelichting</FieldLabel>
+          <label className="block">
+            <span className="bs-meta mb-[7px] block !font-semibold">Toelichting</span>
             <textarea
-              id="feedback-tekst"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              rows={5}
               maxLength={4000}
               placeholder="Wat gebeurde er, en wat had je verwacht?"
-              className="mt-2 h-[116px] w-full resize-y rounded-btn border border-line px-[14px] py-[13px] text-[14px] leading-[1.6] text-ink outline-none transition-colors placeholder:text-ink-faint focus-visible:border-teal"
+              className="bs-field block text-[14.5px] text-ink"
             />
-            <p className="mt-[6px] text-[11.5px] text-ink-faint tabular-nums">
-              Minimaal 4 tekens · {message.length} / 4000
-            </p>
+            <span className="bs-small mt-1.5 block tabular-nums">Minimaal 4 tekens · {message.length} / 4000</span>
+          </label>
 
-            {/* Device */}
-            <label className="mt-[14px] flex cursor-pointer items-center gap-[10px]">
-              <input
-                type="checkbox"
-                checked={sendDevice}
-                onChange={(e) => setSendDevice(e.target.checked)}
-                className="sr-only"
-              />
-              <span
-                aria-hidden
-                className={[
-                  "flex h-5 w-5 flex-none items-center justify-center rounded-[5px] border transition-colors",
-                  sendDevice ? "border-teal bg-teal text-white" : "border-line-strong bg-surface",
-                ].join(" ")}
-              >
-                {sendDevice && <Check size={13} strokeWidth={3} />}
-              </span>
-              <span className="text-[13.5px] text-ink-body">Stuur mijn browser en apparaat mee</span>
-            </label>
+          <div className="bs-row">
+            <Switch checked={sendDevice} onCheckedChange={setSendDevice} aria-label="Stuur mijn browser en apparaat mee" />
+            <span className="font-semibold text-ink">Stuur mijn browser en apparaat mee</span>
+          </div>
 
-            {/* Banners */}
-            {status === "error" && errorMsg && (
-              <div role="alert" className="mt-4 flex items-start gap-2 rounded-[10px] border border-line bg-sunken p-3.5">
-                <AlertCircle size={16} aria-hidden className="mt-0.5 flex-shrink-0 text-danger" />
-                <p className="text-[13.5px] text-danger">{errorMsg}</p>
-              </div>
-            )}
-            {status === "success" && (
-              <div role="status" className="mt-4 flex items-start gap-2 rounded-[10px] border border-line bg-teal-faint p-3.5">
-                <CheckCircle2 size={16} aria-hidden className="mt-0.5 flex-shrink-0 text-teal" />
-                <div>
-                  <p className="text-[13.5px] font-semibold text-ink">Dank je wel!</p>
-                  <p className="mt-0.5 text-[12px] text-ink-muted">
-                    Je feedback is verzonden. Je ziet in{" "}
-                    <button type="button" onClick={() => switchTab("mijn")} className="font-semibold text-teal underline-offset-2 hover:underline dark:text-teal-400">
-                      Mijn feedback
-                    </button>{" "}
-                    wat ermee gebeurt.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Send */}
-            <div className="mt-[18px] flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={status === "sending" || message.trim().length < 4}
-                className="inline-flex h-11 items-center gap-2 rounded-btn bg-teal px-[22px] text-[14px] font-semibold text-white outline-none transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {status === "sending" ? (
-                  <><Loader2 size={14} aria-hidden className="animate-spin" /> Versturen…</>
-                ) : (
-                  "Versturen"
-                )}
-              </button>
-              {/* The design's line beside the button (PAGES.md §9.7) used to print
-                  the reader's own address back at them, which tells them nothing
-                  they did not already know - and `app/feedback/layout.tsx` gates
-                  guests, so there is always an account address behind a
-                  submission anyway. What is worth knowing is where an answer
-                  shows up: always in Mijn feedback, by mail only when the
-                  owner has configured a reply sender. */}
-              <p className="text-[12.5px] text-ink-faint">Een antwoord verschijnt in Mijn feedback</p>
+          {/* Banners */}
+          {status === "error" && errorMsg && (
+            <div role="alert" className="flex items-center gap-3 rounded-[14px] px-4 py-3 font-semibold text-danger" style={{ background: "var(--danger-wash)" }}>
+              <AlertCircle size={22} aria-hidden className="flex-none" />
+              <span>{errorMsg}</span>
             </div>
-          </Card>
+          )}
+          {status === "success" && (
+            <div role="status" className="bs-a-rise flex items-center gap-3 rounded-[14px] px-4 py-3 font-semibold text-success" style={{ background: "var(--success-wash)" }}>
+              <CheckCircle2 size={22} aria-hidden className="flex-none" />
+              <span>
+                Dankjewel! Je feedback is verzonden. Je ziet in{" "}
+                <button type="button" onClick={() => switchTab("mijn")} className="font-bold underline">
+                  Mijn feedback
+                </button>{" "}
+                wat ermee gebeurt.
+              </span>
+            </div>
+          )}
+
+          <div className="bs-row flex-wrap">
+            <button type="submit" disabled={!canSend} className={`bs-btn ${canSend ? "bs-btn-p" : "bs-btn-off"}`}>
+              {status === "sending" ? "Versturen..." : "Versturen"}
+            </button>
+            <span className="bs-small">Een antwoord verschijnt in Mijn feedback</span>
+          </div>
         </form>
         )}
 
         {/* ── The rail ─────────────────────────────────────────────── */}
-        <aside className="flex w-[350px] flex-none flex-col gap-[18px] max-lg:w-full">
-          <Card className="flex-none p-[18px]">
-            <h2 className="text-[15px] font-bold text-ink">Waarom feedback geven?</h2>
-            <p className="mt-[6px] text-[12.5px] leading-[1.6] text-ink-muted">
+        <aside className="flex min-w-0 flex-col gap-[14px]">
+          <div className="bs-card">
+            <h2 className="bs-h3 text-ink">Waarom feedback geven?</h2>
+            <p className="bs-meta mb-1.5 mt-1">
               BijbelStudie wordt door één persoon gemaakt. Wat jij opmerkt, bepaalt wat er hierna komt.
             </p>
-            <div className="mt-2">
+            <div className="bs-rows">
               {REASONS.map((reason, i) => (
-                <div key={reason.title} className="flex gap-3 border-t border-line-soft py-[13px]">
-                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-[8px] bg-teal-faint text-[12px] font-bold text-teal dark:text-teal-400">
-                    {i + 1}
-                  </span>
+                <div key={reason.title} className="flex gap-3 py-3">
+                  <span className="bs-tag bs-teal !h-[26px] w-[26px] flex-none justify-center !rounded-full tabular-nums">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13.5px] font-semibold text-ink">{reason.title}</p>
-                    <p className="mt-[3px] text-[12.5px] leading-[1.55] text-ink-muted">{reason.body}</p>
+                    <h3 className="text-[14.5px] font-bold text-ink">{reason.title}</h3>
+                    <p className="bs-meta">{reason.body}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </Card>
+          </div>
 
-          <Card className="flex-none p-[18px]">
-            <h2 className="text-[15px] font-bold text-ink">Liever direct contact?</h2>
-            <p className="mt-[6px] text-[13px] leading-[1.6] text-ink-muted">
-              Voor vragen over je abonnement of account gaat mailen sneller.
-            </p>
-            {/* Straight to the mail client rather than to /contact: that page
-                sits in the marketing chrome (landing Header + Footer) and its
-                whole content is this same address, so for a reader already
-                inside the app shell it was a jump out of the chrome to read one
-                line. The address also stands as selectable text beside the
-                Versturen button, for anyone with no mail handler. */}
-            <a
-              href="mailto:info@bijbelstudie.io"
-              className="mt-3 flex h-[38px] items-center justify-center rounded-[9px] border border-line text-[13px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft"
-            >
+          <div className="bs-card">
+            <h2 className="bs-h3 text-ink">Liever direct contact?</h2>
+            <p className="bs-meta mb-3 mt-1">Voor vragen over je abonnement of account gaat mailen sneller.</p>
+            {/* Straight to the mail client rather than to /contact, which sits
+                in the marketing chrome and only shows this same address. */}
+            <a href="mailto:info@bijbelstudie.io" className="bs-btn bs-btn-s bs-btn-full">
+              <Mail size={17} aria-hidden />
               Mail het team
             </a>
-          </Card>
+          </div>
         </aside>
       </div>
     </AppShell>
-  )
-}
-
-/** The caps label over a field. */
-function FieldLabel({
-  children,
-  className = "",
-  htmlFor,
-}: {
-  children: React.ReactNode
-  className?: string
-  htmlFor?: string
-}) {
-  const cls = `block text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint ${className}`
-  return htmlFor ? (
-    <label htmlFor={htmlFor} className={cls}>{children}</label>
-  ) : (
-    <p className={cls}>{children}</p>
   )
 }

@@ -90,7 +90,7 @@ export function UpgradePrompt({
 
   return (
     <div
-      className={`mx-auto max-w-[340px] rounded-card border border-line bg-surface text-center ${
+      className={`mx-auto max-w-[340px] rounded-[16px] border border-line bg-surface text-center ${
         compact ? "p-4" : "p-5"
       }`}
     >
@@ -117,7 +117,7 @@ export function UpgradePrompt({
 
       <button
         onClick={handleClick}
-        className="h-9 max-md:h-10 rounded-btn bg-teal px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        className="bs-btn bs-btn-p bs-btn-sm max-md:!h-10"
       >
         {cta}
       </button>

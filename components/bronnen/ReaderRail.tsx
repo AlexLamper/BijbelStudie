@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { sectionPath } from "../../lib/content/bronnen/catalog";
 import { readCount } from "../../lib/content/bronnen/progress";
-import { LABEL, TEAL } from "./parts";
 import { useBronProgress } from "./useBronProgress";
 
 /**
@@ -32,18 +31,18 @@ export function ReaderRail({
   const near = sections.slice(start, start + 4);
 
   return (
-    <aside aria-label="Inhoud" className="flex flex-col gap-4 lg:sticky lg:top-0 lg:self-start">
+    <aside aria-label="Inhoud" className="flex flex-col gap-3.5 lg:sticky lg:top-0 lg:self-start">
       {sections.length > 1 && (
-        <nav aria-labelledby="rail-inhoud" className="rounded-card border border-line bg-surface p-4">
-          <div className="mb-3 flex items-baseline justify-between gap-2">
-            <p id="rail-inhoud" className={LABEL}>
+        <nav aria-labelledby="rail-inhoud" className="bs-card !p-4">
+          <div className="mb-2.5 flex items-baseline justify-between gap-2">
+            <p id="rail-inhoud" className="bs-h3">
               Inhoud
             </p>
-            <span className="text-[12px] tabular-nums text-ink-faint">
+            <span className="bs-small bs-num">
               {count} / {sections.length} gelezen
             </span>
           </div>
-          <ol className="grid grid-cols-6 gap-1.5">
+          <ol className="grid grid-cols-6 gap-[5px]">
             {sections.map((s, i) => {
               const isCurrent = i === current;
               const isDone = read.has(s.id);
@@ -54,14 +53,13 @@ export function ReaderRail({
                     aria-current={isCurrent ? "page" : undefined}
                     aria-label={`${s.title ? `${s.kicker} · ${s.title}` : s.kicker}${isDone ? " (gelezen)" : ""}`}
                     title={s.title ? `${s.kicker} · ${s.title}` : s.kicker}
-                    className={`flex h-8 items-center justify-center rounded-[8px] text-[12.5px] font-semibold tabular-nums no-underline transition-colors ${
+                    className={`bs-num flex items-center justify-center rounded-[10px] text-[13px] font-bold no-underline transition-colors ${
                       isCurrent
-                        ? "text-white"
+                        ? "mb-0.5 h-8 bg-[#0D9488] text-white shadow-[0_3px_0_var(--teal-edge)]"
                         : isDone
-                          ? "bg-line-soft text-ink-faint hover:text-ink-muted"
-                          : "text-ink-body hover:bg-line-soft hover:text-ink"
+                          ? "h-[34px] bg-[var(--teal-tint)] text-[color:var(--accent-ink)]"
+                          : "h-[34px] text-ink-body hover:bg-[var(--line-soft)]"
                     }`}
-                    style={isCurrent ? TEAL : undefined}
                   >
                     {i + 1}
                   </Link>
@@ -73,11 +71,11 @@ export function ReaderRail({
       )}
 
       {near.length > 1 && (
-        <nav aria-labelledby="rail-dit-deel" className="rounded-card border border-line bg-surface p-2">
-          <p id="rail-dit-deel" className={`${LABEL} px-2 pb-1.5 pt-2`}>
+        <nav aria-labelledby="rail-dit-deel" className="bs-card !p-2">
+          <p id="rail-dit-deel" className="bs-h3 px-2.5 pb-1.5 pt-2">
             Dit deel
           </p>
-          <ol>
+          <ol className="flex flex-col gap-0.5">
             {near.map((s, j) => {
               const isCurrent = start + j === current;
               return (
@@ -85,21 +83,19 @@ export function ReaderRail({
                   <Link
                     href={sectionPath(slug, s.id)}
                     aria-current={isCurrent ? "page" : undefined}
-                    className={`block rounded-btn px-2.5 py-2 no-underline transition-colors ${
-                      isCurrent ? "bg-[var(--teal-wash)]" : "hover:bg-line-soft"
+                    className={`block rounded-[11px] px-2.5 py-2 no-underline transition-colors ${
+                      isCurrent ? "bg-[var(--teal-tint)]" : "hover:bg-[var(--line-soft)]"
                     }`}
                   >
                     <span
-                      className={`block text-[11.5px] font-semibold ${
-                        isCurrent ? "text-teal-dark dark:text-teal-400" : "text-ink-faint"
-                      }`}
+                      className={`block text-[12px] font-bold ${isCurrent ? "text-[color:var(--accent-ink)]" : "text-ink-muted"}`}
                     >
                       {s.kicker}
                     </span>
                     {s.title && (
                       <span
                         className={`mt-0.5 line-clamp-2 block text-[13px] leading-snug ${
-                          isCurrent ? "font-semibold text-teal-dark dark:text-teal-400" : "text-ink-body"
+                          isCurrent ? "font-bold text-[color:var(--accent-ink)]" : "font-medium text-ink-body"
                         }`}
                       >
                         {s.title}
@@ -113,7 +109,7 @@ export function ReaderRail({
         </nav>
       )}
 
-      <p className="px-1 text-[11.5px] leading-[1.55] text-ink-faint">{credit}</p>
+      <p className="bs-small px-1">{credit}</p>
     </aside>
   );
 }

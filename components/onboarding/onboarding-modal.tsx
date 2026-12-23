@@ -11,6 +11,7 @@ import { getBibleAttribution } from "../../lib/bible-attribution"
 import { PLANS, euro } from "../../lib/pricing"
 import { openProOffer } from "../../lib/proOffer"
 import { cn } from "../../lib/utils"
+import { PathArt } from "../learn/art/PathArt"
 import { useStudyStyle, type StudyStyle } from "../providers/study-style-provider"
 import { TimeWheel } from "./time-wheel"
 
@@ -135,11 +136,8 @@ function shouldSendToReader(pathname: string | null): boolean {
   return true
 }
 
-const TEAL = "#0D9488"
-/** #0D9488 is 3.7:1 on white - a fill colour, not a text colour. */
-const TEAL_TEXT = "#0F766E"
-/** Teal as ink, in both themes (teal-400 on the dark ground). */
-const TEAL_INK = "text-teal-700 dark:text-teal-400"
+/** The living drawing beside each question. */
+const STEP_ART: Record<number, string> = { 1: "trail", 2: "sower", 3: "letter", 4: "bookOpen", 5: "tablets", 6: "lamp" }
 
 /** The served Dutch translations, known ones first in TRANSLATIONS order. */
 function servedTranslations(entries: unknown): Choice[] | null {
@@ -174,14 +172,11 @@ function saveLocalAnswers(answers: Record<string, string>) {
   }
 }
 
-/** One selectable row. Selected takes the brand border and a mint tint. */
+/** One selectable row: a tile that takes the brand border when chosen. */
 function cardClass(active: boolean) {
   return cn(
-    "group relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 p-4 text-left transition-all duration-200 motion-reduce:transition-none",
-    "ring-offset-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-600 has-[:focus-visible]:ring-offset-2",
-    active
-      ? "bg-teal-50 shadow-[0_10px_26px_-14px_rgba(13,148,136,0.55)] dark:bg-[rgba(13,148,136,0.14)]"
-      : "border-border bg-card shadow-sm hover:border-gray-300 dark:shadow-none dark:hover:border-neutral-600",
+    "bs-tile !flex cursor-pointer items-center justify-between gap-3 text-left has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#0D9488]",
+    active && "bs-on",
   )
 }
 
@@ -191,12 +186,11 @@ function RadioMark({ active }: { active: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 motion-reduce:transition-none",
-        !active && "border-gray-300 bg-transparent dark:border-neutral-600",
+        "flex h-6 w-6 flex-none items-center justify-center rounded-full text-white",
+        active ? "bg-[#0D9488]" : "border-2 border-line-strong",
       )}
-      style={active ? { borderColor: TEAL, backgroundColor: TEAL } : undefined}
     >
-      {active && <Check className="h-3 w-3 text-white" />}
+      {active && <Check size={14} strokeWidth={3.4} />}
     </span>
   )
 }
@@ -213,7 +207,7 @@ function OptionRow({
   onSelect: () => void
 }) {
   return (
-    <label className={cardClass(active)} style={active ? { borderColor: TEAL } : undefined}>
+    <label className={cardClass(active)}>
       <input
         type="radio"
         name={group}
@@ -223,13 +217,9 @@ function OptionRow({
         className="sr-only"
       />
       <span className="min-w-0">
-        <span className="block text-[15px] font-semibold text-foreground">{choice.label}</span>
+        <span className="block text-[15px] font-bold text-ink">{choice.label}</span>
         {/* Reproduced exactly as the licence requires. */}
-        {choice.attribution && (
-          <span className="mt-1 block text-[11px] text-gray-600 dark:text-muted-foreground">
-            {choice.attribution}
-          </span>
-        )}
+        {choice.attribution && <span className="bs-small block">{choice.attribution}</span>}
       </span>
       <RadioMark active={active} />
     </label>
@@ -445,7 +435,7 @@ export function OnboardingModal({
   const isPlanStep = step === TOTAL
 
   const renderChoices = (group: string, choices: Choice[], selected: string | null, onSelect: (code: string) => void) => (
-    <div className="mt-8 flex flex-col gap-3" role="radiogroup" aria-label={question.title}>
+    <div className="flex flex-col gap-2" role="radiogroup" aria-label={question.title}>
       {choices.map(c => (
         <OptionRow
           key={c.code}
@@ -487,21 +477,23 @@ export function OnboardingModal({
         )
       case 3:
         return (
-          <div className="mt-8">
-            <label htmlFor="onboarding-name" className="mb-2 block text-sm font-semibold text-gray-700 dark:text-muted-foreground">
+          <div>
+            <label htmlFor="onboarding-name" className="bs-meta mb-[7px] block font-semibold">
               Voornaam
             </label>
-            <input
-              id="onboarding-name"
-              type="text"
-              autoComplete="given-name"
-              autoCapitalize="words"
-              maxLength={120}
-              value={name}
-              onChange={e => setName(e.target.value)}
-              onKeyDown={e => { if (e.key === "Enter") void next() }}
-              className="w-full rounded-xl border-2 border-border bg-card px-4 py-3.5 text-[17px] text-foreground outline-none transition-colors focus:border-teal-600 motion-reduce:transition-none"
-            />
+            <span className="bs-field !h-[52px]">
+              <input
+                id="onboarding-name"
+                type="text"
+                autoComplete="given-name"
+                autoCapitalize="words"
+                maxLength={120}
+                value={name}
+                onChange={e => setName(e.target.value)}
+                onKeyDown={e => { if (e.key === "Enter") void next() }}
+                className="!text-[17px]"
+              />
+            </span>
           </div>
         )
       case 4:
@@ -518,7 +510,7 @@ export function OnboardingModal({
         )
       case 6:
         return (
-          <div className="mt-8 flex flex-col gap-3">
+          <div className="flex flex-col gap-3">
             <TimeWheel
               minutes={reminderMinutes}
               dimmed={reminderLater}
@@ -528,14 +520,14 @@ export function OnboardingModal({
                 setReminderLater(false)
               }}
             />
-            <label className={cardClass(reminderLater)} style={reminderLater ? { borderColor: TEAL } : undefined}>
+            <label className={cardClass(reminderLater)}>
               <input
                 type="checkbox"
                 checked={reminderLater}
                 onChange={e => setReminderLater(e.target.checked)}
                 className="sr-only"
               />
-              <span className="block text-[15px] font-semibold text-foreground">Ik kies later</span>
+              <span className="block text-[15px] font-bold text-ink">Ik kies later</span>
               <RadioMark active={reminderLater} />
             </label>
           </div>
@@ -548,9 +540,14 @@ export function OnboardingModal({
   return (
     <DialogPrimitive.Root open={open}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ground" />
         <DialogPrimitive.Content
-          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-background text-foreground outline-none"
+          className="bs fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-ground outline-none"
+          onOpenAutoFocus={e => {
+            // Focus the surface itself, so "Overslaan" does not open with a focus ring.
+            e.preventDefault()
+            ;(e.currentTarget as HTMLElement).focus()
+          }}
           onEscapeKeyDown={e => e.preventDefault()}
           onPointerDownOutside={e => e.preventDefault()}
           onInteractOutside={e => e.preventDefault()}
@@ -561,8 +558,8 @@ export function OnboardingModal({
                 says the same in words. */}
             <div
               className={cn(
-                "flex items-center gap-4 px-5 py-4 transition-opacity duration-200 motion-reduce:transition-none sm:gap-6 sm:px-8 sm:py-5",
-                isPlanStep && "invisible opacity-0",
+                "flex items-center justify-center gap-3 px-4 py-[18px] sm:gap-[18px] sm:px-7",
+                isPlanStep && "invisible",
               )}
             >
               <button
@@ -570,30 +567,27 @@ export function OnboardingModal({
                 onClick={() => goTo(step - 1)}
                 disabled={step === 1 || busy}
                 aria-label="Vorige stap"
-                className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-muted hover:text-gray-900 disabled:invisible motion-reduce:transition-none dark:text-muted-foreground dark:hover:text-foreground"
+                className="bs-icon-btn flex-none disabled:invisible"
               >
-                <ArrowLeft className="h-5 w-5" />
+                <ArrowLeft size={22} />
               </button>
-              <div aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-800">
-                <span
-                  className="block h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
-                  style={{ backgroundColor: TEAL, width: `${(step / TOTAL) * 100}%` }}
-                />
+              <div aria-hidden="true" className="bs-bar max-w-[720px] flex-1">
+                <i style={{ width: `${(step / TOTAL) * 100}%` }} />
               </div>
               <button
                 type="button"
                 onClick={() => finish(false)}
                 disabled={busy}
-                className="flex-none py-2 text-sm text-gray-600 transition-colors hover:text-gray-900 disabled:opacity-60 motion-reduce:transition-none dark:text-muted-foreground dark:hover:text-foreground"
+                className="bs-btn bs-btn-t flex-none disabled:opacity-60"
               >
                 Overslaan
               </button>
             </div>
 
-            <div className="flex flex-1 flex-col items-center justify-center px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-8">
+            <div className="flex flex-1 px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-3 sm:px-7">
               <div
                 className={cn(
-                  "w-full max-w-[560px] transition-all duration-300 ease-out motion-reduce:transition-none",
+                  "m-auto w-full max-w-[560px] transition-all duration-300 ease-out motion-reduce:transition-none",
                   entered
                     ? "translate-y-0 opacity-100"
                     : cn(
@@ -602,66 +596,49 @@ export function OnboardingModal({
                       ),
                 )}
               >
-                <div aria-live="polite" aria-atomic="true" className={cn(isPlanStep && "text-center")}>
-                  {!isPlanStep && (
-                    <p className={cn("mb-3 text-xs font-bold uppercase tracking-widest", TEAL_INK)}>
-                      Stap {step} van {TOTAL}
-                    </p>
-                  )}
-                  {isPlanStep && <AppIconWithPro />}
-                  <DialogPrimitive.Title asChild>
-                    <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
-                      {question.title}
-                    </h1>
-                  </DialogPrimitive.Title>
-                  {question.subtitle ? (
-                    <DialogPrimitive.Description className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-gray-600 dark:text-muted-foreground sm:text-base">
-                      {question.subtitle}
-                    </DialogPrimitive.Description>
-                  ) : (
-                    <DialogPrimitive.Description className="sr-only">
-                      {isPlanStep ? "Ontgrendel je plan met Pro." : "Kies het antwoord dat het best bij je past."}
-                    </DialogPrimitive.Description>
-                  )}
+                <div className={cn(isPlanStep ? "text-center" : "mb-5 flex items-center gap-[18px]")}>
+                  {isPlanStep && <PathArt name="chestOpen" size={128} className="mx-auto mb-2" />}
+                  <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1">
+                    {!isPlanStep && (
+                      <p className="bs-eyebrow">
+                        Stap {step} van {TOTAL}
+                      </p>
+                    )}
+                    <DialogPrimitive.Title asChild>
+                      <h1 className={cn("text-[28px] font-bold leading-[1.2] tracking-[-.6px] text-ink", !isPlanStep && "mt-[5px]")}>
+                        {question.title}
+                      </h1>
+                    </DialogPrimitive.Title>
+                    {question.subtitle ? (
+                      <DialogPrimitive.Description className="bs-body mt-1.5 !text-[15.5px]">
+                        {question.subtitle}
+                      </DialogPrimitive.Description>
+                    ) : (
+                      <DialogPrimitive.Description className={isPlanStep ? "bs-body mt-1.5 !text-[16px]" : "sr-only"}>
+                        {isPlanStep ? "Ontgrendel het met Pro en begin direct." : "Kies het antwoord dat het best bij je past."}
+                      </DialogPrimitive.Description>
+                    )}
+                  </div>
+                  {STEP_ART[step] && <PathArt key={step} name={STEP_ART[step]} size={104} />}
                 </div>
 
                 {body}
 
-                <div className="mt-8">
-                  <button
-                    onClick={next}
-                    disabled={!ready || busy}
-                    data-track={isPlanStep && !preview ? "onboarding_complete" : undefined}
-                    className="w-full rounded-xl py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
-                    style={{ backgroundColor: TEAL_TEXT }}
-                  >
-                    Doorgaan
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={next}
+                  disabled={!ready || busy}
+                  data-track={isPlanStep && !preview ? "onboarding_complete" : undefined}
+                  className={cn("bs-btn bs-btn-lg bs-btn-full mt-[22px]", ready && !busy ? "bs-btn-p" : "bs-btn-off")}
+                >
+                  Doorgaan
+                </button>
               </div>
             </div>
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
-  )
-}
-
-function AppIconWithPro() {
-  return (
-    <div className="relative mx-auto mb-6 h-16 w-16" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/logo-pad.svg"
-        alt=""
-        width={64}
-        height={64}
-        className="h-16 w-16 rounded-[15px] shadow-[0_10px_24px_-10px_rgba(17,24,39,0.25)]"
-      />
-      <span className="absolute -bottom-2 left-[34px] rounded-full border-2 border-background bg-teal-700 px-2 py-0.5 text-[11px] font-extrabold tracking-[0.8px] text-white">
-        PRO
-      </span>
-    </div>
   )
 }
 
@@ -690,26 +667,21 @@ function PlanReady() {
     },
   ]
   return (
-    <div className="mt-6">
-      <p className="text-center text-[17px] leading-relaxed text-gray-700 dark:text-muted-foreground">
-        Ontgrendel het met Pro en begin direct.
-      </p>
-      <ul className="mt-6 rounded-2xl border border-border bg-card p-5">
-        {rows.map(({ Icon, title, text }, i) => (
-          <li key={title} className={cn("flex gap-3.5", i > 0 && "mt-4")}>
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[rgba(13,148,136,0.12)] text-teal-700 dark:bg-[rgba(13,148,136,0.24)] dark:text-teal-300"
-            >
-              <Icon className="h-[18px] w-[18px]" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold text-foreground">{title}</span>
-              <span className="mt-0.5 block text-[14px] leading-[1.45] text-gray-600 dark:text-muted-foreground">{text}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="bs-card bs-rows mt-5 !px-5 !py-1">
+      {rows.map(({ Icon, title, text }) => (
+        <li key={title} className="bs-row !items-start py-[13px]">
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[var(--teal-tint)] text-[color:var(--accent-ink)]"
+          >
+            <Icon size={18} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="bs-h3">{title}</h2>
+            <p className="bs-body">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

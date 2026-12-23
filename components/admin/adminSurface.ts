@@ -13,49 +13,53 @@
 
 /* -- Surfaces -------------------------------------------------- */
 
-/** A card: a table, a chart, a block of figures. Same as kit `Card`. */
-export const PANEL = "rounded-card border border-line bg-surface"
+/** A card: a table, a chart, a block of figures. */
+export const PANEL = "rounded-[16px] border border-line bg-surface"
+
+/** A card that is itself a link or a button: raised, sinks when pressed. */
+export const TILE =
+  "rounded-[16px] border border-line bg-surface no-underline shadow-[0_3px_0_var(--line)] outline-none transition-[transform,box-shadow,background-color] duration-75 hover:bg-sunken focus-visible:ring-2 focus-visible:ring-teal active:translate-y-[2px] active:shadow-[0_1px_0_var(--line)] motion-reduce:transition-none"
 
 /** An inset block INSIDE a panel - a mini stat, a webhook readout. */
-export const INSET = "rounded-[10px] border border-line bg-sunken"
+export const INSET = "rounded-[12px] border border-line bg-sunken"
 
 /** A table header cell's type. */
 export const TABLE_HEAD =
-  "text-left text-[10.5px] font-semibold uppercase tracking-[0.8px] text-ink-faint"
+  "text-left text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted"
 
 /** The hairline between two rows of data. */
-export const ROW_LINE = "border-line-soft"
+export const ROW_LINE = "border-line"
 
 /** A card title inside a panel. */
-export const CARD_TITLE = "text-[14.5px] font-bold text-ink"
+export const CARD_TITLE = "text-[16px] font-bold leading-[1.35] text-ink"
 
 /** The line of explanation under a card title. */
-export const CARD_SUBTITLE = "mt-1 text-[12.5px] leading-relaxed text-ink-muted"
+export const CARD_SUBTITLE = "mt-1 text-[13px] leading-[1.45] text-ink-muted"
+
+/** The initial of an account, in a plain circle. */
+export const INITIAL =
+  "flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[var(--teal-tint)] text-[13px] font-bold text-[var(--accent-ink)]"
 
 /* -- Controls -------------------------------------------------- */
 
 /** A secondary control: refresh, export, a link to another admin screen. */
-export const ADMIN_BUTTON =
-  "inline-flex h-[34px] flex-none items-center justify-center gap-2 rounded-[9px] border border-line bg-surface px-3 text-[12.5px] font-medium text-ink-body no-underline outline-none transition-colors hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-50"
+export const ADMIN_BUTTON = "bs-btn bs-btn-s bs-btn-sm flex-none"
 
 /** The one filled control on a screen. */
-export const ADMIN_PRIMARY =
-  "inline-flex h-[34px] flex-none items-center justify-center gap-2 rounded-[9px] bg-teal px-[14px] text-[12.5px] font-semibold text-white no-underline outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 disabled:opacity-50"
+export const ADMIN_PRIMARY = "bs-btn bs-btn-p bs-btn-sm flex-none"
 
-/** A select or text field, 34 px like the buttons beside it. */
+/** A text field, 36 px like the buttons beside it. */
 export const ADMIN_FIELD =
-  "h-[34px] rounded-[9px] border border-line bg-surface px-3 text-[12.5px] font-medium text-ink-body outline-none transition-colors hover:border-line-strong focus-visible:border-teal disabled:opacity-60"
+  "h-9 rounded-[10px] border border-line-strong bg-surface px-3 text-[13.5px] text-ink-body outline-none transition-colors focus-visible:border-teal focus-visible:shadow-[0_0_0_3px_var(--teal-tint)] disabled:opacity-60"
 
-/** A segmented row of options (filters, the period switch) - as /instellingen. */
-export const SEG_TRACK = "inline-flex max-w-full flex-wrap items-center gap-[2px] rounded-[9px] border border-line bg-surface p-[3px]"
-export const SEG_ITEM =
-  "flex h-[28px] items-center gap-1.5 whitespace-nowrap rounded-[7px] px-3 text-[12.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-teal"
-export const SEG_ON = "bg-teal font-semibold text-white"
-export const SEG_OFF = "text-ink-muted hover:bg-line-soft hover:text-ink-body"
+/** A segmented row of options (filters, the period switch). */
+export const SEG_TRACK = "bs-seg max-w-full flex-wrap"
+export const SEG_ITEM = "gap-1.5 whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-teal"
+export const SEG_ON = "bs-on"
+export const SEG_OFF = "hover:text-ink"
 
 /** The small back link above a sub-screen. */
-export const BACK_LINK =
-  "inline-flex items-center gap-1 text-[12.5px] font-semibold text-ink-muted no-underline transition-colors hover:text-ink"
+export const BACK_LINK = "bs-link -ml-[3px] inline-flex items-center gap-1"
 
 /* -- Status and series colours ---------------------------------- */
 

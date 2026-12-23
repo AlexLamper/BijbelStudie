@@ -31,7 +31,7 @@ export default function OnboardingPreviewButton() {
           setRunId(id => id + 1)
           setRunning(true)
         }}
-        className="flex min-h-[40px] w-full items-center gap-[11px] rounded-btn border border-line px-[13px] py-[7px] text-left transition-colors hover:bg-line-soft"
+        className="flex min-h-[40px] w-full items-center gap-[11px] rounded-[12px] border border-line bg-surface px-[13px] py-[7px] text-left shadow-[0_2px_0_var(--line)] transition-[transform,box-shadow,background-color] duration-75 hover:bg-sunken active:translate-y-[2px] active:shadow-none motion-reduce:transition-none"
       >
         {/* The one icon here identifies the control - this button plays
             something back. It is not decoration. */}

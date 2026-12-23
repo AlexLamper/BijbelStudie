@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AppShell from "../../../../components/shell/AppShell";
-import { PrevNextNav } from "../../../../components/content/ContentShell";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { JsonLd } from "../../../../components/seo/JsonLd";
 import { BronBlocks } from "../../../../components/bronnen/BronBlocks";
 import { ReaderHeader } from "../../../../components/bronnen/ReaderHeader";
@@ -98,9 +99,9 @@ export default async function SectionPage({ params }: PageProps) {
       <JsonLd data={pageGraph} />
       <div className="w-full">
         <BackLink href={workPath(work.slug)} label={work.title} />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
-            <article className="rounded-card border border-line bg-surface px-5 py-6 sm:px-9 sm:py-9">
+            <article className="bs-card !px-5 !py-6 sm:!px-9 sm:!pb-[34px] sm:!pt-[30px]">
               <ReaderHeader
                 slug={work.slug}
                 sectionId={section.id}
@@ -116,13 +117,38 @@ export default async function SectionPage({ params }: PageProps) {
               <ReaderTracker slug={work.slug} sectionId={section.id} prevHref={prevHref} nextHref={nextHref} />
             </article>
 
-            <div className="mt-6">
-              <PrevNextNav
-                label={`Andere ${pluralNoun(work.sectionNoun)}`}
-                previous={prevHref ? { href: prevHref, label: navLabel(index - 1) } : undefined}
-                next={nextHref ? { href: nextHref, label: navLabel(index + 1) } : undefined}
-              />
-            </div>
+            {(prevHref || nextHref) && (
+              <nav
+                aria-label={`Andere ${pluralNoun(work.sectionNoun)}`}
+                className="bs-card mt-3.5 flex overflow-hidden !p-0"
+              >
+                {prevHref && (
+                  <Link
+                    href={prevHref}
+                    className="flex min-w-0 flex-1 items-center gap-3 px-[18px] py-3.5 no-underline transition-colors hover:bg-[var(--line-soft)]"
+                  >
+                    <ArrowLeft size={18} className="flex-none text-[color:var(--accent-ink)]" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="bs-small block">Vorige</span>
+                      <span className="bs-trunc block font-bold text-ink">{navLabel(index - 1)}</span>
+                    </span>
+                  </Link>
+                )}
+                {prevHref && nextHref && <span aria-hidden className="w-px bg-line" />}
+                {nextHref && (
+                  <Link
+                    href={nextHref}
+                    className="flex min-w-0 flex-1 items-center justify-end gap-3 px-[18px] py-3.5 no-underline transition-colors hover:bg-[var(--line-soft)]"
+                  >
+                    <span className="min-w-0 text-right">
+                      <span className="bs-small block">Volgende</span>
+                      <span className="bs-trunc block font-bold text-ink">{navLabel(index + 1)}</span>
+                    </span>
+                    <ArrowRight size={18} className="flex-none text-[color:var(--accent-ink)]" aria-hidden />
+                  </Link>
+                )}
+              </nav>
+            )}
           </div>
 
           <ReaderRail

@@ -62,13 +62,13 @@ export default async function WorkPage({ params }: PageProps) {
       <div className="w-full">
         <BackLink href={BRONNEN_PATH} label="Bibliotheek" />
         <WorkView work={workCard(work)} themes={workThemes(work)} />
-        <p className="mt-8 max-w-[60rem] text-[12px] leading-[1.6] text-ink-faint">
+        <p className="bs-small mt-7 max-w-[960px] !leading-[1.6]">
           {work.rights} Tekst: {work.source.edition ? `${work.source.edition}, ` : ""}via{" "}
           <a
             href={work.source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-ink-muted underline-offset-2 hover:underline"
+            className="font-semibold underline underline-offset-2"
           >
             {work.source.name}
           </a>

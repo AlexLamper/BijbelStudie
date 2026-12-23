@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
-import { Card, Skeleton } from "../kit/primitives"
+import { Skeleton } from "../kit/primitives"
 import { toast } from "../../hooks/use-toast"
 
 /**
@@ -14,9 +14,6 @@ import { toast } from "../../hooks/use-toast"
  */
 
 const MIN_PASSWORD_LENGTH = 8
-
-const FIELD =
-  "h-9 w-full rounded-[9px] border border-line bg-surface pl-3 pr-10 text-[13px] font-medium text-ink-body outline-none transition-colors hover:border-line-strong focus-visible:border-teal disabled:cursor-not-allowed disabled:opacity-60"
 
 type Status = { hasPassword: boolean; google: boolean; apple: boolean }
 
@@ -76,8 +73,8 @@ export default function PasswordSection() {
 
   return (
     <section id="instelling-wachtwoord" className="flex-none scroll-mt-6">
-    <Card className="px-[22px] py-5">
-      <h2 className="text-[16.5px] font-bold text-ink">Wachtwoord</h2>
+    <div className="bs-card">
+      <h2 className="bs-h2 text-ink">Wachtwoord</h2>
 
       {!status && !loadFailed && (
         <div className="mt-4 space-y-2" role="status" aria-label="Laden">
@@ -87,20 +84,20 @@ export default function PasswordSection() {
       )}
 
       {loadFailed && (
-        <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+        <p className="bs-meta mt-2">
           Je wachtwoordinstellingen konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.
         </p>
       )}
 
       {status && !status.hasPassword && (
-        <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+        <p className="bs-meta mt-2">
           Je logt in met {provider}. Je hebt geen apart wachtwoord.
         </p>
       )}
 
       {status?.hasPassword && (
-        <form onSubmit={submit} className="mt-1" noValidate>
-          <p className="text-[13px] leading-relaxed text-ink-muted">
+        <form onSubmit={submit} className="bs-rows mt-0.5" noValidate>
+          <p className="bs-meta pb-3">
             Kies een wachtwoord van minstens {MIN_PASSWORD_LENGTH} tekens.
           </p>
 
@@ -133,7 +130,6 @@ export default function PasswordSection() {
             autoComplete="new-password"
             disabled={pending}
             hint={mismatch ? "De wachtwoorden komen niet overeen." : undefined}
-            last
           />
 
           {error && (
@@ -142,13 +138,12 @@ export default function PasswordSection() {
             </p>
           )}
 
-          <div className="mt-3 flex justify-end">
+          <div className="flex justify-end pt-[14px]">
             <button
               type="submit"
               disabled={!canSubmit}
               aria-busy={pending}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[9px] px-4 text-[13px] font-semibold text-white outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              style={{ backgroundColor: "#0D9488" }}
+              className={`bs-btn ${canSubmit || pending ? "bs-btn-p" : "bs-btn-off"}`}
             >
               {pending && <Loader2 size={14} className="animate-spin" aria-hidden />}
               {pending ? "Opslaan..." : "Wachtwoord wijzigen"}
@@ -156,13 +151,13 @@ export default function PasswordSection() {
           </div>
         </form>
       )}
-    </Card>
+    </div>
     </section>
   )
 }
 
 function PasswordField({
-  id, label, value, onChange, show, onToggle, autoComplete, disabled, hint, last = false,
+  id, label, value, onChange, show, onToggle, autoComplete, disabled, hint,
 }: {
   id: string
   label: string
@@ -174,19 +169,14 @@ function PasswordField({
   autoComplete: string
   disabled?: boolean
   hint?: string
-  last?: boolean
 }) {
   return (
-    <div
-      className={`flex flex-col gap-2.5 py-[14px] sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
-        last ? "" : "border-b border-line-soft"
-      }`}
-    >
+    <div className="flex flex-col gap-2.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="min-w-0 flex-1">
-        <label htmlFor={id} className="block text-[14.5px] text-ink">{label}</label>
-        {hint && <p className="mt-[3px] text-[12px] leading-relaxed text-red-700 dark:text-red-400">{hint}</p>}
+        <label htmlFor={id} className="block font-semibold text-ink">{label}</label>
+        {hint && <p className="bs-meta mt-0.5 !text-danger">{hint}</p>}
       </div>
-      <div className="relative w-full sm:w-56">
+      <div className="bs-field !pr-1.5 sm:!w-[300px]">
         <input
           id={id}
           type={show ? "text" : "password"}
@@ -194,7 +184,7 @@ function PasswordField({
           value={value}
           disabled={disabled}
           onChange={e => onChange(e.target.value)}
-          className={FIELD}
+          className="text-ink disabled:opacity-60"
         />
         {onToggle && (
           <button
@@ -202,9 +192,9 @@ function PasswordField({
             onClick={onToggle}
             aria-label={show ? "Wachtwoorden verbergen" : "Wachtwoorden tonen"}
             aria-pressed={show}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-faint outline-none transition-colors hover:text-ink-body focus-visible:ring-2 focus-visible:ring-[#0D9488]"
+            className="bs-icon-btn !h-8 !w-8 flex-none !rounded-[9px]"
           >
-            {show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+            {show ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
           </button>
         )}
       </div>

@@ -32,7 +32,7 @@ export default function ClosedLoopCard({ reply }: { reply: ClosedLoopReply }) {
   return (
     <Card className="flex flex-none flex-wrap items-center gap-x-6 gap-y-3 px-6 py-5 max-md:px-5">
       <div className="min-w-[min(100%,240px)] flex-1">
-        <div className="text-[11px] font-semibold uppercase tracking-[1.4px] text-teal dark:text-teal-400">
+        <div className="bs-eyebrow">
           Je feedback is opgepakt
         </div>
         {about && (
@@ -45,7 +45,7 @@ export default function ClosedLoopCard({ reply }: { reply: ClosedLoopReply }) {
       </div>
       <Link
         href="/feedback?tab=mijn"
-        className="inline-flex h-10 flex-none items-center rounded-[10px] border border-line px-4 text-[13.5px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft max-md:w-full max-md:justify-center"
+        className="bs-btn bs-btn-s flex-none max-md:w-full"
       >
         Lees het antwoord
       </Link>

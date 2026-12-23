@@ -3,18 +3,9 @@
 import { useState, Suspense } from "react"
 import Link from "next/link"
 import { signIn } from "next-auth/react"
-import { Loader2, Eye, EyeOff } from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { safeRedirect } from "../../lib/safeRedirect"
-import AuthShell, {
-  ACCENT_LINK,
-  ERROR_BOX,
-  FIELD,
-  LABEL,
-  OAuthButtons,
-  PRIMARY_BUTTON,
-  REVEAL_BUTTON,
-} from "../../components/auth/AuthShell"
+import AuthShell, { AuthField, ErrorBox, LINK, OAuthButtons, SubmitButton } from "../../components/auth/AuthShell"
 
 function SignInPageInner() {
   const searchParams = useSearchParams()
@@ -24,7 +15,6 @@ function SignInPageInner() {
   // open redirect on the page where the user types their password.
   const nextTarget = safeRedirect(searchParams.get("next"))
   const [formData, setFormData] = useState({ email: "", password: "" })
-  const [showPassword, setShowPassword] = useState(false)
   const [emailLoading, setEmailLoading] = useState(false)
   const [error, setError] = useState("")
 
@@ -56,80 +46,47 @@ function SignInPageInner() {
 
   return (
     <AuthShell agreeAction="in te loggen">
-      <h1 className="text-[26px] font-bold tracking-[-0.5px] text-ink">Welkom terug</h1>
-      <p className="mb-[26px] mt-1.5 text-sm text-ink-muted">
+      <h1 className="bs-h1">Welkom terug</h1>
+      <p className="bs-body mt-[5px] !text-ink-muted mb-6">
         Nog geen account?{" "}
-        <Link href={rawNext ? `/registreren?next=${encodeURIComponent(rawNext)}` : "/registreren"} className={ACCENT_LINK}>
+        <Link href={rawNext ? `/registreren?next=${encodeURIComponent(rawNext)}` : "/registreren"} className={LINK}>
           Maak er gratis een aan
         </Link>
       </p>
 
       {error && (
-        <div role="alert" className={`mb-4 ${ERROR_BOX}`}>
-          {error}
-        </div>
+        <ErrorBox>{error}</ErrorBox>
       )}
 
       {/* Email form */}
-      <form onSubmit={handleEmailSignIn} className="space-y-4">
-        <div>
-          <label htmlFor="email" className={LABEL}>
-            E-mailadres
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={formData.email}
-            onChange={e => { setFormData(p => ({ ...p, email: e.target.value })); setError("") }}
-            className={FIELD}
-            placeholder="jouw@email.nl"
-          />
-        </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="password" className="block text-[13px] font-semibold text-ink-body">
-              Wachtwoord
-            </label>
-            <Link href="/wachtwoord-vergeten" className={`text-[13px] ${ACCENT_LINK}`}>
+      <form onSubmit={handleEmailSignIn}>
+        <AuthField
+          id="email"
+          label="E-mailadres"
+          type="email"
+          autoComplete="email"
+          required
+          value={formData.email}
+          onChange={e => { setFormData(p => ({ ...p, email: e.target.value })); setError("") }}
+          placeholder="jouw@email.nl"
+        />
+        <AuthField
+          id="password"
+          label="Wachtwoord"
+          className="mt-4"
+          reveal
+          autoComplete="current-password"
+          required
+          value={formData.password}
+          onChange={e => { setFormData(p => ({ ...p, password: e.target.value })); setError("") }}
+          placeholder="••••••••"
+          labelAction={
+            <Link href="/wachtwoord-vergeten" className="bs-link !text-[13px] no-underline hover:underline">
               Vergeten?
             </Link>
-          </div>
-          <div className="relative">
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              required
-              value={formData.password}
-              onChange={e => { setFormData(p => ({ ...p, password: e.target.value })); setError("") }}
-              className={`${FIELD} pr-10`}
-              placeholder="••••••••"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
-              className={REVEAL_BUTTON}
-            >
-              {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={emailLoading}
-          className={`${PRIMARY_BUTTON} mt-1`}
-        >
-          {emailLoading ? (
-            <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Inloggen...</>
-          ) : "Inloggen"}
-        </button>
+          }
+        />
+        <SubmitButton busy={emailLoading} busyLabel="Inloggen...">Inloggen</SubmitButton>
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />

@@ -22,8 +22,7 @@ import { track, trackNow } from "../../lib/analytics"
  */
 const NOTICE = "mb-5 flex items-start gap-3 rounded-card border p-4"
 
-const ACTION =
-  "press mt-2.5 inline-flex h-8 max-md:h-10 items-center gap-1.5 rounded-btn px-3.5 text-xs max-md:text-sm font-semibold text-white outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60"
+const ACTION = "bs-btn bs-btn-p bs-btn-sm mt-2.5"
 
 interface BillingState {
   subscribed: boolean
@@ -109,7 +108,7 @@ export function BillingNotices() {
             We konden je laatste betaling niet verwerken - meestal is de kaart verlopen.
             Werk je gegevens bij om je toegang te behouden.
           </p>
-          <button onClick={openPortal} disabled={busy} className={ACTION} style={{ backgroundColor: "#DC2626" }}>
+          <button onClick={openPortal} disabled={busy} className="bs-btn bs-btn-bad bs-btn-sm mt-2.5">
             {busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null}
             Betaalgegevens bijwerken
           </button>
@@ -144,7 +143,7 @@ export function BillingNotices() {
           <p className="mt-0.5 text-xs text-ink-muted">
             {resumesAt ? `Het hervat automatisch op ${resumesAt}.` : "Het hervat automatisch."}
           </p>
-          <button onClick={resume} disabled={busy} className={ACTION} style={{ backgroundColor: "#EA580C" }}>
+          <button onClick={resume} disabled={busy} className={ACTION}>
             {busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null}
             Nu hervatten
           </button>
@@ -185,7 +184,7 @@ export function BillingNotices() {
             {euro(LEGACY_MONTHLY_CENTS)}. Wat je deze maand al betaald hebt,
             wordt verrekend.
           </p>
-          <button onClick={accept} disabled={busy} className={ACTION} style={{ backgroundColor: "#0F766E" }}>
+          <button onClick={accept} disabled={busy} className={ACTION}>
             {busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null}
             Overstappen naar jaarlijks
           </button>

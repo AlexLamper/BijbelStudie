@@ -77,23 +77,23 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[130] bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
         <DialogPrimitive.Content
           aria-describedby="trial-recap-summary"
-          className="fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-xl outline-none max-md:p-5 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
+          className="bs-modal fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-40px)] w-[calc(100%-40px)] max-w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[1.1px] text-teal-dark">BijbelStudie Pro</p>
-          <DialogPrimitive.Title className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.4px] text-ink">
+          <p className="bs-eyebrow">BijbelStudie Pro</p>
+          <DialogPrimitive.Title className="bs-h1 mt-[5px] text-ink">
             Je Pro-dagen zitten erop
           </DialogPrimitive.Title>
-          <p id="trial-recap-summary" className="mt-1.5 text-[14px] leading-[1.5] text-ink-muted">
+          <p id="trial-recap-summary" className="bs-body mt-[5px] !text-ink-muted">
             Dit deed je in {trial.daysUsed === 1 ? "je ene dag" : `je ${trial.daysUsed} dagen`} met Pro:
           </p>
 
           <dl className="mt-4 grid grid-cols-2 gap-2.5">
             {stats.map(({ icon: Icon, value, label }) => (
-              <div key={label} className="rounded-btn border border-line bg-line-soft px-3.5 py-3 dark:bg-background">
-                <Icon size={16} aria-hidden className="text-teal" />
+              <div key={label} className="rounded-[16px] border border-line bg-sunken px-3.5 py-3">
+                <Icon size={16} aria-hidden className="text-ink-muted" />
                 <dt className="sr-only">{label}</dt>
                 <dd className="mt-1.5 text-[22px] font-bold leading-none tabular-nums text-ink">{value}</dd>
                 <dd className="mt-1 text-[12.5px] text-ink-muted">{label}</dd>
@@ -124,7 +124,7 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
               setOpen(false)
               router.push("/abonnement?source=trial_recap")
             }}
-            className="mt-5 flex h-14 w-full items-center justify-center rounded-btn bg-teal-dark text-[15.5px] font-semibold text-white transition-opacity hover:opacity-90"
+            className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5 flex-none"
           >
             Houd Pro
           </button>
@@ -134,7 +134,7 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
               report("continue_free")
               setOpen(false)
             }}
-            className="mt-2 h-11 w-full rounded-btn text-[14px] font-medium text-ink-muted hover:bg-sunken hover:text-ink"
+            className="bs-btn bs-btn-t bs-btn-full mt-1 flex-none !text-ink-muted"
           >
             Gratis verder
           </button>

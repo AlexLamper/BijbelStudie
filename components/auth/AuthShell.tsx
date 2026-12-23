@@ -4,24 +4,99 @@ import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { getProviders, signIn, ClientSafeProvider } from "next-auth/react"
-import { ArrowLeft, Loader2 } from "lucide-react"
+import { ArrowLeft, CircleAlert, Eye, EyeOff, Loader2 } from "lucide-react"
 import { BrandIcon } from "../ui/BrandIcon"
 
 /**
  * The frame the sign-in, sign-up and password screens share: the form on the app's own surface
- * (so it follows light/dark like every other screen) and, from `lg` up, a day
- * text photo filling the other half.
+ * (so it follows light/dark like every other screen) and, from `lg` up, a
+ * photo filling the other half.
  */
 
-const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-teal"
+export const LINK = "bs-link !text-[14.5px] no-underline hover:underline"
 
-export const FIELD = `h-[42px] w-full rounded-btn border border-line bg-surface px-3.5 text-sm text-ink transition-colors placeholder:text-ink-muted hover:border-line-strong dark:bg-[#1B1B1B] ${FOCUS}`
-export const LABEL = "mb-1.5 block text-[13px] font-semibold text-ink-body"
-export const ACCENT_LINK = `rounded font-semibold text-teal-dark no-underline underline-offset-4 hover:underline dark:text-teal-400 ${FOCUS}`
-export const PRIMARY_BUTTON = `press flex h-[42px] w-full items-center justify-center gap-2 rounded-btn bg-teal text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`
-export const ERROR_BOX =
-  "rounded-btn border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-400/40 dark:bg-red-950/40 dark:text-red-200"
-export const REVEAL_BUTTON = `absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-muted transition-colors hover:text-ink ${FOCUS}`
+function Spinner() {
+  return <Loader2 size={18} strokeWidth={2.4} className="animate-spin motion-reduce:animate-none" aria-hidden />
+}
+
+/** A label over a `.bs-field`; `reveal` adds the eye button of a password. */
+export function AuthField({
+  id,
+  label,
+  labelAction,
+  reveal,
+  className = "",
+  type = "text",
+  ...input
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  id: string
+  label: string
+  labelAction?: React.ReactNode
+  reveal?: boolean
+}) {
+  const [shown, setShown] = useState(false)
+  return (
+    <div className={className}>
+      <div className="mb-1.5 flex items-center justify-between">
+        <label htmlFor={id} className="bs-meta block font-semibold !text-ink-body">
+          {label}
+        </label>
+        {labelAction}
+      </div>
+      <div className={reveal ? "bs-field !pr-1.5" : "bs-field"}>
+        <input id={id} name={id} type={reveal ? (shown ? "text" : "password") : type} {...input} />
+        {reveal && (
+          <button
+            type="button"
+            onClick={() => setShown(v => !v)}
+            aria-label={shown ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
+            className="bs-icon-btn flex-none !h-[34px] !w-[34px] !rounded-[9px]"
+          >
+            {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function ErrorBox({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      key={String(children)}
+      role="alert"
+      className="bs-a-shake mb-4 flex items-center gap-2.5 rounded-[12px] border border-[var(--danger)] bg-[var(--danger-wash)] px-3.5 py-[11px] text-[13.5px] font-semibold text-[color:var(--danger)]"
+    >
+      <CircleAlert size={18} strokeWidth={2.2} className="flex-none" aria-hidden />
+      {children}
+    </div>
+  )
+}
+
+export function SubmitButton({
+  busy,
+  busyLabel,
+  children,
+  disabled,
+}: {
+  busy: boolean
+  busyLabel: string
+  children: React.ReactNode
+  disabled?: boolean
+}) {
+  return (
+    <button type="submit" disabled={busy || disabled} className="bs-btn bs-btn-p bs-btn-full mt-5 disabled:cursor-not-allowed disabled:opacity-60">
+      {busy ? (
+        <>
+          <Spinner />
+          {busyLabel}
+        </>
+      ) : (
+        children
+      )}
+    </button>
+  )
+}
 
 const FEATURES = ["5 commentaren", "Grondtekst", "Begeleide studies"]
 
@@ -51,9 +126,9 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
 
   return (
     <>
-      <div className="my-[18px] flex items-center gap-3">
+      <div className="mb-[18px] mt-3 flex items-center gap-3">
         <div className="h-px flex-1 bg-line" />
-        <span className="text-xs text-ink-muted">of</span>
+        <span className="bs-small">of</span>
         <div className="h-px flex-1 bg-line" />
       </div>
       {providers ? (
@@ -66,10 +141,10 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
                 type="button"
                 onClick={() => handleOAuth(provider.id)}
                 disabled={loadingProvider !== null}
-                className={`flex h-[42px] w-full items-center justify-center gap-2.5 rounded-btn border border-line text-sm font-semibold text-ink transition-colors hover:bg-line-soft disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
+                className="bs-btn bs-btn-s bs-btn-full disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loadingProvider === provider.id ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Verbinden...</>
+                  <><Spinner /> Verbinden...</>
                 ) : (
                   <>
                     {provider.name === "Google" && GOOGLE_SVG}
@@ -81,7 +156,7 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
         </div>
       ) : (
         <div role="status" aria-label="Inlogopties laden">
-          <div className="skeleton-pulse h-[42px] w-full rounded-btn bg-line-soft" />
+          <div className="skeleton-pulse h-11 w-full rounded-[12px] bg-line-soft" />
         </div>
       )}
     </>
@@ -90,32 +165,30 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
 
 function PhotoPanel() {
   return (
-    <div className="relative hidden overflow-hidden bg-[#0F172A] text-white lg:block lg:w-1/2">
-      {/* Lazy on purpose: below `lg` the panel is display:none, so a phone
-          never downloads the photo. */}
-      <Image src="/images/daytext/005.jpg" alt="" fill sizes="50vw" className="object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/15 to-black/75" />
-      <div className="relative flex h-full flex-col px-12 py-11">
-        <p className="text-[11px] font-semibold uppercase tracking-[1.2px] text-white/85">
-          Onderzoek de Schriften
-        </p>
-        <figure className="mx-auto my-auto max-w-[680px] text-center [text-shadow:0_1px_12px_rgba(0,0,0,.35)]">
-          <blockquote className="font-lora text-[27px] leading-[1.55] xl:text-4xl xl:leading-[1.55]">
+    <aside className="hidden min-w-0 shrink grow basis-[calc(50%+14px)] pb-[19px] pr-3.5 pt-3.5 lg:flex">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-[#0F172A] px-10 py-[34px] text-white shadow-[0_5px_0_var(--teal-deep)]">
+        {/* Lazy on purpose: below `lg` the panel is display:none, so a phone
+            never downloads the photo. */}
+        <Image src="/images/study-photos/p-35462851.webp" alt="" fill sizes="50vw" className="object-cover" />
+        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.28)_45%,rgba(0,0,0,.72))]" />
+        <p className="relative text-[11px] font-bold uppercase tracking-[.08em]">Onderzoek de Schriften</p>
+        <figure className="relative m-auto max-w-[620px] text-center [text-shadow:0_1px_12px_rgba(0,0,0,.35)]">
+          <blockquote className="font-lora text-[27px] leading-[1.55] xl:text-[32px]">
             &ldquo;Onderzoekt de Schriften; want gij meent in dezelve het eeuwige leven te hebben.&rdquo;
           </blockquote>
-          <figcaption className="mt-4 text-[15px] font-semibold text-white/90">
+          <figcaption className="mt-4 text-[14.5px] font-bold">
             Johannes 5:39 <span aria-hidden>·</span> Statenvertaling
           </figcaption>
         </figure>
-        <ul className="flex flex-wrap justify-center gap-2">
+        <ul className="relative flex flex-wrap justify-center gap-2">
           {FEATURES.map((feature) => (
-            <li key={feature} className="rounded-full border border-white/25 bg-black/35 px-[13px] py-[7px] text-xs font-semibold">
+            <li key={feature} className="flex h-[34px] items-center rounded-full border border-white/30 bg-black/40 px-[13px] text-[13.5px] font-semibold">
               {feature}
             </li>
           ))}
         </ul>
       </div>
-    </div>
+    </aside>
   )
 }
 
@@ -129,40 +202,35 @@ export default function AuthShell({
   agreeAction?: string
   back?: { href: string; label: string }
 }) {
-  const termsLink = `rounded font-semibold text-ink-body no-underline underline-offset-4 hover:underline ${FOCUS}`
+  const termsLink = "font-semibold text-ink-body no-underline hover:underline"
   return (
     // A single window, not a scrolling document. The form column scrolls inside
     // itself on a very short viewport.
-    <div className="flex h-screen overflow-hidden bg-surface text-ink">
-      <div className="relative flex-1 overflow-y-auto lg:w-1/2">
-        <Link
-          href={back.href}
-          className={`absolute left-6 top-6 inline-flex items-center gap-1.5 rounded text-sm text-ink-muted no-underline transition-colors hover:text-ink ${FOCUS}`}
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
+    <div className="bs flex h-screen overflow-hidden bg-surface max-lg:h-[100dvh]">
+      <section className="relative flex min-w-0 shrink grow basis-1/2 flex-col items-center overflow-y-auto px-6 pb-[26px] pt-[76px]">
+        <Link href={back.href} className="bs-btn bs-btn-t bs-btn-sm absolute left-4 top-[18px] no-underline">
+          <ArrowLeft size={17} strokeWidth={2.4} aria-hidden />
           {back.label}
         </Link>
 
-        <div className="flex min-h-full flex-col items-center px-6 pb-6 pt-16">
-          <div className="my-auto w-full max-w-[380px] py-2">
-            <div className="mb-[30px] flex items-center gap-2.5">
-              <BrandIcon alt="" size={32} priority />
-              <span className="text-lg font-bold leading-none text-ink">
-                Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
-              </span>
-            </div>
-            {children}
+        <div className="my-auto w-full max-w-[380px]">
+          <div className="mb-7 flex items-center gap-2.5">
+            <BrandIcon alt="" size={32} priority />
+            <span className="text-[18px] font-bold leading-none tracking-[-.2px]">
+              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+            </span>
           </div>
-          {agreeAction && (
-            <p className="mt-6 text-center text-xs text-ink-muted">
-              Door {agreeAction} ga je akkoord met onze{" "}
-              <Link href="/algemene-voorwaarden" className={termsLink}>servicevoorwaarden</Link>
-              {" "}en{" "}
-              <Link href="/privacybeleid" className={termsLink}>privacybeleid</Link>.
-            </p>
-          )}
+          {children}
         </div>
-      </div>
+        {agreeAction && (
+          <p className="bs-small mt-6 text-center">
+            Door {agreeAction} ga je akkoord met onze{" "}
+            <Link href="/algemene-voorwaarden" className={termsLink}>servicevoorwaarden</Link>
+            {" "}en{" "}
+            <Link href="/privacybeleid" className={termsLink}>privacybeleid</Link>.
+          </p>
+        )}
+      </section>
 
       <PhotoPanel />
     </div>

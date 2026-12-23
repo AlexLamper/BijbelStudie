@@ -54,7 +54,7 @@ export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {
 
   if (error) {
     return (
-      <Card className="p-[22px]">
+      <Card className="!p-[22px]">
         <p className="text-[13.5px] text-ink-muted">Je feedback kon niet worden geladen. Probeer het later opnieuw.</p>
       </Card>
     )
@@ -71,7 +71,7 @@ export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {
 
   if (items.length === 0) {
     return (
-      <Card className="p-[22px]">
+      <Card className="!p-[22px]">
         <h2 className="text-[16px] font-bold text-ink">Nog geen feedback</h2>
         <p className="mt-1.5 text-[13.5px] leading-[1.6] text-ink-muted">
           Wat je hier via het formulier stuurt, verschijnt in deze lijst. Je ziet dan ook wat ermee gebeurt.
@@ -81,58 +81,49 @@ export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-[14px]">
       {items.map((item) => {
         const stepIndex = STEPS.findIndex((step) => step.key === item.status)
         return (
-          <Card
+          <article
             key={item.id}
-            className={`p-[18px] ${item.hasUnseenReply ? "border-[#0D9488]" : ""}`}
+            className={`bs-card bs-a-rise !px-[22px] !py-[18px] ${item.hasUnseenReply ? "!border-teal" : ""}`}
           >
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <p className="min-w-0 flex-1 break-words text-[14.5px] font-semibold text-ink">
+            <div className="flex flex-wrap items-baseline gap-x-[10px] gap-y-1">
+              <h2 className="bs-h3 min-w-0 flex-1 break-words text-ink">
                 {item.subject || item.message.split("\n")[0].slice(0, 90)}
-              </p>
-              <span className="text-[12px] text-ink-faint">{formatDate(item.createdAt)}</span>
+              </h2>
+              <span className="bs-small">{formatDate(item.createdAt)}</span>
             </div>
             {item.subject && (
-              <p className="mt-1 line-clamp-3 whitespace-pre-wrap break-words text-[13px] leading-[1.6] text-ink-muted">
-                {item.message}
-              </p>
+              <p className="bs-body mt-1 line-clamp-3 whitespace-pre-wrap break-words">{item.message}</p>
             )}
 
-            <ol className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1" aria-label={`Status: ${item.statusLabel}`}>
-              {STEPS.map((step, i) => {
-                const reached = i <= stepIndex
-                return (
-                  <li key={step.key} className="flex items-center gap-2">
-                    <span
-                      aria-current={i === stepIndex ? "step" : undefined}
-                      className={`rounded-full px-2.5 py-[3px] text-[11.5px] font-semibold ${
-                        i === stepIndex
-                          ? "bg-teal text-white"
-                          : reached
-                            ? "bg-teal-faint text-teal dark:text-teal-400"
-                            : "bg-line-soft text-ink-faint"
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                    {i < STEPS.length - 1 && <span aria-hidden className="text-[11px] text-ink-faint">·</span>}
-                  </li>
-                )
-              })}
+            <ol className="mt-4 grid grid-cols-4 gap-2" aria-label={`Status: ${item.statusLabel}`}>
+              {STEPS.map((step, i) => (
+                <li key={step.key} aria-current={i === stepIndex ? "step" : undefined} className="min-w-0">
+                  <div className="bs-bar bs-sm">
+                    <i style={{ width: i <= stepIndex ? "100%" : 0 }} />
+                  </div>
+                  <span
+                    className="bs-small mt-[5px] block"
+                    style={i === stepIndex ? { fontWeight: 700, color: "var(--accent-ink)" } : { fontWeight: 500 }}
+                  >
+                    {step.label}
+                  </span>
+                </li>
+              ))}
             </ol>
 
             {item.replies.map((reply, i) => (
-              <div key={i} className="mt-3 rounded-[10px] border border-line bg-sunken px-3.5 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.9px] text-teal dark:text-teal-400">
+              <div key={i} className="mt-[14px] rounded-[14px] bg-teal-faint px-4 py-3">
+                <p className="bs-eyebrow !text-[12px] !normal-case !tracking-normal">
                   Antwoord van de maker · {formatDate(reply.at)}
                 </p>
-                <p className="mt-1.5 whitespace-pre-wrap break-words text-[13.5px] leading-[1.6] text-ink">{reply.body}</p>
+                <p className="bs-body mt-1 whitespace-pre-wrap break-words !text-ink">{reply.body}</p>
               </div>
             ))}
-          </Card>
+          </article>
         )
       })}
     </div>

@@ -40,16 +40,16 @@ export default function TrialAnnouncementDialog({ pending, daysUsed = 1 }: { pen
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[130] bg-black/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
         <DialogPrimitive.Content
           aria-describedby="trial-announcement-summary"
-          className="fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-card border border-line bg-surface p-6 shadow-xl outline-none max-md:p-5 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
+          className="bs-modal fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-40px)] w-[calc(100%-40px)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[1.1px] text-teal-dark">BijbelStudie Pro</p>
-          <DialogPrimitive.Title className="mt-1.5 text-[22px] font-bold leading-tight tracking-[-0.4px] text-ink">
+          <p className="bs-eyebrow">BijbelStudie Pro</p>
+          <DialogPrimitive.Title className="bs-h1 mt-[5px] text-ink">
             Je hebt {REVERSE_TRIAL_DAYS} dagen Pro gekregen
           </DialogPrimitive.Title>
-          <p id="trial-announcement-summary" className="mt-1.5 text-[14px] leading-[1.5] text-ink-muted">
+          <p id="trial-announcement-summary" className="bs-body mt-[5px] !text-ink-muted">
             Op de eerste {REVERSE_TRIAL_DAYS} dagen waarop je BijbelStudie opent, kun je alles van Pro gebruiken.
             {daysUsed <= 1 ? " Vandaag is de eerste." : ` Vandaag is dag ${Math.min(daysUsed, REVERSE_TRIAL_DAYS)}.`} Probeer
             bijvoorbeeld:
@@ -57,7 +57,7 @@ export default function TrialAnnouncementDialog({ pending, daysUsed = 1 }: { pen
           <ul className="mt-4 space-y-[7px]">
             {TRY.map((line) => (
               <li key={line} className="flex items-start gap-2 text-[14px] text-ink-body">
-                <Check size={16} strokeWidth={2.2} aria-hidden className="mt-[2px] flex-shrink-0 text-teal" />
+                <Check size={18} strokeWidth={2.8} aria-hidden className="mt-[2px] flex-shrink-0 text-teal" />
                 {line}
               </li>
             ))}
@@ -66,7 +66,7 @@ export default function TrialAnnouncementDialog({ pending, daysUsed = 1 }: { pen
             Daarna ga je vanzelf verder met de gratis versie. Van wat je het meest gebruikte, houd je dan een
             klein dagelijks deel.
           </p>
-          <DialogPrimitive.Close className="mt-5 flex h-12 w-full items-center justify-center rounded-btn bg-teal-dark text-[15px] font-semibold text-white transition-opacity hover:opacity-90">
+          <DialogPrimitive.Close className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5 flex-none">
             Aan de slag
           </DialogPrimitive.Close>
         </DialogPrimitive.Content>

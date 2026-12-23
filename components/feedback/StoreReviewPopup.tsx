@@ -71,7 +71,7 @@ export default function StoreReviewPopup() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => close("store")}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-btn bg-teal-dark px-4 text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
+                className="bs-btn bs-btn-p flex-1"
               >
                 {store.name}
                 <ExternalLink size={14} aria-hidden />
@@ -82,7 +82,7 @@ export default function StoreReviewPopup() {
         <button
           type="button"
           onClick={() => close("dismissed")}
-          className="h-10 rounded-btn text-[14px] font-medium text-muted-foreground hover:underline"
+          className="bs-btn bs-btn-t !text-ink-muted"
         >
           Niet nu
         </button>

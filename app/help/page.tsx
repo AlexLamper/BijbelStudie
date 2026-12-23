@@ -10,7 +10,7 @@ import { graph, webPageNode, breadcrumbNode, faqNode } from "../../lib/seo/struc
 import SessionProvider from "../../components/providers/SessionProvider";
 import AppShell from "../../components/shell/AppShell";
 import { FamilyStrip } from "../../components/family/FamilyLinks";
-import { Card, SectionHeading } from "../../components/kit/primitives";
+import { PathArt } from "../../components/learn/art/PathArt";
 
 /**
  * /help had no metadata, so it inherited the root layout's canonical of "/"
@@ -78,12 +78,12 @@ export default function HelpPage() {
       <JsonLd data={pageGraph} />
       <AppShell title={PAGE_TITLE}>
         <HashScroll />
-        <div className="max-w-[46rem] pb-10">
+        <div className="max-w-[736px] pb-10">
           {/* The visible trail has to exist for the BreadcrumbList markup to be
               eligible - Google drops structured data that describes navigation
               a visitor cannot see. */}
           <nav aria-label="Kruimelpad">
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-ink-faint">
+            <ol className="bs-small flex flex-wrap items-center gap-1.5">
               {CRUMBS.map((crumb, i) => {
                 const isLast = i === CRUMBS.length - 1;
                 return (
@@ -106,93 +106,80 @@ export default function HelpPage() {
           </nav>
 
           {/* -- Intro ----------------------------------------------------- */}
-          <div className="mt-5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-teal-dark dark:text-teal-400">
-              Helpcentrum
-            </p>
-            <p className="mt-2 text-base leading-relaxed text-ink-body">
-              Antwoord op {ALL_HELP_FAQS.length} vragen over accounts, vertalingen, begeleide
-              studies, de AI-assistent, Pro en privacy. Staat je vraag er niet bij? Neem gerust{" "}
-              <Link
-                href="/contact"
-                className="rounded-sm font-semibold text-teal-dark underline underline-offset-4 outline-none hover:text-teal dark:text-teal-400 focus-visible:ring-2 focus-visible:ring-[#0D9488]"
-              >
-                contact
-              </Link>{" "}
-              op.
-            </p>
+          <div className="bs-row mt-[14px] !gap-5">
+            <div className="flex-1">
+              <p className="bs-eyebrow">Helpcentrum</p>
+              <p className="bs-body mt-[5px] !text-[16px]">
+                Antwoord op {ALL_HELP_FAQS.length} vragen over accounts, vertalingen, begeleide
+                studies, de AI-assistent, Pro en privacy. Staat je vraag er niet bij? Neem gerust{" "}
+                <Link href="/contact" className="bs-link !text-[length:inherit]">
+                  contact
+                </Link>{" "}
+                op.
+              </p>
+            </div>
+            <PathArt name="lamp" size={96} />
           </div>
 
           {/* -- Topics: the way into the answers -------------------------- */}
-          <Card className="mt-6 p-4 sm:p-5">
-            <nav aria-label="Onderwerpen">
-              <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">Onderwerpen</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {HELP_TOPICS.map(topic => (
-                  <li key={topic.id}>
-                    {/* A plain fragment link, not next/link: the browser scrolls
-                        the shell's own scroll container to the section. */}
-                    <a
-                      href={`#${topic.id}`}
-                      className="inline-flex items-center rounded-full border border-line bg-surface px-[15px] py-2 text-[13px] font-medium text-ink-body no-underline outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-[#0D9488]"
-                    >
-                      {topic.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </Card>
+          <nav aria-label="Onderwerpen" className="bs-card mt-[18px]">
+            <h2 className="bs-h3 mb-[10px] text-ink">Onderwerpen</h2>
+            <ul className="flex flex-wrap gap-2">
+              {HELP_TOPICS.map(topic => (
+                <li key={topic.id}>
+                  {/* A plain fragment link, not next/link: the browser scrolls
+                      the shell's own scroll container to the section. */}
+                  <a href={`#${topic.id}`} className="bs-chip no-underline">
+                    {topic.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           {/* -- The answers ----------------------------------------------- */}
           {HELP_TOPICS.map(topic => (
-            <section key={topic.id} id={topic.id} className="mt-10 scroll-mt-6">
-              <SectionHeading title={topic.title} />
-              <Card className="mt-3 px-4 sm:px-[22px]">
-                <dl>
-                  {topic.faqs.map((faq, i) => (
-                    <div
-                      key={faq.q}
-                      id={faqAnchor(topic.id, faq.q)}
-                      className={`scroll-mt-6 py-4 ${i === 0 ? "" : "border-t border-line-soft"}`}
-                    >
-                      <dt className="text-[14.5px] font-semibold text-ink">{faq.q}</dt>
-                      <dd className="mt-1.5 text-[13.5px] leading-[1.7] text-ink-body">{faq.a}</dd>
+            <section key={topic.id} id={topic.id} className="mt-[30px] scroll-mt-5">
+              <h2 className="bs-h2 mb-3 text-ink">{topic.title}</h2>
+              <div className="bs-card !px-[22px] !py-0 max-sm:!px-4">
+                <dl className="bs-rows">
+                  {topic.faqs.map((faq) => (
+                    <div key={faq.q} id={faqAnchor(topic.id, faq.q)} className="scroll-mt-5 py-4">
+                      <dt className="font-bold text-ink">{faq.q}</dt>
+                      <dd className="bs-body mt-[5px]">{faq.a}</dd>
                     </div>
                   ))}
                 </dl>
-              </Card>
+              </div>
             </section>
           ))}
 
           {/* Verder lezen - records, so rows rather than a grid of cards. */}
-          <section className="mt-10">
-            <SectionHeading title="Meer lezen" />
-            <Card className="mt-3 overflow-hidden">
-              <ul>
-                {MORE_LINKS.map((link, i) => (
-                  <li key={link.href} className={i === 0 ? "" : "border-t border-line-soft"}>
-                    <Link
-                      href={link.href}
-                      // A prefetch is a render of a page most readers of the
-                      // FAQ never open.
-                      prefetch={false}
-                      className="group flex items-center justify-between gap-4 px-4 py-3.5 no-underline outline-none transition-colors hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D9488] sm:px-[22px]"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-ink">{link.label}</span>
-                        <span className="mt-0.5 block text-[13px] text-ink-muted">{link.description}</span>
-                      </span>
-                      {/* Identifies the row as a link onward. */}
-                      <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+          <section className="mt-[30px]">
+            <h2 className="bs-h2 mb-3 text-ink">Meer lezen</h2>
+            <ul className="bs-card bs-rows !px-[22px] !py-1 max-sm:!px-4">
+              {MORE_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    // A prefetch is a render of a page most readers of the
+                    // FAQ never open.
+                    prefetch={false}
+                    className="flex items-center gap-[14px] py-[13px] no-underline"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold text-ink">{link.label}</span>
+                      <span className="bs-meta block">{link.description}</span>
+                    </span>
+                    {/* Identifies the row as a link onward. */}
+                    <ChevronRight size={18} className="shrink-0 text-ink-faint" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
 
-          <FamilyStrip className="mt-10" />
+          <FamilyStrip className="mt-[30px]" />
         </div>
       </AppShell>
     </SessionProvider>

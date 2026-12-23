@@ -2,28 +2,35 @@
 
 import { useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import Link from "next/link"
-import { CheckCircle } from "lucide-react"
+import { ArrowRight, Bot, Check, Languages, MessageSquareText, NotebookPen } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { useTranslation } from "../i18n/client"
 import { trackNow } from "../../lib/analytics"
 import { useProgressTree } from "../../hooks/useProgressTree"
 import AppShell from "../../components/shell/AppShell"
-import { Card, Skeleton } from "../../components/kit/primitives"
+import { Skeleton } from "../../components/kit/primitives"
+import { Btn } from "../../components/kit/Btn"
+import WelcomeBurst from "../../components/pricing/WelcomeBurst"
+import { FREE_AI_DAILY_CAP, FREE_NOTE_LIMIT, PRO_AI_DAILY_CAP } from "../../lib/entitlements"
+
+/** What the purchase opens on the website. */
+const UNLOCKED = [
+  { icon: MessageSquareText, title: "Alle commentaren", text: "Matthew Henry, Calvijn, Dachsel en de kanttekeningen van de Statenvertaling bij elk hoofdstuk." },
+  { icon: Languages, title: "Grondtekst", text: "De originele tekst in het Hebreeuws en Grieks, woord voor woord." },
+  { icon: Bot, title: "Meer AI-vragen", text: `Tot ${PRO_AI_DAILY_CAP} vragen per dag in plaats van ${FREE_AI_DAILY_CAP}.` },
+  { icon: NotebookPen, title: "Onbeperkt notities", text: `Schrijf er zoveel als je wilt, in plaats van ${FREE_NOTE_LIMIT}.` },
+]
 
 /**
  * The checkout return, in the app shell.
  *
- * Restyled, not rebuilt: the same single POST to /api/verify-subscription per
+ * The same single POST to /api/verify-subscription per
  * session id, the same `update()` of the session, the same progress refresh
  * for the new Pro badge, the same `checkout_completed` event, the same
  * redirect back to /abonnement when there is no session id or the verification
  * fails, and the same two destinations afterwards.
  *
- * Someone is standing in the middle of a transaction here, so everything that
- * answers "did my payment go through" sits in one card on the first screen.
- * The top bar carries the page's only <h1> ("Abonnement", the route the
- * checkout started from), so the card's heading is an <h2>.
+ * The welcome carries the page's only <h1>.
  */
 export default function SuccessPage() {
   const { t } = useTranslation("success")
@@ -88,84 +95,74 @@ export default function SuccessPage() {
   }, [sessionId, router, update])
 
   return (
-    <AppShell title="Abonnement">
-      <div className="flex min-h-full flex-col items-center justify-center">
-        <div className="w-full max-w-[38rem]">
+    <AppShell title="Abonnement" ownHeading>
+      {/* Clipped, so the falling confetti never adds a scrollbar. */}
+      <div
+        className="relative flex min-h-full flex-col items-center justify-center overflow-hidden"
+        style={{ background: "linear-gradient(180deg, var(--teal-tint) 0%, transparent 60%)" }}
+      >
+        <div className="w-full max-w-[440px] px-1 pb-4 pt-2">
           {status === "loading" ? (
-            // The waiting state, in the shape of the card that is coming.
+            // The waiting state, in the shape of what is coming.
             <div role="status" aria-label={t("verifying")}>
-              <Skeleton className="h-[26rem] w-full rounded-card" />
+              <Skeleton className="h-[30rem] w-full !rounded-[16px]" />
             </div>
           ) : (
             <section aria-labelledby="succes-titel">
-              <Card className="p-6 sm:p-8">
-                {/* The answer to "did it work", first and in the brand colour.
-                    The tick identifies the line as a status. teal-dark, not
-                    teal: #0D9488 on the faint wash is too light for 12 px type. */}
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-teal-faint px-3 py-1 text-xs font-semibold text-teal-dark dark:text-teal-400">
-                  <CheckCircle size={14} aria-hidden className="flex-shrink-0" />
-                  {t("status")}
-                </p>
-                <h2
-                  id="succes-titel"
-                  className="mt-4 text-2xl font-bold tracking-tight text-ink sm:text-3xl"
-                >
-                  {t("title")}
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-ink-body">{t("subtitle")}</p>
-                <p className="mt-4 text-sm leading-relaxed text-ink-muted">{t("message")}</p>
+              <WelcomeBurst />
+              <div className="pw-in text-center" style={{ animationDelay: ".374s" }}>
+                <span className="bs-tag bs-pro">BijbelStudie Pro</span>
+                <h1 id="succes-titel" className="bs-h1 mt-2 text-ink">Welkom bij Pro</h1>
+              </div>
+              <p className="bs-body pw-in mt-1.5 text-center" style={{ animationDelay: ".51s" }}>
+                Dank je wel. Je abonnement is actief en dit staat nu allemaal voor je open.
+              </p>
+              <ul className="bs-card bs-rows mt-[18px] !px-4 !py-1">
+                {UNLOCKED.map(({ icon: Icon, title, text }, i) => (
+                  <li
+                    key={title}
+                    className="pw-in flex items-start gap-3 py-2.5"
+                    style={{ animationDelay: `${714 + i * 153}ms`, animationDuration: `${510 - i * 34}ms` }}
+                  >
+                    <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[10px] bg-line-soft text-ink-muted">
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block font-bold text-ink">{title}</b>
+                      <span className="bs-small mt-px block">{text}</span>
+                    </span>
+                    <Check size={18} strokeWidth={2.8} aria-hidden className="mt-2 flex-none text-success" />
+                  </li>
+                ))}
+              </ul>
 
-                {/* What the subscription now is, in three lines. */}
-                <dl className="mt-6 divide-y divide-line-soft border-y border-line-soft">
-                  <div className="py-3">
-                    <dt className="text-sm font-semibold text-ink">{t("features.full_access")}</dt>
-                    <dd className="mt-1 text-xs leading-relaxed text-ink-muted">{t("features.full_access_desc")}</dd>
-                  </div>
-                  <div className="py-3">
-                    <dt className="text-sm font-semibold text-ink">{t("features.advanced")}</dt>
-                    <dd className="mt-1 text-xs leading-relaxed text-ink-muted">{t("features.advanced_desc")}</dd>
-                  </div>
-                  <div className="py-3">
-                    <dt className="text-sm font-semibold text-ink">
-                      {t(billingInterval === "annual" ? "features.billing_annual" : billingInterval === "monthly" ? "features.billing_monthly" : "features.billing_weekly")}
-                    </dt>
-                    <dd className="mt-1 text-xs leading-relaxed text-ink-muted">
-                      {t(
-                        billingInterval === "annual"
-                          ? "features.billing_annual_desc"
-                          : billingInterval === "monthly"
-                            ? "features.billing_monthly_desc"
-                            : "features.billing_weekly_desc"
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-
-                {sessionId && (
-                  <p className="mt-3 text-[11px] tabular-nums text-ink-faint">
-                    {t("reference")} {sessionId.substring(0, 16)}...
-                  </p>
+              {/* The billing terms of what was just bought. */}
+              <p className="bs-meta mt-3 text-center">
+                {t(
+                  billingInterval === "annual"
+                    ? "features.billing_annual_desc"
+                    : billingInterval === "monthly"
+                      ? "features.billing_monthly_desc"
+                      : "features.billing_weekly_desc"
                 )}
+              </p>
 
-                {/* Actions. Dutch routes: /study only resolved via a 308 and
-                    /courses resolved to nothing at all - a 404 on the page a
-                    customer lands on immediately after paying. White type
-                    sits on teal-dark (#0F766E, 5.5:1), not teal (3.74:1). */}
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <Link
-                    href={`/studie`}
-                    className="press inline-flex h-11 items-center justify-center rounded-btn bg-teal-dark px-5 text-sm font-semibold text-white no-underline outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
-                  >
-                    {t("cta_study")}
-                  </Link>
-                  <Link
-                    href={`/studies`}
-                    className="press inline-flex h-11 items-center justify-center rounded-btn border border-line bg-surface px-5 text-sm font-semibold text-ink-body no-underline outline-none transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
-                  >
-                    {t("cta_courses")}
-                  </Link>
-                </div>
-              </Card>
+              {/* Dutch routes: /study only resolved via a 308 and /courses
+                  resolved to nothing at all. */}
+              <div className="pw-in mt-4" style={{ animationDelay: "1.19s", animationDuration: ".51s" }}>
+                <Btn href="/studie" size="lg" full>
+                  Aan de slag <ArrowRight size={18} aria-hidden />
+                </Btn>
+                <Btn href="/studies" kind="t" full className="mt-1">
+                  {t("cta_courses")}
+                </Btn>
+              </div>
+
+              {sessionId && (
+                <p className="bs-small mt-2 text-center tabular-nums">
+                  {t("reference")} {sessionId.substring(0, 16)}...
+                </p>
+              )}
             </section>
           )}
         </div>

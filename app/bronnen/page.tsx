@@ -56,21 +56,17 @@ export default async function BronnenPage() {
     <AppShell title="Bibliotheek" ownHeading>
       <JsonLd data={pageGraph} />
       <div className="w-full min-w-0">
-        <header className="mb-6">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[1.4px] text-teal-dark dark:text-teal-400">
-            Bibliotheek
-          </p>
-          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.5px] text-ink sm:text-[30px]">
-            Belijdenis, catechismus en formulieren
-          </h1>
-          <p className="mt-2 max-w-[46rem] text-[15px] leading-[1.65] text-ink-muted">
+        <header className="mb-5">
+          <p className="bs-eyebrow mb-1">Bibliotheek</p>
+          <h1 className="bs-h1">Belijdenis, catechismus en formulieren</h1>
+          <p className="bs-body mt-1.5 max-w-[660px]">
             Wat de kerk door de eeuwen heen uit de Schrift beleden heeft, met bij elke verwijzing de tekst uit de
             Statenvertaling.
           </p>
         </header>
 
         {works.length === 0 ? (
-          <p className="rounded-card border border-line bg-surface p-6 text-[14px] text-ink-muted">
+          <p className="bs-card bs-body">
             De bibliotheek wordt op dit moment gevuld.
           </p>
         ) : (

@@ -2,15 +2,16 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { BarChart3, CreditCard, MessageSquare, Receipt, RefreshCw, Search, Settings, Users } from "lucide-react"
+import { BarChart3, ChevronRight, CreditCard, MessageSquare, Receipt, RefreshCw, Search, Settings, Users } from "lucide-react"
 import BillingHealthCard, { type BillingStats } from "../../components/admin/BillingHealthCard"
 import NewFeedbackCard from "../../components/admin/NewFeedbackCard"
 import TrialsCard from "../../components/admin/TrialsCard"
-import { ADMIN_BUTTON, ADMIN_FIELD, ADMIN_PRIMARY, isRecentlyActive, relativeTime } from "../../components/admin/adminSurface"
+import { AdminSelect } from "../../components/admin/AdminControls"
+import { ADMIN_BUTTON, ADMIN_PRIMARY, CARD_TITLE, INITIAL, TILE, isRecentlyActive, relativeTime } from "../../components/admin/adminSurface"
 import OnboardingPreviewButton from "../../components/admin/OnboardingPreviewButton"
 import AppShell from "../../components/shell/AppShell"
 import { UserDetailDialog, formatDate as formatDateTime } from "../../components/admin/UserDetail"
-import { Card, Skeleton, StatCard } from "../../components/kit/primitives"
+import { Card, Skeleton } from "../../components/kit/primitives"
 
 /**
  * Every figure is nullable because /api/admin/stats degrades per query: one
@@ -331,7 +332,7 @@ export default function AdminDashboardPage() {
         )}
 
         {/* ── Six figures, MRR and ARR first ────────────────────────── */}
-        <div className="grid flex-none grid-cols-2 gap-[13px] sm:grid-cols-3 2xl:grid-cols-6">
+        <div className="grid flex-none grid-cols-2 gap-[13px] sm:grid-cols-3 min-[1300px]:grid-cols-6">
           {/* Every channel, not Stripe alone - the app stores earn real money
               and used to be missing from these tiles entirely. The label says
               so only when there is a second channel wired up to say it about.
@@ -360,30 +361,28 @@ export default function AdminDashboardPage() {
             periodLabel="per jaar"
           />
           <TileLink href={users("paying")}>
-            <StatCard className="w-full min-w-0" label="Betalende gebruikers" value={formatNumber(stats?.users.paying)} />
+            <Figure label="Betalende gebruikers" value={formatNumber(stats?.users.paying)} />
           </TileLink>
           <TileLink href={"/beheer/gebruikers"}>
-          <StatCard
-            className="w-full min-w-0"
-            label="Gebruikers totaal"
-            value={formatNumber(stats?.users.total)}
-            delta={stats?.users.newLast7d != null ? `+${formatNumber(stats.users.newLast7d)}` : undefined}
-          />
+            <Figure
+              label="Gebruikers totaal"
+              value={formatNumber(stats?.users.total)}
+              delta={stats?.users.newLast7d != null ? `+${formatNumber(stats.users.newLast7d)}` : undefined}
+            />
           </TileLink>
           {/* Signup-to-paid within 35 days over the last four finished signup
               weeks - the figure the 7% target is about. The all-time ratio
               (everyone paying / every account ever) barely moves when new users
               convert better, so it is kept only as the small print. */}
           <TileLink href={"/beheer/inzichten"}>
-          <StatCard
-            className="w-full min-w-0"
-            label="Conversie nieuwe accounts (35 d)"
-            value={formatPercent(stats?.cohorts?.recentD35Percent ?? stats?.cohorts?.recentD7Percent)}
-            delta={stats?.users.premiumPercent != null ? `alle accounts ${formatPercent(stats.users.premiumPercent)}` : undefined}
-          />
+            <Figure
+              label="Conversie nieuwe accounts (35 d)"
+              value={formatPercent(stats?.cohorts?.recentD35Percent ?? stats?.cohorts?.recentD7Percent)}
+              delta={stats?.users.premiumPercent != null ? `alle accounts ${formatPercent(stats.users.premiumPercent)}` : undefined}
+            />
           </TileLink>
           <TileLink href={users("streak")}>
-            <StatCard className="w-full min-w-0" label="Actieve reeksen" value={formatNumber(stats?.users.activeStreak)} />
+            <Figure label="Actieve reeksen" value={formatNumber(stats?.users.activeStreak)} />
           </TileLink>
         </div>
 
@@ -392,37 +391,37 @@ export default function AdminDashboardPage() {
         <TrialsCard onSelectUser={setDetailId} />
 
         {/* ── The users table ───────────────────────────────────────── */}
-        <Card className="flex-none overflow-hidden">
+        <Card className="flex-none overflow-hidden !rounded-[16px]">
           <div className="flex flex-wrap items-center gap-[11px] px-4 py-[14px] sm:px-5">
             <div className="flex min-w-0 items-baseline gap-[11px]">
-              <h2 className="text-[15.5px] font-bold text-ink">Gebruikers beheren</h2>
+              <h2 className={CARD_TITLE}>Gebruikers beheren</h2>
               <span className="text-[12px] text-ink-faint tabular-nums">
                 {formatNumber(stats?.users.total)} accounts
               </span>
             </div>
             <div className="hidden flex-1 md:block" />
 
-            <div className="search-field flex h-[34px] w-full items-center gap-2 rounded-[9px] bg-line-soft px-[11px] sm:w-[210px]">
+            <div className="bs-field h-9 gap-2 rounded-[10px] px-3 sm:w-[210px]">
               <Search size={14} className="flex-none text-ink-muted" aria-hidden />
               <input
                 value={userQuery}
                 onChange={e => setUserQuery(e.target.value)}
                 placeholder="Naam of e-mailadres"
                 aria-label="Filter gebruikers"
-                className="min-w-0 flex-1 border-0 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink-faint"
+                className="min-w-0 flex-1 text-[13.5px] text-ink placeholder:text-ink-faint"
               />
             </div>
 
-            <select
+            <AdminSelect
               value={planFilter}
               onChange={e => setPlanFilter(e.target.value as "all" | "pro" | "free")}
               aria-label="Filter op abonnement"
-              className={`min-w-0 flex-1 cursor-pointer sm:flex-none ${ADMIN_FIELD}`}
+              className="min-w-0 flex-1 sm:flex-none"
             >
               <option value="all">Alle abonnementen</option>
               <option value="pro">Pro</option>
               <option value="free">Gratis</option>
-            </select>
+            </AdminSelect>
 
             <button
               type="button"
@@ -444,7 +443,7 @@ export default function AdminDashboardPage() {
           <div className="min-w-[680px]">
           <div className={`${GRID} px-5 pb-[10px]`}>
             {["Gebruiker", "Abonnement", "Account aangemaakt", "Laatst actief", "Voortgang"].map(h => (
-              <div key={h} className="text-[10.5px] font-semibold uppercase tracking-[0.8px] text-ink-faint">
+              <div key={h} className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">
                 {h}
               </div>
             ))}
@@ -466,10 +465,10 @@ export default function AdminDashboardPage() {
                   key={u._id}
                   type="button"
                   onClick={() => setDetailId(u._id)}
-                  className={`${GRID} w-full cursor-pointer items-center border-t border-line-soft px-5 py-3 text-left transition-colors hover:bg-line-soft`}
+                  className={`${GRID} w-full cursor-pointer items-center border-t border-line px-5 py-3 text-left transition-colors hover:bg-sunken`}
                 >
                   <div className="flex min-w-0 items-center gap-[11px]">
-                    <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-line-soft text-[12px] font-semibold text-ink-muted">
+                    <span className={INITIAL}>
                       {(u.name || u.email).slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
@@ -479,11 +478,11 @@ export default function AdminDashboardPage() {
                   </div>
                   <div>
                     {pro ? (
-                      <span className="rounded-full bg-pro-soft px-[9px] py-1 text-[11px] font-semibold text-gold-ink dark:text-gold-badge">
+                      <span className="bs-tag bs-pro">
                         {u.isAdmin ? "Admin" : "Pro"}
                       </span>
                     ) : (
-                      <span className="rounded-full bg-line-soft px-[9px] py-1 text-[11px] font-semibold text-ink-muted">
+                      <span className="bs-tag">
                         Gratis
                       </span>
                     )}
@@ -519,9 +518,9 @@ export default function AdminDashboardPage() {
               top comes from: Stripe, the app stores and hand-granted access are
               three different stories behind one amount, and only this card
               tells them apart. */}
-          <Card className="min-w-0 flex-1 p-4 sm:p-[17px]">
+          <Card className="min-w-0 flex-1 !rounded-[16px] p-4 sm:p-[17px]">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="flex-1 whitespace-nowrap text-[14.5px] font-bold text-ink">Abonnementen uitgesplitst</h2>
+              <h2 className="flex-1 whitespace-nowrap text-[16px] font-bold text-ink">Abonnementen uitgesplitst</h2>
               {!loading && stats?.users.premiumPercent != null && (
                 <span className="text-[12px] text-ink-faint tabular-nums">
                   {stats.users.premiumPercent.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} % van alle accounts betaalt
@@ -587,8 +586,8 @@ export default function AdminDashboardPage() {
             )}
           </Card>
 
-          <Card className="w-full flex-none p-[14px] lg:w-[340px]">
-            <h2 className="text-[14.5px] font-bold text-ink">Snel naar</h2>
+          <Card className="w-full flex-none !rounded-[16px] p-[14px] lg:w-[340px]">
+            <h2 className="text-[16px] font-bold text-ink">Snel naar</h2>
             <div className="mt-[11px] flex flex-col gap-[6px]">
               {[
                 { href: "/beheer/betalingen", label: "Betalingen", icon: Receipt },
@@ -602,11 +601,11 @@ export default function AdminDashboardPage() {
                 <Link
                   key={href}
                   href={href}
-                  className="flex min-h-[40px] items-center gap-[11px] rounded-btn border border-line px-[13px] py-[7px] no-underline transition-colors hover:bg-line-soft"
+                  className="flex min-h-[40px] items-center gap-[11px] rounded-[12px] border border-line bg-surface px-[13px] py-[7px] no-underline shadow-[0_2px_0_var(--line)] transition-[transform,box-shadow,background-color] duration-75 hover:bg-sunken active:translate-y-[2px] active:shadow-none motion-reduce:transition-none"
                 >
                   <Icon size={18} className="flex-none text-ink-body" aria-hidden />
                   <span className="flex-1 text-[13px] font-semibold text-ink-body">{label}</span>
-                  <span className="text-[13px] text-ink-faint">›</span>
+                  <ChevronRight size={15} className="flex-none text-ink-faint" aria-hidden />
                 </Link>
               ))}
               <OnboardingPreviewButton />
@@ -638,8 +637,8 @@ export default function AdminDashboardPage() {
         <PlatformsCard platforms={stats?.platforms} totalUsers={stats?.users.total} loading={loading} />
 
         <div className="flex flex-none flex-col gap-4 lg:flex-row">
-          <Card className="min-w-0 flex-1 p-4 sm:p-[17px]">
-            <h2 className="text-[14.5px] font-bold text-ink">Content &amp; engagement</h2>
+          <Card className="min-w-0 flex-1 !rounded-[16px] p-4 sm:p-[17px]">
+            <h2 className="text-[16px] font-bold text-ink">Content &amp; engagement</h2>
             <p className="mt-1 text-[12.5px] text-ink-muted">Door gebruikers gegenereerde data</p>
             <div className="mt-3 grid grid-cols-2 gap-[13px] md:grid-cols-4">
               <MiniStat href="/beheer/inzichten" label="Notities" value={formatNumber(stats?.content.notes)} delta={stats ? `+${stats.content.notesLast7d}` : ""} loading={loading} />
@@ -649,8 +648,8 @@ export default function AdminDashboardPage() {
             </div>
           </Card>
 
-          <Card className="w-full flex-none p-4 sm:p-[17px] lg:w-[340px]">
-            <h2 className="text-[14.5px] font-bold text-ink">Vandaag</h2>
+          <Card className="w-full flex-none !rounded-[16px] p-4 sm:p-[17px] lg:w-[340px]">
+            <h2 className="text-[16px] font-bold text-ink">Vandaag</h2>
             <dl className="mt-2">
               <FunnelRow href={users("new24h")} label="Nieuwe aanmeldingen" value={stats?.users.newLast24h} loading={loading} />
               <FunnelRow href={users("new7d")} label="Nieuw in 7 dagen" value={stats?.users.newLast7d} loading={loading} />
@@ -703,10 +702,9 @@ function ChartCard({
 }) {
   const total = chart.data.reduce((s, d) => s + d.count, 0)
   return (
-    <Link href={href} className="group flex min-w-0 flex-1 flex-col no-underline">
-    <Card className="min-w-0 flex-1 p-4 transition-colors group-hover:border-line-strong sm:p-[17px]">
+    <Link href={href} className={`mb-[3px] flex min-w-0 flex-1 flex-col p-4 sm:p-[17px] ${TILE}`}>
       <div className="flex items-baseline gap-3">
-        <h2 className="text-[14.5px] font-bold text-ink">{title}</h2>
+        <h2 className="text-[16px] font-bold text-ink">{title}</h2>
         <div className="flex-1" />
         {!loading && (
           <p className="text-[12px] text-ink-faint">
@@ -742,7 +740,6 @@ function ChartCard({
           </div>
         </div>
       )}
-    </Card>
     </Link>
   )
 }
@@ -788,7 +785,7 @@ function RevenueCard({
   if (!store?.configured) {
     return (
       <TileLink href={users("paying")} className="col-span-2 sm:col-span-1">
-        <StatCard className="w-full min-w-0" label={label} value={value} />
+        <Figure label={label} value={value} />
       </TileLink>
     )
   }
@@ -802,18 +799,18 @@ function RevenueCard({
   const unknownStore = (store.unknownPlatform ?? 0) > 0
 
   return (
-    <div className="group relative col-span-2 min-w-0 sm:col-span-1">
+    <div className="group relative col-span-2 mb-[3px] min-w-0 sm:col-span-1">
       <button
         type="button"
         onClick={() => setOpen((wasOpen) => !wasOpen)}
         aria-expanded={open}
-        className="flex h-full w-full flex-col text-left"
+        className={`flex h-full w-full flex-col px-[17px] py-[15px] text-left ${TILE}`}
       >
-        <StatCard className="w-full min-w-0 flex-1" label={label} value={value} />
+        <Figure label={label} value={value} />
       </button>
 
       <div
-        className={`absolute left-0 top-full z-20 w-full min-w-[232px] rounded-card border border-line bg-surface p-[14px] shadow-lg sm:w-[262px] ${
+        className={`absolute left-0 top-full z-20 w-full min-w-[232px] rounded-[16px] border border-line bg-surface p-[14px] shadow-[var(--pop)] sm:w-[262px] ${
           open ? "block" : "hidden group-hover:block"
         }`}
       >
@@ -849,7 +846,7 @@ function RevenueCard({
           )}
         </dl>
 
-        <Link href={users("paying")} className="mt-[10px] block text-[12.5px] font-semibold text-teal hover:underline">
+        <Link href={users("paying")} className="bs-link mt-[10px] block text-[13px]">
           Bekijk betalende gebruikers →
         </Link>
 
@@ -870,16 +867,29 @@ function users(segment: string): string {
 /** A top tile that leads somewhere. */
 function TileLink({ href, className = "", children }: { href: string; className?: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className={`flex min-w-0 rounded-card no-underline outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-teal ${className}`}>
+    <Link href={href} className={`mb-[3px] flex min-w-0 flex-col px-[17px] py-[15px] ${TILE} ${className}`}>
       {children}
     </Link>
   )
 }
 
+/** A label, the figure under it and, when there is one, the small green note beside it. */
+function Figure({ label, value, delta }: { label: string; value: React.ReactNode; delta?: string }) {
+  return (
+    <>
+      <span className="block text-[12px] leading-[18px] text-ink-muted">{label}</span>
+      <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+        <b className="whitespace-nowrap text-[24px] font-bold leading-[37px] tracking-[-0.4px] text-ink tabular-nums">{value}</b>
+        {delta && <span className="text-[12px] font-bold text-success tabular-nums dark:text-emerald-400">{delta}</span>}
+      </span>
+    </>
+  )
+}
+
 function MiniStat({ label, value, delta, loading, href }: { label: string; value: string; delta?: string; loading: boolean; href: string }) {
   return (
-    <div className="relative rounded-[10px] border border-line bg-sunken p-3 transition-colors hover:border-line-strong">
-      <dt className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.8px] text-ink-faint">{label}</dt>
+    <div className="relative rounded-[12px] border border-line bg-sunken p-3 transition-colors hover:border-line-strong">
+      <dt className="mb-1 text-[11px] font-bold uppercase leading-4 tracking-[0.06em] text-ink-muted">{label}</dt>
       {loading ? (
         <dd><Skeleton className="h-5 w-2/3" /></dd>
       ) : (
@@ -922,8 +932,8 @@ function PlatformsCard({
   ]
   return (
     <div className="flex flex-none flex-col gap-4 lg:flex-row">
-      <Card className="min-w-0 flex-1 p-4 sm:p-[17px]">
-        <h2 className="text-[14.5px] font-bold text-ink">Aangemaakt op</h2>
+      <Card className="min-w-0 flex-1 !rounded-[16px] p-4 sm:p-[17px]">
+        <h2 className="text-[16px] font-bold text-ink">Aangemaakt op</h2>
         <p className="mt-1 text-[12.5px] text-ink-muted">Waar accounts zijn aangemaakt, met de groei van de laatste 30 dagen</p>
         <div className="mt-3 grid grid-cols-2 gap-[13px] md:grid-cols-4">
           {rows.map(r => (
@@ -945,8 +955,8 @@ function PlatformsCard({
         )}
       </Card>
 
-      <Card className="w-full flex-none p-4 sm:p-[17px] lg:w-[340px]">
-        <h2 className="text-[14.5px] font-bold text-ink">Actief in 30 dagen</h2>
+      <Card className="w-full flex-none !rounded-[16px] p-4 sm:p-[17px] lg:w-[340px]">
+        <h2 className="text-[16px] font-bold text-ink">Actief in 30 dagen</h2>
         <dl className="mt-2">
           <FunnelRow label="iOS-app" value={active?.ios} href={users("seen_ios")} loading={loading} />
           <FunnelRow label="Android-app" value={active?.android} href={users("seen_android")} loading={loading} />

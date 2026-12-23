@@ -3,15 +3,8 @@
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Eye, EyeOff } from "lucide-react";
-import AuthShell, {
-  ACCENT_LINK,
-  ERROR_BOX,
-  FIELD,
-  LABEL,
-  PRIMARY_BUTTON,
-  REVEAL_BUTTON,
-} from "../../components/auth/AuthShell";
+import { CircleCheck } from "lucide-react";
+import AuthShell, { AuthField, ErrorBox, LINK, SubmitButton } from "../../components/auth/AuthShell"
 
 /**
  * Dutch only.
@@ -47,7 +40,7 @@ const COPY = {
 function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
     <AuthShell back={{ href: "/inloggen", label: COPY.backButton }}>
-      <h1 className="text-[26px] font-bold tracking-[-0.5px] text-ink">{COPY.title}</h1>
+      <h1 className="bs-h1">{COPY.title}</h1>
       {children}
     </AuthShell>
   );
@@ -65,8 +58,6 @@ function ResetPasswordForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -149,8 +140,9 @@ function ResetPasswordForm() {
   if (success) {
     return (
       <AuthFrame>
-        <div role="status" className="mt-5 rounded-btn border border-line bg-teal-faint px-4 py-3 text-sm text-ink">
-          {COPY.resetSuccessful}
+        <div role="status" className="bs-a-rise mt-[18px] flex items-center gap-2.5 rounded-[12px] border border-line bg-[var(--teal-tint)] px-3.5 py-3">
+          <CircleCheck size={20} strokeWidth={2.2} className="flex-none text-[color:var(--accent-ink)]" aria-hidden />
+          <p className="bs-meta !text-ink">{COPY.resetSuccessful}</p>
         </div>
       </AuthFrame>
     );
@@ -158,94 +150,46 @@ function ResetPasswordForm() {
 
   return (
     <AuthFrame>
-      <p className="mb-[26px] mt-1.5 text-sm text-ink-muted">{COPY.subtitle}</p>
+      <p className="bs-body mt-[5px] !text-ink-muted mb-6">{COPY.subtitle}</p>
 
       {/* Error Message */}
       {error && (
-        <div role="alert" className={`mb-4 ${ERROR_BOX}`}>
-          {error}
-        </div>
+        <ErrorBox>{error}</ErrorBox>
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Password Field */}
-        <div>
-          <label htmlFor="password" className={LABEL}>
-            {COPY.newPassword}
-          </label>
-          <div className="relative">
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              required
-              value={formData.password}
-              onChange={handleInputChange}
-              className={`${FIELD} pr-10`}
-              placeholder="Minimaal 8 tekens"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
-              className={REVEAL_BUTTON}
-            >
-              {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-            </button>
-          </div>
-          <p className="mt-1.5 text-xs text-ink-muted">{COPY.passwordRequirements}</p>
-        </div>
-
-        {/* Confirm Password Field */}
-        <div>
-          <label htmlFor="confirmPassword" className={LABEL}>
-            {COPY.confirmNewPassword}
-          </label>
-          <div className="relative">
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type={showConfirmPassword ? "text" : "password"}
-              autoComplete="new-password"
-              required
-              value={formData.confirmPassword}
-              onChange={handleInputChange}
-              className={`${FIELD} pr-10`}
-              placeholder="Herhaal wachtwoord"
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              aria-label={showConfirmPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
-              className={REVEAL_BUTTON}
-            >
-              {showConfirmPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={isLoading || !token}
-          className={`${PRIMARY_BUTTON} mt-1`}
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              {COPY.resettingPassword}
-            </>
-          ) : (
-            COPY.resetPassword
-          )}
-        </button>
+      <form onSubmit={handleSubmit}>
+        <AuthField
+          id="password"
+          label={COPY.newPassword}
+          reveal
+          autoComplete="new-password"
+          required
+          value={formData.password}
+          onChange={handleInputChange}
+          placeholder="Minimaal 8 tekens"
+        />
+        <p className="bs-small mt-1.5">{COPY.passwordRequirements}</p>
+        <AuthField
+          id="confirmPassword"
+          label={COPY.confirmNewPassword}
+          className="mt-4"
+          reveal
+          autoComplete="new-password"
+          required
+          value={formData.confirmPassword}
+          onChange={handleInputChange}
+          placeholder="Herhaal wachtwoord"
+        />
+        <SubmitButton busy={isLoading} busyLabel={COPY.resettingPassword} disabled={!token}>
+          {COPY.resetPassword}
+        </SubmitButton>
       </form>
 
       {/* Back to Sign In */}
-      <p className="mt-6 text-center text-sm text-ink-muted">
+      <p className="bs-body mt-[18px] text-center !text-ink-muted">
         {COPY.rememberPassword}{" "}
-        <Link href="/inloggen" className={ACCENT_LINK}>
+        <Link href="/inloggen" className={LINK}>
           {COPY.signIn}
         </Link>
       </p>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
-import { ChevronDown, Loader2, Minus, Monitor, Moon, Plus, Sun } from "lucide-react"
+import { ChevronDown, ChevronRight, Loader2, Minus, Monitor, Moon, Plus, Sun } from "lucide-react"
 import { useGeneralSettings } from "../../hooks/useGeneralSettings"
 import { useReadingPreferences } from "../../hooks/useReadingPreferences"
 import { Switch } from "../../components/ui/switch"
@@ -20,7 +20,9 @@ import FeedbackPromptsSetting from "../../components/settings/FeedbackPromptsSet
 import RetentionSettings from "../../components/settings/RetentionSettings"
 import AppShell from "../../components/shell/AppShell"
 import { INSTELLINGEN_SECTIES, INTENT_EVENT, consumeHash, readIntent, scrollToSetting, settingHash, writeParam } from "../../lib/commands/deepLink"
-import { Card, Skeleton } from "../../components/kit/primitives"
+import { Skeleton } from "../../components/kit/primitives"
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog"
+import RankingToggle from "../../components/ranking/RankingToggle"
 import { APP_STORE_URL } from "../../lib/appStore"
 
 interface OptionItem { id: string; name: string; language?: string }
@@ -81,29 +83,8 @@ const FALLBACK_VERSE: Record<string, string> = {
   heilige_schrift_1917: "Want alzo lief heeft God de wereld gehad, dat Hij zijn eniggeboren Zoon gegeven heeft, opdat een ieder, die in Hem gelooft, niet verloren ga, maar eeuwig leven hebbe.",
 }
 
-/**
- * The design's toggle: a 46 x 27 track with a 21 px knob, teal when on and
- * `line-strong` when off. The shared Switch is 44 x 24 with a 20 px knob and its
- * own theme tokens, so the size and both states are set here; the travel follows
- * from the box (46 - 6 - 21 = 19).
- */
-const TOGGLE =
-  "h-[27px] w-[46px] border-0 px-[3px] data-[state=checked]:bg-teal data-[state=unchecked]:bg-line-strong focus-visible:ring-teal focus-visible:ring-offset-0 [&>span]:h-[21px] [&>span]:w-[21px] [&>span]:bg-white [&>span]:shadow-none [&>span[data-state=checked]]:translate-x-[19px]"
-
-/** One control height for the whole page: 36 px, radius 9, hairline border. */
-const CONTROL_H = "h-9"
-const FIELD =
-  "rounded-[9px] border border-line bg-surface text-[13px] font-medium text-ink-body outline-none transition-colors hover:border-line-strong focus-visible:border-teal disabled:cursor-not-allowed disabled:opacity-60"
-
-// Below md the track may scroll sideways rather than push the card wider.
-const SEG_TRACK = `inline-flex ${CONTROL_H} items-center rounded-[9px] border border-line bg-surface p-[3px] max-md:max-w-full max-md:overflow-x-auto`
-const SEG_ITEM =
-  "flex h-[28px] items-center gap-1.5 rounded-[7px] px-3 text-[12.5px] font-medium outline-none transition-colors max-md:flex-none max-md:whitespace-nowrap"
-const SEG_ON = "bg-teal font-semibold text-white"
-const SEG_OFF = "text-ink-muted hover:bg-line-soft hover:text-ink-body"
-
 /** A closing line of explanation under a panel's rows. */
-const FOOTNOTE = "mt-4 border-t border-line-soft pt-4 text-[12px] leading-relaxed text-ink-muted"
+const FOOTNOTE = "bs-meta py-[14px] last:pb-0"
 
 type Section = "lezen" | "meldingen" | "vriendenkring" | "account" | "abonnement" | "over"
 
@@ -134,10 +115,10 @@ const SECTIONS: { id: Section; label: string }[] = [
 ]
 
 /**
- * /instellingen (design_handoff_web/PAGES.md §8).
+ * /instellingen.
  *
- * The sections are a row of buttons ABOVE the panels rather than a list down the
- * left, and only the chosen one is drawn. Beside them is a 330 px rail with the
+ * The sections are a row of tabs ABOVE the panels rather than a list down the
+ * left, and only the chosen one is drawn. Beside them is a 360 px rail with the
  * live reading preview and the reset - the preview is a result, not a setting,
  * so it belongs next to the controls rather than among them.
  *
@@ -155,6 +136,7 @@ export default function SettingsPage() {
   const [commentaries, setCommentaries] = useState<OptionItem[]>([])
   const [commentariesLoading, setCommentariesLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
   const [previewVerse, setPreviewVerse] = useState<string>("")
   const [previewLoading, setPreviewLoading] = useState(false)
   const [reminderEnabled, setReminderEnabled] = useState(false)
@@ -242,7 +224,7 @@ export default function SettingsPage() {
   }
 
   function resetReadingPrefs() {
-    if (!confirm("Weet je zeker dat je de leesvoorkeuren wilt terugzetten naar standaard?")) return
+    setConfirmReset(false)
     updatePreferences({
       fontSize: "base",
       fontFamily: "serif",
@@ -258,13 +240,9 @@ export default function SettingsPage() {
 
   return (
     <AppShell title="Instellingen">
-      <div className="flex min-h-full flex-col gap-[18px]">
-        {/* The sections, as a row of buttons above the panels. */}
-        <div
-          className="flex flex-none items-center gap-1 self-start rounded-[12px] border border-line bg-surface p-[5px] max-md:max-w-full max-md:overflow-x-auto"
-          role="tablist"
-          aria-label="Instellingen"
-        >
+      <div className="flex flex-col gap-[22px]">
+        {/* The sections, as tabs above the panels. */}
+        <div className="bs-tabs flex-none max-md:overflow-x-auto max-md:overflow-y-hidden" role="tablist" aria-label="Instellingen">
           {SECTIONS.map(item => {
             const active = item.id === section
             return (
@@ -277,10 +255,7 @@ export default function SettingsPage() {
                   setSection(item.id)
                   writeParam("sectie", item.id)
                 }}
-                className={[
-                  "flex h-9 items-center rounded-[9px] px-[14px] text-[13.5px] transition-colors max-md:flex-none max-md:whitespace-nowrap",
-                  active ? "bg-teal font-semibold text-white" : "font-medium text-ink-muted hover:bg-line-soft hover:text-ink-body",
-                ].join(" ")}
+                className={`flex-none whitespace-nowrap ${active ? "bs-on" : ""}`}
               >
                 {item.label}
               </button>
@@ -288,15 +263,15 @@ export default function SettingsPage() {
           })}
         </div>
 
-        {/* Below md the rail drops under the panels, full width. */}
-        <div className="flex min-h-0 flex-1 gap-[18px] max-md:flex-col">
+        {/* Below lg the rail drops under the panels, full width. */}
+        <div className="grid items-start gap-[22px] [grid-template-columns:minmax(0,1fr)] lg:[grid-template-columns:minmax(0,1fr)_360px]">
           {/* ── The panels ───────────────────────────────────────── */}
-          <div className="flex min-w-0 flex-1 flex-col gap-[18px]">
+          <div className="flex min-w-0 flex-col gap-[14px]">
             {section === "lezen" && (
               <SectionCard title="Weergave">
                 <Row id="instelling-thema" label="Thema" hint="Volgt je systeem als je 'Systeem' kiest.">
                   {mounted && (
-                    <div className={SEG_TRACK} role="group" aria-label="Thema">
+                    <div className="bs-seg" role="group" aria-label="Thema">
                       {[
                         { value: "light", label: "Licht", icon: Sun },
                         { value: "dark", label: "Donker", icon: Moon },
@@ -309,18 +284,18 @@ export default function SettingsPage() {
                             key={opt.value}
                             onClick={() => setTheme(opt.value)}
                             aria-pressed={active}
-                            className={`${SEG_ITEM} ${active ? SEG_ON : SEG_OFF}`}
+                            className={`!gap-1.5 ${active ? "bs-on" : ""}`}
                           >
-                            <Icon size={12} aria-hidden /> {opt.label}
+                            <Icon size={15} aria-hidden /> {opt.label}
                           </button>
                         )
                       })}
                     </div>
                   )}
                 </Row>
-                <Row label="Huidig thema" hint="Wat de app op dit moment toont" last>
+                <Row label="Huidig thema" hint="Wat de app op dit moment toont">
                   {mounted && (
-                    <p className="text-[13px] font-semibold text-ink">
+                    <p className="font-bold text-ink">
                       {resolvedTheme === "dark" ? "Donker" : "Licht"}
                     </p>
                   )}
@@ -365,7 +340,6 @@ export default function SettingsPage() {
                     id="instelling-commentaar"
                     label="Standaard commentaar"
                     hint="Wordt geladen naast de tekst voor uitleg en context"
-                    last
                   >
                     <NativeSelect
                       value={settings.commentary}
@@ -387,23 +361,25 @@ export default function SettingsPage() {
 
                 <SectionCard title="Leesweergave">
                   <Row id="instelling-tekstgrootte" label="Tekstgrootte" hint={`Huidig: ${FONT_SIZE_LABELS[preferences.fontSize] || preferences.fontSize}`}>
-                    <div className={`gap-1 ${SEG_TRACK}`}>
+                    <div className="bs-seg items-center" role="group" aria-label="Tekstgrootte">
                       <button
+                        type="button"
                         onClick={() => adjustFontSize(-1)}
                         disabled={preferences.fontSize === FONT_SIZES[0]}
                         aria-label="Tekstgrootte verkleinen"
-                        className="flex h-7 w-7 items-center justify-center rounded-[7px] text-ink-body transition-colors hover:bg-line-soft disabled:cursor-not-allowed disabled:opacity-30"
+                        className="!w-8 !px-0 !text-ink disabled:cursor-not-allowed disabled:opacity-30"
                       >
-                        <Minus size={14} aria-hidden />
+                        <Minus size={16} strokeWidth={2.4} aria-hidden />
                       </button>
-                      <span aria-hidden className="w-10 select-none text-center font-serif text-lg leading-none text-ink">Aa</span>
+                      <span aria-hidden className="!w-[46px] !px-0 select-none font-serif text-lg font-medium !text-ink">Aa</span>
                       <button
+                        type="button"
                         onClick={() => adjustFontSize(1)}
                         disabled={preferences.fontSize === FONT_SIZES[FONT_SIZES.length - 1]}
                         aria-label="Tekstgrootte vergroten"
-                        className="flex h-7 w-7 items-center justify-center rounded-[7px] text-ink-body transition-colors hover:bg-line-soft disabled:cursor-not-allowed disabled:opacity-30"
+                        className="!w-8 !px-0 !text-ink disabled:cursor-not-allowed disabled:opacity-30"
                       >
-                        <Plus size={14} aria-hidden />
+                        <Plus size={16} strokeWidth={2.4} aria-hidden />
                       </button>
                     </div>
                   </Row>
@@ -439,12 +415,11 @@ export default function SettingsPage() {
                     />
                   </Row>
 
-                  <Row id="instelling-versnummers" label="Versnummers tonen" last>
+                  <Row id="instelling-versnummers" label="Versnummers tonen">
                     <Switch
                       checked={preferences.showVerseNumbers}
                       onCheckedChange={(v) => updatePreferences({ showVerseNumbers: v })}
                       aria-label="Versnummers tonen"
-                      className={TOGGLE}
                     />
                   </Row>
                 </SectionCard>
@@ -454,9 +429,8 @@ export default function SettingsPage() {
                     id="instelling-stem"
                     label="Standaard stem"
                     hint="Wordt gebruikt zodra je op een voorlees-knop klikt"
-                    last
                   >
-                    <div className={SEG_TRACK} role="group" aria-label="Standaard stem">
+                    <div className="bs-seg" role="group" aria-label="Standaard stem">
                       {CLOUD_VOICES.map(v => {
                         const active = settings.ttsVoice === v.id
                         return (
@@ -465,7 +439,7 @@ export default function SettingsPage() {
                             onClick={() => updateSettings({ ttsVoice: v.id })}
                             disabled={settingsLoading}
                             aria-pressed={active}
-                            className={`${SEG_ITEM} disabled:opacity-50 ${active ? SEG_ON : SEG_OFF}`}
+                            className={`disabled:opacity-50 ${active ? "bs-on" : ""}`}
                           >
                             {v.gender === "F" ? "Vrouw" : "Man"}
                           </button>
@@ -481,8 +455,8 @@ export default function SettingsPage() {
                   {/* app/api/tts serves these voices to Pro only; a free
                       account reads with the browser's own voice. */}
                   {!isPro && (
-                    <p className={FOOTNOTE}>
-                      De natuurlijke stemmen horen bij Pro. Zonder Pro lees je voor met de stem van je browser.{" "}
+                    <div className="flex items-center gap-6 py-[14px] last:pb-0 max-sm:flex-col max-sm:items-start max-sm:gap-3">
+                      <p className="bs-meta flex-1">De natuurlijke stemmen horen bij Pro. Zonder Pro lees je voor met de stem van je browser.</p>
                       <button
                         type="button"
                         onClick={() =>
@@ -491,11 +465,11 @@ export default function SettingsPage() {
                             reason: "De natuurlijke voorleesstemmen horen bij Pro. Zonder Pro lees je voor met de stem van je browser.",
                           })
                         }
-                        className="font-semibold text-teal-dark underline underline-offset-2"
+                        className="bs-btn bs-btn-p bs-btn-sm flex-none"
                       >
                         Bekijk Pro
                       </button>
-                    </p>
+                    </div>
                   )}
                 </SectionCard>
               </>
@@ -512,7 +486,6 @@ export default function SettingsPage() {
                     checked={reminderEnabled}
                     onCheckedChange={(v) => saveReminder({ reminderEnabled: v })}
                     aria-label="Herinneringen"
-                    className={TOGGLE}
                   />
                 </Row>
 
@@ -521,7 +494,6 @@ export default function SettingsPage() {
                   label="Studieherinnering"
                   labelFor="instellingen-tijdstip"
                   hint={reminderEnabled ? `Elke dag om ${reminderTime}` : "Zet de herinnering aan om een tijd te kiezen"}
-                  last
                 >
                   <div className="flex items-center gap-[14px]">
                     <input
@@ -535,7 +507,7 @@ export default function SettingsPage() {
                           saveReminder({ reminderMinutes: h * 60 + m })
                         }
                       }}
-                      className={`${CONTROL_H} w-[7.5rem] px-3 ${FIELD}`}
+                      className="bs-field !h-10 !w-[130px] text-[14px] font-semibold tabular-nums text-ink disabled:opacity-60"
                     />
                   </div>
                 </Row>
@@ -557,13 +529,16 @@ export default function SettingsPage() {
                 title={VRIENDENKRING_SECTION.title}
                 subtitle={VRIENDENKRING_SECTION.subtitle}
               >
-                <VriendenkringSection />
+                <div>
+                  <VriendenkringSection />
+                </div>
               </SectionCard>
             )}
 
             {section === "account" && (
               <SectionCard title="Privacy" subtitle="Of anderen je profielpagina kunnen openen">
                 <PublicProfileSection />
+                <RankingToggle />
               </SectionCard>
             )}
 
@@ -572,83 +547,86 @@ export default function SettingsPage() {
 
             {section === "abonnement" && (
               <SectionCard id="instelling-abonnement" title="Abonnement" subtitle="Je plan, facturen en opzeggen">
-                <SubscriptionSection />
+                <div>
+                  <SubscriptionSection />
+                </div>
               </SectionCard>
             )}
 
             {section === "over" && (
               <SectionCard id="instelling-over" title="Over BijbelStudie">
-                <div className="divide-y divide-line-soft">
+                <div>
                   <AboutRow href="/privacybeleid" label="Privacybeleid" />
                   <AboutRow href="/algemene-voorwaarden" label="Algemene voorwaarden" />
                   <AboutRow href="/help" label="Help" />
                   <AboutRow href="/contact" label="Contact" />
-                  <AboutRow href={APP_STORE_URL} label="Ook als iPhone-app" external last />
+                  <AboutRow href={APP_STORE_URL} label="Ook als iPhone-app" external />
                 </div>
               </SectionCard>
             )}
           </div>
 
           {/* ── The rail ─────────────────────────────────────────── */}
-          <aside className="flex w-[330px] flex-none flex-col gap-[18px] max-md:w-full">
-            <Card className="flex-none p-[18px]">
-              <div className="text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">Voorbeeld</div>
-              <div className="mt-[11px] rounded-[12px] border border-line bg-sunken px-[18px] py-4">
-                {previewLoading ? (
-                  <div className="space-y-2" role="status" aria-label="Voorbeeld laden">
-                    <Skeleton className="h-3.5 w-full" />
-                    <Skeleton className="h-3.5 w-5/6" />
-                    <Skeleton className="h-3.5 w-4/5" />
-                  </div>
-                ) : (
-                  <p
-                    className={[
-                      "text-ink transition-all",
-                      preferences.fontFamily === "sans" ? "font-sans" :
-                        preferences.fontFamily === "mono" ? "font-mono" : "font-serif",
-                      preferences.fontSize === "sm" ? "text-[15px]" :
-                        preferences.fontSize === "lg" ? "text-[19px]" :
-                        preferences.fontSize === "xl" ? "text-[21px]" : "text-[17px]",
-                      preferences.lineHeight === "normal" ? "leading-[1.55]" :
-                        preferences.lineHeight === "loose" ? "leading-[2.05]" : "leading-[1.9]",
-                      preferences.letterSpacing === "tight" ? "tracking-tight" :
-                        preferences.letterSpacing === "wide" ? "tracking-wide" : "tracking-normal",
-                    ].join(" ")}
-                  >
-                    {preferences.showVerseNumbers && (
-                      <sup className="mr-1 align-super font-sans text-[11px] font-semibold text-ink-faint">16</sup>
-                    )}
-                    {previewVerse}
-                  </p>
-                )}
-              </div>
-              <p className="mt-[10px] text-[12px] leading-[1.55] text-ink-faint">
-                Het voorbeeld verandert mee met de instellingen hiernaast.
-              </p>
-              {!settingsLoading && (
-                <div className="mt-3 border-t border-line-soft pt-3 text-[12px] text-ink-muted">
-                  <p className="truncate">Vertaling · <span className="font-semibold text-ink">{activeVersion?.name || settings.translation}</span></p>
-                  <p className="mt-1 truncate">Commentaar · <span className="font-semibold text-ink">{activeCommentary?.name || settings.commentary}</span></p>
+          <aside className="flex min-w-0 flex-col gap-[14px] lg:sticky lg:top-0">
+            <div className="bs-card">
+              <h2 className="bs-h3 text-ink">Voorbeeld</h2>
+              {previewLoading ? (
+                <div className="mt-2 space-y-2" role="status" aria-label="Voorbeeld laden">
+                  <Skeleton className="h-3.5 w-full" />
+                  <Skeleton className="h-3.5 w-5/6" />
+                  <Skeleton className="h-3.5 w-4/5" />
                 </div>
+              ) : (
+                <p
+                  className={[
+                    "mt-2 transition-all",
+                    preferences.fontFamily === "sans" ? "font-sans" :
+                      preferences.fontFamily === "mono" ? "font-mono" : "font-serif",
+                    preferences.fontSize === "sm" ? "text-[15px]" :
+                      preferences.fontSize === "lg" ? "text-[19px]" :
+                      preferences.fontSize === "xl" ? "text-[21px]" : "text-[17px]",
+                    preferences.lineHeight === "normal" ? "leading-[1.55]" :
+                      preferences.lineHeight === "loose" ? "leading-[2.05]" : "leading-[1.9]",
+                    preferences.letterSpacing === "tight" ? "tracking-tight" :
+                      preferences.letterSpacing === "wide" ? "tracking-wide" : "tracking-normal",
+                  ].join(" ")}
+                  style={{ color: "var(--scripture)" }}
+                >
+                  {preferences.showVerseNumbers && (
+                    <sup className="mr-1 align-super font-sans text-[11px] font-semibold tracking-normal text-ink-muted">16</sup>
+                  )}
+                  {previewVerse}
+                </p>
               )}
-            </Card>
+              <p className="bs-small mt-3">Het voorbeeld verandert mee met de instellingen hiernaast.</p>
+              {!settingsLoading && (
+                <>
+                  <div className="bs-divider my-3" />
+                  <p className="bs-meta truncate">Vertaling · <b className="text-ink">{activeVersion?.name || settings.translation}</b></p>
+                  <p className="bs-meta mt-0.5 truncate">Commentaar · <b className="text-ink">{activeCommentary?.name || settings.commentary}</b></p>
+                </>
+              )}
+            </div>
 
-            <Card id="instelling-standaard-herstellen" className="flex-none scroll-mt-6 p-[18px]">
-              <div className="text-[14.5px] font-bold text-ink">Snel terugzetten</div>
-              <p className="mt-[6px] text-[12.5px] leading-[1.6] text-ink-muted">
-                Zet de leesweergave terug naar de standaardinstellingen.
-              </p>
-              <button
-                type="button"
-                onClick={resetReadingPrefs}
-                className="mt-3 flex h-[38px] w-full items-center justify-center rounded-[9px] border border-line text-[13px] font-semibold text-ink-body transition-colors hover:bg-line-soft"
-              >
+            <div id="instelling-standaard-herstellen" className="bs-card scroll-mt-6">
+              <h2 className="bs-h3 text-ink">Snel terugzetten</h2>
+              <p className="bs-meta mb-3 mt-0.5">Zet de leesweergave terug naar de standaardinstellingen.</p>
+              <button type="button" onClick={() => setConfirmReset(true)} className="bs-btn bs-btn-s bs-btn-full">
                 Standaard herstellen
               </button>
-            </Card>
+            </div>
           </aside>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmReset}
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={resetReadingPrefs}
+        title="Standaard herstellen"
+        description="Weet je zeker dat je de leesvoorkeuren wilt terugzetten naar standaard?"
+        confirmLabel="Terugzetten"
+      />
     </AppShell>
   )
 }
@@ -666,21 +644,17 @@ function SectionCard({
   children: React.ReactNode
 }) {
   return (
-    <Card id={id} className="flex-none scroll-mt-6 px-[22px] py-5">
-      <h2 className="text-[16.5px] font-bold text-ink">{title}</h2>
-      {subtitle && <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">{subtitle}</p>}
-      <div className="mt-1">{children}</div>
-    </Card>
+    <div id={id} className="bs-card flex-none scroll-mt-6">
+      <h2 className="bs-h2 text-ink">{title}</h2>
+      {subtitle && <p className="bs-meta mt-0.5">{subtitle}</p>}
+      <div className="bs-rows">{children}</div>
+    </div>
   )
 }
 
-/**
- * One setting: the label and its hint on the left, the control on the right,
- * with a hairline between rows. Every control on the page is 36 px tall and ends
- * at the same right edge.
- */
+/** One setting: the label and its hint on the left, the control on the right. */
 function Row({
-  id, label, labelFor, hint, last = false, children,
+  id, label, labelFor, hint, children,
 }: {
   /** An `instelling-*` anchor for deep links from the command palette. */
   id?: string
@@ -688,23 +662,20 @@ function Row({
   /** Set when the control is a single field, so the label actually labels it. */
   labelFor?: string
   hint?: string
-  last?: boolean
   children: React.ReactNode
 }) {
   return (
     <div
       id={id}
-      className={`flex scroll-mt-6 flex-col gap-2.5 py-[14px] sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
-        last ? "" : "border-b border-line-soft"
-      }`}
+      className="flex scroll-mt-6 flex-col gap-2.5 py-[14px] last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
     >
       <div className="min-w-0 flex-1">
         {labelFor ? (
-          <label htmlFor={labelFor} className="block text-[14.5px] text-ink">{label}</label>
+          <label htmlFor={labelFor} className="block font-semibold text-ink">{label}</label>
         ) : (
-          <p className="text-[14.5px] text-ink">{label}</p>
+          <p className="font-semibold text-ink">{label}</p>
         )}
-        {hint && <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">{hint}</p>}
+        {hint && <p className="bs-meta mt-0.5">{hint}</p>}
       </div>
       <div className="flex flex-shrink-0 items-center sm:justify-end max-md:min-w-0 max-md:max-w-full">{children}</div>
     </div>
@@ -720,7 +691,7 @@ function SegmentedControl({
   options: { value: string; label: string; className?: string }[]
 }) {
   return (
-    <div className={SEG_TRACK} role="group" aria-label={label}>
+    <div className="bs-seg max-md:max-w-full max-md:overflow-x-auto" role="group" aria-label={label}>
       {options.map(opt => {
         const active = value === opt.value
         return (
@@ -728,7 +699,7 @@ function SegmentedControl({
             key={opt.value}
             onClick={() => onChange(opt.value)}
             aria-pressed={active}
-            className={`${SEG_ITEM} ${opt.className || ""} ${active ? SEG_ON : SEG_OFF}`}
+            className={`${opt.className || ""} ${active ? "bs-on" : ""}`}
           >
             {opt.label}
           </button>
@@ -757,13 +728,13 @@ function NativeSelect({
   ariaLabel?: string
 }) {
   return (
-    <div className="relative w-full min-w-[148px] sm:w-56">
+    <div className="relative w-full min-w-[148px] sm:w-[250px]">
       <select
         value={value}
         disabled={disabled}
         aria-label={ariaLabel}
         onChange={(e) => onChange(e.target.value)}
-        className={`${CONTROL_H} w-full cursor-pointer appearance-none truncate pl-3 pr-9 ${FIELD}`}
+        className="bs-field !h-10 cursor-pointer appearance-none truncate !pr-9 text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-60"
       >
         {disabled && fallbackLabel ? (
           <option value="">{fallbackLabel}</option>
@@ -792,17 +763,14 @@ function NativeSelect({
 
 /** One row in the Over section: a name and where it goes. */
 function AboutRow({
-  href, label, external = false, last = false,
+  href, label, external = false,
 }: {
   href: string
   label: string
   external?: boolean
-  last?: boolean
 }) {
-  const className = `flex items-center justify-between py-[14px] text-[14.5px] text-ink no-underline transition-colors hover:text-teal dark:hover:text-teal-400 ${
-    last ? "" : ""
-  }`
-  const arrow = <span className="text-[13px] font-semibold text-teal dark:text-teal-400">→</span>
+  const className = "flex h-[50px] items-center gap-3 font-semibold text-ink no-underline"
+  const arrow = <ChevronRight size={18} aria-hidden className="ml-auto flex-none text-ink-muted" />
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {label}

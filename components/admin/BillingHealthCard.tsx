@@ -19,6 +19,7 @@ import {
   WARN,
   tint,
 } from "./adminSurface"
+import { AdminCheck } from "./AdminControls"
 
 /**
  * Stripe <-> database health, on the admin dashboard.
@@ -236,7 +237,7 @@ export default function BillingHealthCard({
         <div className="mt-4 space-y-4">
           {/* Webhook configuration */}
           <div className={`p-3 ${DATA_INSET}`}>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-faint">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">
               Webhook-configuratie ({report.stripeMode})
             </p>
             {report.webhookEndpointError ? (
@@ -358,18 +359,13 @@ export default function BillingHealthCard({
 
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-1.5 text-xs text-ink-body">
-                  <input
-                    type="checkbox"
-                    checked={repairDocuments}
-                    onChange={e => setRepairDocuments(e.target.checked)}
-                    className="accent-[#0D9488] dark:accent-teal-400"
-                  />
+                  <AdminCheck checked={repairDocuments} onChange={e => setRepairDocuments(e.target.checked)} />
                   Ongeldige <code>readChapters</code>-sleutels ook opschonen
                 </label>
                 <button
                   onClick={apply}
                   disabled={applying || report.mismatches.every(m => !m.userId)}
-                  className={`press ${ADMIN_PRIMARY}`}
+                  className={ADMIN_PRIMARY}
                 >
                   <Wrench size={14} aria-hidden />
                   {applying ? "Bezig…" : "Herstel op basis van Stripe"}
@@ -400,7 +396,7 @@ function Stat({
 }) {
   return (
     <div className={`relative p-3 transition-colors hover:border-line-strong ${DATA_INSET}`}>
-      <dt className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.8px] text-ink-faint">
+      <dt className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">
         {label}
       </dt>
       {loading ? (
@@ -441,7 +437,7 @@ function Banner({
   const color = tone === "ok" ? GOOD : tone === "warn" ? AMBER : RED
   return (
     <div
-      className="mt-3 rounded-[9px] px-3 py-2 text-[12.5px] leading-relaxed"
+      className="mt-3 rounded-[10px] px-3 py-2 text-[13px] leading-relaxed"
       style={{ backgroundColor: tint(color, 12), color }}
     >
       {children}

@@ -11,7 +11,6 @@ import {
   PANEL,
   ROW_LINE,
   TABLE_HEAD,
-  WARN,
 } from "../../../components/admin/adminSurface"
 import { paymentLog, type PaymentRow } from "../../../lib/adminPayments"
 
@@ -46,7 +45,7 @@ export default async function PaymentsPage() {
           <Link href="/beheer" className={BACK_LINK}>
             <ChevronLeft size={15} aria-hidden /> Beheer
           </Link>
-          <p className="mt-1 text-[12.5px] text-ink-muted">
+          <p className="mt-1 text-[13px] text-ink-muted">
             De laatste {log.payments.length} betalingen, nieuwste eerst.
             {totals.size > 0
               ? ` Geslaagd in deze lijst: ${[...totals].map(([currency, cents]) => money(cents, currency)).join(" · ")}.`
@@ -99,11 +98,11 @@ export default async function PaymentsPage() {
                       <td className="py-2 pr-3 text-ink">
                         {row.description}
                         {row.status !== "paid" && (
-                          <span className="ml-2 text-[11.5px] font-semibold" style={{ color: statusColour(row.status) }}>
+                          <span className={row.status === "failed" ? "bs-tag bs-bad ml-2" : "bs-tag bs-warn ml-2"}>
                             {statusLabel(row.status)}
                           </span>
                         )}
-                        {row.sandbox && <span className="ml-2 text-[11.5px] text-ink-faint">test</span>}
+                        {row.sandbox && <span className="bs-tag ml-2">test</span>}
                       </td>
                       <td className="py-2 pr-3">
                         <span className="block text-ink">{row.name || "Onbekend"}</span>
@@ -160,10 +159,6 @@ function statusLabel(status: PaymentRow["status"]): string {
     default:
       return ""
   }
-}
-
-function statusColour(status: PaymentRow["status"]): string {
-  return status === "failed" ? DANGER : WARN
 }
 
 /** Only money that actually arrived is green; the rest stays plain ink. */

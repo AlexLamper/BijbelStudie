@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { Switch } from "../ui/switch"
-import { Card } from "../kit/primitives"
 
 /**
  * "Korte vragen over BijbelStudie", on /instellingen -> Meldingen.
@@ -12,10 +11,6 @@ import { Card } from "../kit/primitives"
  * prompt check honours. The thumbs a reader taps on their own and the
  * /feedback page are not questions and stay available.
  */
-
-/** Same toggle as the rest of /instellingen. */
-const TOGGLE =
-  "h-[27px] w-[46px] border-0 px-[3px] data-[state=checked]:bg-teal data-[state=unchecked]:bg-line-strong focus-visible:ring-teal focus-visible:ring-offset-0 [&>span]:h-[21px] [&>span]:w-[21px] [&>span]:bg-white [&>span]:shadow-none [&>span[data-state=checked]]:translate-x-[19px]"
 
 export default function FeedbackPromptsSetting() {
   const [allowed, setAllowed] = useState<boolean | null>(null)
@@ -47,11 +42,11 @@ export default function FeedbackPromptsSetting() {
   }
 
   return (
-    <Card id="instelling-feedback-vragen" className="flex-none scroll-mt-6 px-[22px] py-5">
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div id="instelling-feedback-vragen" className="bs-card flex-none scroll-mt-6">
+      <div className="flex items-center justify-between gap-6">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16.5px] font-bold text-ink">Korte vragen</h2>
-          <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">
+          <h2 className="bs-h2 text-ink">Korte vragen</h2>
+          <p className="bs-meta mt-0.5 [text-wrap:pretty]">
             Af en toe één vraag over BijbelStudie, bijvoorbeeld na een afgeronde studie. Hooguit één per maand.
           </p>
         </div>
@@ -61,7 +56,6 @@ export default function FeedbackPromptsSetting() {
             disabled={allowed === null}
             onCheckedChange={change}
             aria-label="Korte vragen over BijbelStudie"
-            className={TOGGLE}
           />
         </div>
       </div>
@@ -70,6 +64,6 @@ export default function FeedbackPromptsSetting() {
           Opslaan of laden is niet gelukt. Probeer het later opnieuw.
         </p>
       )}
-    </Card>
+    </div>
   )
 }

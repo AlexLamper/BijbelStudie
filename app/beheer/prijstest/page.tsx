@@ -51,7 +51,7 @@ export default async function PriceTestPage() {
           <Link href="/beheer" className={BACK_LINK}>
             <ChevronLeft size={15} aria-hidden /> Beheer
           </Link>
-          <p className="mt-1 text-[12.5px] text-ink-muted">
+          <p className="mt-1 text-[13px] text-ink-muted">
             Test {PRICE_TEST_ID} · {status}
             {report.since ? ` · eerste meting ${report.since.toLocaleDateString("nl-NL")}` : ""}
           </p>
@@ -88,18 +88,18 @@ export default async function PriceTestPage() {
                   const arm = PRICE_ARMS[id]
                   return (
                     <tr key={id} className={`border-b ${ROW_LINE} text-ink-body`}>
-                      <td className="py-2 pr-3 font-semibold text-ink">{arm.label}</td>
-                      <td className="py-2 pr-3 text-right tabular-nums">
+                      <td className="py-[9px] pr-3 font-semibold text-ink">{arm.label}</td>
+                      <td className="py-[9px] pr-3 text-right tabular-nums">
                         {euro(arm.cents.weekly)} / {euro(arm.cents.annual)}
                       </td>
-                      <td className="py-2 pr-3 text-right tabular-nums">
+                      <td className="py-[9px] pr-3 text-right tabular-nums">
                         {arm.appCents.weekly ? euro(arm.appCents.weekly) : euro(arm.appCents.monthly ?? 0)} / {euro(arm.appCents.annual ?? 0)}
                       </td>
-                      <td className="py-2 pr-3 text-right tabular-nums">
+                      <td className="py-[9px] pr-3 text-right tabular-nums">
                         {totalWeight > 0 ? `${Math.round((config.weights[id] / totalWeight) * 100)}%` : "-"}
                       </td>
-                      <td className="py-2 pr-3">{ready.get(id) ? "Klaar" : "Niet bereikbaar"}</td>
-                      <td className="py-2 font-mono text-[12px]">{arm.rcOffering ?? "huidige"}</td>
+                      <td className="py-[9px] pr-3">{ready.get(id) ? "Klaar" : "Niet bereikbaar"}</td>
+                      <td className="py-[9px] font-mono text-[12px]">{arm.rcOffering ?? "huidige"}</td>
                     </tr>
                   )
                 })}
@@ -155,23 +155,23 @@ function ArmTable({ title, rows }: { title: string; rows: PriceArmRow[] }) {
             ) : (
               rows.map((row) => (
                 <tr key={`${row.platform}-${row.arm}`} className={`border-b ${ROW_LINE} text-ink-body tabular-nums`}>
-                  <td className="py-2 pr-3 font-semibold text-ink">
+                  <td className="py-[9px] pr-3 font-semibold text-ink">
                     {row.label}
                     {leader && leader.arm === row.arm && row.visitors > 0 && row.arm !== CONTROL_ARM ? " ★" : ""}
                   </td>
-                  <td className="py-2 pr-3 text-right">{row.visitors.toLocaleString("nl-NL")}</td>
-                  <td className="py-2 pr-3 text-right">{row.checkouts.toLocaleString("nl-NL")}</td>
-                  <td className="py-2 pr-3 text-right">
+                  <td className="py-[9px] pr-3 text-right">{row.visitors.toLocaleString("nl-NL")}</td>
+                  <td className="py-[9px] pr-3 text-right">{row.checkouts.toLocaleString("nl-NL")}</td>
+                  <td className="py-[9px] pr-3 text-right">
                     {row.buyers} ({row.monthly}/{row.annual})
                   </td>
-                  <td className="py-2 pr-3 text-right font-semibold text-ink">
+                  <td className="py-[9px] pr-3 text-right font-semibold text-ink">
                     {row.conversionRate.toLocaleString("nl-NL")}%
                   </td>
-                  <td className="py-2 pr-3 text-right">
+                  <td className="py-[9px] pr-3 text-right">
                     {row.vsControl?.chanceBetter == null ? "-" : `${row.vsControl.chanceBetter.toLocaleString("nl-NL")}%`}
                   </td>
-                  <td className="py-2 pr-3 text-right font-semibold text-ink">{euro(row.yearValuePerVisitorCents)}</td>
-                  <td className="py-2 text-right">{row.vsControl ? pct(row.vsControl.valueLift) : "-"}</td>
+                  <td className="py-[9px] pr-3 text-right font-semibold text-ink">{euro(row.yearValuePerVisitorCents)}</td>
+                  <td className="py-[9px] text-right">{row.vsControl ? pct(row.vsControl.valueLift) : "-"}</td>
                 </tr>
               ))
             )}

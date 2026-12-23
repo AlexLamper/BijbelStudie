@@ -2,8 +2,7 @@
 
 /**
  * The interactive half of /abonnement: the two plan cards, the one button and
- * the checkout it starts. The left column (heading, what Pro includes, the
- * verse) and the FAQ are server components in page.tsx, so they are in the
+ * the checkout it starts. The left column (heading, what Pro includes) and the FAQ are server components in page.tsx, so they are in the
  * HTML for every visitor and crawler and never wait for the session check.
  *
  * A card only SELECTS a plan; the single button starts the checkout for the
@@ -27,6 +26,7 @@ import {
 } from "../../lib/pricing"
 import { useLivePricesState } from "../../hooks/useLivePrices"
 import AnnualDealLine from "../../components/pricing/AnnualDealLine"
+import { PathArt } from "../../components/learn/art/PathArt"
 import { signupForCheckoutHref, startCheckout as requestCheckout } from "../../lib/startCheckout"
 import { track, trackNow } from "../../lib/analytics"
 import { Skeleton } from "../../components/kit/primitives"
@@ -55,7 +55,7 @@ function RadioMark({ selected }: { selected: boolean }) {
     <span
       aria-hidden
       className={`flex h-6 w-6 flex-none items-center justify-center rounded-full ${
-        selected ? "bg-teal text-white" : "border-[1.5px] border-line-strong bg-surface"
+        selected ? "bg-teal text-white" : "border-2 border-line-strong bg-surface"
       }`}
     >
       {selected && <Check size={14} strokeWidth={3} />}
@@ -82,11 +82,9 @@ function PlanOption({
 }) {
   const copy = PLAN_COPY[interval]
   return (
-    // 1 px border plus a 1 px ring when selected, rather than a 2 px border:
-    // the card keeps its size, so nothing shifts when the selection moves.
     <label
-      className={`relative flex cursor-pointer items-center gap-4 rounded-card border bg-surface p-6 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#0F766E] max-md:gap-3 max-md:p-[18px] ${
-        selected ? "border-teal ring-1 ring-teal" : "border-line hover:border-line-strong"
+      className={`bs-tile relative !flex w-full cursor-pointer items-center gap-[14px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#0D9488] ${
+        selected ? "bs-on !px-[17px] !py-[15px]" : "!px-[18px] !py-4"
       }`}
     >
       <input
@@ -102,7 +100,7 @@ function PlanOption({
       {/* Stays on Jaarlijks whichever card is selected: it compares the two
           tariffs, it does not describe the selection. */}
       {interval === "annual" && deal && (
-        <span className="absolute -top-[11px] right-5 whitespace-nowrap rounded-full bg-teal-dark px-[11px] py-[5px] text-[11px] font-bold uppercase leading-none tracking-[0.6px] text-white">
+        <span className="bs-tag bs-pro absolute -top-3 right-4">
           Bespaar {deal.savePercent}%
           <span className="sr-only"> ten opzichte van wekelijks betalen</span>
         </span>
@@ -111,21 +109,17 @@ function PlanOption({
       <RadioMark selected={selected} />
 
       <span className="min-w-0 flex-1">
-        <span className="block text-[19px] font-bold leading-[1.2] tracking-[-0.3px] text-ink max-md:text-[17px]">
-          {copy.name}
-        </span>
+        <span className="bs-h3 block text-ink">{copy.name}</span>
         {interval === "annual" ? (
-          <AnnualDealLine deal={deal} className="mt-[3px] text-[13px] leading-[1.45] text-ink-muted" />
+          <AnnualDealLine deal={deal} className="bs-meta mt-0.5" />
         ) : (
-          <span className="mt-[3px] block text-[14px] text-ink-muted tabular-nums">Wekelijks opzegbaar</span>
+          <span className="bs-meta mt-0.5 block">Wekelijks opzegbaar</span>
         )}
       </span>
 
       <span className="flex-none text-right">
-        <span className="block text-[26px] font-bold leading-none tracking-[-0.6px] text-ink tabular-nums max-md:text-[22px]">
-          {spaced(euro(amountCents))}
-        </span>
-        <span className="mt-[5px] block text-[13px] text-ink-muted">{copy.period}</span>
+        <span className="bs-h1 block tabular-nums text-ink">{spaced(euro(amountCents))}</span>
+        <span className="bs-meta block">{copy.period}</span>
       </span>
     </label>
   )
@@ -134,11 +128,11 @@ function PlanOption({
 /** Stands in for the plan column only - the left column and the FAQ are server-rendered and never wait. */
 export function PricingSkeleton() {
   return (
-    <div role="status" aria-label="Abonnement laden" className="flex w-full flex-col gap-[18px]">
-      <Skeleton className="h-7 w-36" />
-      <Skeleton className="h-[98px] rounded-card" />
-      <Skeleton className="h-[98px] rounded-card" />
-      <Skeleton className="mt-2 h-[58px] rounded-panel" />
+    <div role="status" aria-label="Abonnement laden" className="flex w-full flex-col gap-[14px]">
+      <Skeleton className="h-[22px] w-[116px]" />
+      <Skeleton className="h-[91px] !rounded-[16px]" />
+      <Skeleton className="h-[72px] !rounded-[16px]" />
+      <Skeleton className="h-12 !rounded-[12px]" />
       <Skeleton className="mx-auto h-4 w-64" />
     </div>
   )
@@ -147,23 +141,20 @@ export function PricingSkeleton() {
 /** What a reader who already has Pro sees instead of the choice. */
 function CurrentPlan() {
   return (
-    <div className="flex w-full flex-col gap-[18px]">
-      <h2 className="text-[20px] font-semibold tracking-[-0.3px] text-ink">Je huidige plan</h2>
-      <div className="flex items-center gap-4 rounded-card border border-teal bg-surface p-6 ring-1 ring-teal max-md:gap-3 max-md:p-[18px]">
+    <div className="w-full">
+      <PathArt name="chestOpen" size={128} className="mx-auto mb-1.5" />
+      <h2 className="bs-h2 mb-[14px] text-center text-ink">Je huidige plan</h2>
+      <div className="bs-tile bs-on !flex cursor-default items-center gap-[14px] !px-[19px] !py-[17px]">
         <RadioMark selected />
         <div className="min-w-0 flex-1">
-          <p className="text-[19px] font-bold leading-[1.2] tracking-[-0.3px] text-ink max-md:text-[17px]">
-            BijbelStudie Pro
-          </p>
-          <p className="mt-[3px] text-[14px] text-ink-muted">Actief op dit account</p>
+          <p className="bs-h3 text-ink">BijbelStudie Pro</p>
+          <p className="bs-meta">Actief op dit account</p>
         </div>
+        <span className="bs-tag bs-pro">PRO</span>
       </div>
-      <p className="text-center text-[13px] text-ink-muted">
+      <p className="bs-meta mt-[14px] text-center">
         Facturen, pauzeren of opzeggen:{" "}
-        <Link
-          href="/instellingen?sectie=abonnement#instelling-abonnement"
-          className="font-semibold text-teal-dark underline-offset-2 hover:underline dark:text-teal-400"
-        >
+        <Link href="/instellingen?sectie=abonnement#instelling-abonnement" className="bs-link !text-[13px]">
           Instellingen &rsaquo; Abonnement
         </Link>
       </p>
@@ -295,13 +286,14 @@ export default function PricingPlans() {
   if (isPro) return <CurrentPlan />
 
   return (
-    <div className="flex w-full flex-col gap-[18px]">
-      <h2 id="kies-je-plan" className="text-[20px] font-semibold tracking-[-0.3px] text-ink">
+    <div className="w-full">
+      <PathArt name="chestClosed" size={128} className="mx-auto mb-1.5" />
+      <h2 id="kies-je-plan" className="bs-h2 text-center text-ink">
         Kies je plan
       </h2>
 
       {inReverseTrial && (
-        <p className="rounded-btn bg-teal-faint px-4 py-3 text-[13.5px] leading-[1.5] text-ink-body">
+        <p className="bs-meta mt-3 rounded-[12px] bg-teal-tint px-[14px] py-[11px] !text-ink-body">
           Je gebruikt nu je gratis Pro-dagen
           {trialDaysLeft > 0
             ? ` (nog ${trialDaysLeft === 1 ? "1 dag" : `${trialDaysLeft} dagen`} waarop je BijbelStudie opent)`
@@ -310,7 +302,7 @@ export default function PricingPlans() {
         </p>
       )}
 
-      <div role="radiogroup" aria-labelledby="kies-je-plan" className="flex flex-col gap-[18px]">
+      <div role="radiogroup" aria-labelledby="kies-je-plan" className="mt-5 flex flex-col gap-[14px]">
         {(["annual", "weekly"] as const).map((interval) => (
           <PlanOption
             key={interval}
@@ -328,13 +320,14 @@ export default function PricingPlans() {
         type="button"
         onClick={handleContinue}
         disabled={busy}
-        className="press mt-2 flex h-[58px] w-full items-center justify-center gap-2 rounded-panel bg-teal-dark text-[17px] font-bold text-white outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-60"
+        aria-busy={busy}
+        className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5"
       >
-        {busy && <Loader2 size={18} aria-hidden className="animate-spin" />}
+        {busy && <Loader2 size={18} strokeWidth={2.4} aria-hidden className="animate-spin" />}
         {offersTrial ? `Probeer ${trial?.trialDays} dagen gratis` : "Start met Pro"}
       </button>
 
-      <p className="text-center text-[13px] text-ink-muted">
+      <p className="bs-meta mt-3 text-center">
         {offersTrial && <>Vandaag €&nbsp;0. </>}
         Altijd opzegbaar. Prijzen incl. btw.
       </p>

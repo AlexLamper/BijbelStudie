@@ -6,6 +6,7 @@ import { ChevronLeft, RefreshCw } from "lucide-react"
 import AppShell from "../../../components/shell/AppShell"
 import FeedbackTriagePanel, { type TriageItem } from "../../../components/admin/FeedbackTriagePanel"
 import { Card, Skeleton } from "../../../components/kit/primitives"
+import { AdminCheck, AdminSelect } from "../../../components/admin/AdminControls"
 import { ADMIN_BUTTON, ADMIN_FIELD, BACK_LINK } from "../../../components/admin/adminSurface"
 
 
@@ -376,7 +377,7 @@ export default function AdminFeedbackPage() {
             <Link href="/beheer" className={BACK_LINK}>
               <ChevronLeft size={15} aria-hidden /> Beheer
             </Link>
-            <p className="mt-1 text-[12.5px] text-ink-muted">
+            <p className="mt-1 text-[13px] text-ink-muted">
               Alles wat gebruikers hebben teruggestuurd, nieuwste eerst ·{" "}
               <span className="font-semibold text-ink tabular-nums">{total}</span> in totaal
             </p>
@@ -387,12 +388,12 @@ export default function AdminFeedbackPage() {
         </div>
 
         {/* -- Filters ------------------------------------------------------ */}
-        <Card className="flex flex-none flex-col gap-2 p-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <select
+        <Card className="flex flex-none flex-col gap-2 !rounded-[16px] p-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <AdminSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter op status"
-            className={`w-full cursor-pointer sm:w-auto ${ADMIN_FIELD}`}
+            className="w-full sm:w-[142px]"
           >
             <option value="">Alle statussen</option>
             {Object.entries(STATUS_LABELS).map(([value, label]) => (
@@ -400,12 +401,12 @@ export default function AdminFeedbackPage() {
                 {label} {counts?.status[value] ? `(${counts.status[value]})` : ""}
               </option>
             ))}
-          </select>
-          <select
+          </AdminSelect>
+          <AdminSelect
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filter op categorie"
-            className={`w-full cursor-pointer sm:w-auto ${ADMIN_FIELD}`}
+            className="w-full sm:w-[156px]"
           >
             <option value="">Alle categorieën</option>
             {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
@@ -413,12 +414,12 @@ export default function AdminFeedbackPage() {
                 {label} {counts?.category[value] ? `(${counts.category[value]})` : ""}
               </option>
             ))}
-          </select>
-          <select
+          </AdminSelect>
+          <AdminSelect
             value={touchpointFilter}
             onChange={(e) => setTouchpointFilter(e.target.value)}
             aria-label="Filter op bron"
-            className={`w-full cursor-pointer sm:w-auto ${ADMIN_FIELD}`}
+            className="w-full sm:w-[188px]"
           >
             <option value="">Alle bronnen</option>
             {Object.entries(TOUCHPOINT_LABELS).map(([value, label]) => (
@@ -426,12 +427,12 @@ export default function AdminFeedbackPage() {
                 {label} {counts?.touchpoint[value] ? `(${counts.touchpoint[value]})` : ""}
               </option>
             ))}
-          </select>
-          <select
+          </AdminSelect>
+          <AdminSelect
             value={platformFilter}
             onChange={(e) => setPlatformFilter(e.target.value)}
             aria-label="Filter op platform"
-            className={`w-full cursor-pointer sm:w-auto ${ADMIN_FIELD}`}
+            className="w-full sm:w-[138px]"
           >
             <option value="">Alle platforms</option>
             {Object.entries(PLATFORM_LABELS).map(([value, label]) => {
@@ -442,12 +443,12 @@ export default function AdminFeedbackPage() {
                 </option>
               )
             })}
-          </select>
-          <select
+          </AdminSelect>
+          <AdminSelect
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
             aria-label="Filter op beoordeling"
-            className={`w-full cursor-pointer sm:w-auto ${ADMIN_FIELD}`}
+            className="w-full sm:w-[156px]"
           >
             <option value="">Elke beoordeling</option>
             {[5, 4, 3, 2, 1].map((n) => (
@@ -455,14 +456,9 @@ export default function AdminFeedbackPage() {
                 {n} / 5
               </option>
             ))}
-          </select>
-          <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-ink-body">
-            <input
-              type="checkbox"
-              checked={unansweredOnly}
-              onChange={(e) => setUnansweredOnly(e.target.checked)}
-              className="h-4 w-4 accent-[#0D9488]"
-            />
+          </AdminSelect>
+          <label className="flex cursor-pointer items-center gap-2 text-[13.5px] font-medium text-ink-body">
+            <AdminCheck checked={unansweredOnly} onChange={(e) => setUnansweredOnly(e.target.checked)} />
             Onbeantwoord {counts?.unanswered ? `(${counts.unanswered})` : ""}
           </label>
           <input
@@ -477,7 +473,7 @@ export default function AdminFeedbackPage() {
         </Card>
 
         {focusId && (
-          <Card className="flex flex-none flex-wrap items-center gap-3 p-3">
+          <Card className="flex flex-none flex-wrap items-center gap-3 !rounded-[16px] p-3">
             <p className="min-w-0 flex-1 text-[12.5px] text-ink-muted">Je bekijkt één melding via een directe link.</p>
             <button
               type="button"
@@ -499,17 +495,13 @@ export default function AdminFeedbackPage() {
         )}
 
         {!loading && rows.length > 0 && (
-          <Card className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 p-3">
-            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-ink-body">
-              <input
-                type="checkbox"
+          <Card className="flex flex-none flex-wrap items-center !rounded-[16px] gap-x-3 gap-y-2 p-3">
+            <label className="flex cursor-pointer items-center gap-2 text-[13.5px] font-medium text-ink-body">
+              <AdminCheck
                 checked={allSelected}
-                ref={(el) => {
-                  if (el) el.indeterminate = someSelected
-                }}
+                indeterminate={someSelected}
                 onChange={toggleSelectAll}
                 disabled={bulkPending !== null}
-                className="h-4 w-4 accent-[#0D9488]"
               />
               Alles selecteren <span className="text-ink-faint tabular-nums">({rows.length})</span>
             </label>
@@ -533,7 +525,7 @@ export default function AdminFeedbackPage() {
                   type="button"
                   disabled={bulkPending !== null}
                   onClick={() => setSelected(new Set())}
-                  className="ml-auto text-[12.5px] font-semibold text-teal hover:underline disabled:opacity-50 dark:text-teal-400"
+                  className="bs-link ml-auto disabled:opacity-50"
                 >
                   Selectie wissen
                 </button>
@@ -555,7 +547,7 @@ export default function AdminFeedbackPage() {
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <Card className="flex-none px-5 py-10 text-center">
+          <Card className="flex-none !rounded-[16px] px-5 py-10 text-center">
             <p className="text-[13px] text-ink-muted">Geen feedback voor deze filters.</p>
           </Card>
         ) : (
@@ -563,46 +555,41 @@ export default function AdminFeedbackPage() {
             {rows.map((row) => (
               <Card
                 key={row._id}
-                className={`flex-none p-4 sm:p-[17px] ${focusId === row._id || selected.has(row._id) ? "ring-2 ring-[#0D9488]" : ""}`}
+                className={`flex-none !rounded-[16px] p-4 sm:p-[17px] ${focusId === row._id || selected.has(row._id) ? "ring-2 ring-[#0D9488]" : ""}`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                  <input
-                    type="checkbox"
+                  <AdminCheck
                     checked={selected.has(row._id)}
                     onChange={() => toggleSelected(row._id)}
                     disabled={bulkPending !== null}
                     aria-label="Selecteer deze melding"
-                    className="mt-0.5 h-4 w-4 flex-shrink-0 cursor-pointer accent-[#0D9488]"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="mb-[6px] flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-teal-dark dark:text-teal-400">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
                         {TOUCHPOINT_LABELS[row.touchpoint] ?? row.touchpoint}
                       </span>
-                      <span className="rounded-full bg-line-soft px-[7px] py-[2px] text-[11px] font-semibold text-ink-muted">
+                      <span className="bs-tag">
                         {CATEGORY_LABELS[row.category] ?? row.category}
                       </span>
                       {row.rating != null && (
                         <span className="text-[11.5px] text-ink-faint tabular-nums">{row.rating} / 5</span>
                       )}
                       {row.replies?.length > 0 && (
-                        <span className="rounded-full bg-teal-faint px-[7px] py-[2px] text-[11px] font-semibold text-teal dark:text-teal-400">
+                        <span className="bs-tag bs-teal">
                           Beantwoord
                         </span>
                       )}
                       {row.mayPublish && (
-                        <span
-                          className="rounded-full px-[7px] py-[2px] text-[11px] font-semibold text-white"
-                          style={{ backgroundColor: "#0D9488" }}
-                        >
+                        <span className="bs-tag bs-pro">
                           {row.publishedAt ? "Op de site" : "Mag getoond"}
                         </span>
                       )}
                     </div>
                     {row.subject && <p className="mb-1 break-words text-[14px] font-semibold text-ink">{row.subject}</p>}
-                    <p className="whitespace-pre-wrap break-words text-[13.5px] leading-[1.6] text-ink">{row.message}</p>
+                    <p className="whitespace-pre-wrap break-words text-[14.5px] leading-[1.55] text-ink">{row.message}</p>
                     {row.aiReport && (
-                      <details className="mt-2 rounded-md border border-line bg-sunken px-3 py-2 text-[12.5px] leading-[1.55] text-ink-muted">
+                      <details className="mt-2 rounded-[12px] border border-line bg-sunken px-3 py-2 text-[12.5px] leading-[1.55] text-ink-muted">
                         <summary className="cursor-pointer font-semibold text-ink">Vraag en gemeld antwoord</summary>
                         {row.aiReport.question && (
                           <p className="mt-2 whitespace-pre-wrap break-words">
@@ -619,7 +606,7 @@ export default function AdminFeedbackPage() {
                     {row.answers.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {row.answers.map((a, i) => (
-                          <span key={i} className="max-w-full break-words rounded-full border border-line bg-sunken px-[7px] py-[2px] text-[11px] text-ink-muted">
+                          <span key={i} className="max-w-full break-words rounded-[7px] border border-line bg-sunken px-2 py-[2px] text-[11.5px] text-ink-muted">
                             {a.key}: {a.value}
                           </span>
                         ))}
@@ -635,7 +622,7 @@ export default function AdminFeedbackPage() {
                       <p className="mt-0.5 break-words text-[11.5px] text-ink-faint">{contextLine(row)}</p>
                     )}
                     {row.mayPublish && (
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-line bg-sunken px-2.5 py-2">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[12px] border border-line bg-sunken px-3 py-2">
                         <span className="text-[11.5px] text-ink-muted">
                           Toestemming om te tonen als{" "}
                           <span className="font-semibold text-ink">
@@ -657,7 +644,7 @@ export default function AdminFeedbackPage() {
                       type="button"
                       onClick={() => setOpenId((prev) => (prev === row._id ? null : row._id))}
                       aria-expanded={openId === row._id}
-                      className="mt-2 text-[12.5px] font-semibold text-teal hover:underline dark:text-teal-400"
+                      className="bs-link mt-2"
                     >
                       {openId === row._id ? "Sluiten" : row.replies?.length ? "Antwoorden en notities" : "Beantwoorden en triëren"}
                     </button>
@@ -677,19 +664,19 @@ export default function AdminFeedbackPage() {
                       />
                     )}
                   </div>
-                  <select
+                  <AdminSelect
                     value={row.status}
                     disabled={pendingId === row._id}
                     onChange={(e) => void setStatus(row._id, e.target.value)}
                     aria-label="Status"
-                    className={`w-full flex-shrink-0 cursor-pointer sm:w-auto ${ADMIN_FIELD}`}
+                    className="w-full flex-shrink-0 sm:w-[140px]"
                   >
                     {Object.entries(STATUS_LABELS).map(([value, label]) => (
                       <option key={value} value={value}>
                         {label}
                       </option>
                     ))}
-                  </select>
+                  </AdminSelect>
                 </div>
               </Card>
             ))}

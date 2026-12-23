@@ -15,9 +15,9 @@ import { cn } from "../../lib/utils"
  */
 
 const ITEM = 44
-/** Rows visible at once; odd, so one sits in the middle. */
-const VISIBLE = 5
-const PAD = ((VISIBLE - 1) / 2) * ITEM
+/** The wheel's height; the chosen row sits in the middle. */
+const HEIGHT = 180
+const PAD = (HEIGHT - ITEM) / 2
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
 const MINUTES = Array.from({ length: 60 }, (_, i) => i)
@@ -107,12 +107,12 @@ function WheelColumn({
       onScroll={onScroll}
       onKeyDown={onKeyDown}
       className={cn(
-        "relative z-10 w-20 snap-y snap-mandatory overflow-y-scroll overscroll-contain rounded-lg outline-none",
+        "relative z-10 w-[90px] snap-y snap-mandatory overflow-y-scroll overscroll-contain rounded-lg outline-none",
         "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         "focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 ring-offset-background",
         "[mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]",
       )}
-      style={{ height: VISIBLE * ITEM, paddingTop: PAD, paddingBottom: PAD }}
+      style={{ height: HEIGHT, paddingTop: PAD, paddingBottom: PAD }}
     >
       <div aria-hidden="true">
         {values.map(v => (
@@ -120,8 +120,9 @@ function WheelColumn({
             key={v}
             onClick={() => onChange(v)}
             className={cn(
-              "flex cursor-pointer snap-center items-center justify-center text-2xl font-semibold tabular-nums transition-colors motion-reduce:transition-none",
-              v === value ? "text-foreground" : "text-gray-400 dark:text-neutral-500",
+              "bs-num flex cursor-pointer snap-center items-center justify-center",
+              v === value ? "text-[26px] font-bold text-ink" : "text-[20px] font-medium text-ink-faint",
+              Math.abs(v - value) > 1 && "opacity-50",
             )}
             style={{ height: ITEM }}
           >
@@ -150,14 +151,14 @@ export function TimeWheel({
       role="group"
       aria-label={`Leestijd, ${two(hour)}:${two(minute)}`}
       className={cn(
-        "relative flex items-center justify-center gap-1 rounded-xl border-2 border-border bg-card py-2 transition-opacity duration-150 motion-reduce:transition-none",
-        dimmed && "opacity-50",
+        "bs-card relative flex items-center justify-center gap-3 !px-[18px] !py-0 transition-opacity duration-200 motion-reduce:transition-none",
+        dimmed && "opacity-45",
       )}
     >
       {/* The band the chosen row settles in. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 rounded-lg bg-muted"
+        className="pointer-events-none absolute inset-x-[18px] rounded-[12px] bg-[var(--teal-tint)]"
         style={{ top: `calc(50% - ${ITEM / 2}px)`, height: ITEM }}
       />
       <WheelColumn
@@ -168,9 +169,6 @@ export function TimeWheel({
         unit="uur"
         pageStep={6}
       />
-      <span aria-hidden="true" className="relative z-10 text-2xl font-semibold text-foreground">
-        :
-      </span>
       <WheelColumn
         values={MINUTES}
         value={minute}

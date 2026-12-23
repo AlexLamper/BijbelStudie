@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { Switch } from "../ui/switch"
-import { Card } from "../kit/primitives"
 import { DAILY_GOAL_OPTIONS, useDailyGoal } from "../dailyGoal/useDailyGoal"
 
 /**
@@ -11,31 +10,20 @@ import { DAILY_GOAL_OPTIONS, useDailyGoal } from "../dailyGoal/useDailyGoal"
  * values the app's Instellingen change.
  */
 
-/** Same toggle as the rest of /instellingen. */
-const TOGGLE =
-  "h-[27px] w-[46px] border-0 px-[3px] data-[state=checked]:bg-teal data-[state=unchecked]:bg-line-strong focus-visible:ring-teal focus-visible:ring-offset-0 [&>span]:h-[21px] [&>span]:w-[21px] [&>span]:bg-white [&>span]:shadow-none [&>span[data-state=checked]]:translate-x-[19px]"
-
-const SEG_TRACK =
-  "inline-flex h-9 items-center rounded-[9px] border border-line bg-surface p-[3px] max-md:max-w-full max-md:overflow-x-auto"
-const SEG_ITEM =
-  "flex h-[28px] items-center gap-1.5 rounded-[7px] px-3 text-[12.5px] font-medium outline-none transition-colors max-md:flex-none max-md:whitespace-nowrap"
-const SEG_ON = "bg-teal font-semibold text-white"
-const SEG_OFF = "text-ink-muted hover:bg-line-soft hover:text-ink-body"
-
 function DailyGoalSetting() {
   const { goal, choose } = useDailyGoal()
   const [failed, setFailed] = useState(false)
 
   return (
-    <Card id="instelling-dagdoel" className="flex-none scroll-mt-6 px-[22px] py-5">
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div id="instelling-dagdoel" className="bs-card flex-none scroll-mt-6">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16.5px] font-bold text-ink">Dagdoel</h2>
-          <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">
+          <h2 className="bs-h2 text-ink">Dagdoel</h2>
+          <p className="bs-meta mt-0.5 [text-wrap:pretty]">
             Hoeveel minuten je per dag wilt lezen. Haal je het, dan krijg je 10 XP extra.
           </p>
         </div>
-        <div className={SEG_TRACK} role="group" aria-label="Dagdoel in minuten">
+        <div className="bs-seg self-start sm:self-auto" role="group" aria-label="Dagdoel in minuten">
           {DAILY_GOAL_OPTIONS.map(option => {
             const active = Boolean(goal?.chosen) && goal?.minutes === option
             return (
@@ -47,7 +35,7 @@ function DailyGoalSetting() {
                   setFailed(false)
                   if (!(await choose(option, "web_settings"))) setFailed(true)
                 }}
-                className={`${SEG_ITEM} ${active ? SEG_ON : SEG_OFF}`}
+                className={`whitespace-nowrap ${active ? "bs-on" : ""}`}
               >
                 {option} min
               </button>
@@ -60,7 +48,7 @@ function DailyGoalSetting() {
           Opslaan is niet gelukt. Probeer het later opnieuw.
         </p>
       )}
-    </Card>
+    </div>
   )
 }
 
@@ -94,11 +82,11 @@ function WinbackEmailSetting() {
   }
 
   return (
-    <Card id="instelling-email" className="flex-none scroll-mt-6 px-[22px] py-5">
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <div id="instelling-email" className="bs-card flex-none scroll-mt-6">
+      <div className="flex items-center justify-between gap-6">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16.5px] font-bold text-ink">E-mail als je een tijdje weg bent</h2>
-          <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">
+          <h2 className="bs-h2 text-ink">E-mail als je een tijdje weg bent</h2>
+          <p className="bs-meta mt-0.5 [text-wrap:pretty]">
             Na 3, 7 en 14 dagen zonder lezen een korte mail over waar je gebleven was. Hooguit drie keer, daarna niet meer.
           </p>
         </div>
@@ -108,7 +96,6 @@ function WinbackEmailSetting() {
             disabled={on === null}
             onCheckedChange={change}
             aria-label="E-mail als je een tijdje weg bent"
-            className={TOGGLE}
           />
         </div>
       </div>
@@ -117,7 +104,7 @@ function WinbackEmailSetting() {
           Opslaan of laden is niet gelukt. Probeer het later opnieuw.
         </p>
       )}
-    </Card>
+    </div>
   )
 }
 

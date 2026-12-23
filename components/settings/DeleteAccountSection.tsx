@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { signOut, useSession } from "next-auth/react"
-import { Card } from "../kit/primitives"
 import { ConfirmDialog } from "../ui/ConfirmDialog"
 
 /**
@@ -23,8 +22,7 @@ const DELETED = [
   "Je inlogsessies op alle apparaten",
 ]
 
-const FIELD =
-  "h-9 w-full rounded-[9px] border border-line bg-surface px-3 text-[13px] font-medium text-ink-body outline-none transition-colors hover:border-line-strong focus-visible:border-teal disabled:cursor-not-allowed disabled:opacity-60"
+const FIELD = "bs-field text-[14.5px] text-ink outline-none disabled:cursor-not-allowed disabled:opacity-60"
 
 type Status = {
   hasPassword: boolean
@@ -88,44 +86,44 @@ export default function DeleteAccountSection() {
 
   return (
     <section id="instelling-account-verwijderen" className="flex-none scroll-mt-6">
-      <Card className="px-[22px] py-5">
-        <h2 className="text-[16.5px] font-bold text-ink">Account verwijderen</h2>
-        <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
+      <div className="bs-card">
+        <h2 className="bs-h2 text-ink">Account verwijderen</h2>
+        <p className="bs-meta mt-0.5">
           Verwijdert je account en alles wat erbij hoort, op de website en in de app. Dit kun je niet ongedaan maken.
         </p>
 
         {status?.isProtected && (
-          <p className="mt-3 text-[12.5px] leading-relaxed text-ink-muted">
+          <p className="bs-meta mt-2.5">
             Dit is een beheerdersaccount. Een beheerdersaccount kan niet worden verwijderd; haal eerst de beheerdersrol weg.
           </p>
         )}
 
         {status && !status.isProtected && status.stripeBlocking && (
-          <p className="mt-3 text-[12.5px] leading-relaxed text-amber-700 dark:text-amber-400">
+          <p className="bs-meta mt-2.5 !text-warn">
             Je hebt nog een lopend abonnement. Zeg het eerst op onder Instellingen &gt; Abonnement; daarna kun je je
             account verwijderen.
           </p>
         )}
 
         {status && !status.isProtected && status.storeSubscription && (
-          <p className="mt-3 text-[12.5px] leading-relaxed text-amber-700 dark:text-amber-400">
+          <p className="bs-meta mt-2.5 !text-warn">
             Je abonnement via de App Store of Google Play stopt niet vanzelf. Zeg het op in de instellingen van je
             telefoon, anders blijft het doorlopen.{" "}
             <Link href="/account-verwijderen" className="font-semibold underline">Zo zeg je het op</Link>
           </p>
         )}
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-[14px] flex justify-end">
           <button
             type="button"
             onClick={() => setOpen(true)}
             disabled={blocked}
-            className="inline-flex h-9 items-center rounded-[9px] border border-red-200 px-4 text-[13px] font-semibold text-red-700 outline-none transition-colors hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-950"
+            className={blocked ? "bs-btn bs-btn-off" : "bs-btn bs-btn-d"}
           >
             Account verwijderen
           </button>
         </div>
-      </Card>
+      </div>
 
       <ConfirmDialog
         open={open}

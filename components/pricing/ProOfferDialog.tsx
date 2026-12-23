@@ -252,7 +252,7 @@ export default function ProOfferDialog() {
             the offer can be raised from inside either, and whatever the reader
             was doing stays open underneath. */}
         <DialogPrimitive.Overlay
-          className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-[2px]
+          className="fixed inset-0 z-[130] bg-black/50
             data-[state=open]:animate-in data-[state=open]:fade-in-0
             data-[state=closed]:animate-out data-[state=closed]:fade-out-0
             motion-reduce:animate-none"
@@ -261,9 +261,8 @@ export default function ProOfferDialog() {
           aria-describedby="pro-offer-summary"
           onEscapeKeyDown={(event) => { if (!canClose) event.preventDefault() }}
           onPointerDownOutside={(event) => { if (!canClose) event.preventDefault() }}
-          className="fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[440px]
-            -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-card border border-line bg-surface
-            p-6 shadow-xl outline-none max-md:p-5
+          className="bs-modal fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-40px)] w-[calc(100%-40px)] max-w-[440px]
+            -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto !pb-[18px] outline-none
             data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95
             motion-reduce:animate-none"
         >
@@ -272,20 +271,18 @@ export default function ProOfferDialog() {
             aria-hidden={!canClose}
             tabIndex={canClose ? 0 : -1}
             disabled={busy || !canClose}
-            className={`absolute right-3 top-3 rounded-btn p-1.5 text-ink-faint transition-[opacity,colors] duration-500 hover:bg-sunken hover:text-ink motion-reduce:transition-none ${
+            className={`bs-icon-btn absolute right-3 top-3 !transition-opacity !duration-500 motion-reduce:!transition-none ${
               canClose ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
-            <X size={18} aria-hidden />
+            <X size={20} aria-hidden />
           </DialogPrimitive.Close>
 
-          <p className="text-[11px] font-semibold uppercase tracking-[1.1px] text-teal-dark">
-            BijbelStudie Pro
-          </p>
+          <p className="bs-eyebrow">BijbelStudie Pro</p>
 
           {/* The title waits for /api/trial rather than flipping from one
               promise to the other in front of the reader. */}
-          <DialogPrimitive.Title className="mt-1.5 pr-6 text-[22px] font-bold leading-tight tracking-[-0.4px] text-ink">
+          <DialogPrimitive.Title className="bs-h1 mt-[5px] pr-9 text-ink">
             {loadingStatus ? (
               <>
                 <span className="sr-only">BijbelStudie Pro</span>
@@ -303,11 +300,11 @@ export default function ProOfferDialog() {
             )}
           </DialogPrimitive.Title>
 
-          <p id="pro-offer-summary" className="mt-1.5 text-[13.5px] leading-[1.5] text-ink-muted">
+          <p id="pro-offer-summary" className="bs-body mt-[5px] !text-ink-muted">
             {request?.reason ?? "Alles om een gedeelte grondig te bestuderen."}
           </p>
           {mine && !loadingStatus && (
-            <p className="mt-1.5 text-[13.5px] leading-[1.5] text-ink-muted">
+            <p className="bs-body mt-[5px] !text-ink-muted">
               Gratis houd je {mine.limitLine}. Met Pro heb je het weer helemaal
               {offersTrial ? `, en de eerste ${trialDays} dagen zijn gratis` : ""}.
             </p>
@@ -317,25 +314,23 @@ export default function ProOfferDialog() {
               dialog raised mid-task only needs the headline reasons, not all
               eight - the first four cover what most readers reach for, and
               the reader's own top feature goes first. */}
-          <ul className="mt-4 space-y-[7px]">
+          <ul className="mt-4 flex flex-col gap-2">
             {featuresFirst(mine?.feature ?? null).map((feature) => (
-              <li key={feature} className="flex items-start gap-2 text-[13.5px] text-ink-body">
-                <Check size={16} strokeWidth={2.2} aria-hidden className="mt-[1px] flex-shrink-0 text-teal" />
-                {feature}
+              <li key={feature} className="bs-body flex gap-[10px]">
+                <Check size={18} strokeWidth={2.8} aria-hidden className="mt-0.5 flex-shrink-0 text-teal" />
+                <span>{feature}</span>
               </li>
             ))}
           </ul>
 
-          <fieldset className="mt-4 space-y-2">
+          <fieldset className="mt-[18px] flex min-w-0 flex-col gap-[10px]">
             <legend className="sr-only">Kies je plan</legend>
             {(["annual", "weekly"] as const).map((key) => {
               const selected = interval === key
               return (
                 <label
                   key={key}
-                  className={`flex cursor-pointer items-start gap-3 rounded-btn border px-3.5 py-2.5 transition-colors ${
-                    selected ? "border-teal bg-teal-faint" : "border-line hover:bg-sunken"
-                  }`}
+                  className={`bs-tile !flex w-full cursor-pointer gap-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#0D9488] ${selected ? "bs-on" : ""}`}
                 >
                   <input
                     type="radio"
@@ -343,23 +338,21 @@ export default function ProOfferDialog() {
                     value={key}
                     checked={selected}
                     onChange={() => setPlanInterval(key)}
-                    className="mt-1 accent-[#0D9488]"
+                    className="sr-only"
+                  />
+                  <span
+                    aria-hidden
+                    className={`mt-px h-[22px] w-[22px] flex-none rounded-full bg-surface ${selected ? "border-[6px] border-teal" : "border-2 border-line-strong"}`}
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-[14px] font-semibold text-ink">
-                        {key === "annual" ? "Jaarlijks" : "Wekelijks"}
-                      </span>
-                      {key === "annual" && deal && (
-                        <span className="rounded-full bg-teal-soft px-2 py-[1px] text-[11px] font-bold text-teal-dark">
-                          bespaar {deal.savePercent}%
-                        </span>
-                      )}
+                      <span className="bs-h3 text-ink">{key === "annual" ? "Jaarlijks" : "Wekelijks"}</span>
+                      {key === "annual" && deal && <span className="bs-tag bs-teal">bespaar {deal.savePercent}%</span>}
                     </span>
                     {key === "annual" && deal ? (
-                      <AnnualDealLine deal={deal} className="mt-0.5 text-[12.5px] leading-[1.45] text-ink-muted" />
+                      <AnnualDealLine deal={deal} className="bs-meta mt-0.5" />
                     ) : (
-                      <span className="mt-0.5 block text-[12.5px] text-ink-muted">{billedLabel(key)}</span>
+                      <span className="bs-meta mt-0.5 block tabular-nums">{billedLabel(key)}</span>
                     )}
                   </span>
                 </label>
@@ -371,16 +364,16 @@ export default function ProOfferDialog() {
             type="button"
             onClick={handleContinue}
             disabled={busy || loadingStatus}
-            className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-btn bg-teal-dark text-[15.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-4 flex-none"
           >
-            {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
+            {busy && <Loader2 size={18} strokeWidth={2.4} className="animate-spin" aria-hidden />}
             {offersTrial ? `Start ${trialDays} dagen gratis` : `Word Pro voor ${euro(plan.amountCents)}`}
           </button>
 
           {/* The terms of the trial, beside the button that starts it: what is
               paid today, what is paid when and how much, and how to stop it. */}
           {!loadingStatus && (
-            <p className="mt-2.5 text-center text-[12px] leading-[1.55] text-ink-muted">
+            <p className="bs-small mt-[10px] text-center tabular-nums !leading-[1.55]">
               {offersTrial ? (
                 <>
                   Vandaag betaal je €0; je kiest wel een betaalmethode. Op {dayAfterTrial(trialDays)} betaal je{" "}
@@ -400,14 +393,14 @@ export default function ProOfferDialog() {
             </p>
           )}
 
-          <div className="mt-4 flex items-center justify-between gap-3 text-[13px]">
+          <div className="mt-[10px] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={close}
               disabled={busy || !canClose}
               aria-hidden={!canClose}
               tabIndex={canClose ? 0 : -1}
-              className={`font-medium text-ink-muted underline-offset-2 transition-opacity duration-500 hover:text-ink hover:underline motion-reduce:transition-none ${
+              className={`bs-btn bs-btn-t bs-btn-sm -ml-[14px] !text-ink-muted !transition-opacity !duration-500 motion-reduce:!transition-none ${
                 canClose ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
             >
@@ -416,7 +409,7 @@ export default function ProOfferDialog() {
             <Link
               href={`/abonnement?source=${mine ? "personal_limit" : (request?.surface ?? "direct")}`}
               onClick={() => setRequest(null)}
-              className="font-semibold text-teal-dark underline-offset-2 hover:underline"
+              className="bs-btn bs-btn-t bs-btn-sm -mr-[14px]"
             >
               Alles over Pro
             </Link>

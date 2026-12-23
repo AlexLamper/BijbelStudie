@@ -27,17 +27,17 @@ function chapterHref(ref: ResolvedRef): string {
 
 function RefPanel({ refItem, n, id, open }: { refItem: Ref; n: number; id: string; open: boolean }) {
   return (
-    <div id={id} hidden={!open} className="border-l-2 border-teal/40 pl-3.5 font-sans">
-      <p className="flex items-baseline gap-2 text-[12.5px] font-semibold text-teal-dark dark:text-teal-400">
+    <div id={id} hidden={!open} className="bs-a-rise border-l-[3px] border-[#0D9488] py-px pl-3.5 font-sans">
+      <p className="flex items-baseline gap-2 text-[13px] font-bold text-[color:var(--accent-ink)]">
         <span className="tabular-nums">{n}</span>
         <span>{refItem.label}</span>
       </p>
       {isResolvedRef(refItem) && refItem.text && refItem.text.length > 0 && (
-        <p className="mt-1 font-serif text-[0.86em] leading-[1.75] text-ink-body">
+        <p className="mt-0.5 font-lora text-[0.86em] leading-[1.7] text-ink-body">
           {refItem.text.map((verse, i) => (
             <span key={verse.n}>
               {i > 0 && " "}
-              <sup className="mr-0.5 font-sans text-[10px] font-semibold text-ink-faint">{verse.n}</sup>
+              <sup className="mr-[3px] font-sans text-[10px] font-bold text-ink-muted">{verse.n}</sup>
               {verse.text}
             </span>
           ))}
@@ -47,7 +47,7 @@ function RefPanel({ refItem, n, id, open }: { refItem: Ref; n: number; id: strin
         <Link
           href={chapterHref(refItem)}
           prefetch={false}
-          className="mt-1 inline-block text-[12px] font-medium text-teal-dark no-underline hover:underline dark:text-teal-400"
+          className="bs-link mt-[3px] inline-block !text-[13px] no-underline"
         >
           {refItem.bookName === "Psalmen" ? "Psalm" : refItem.bookName} {refItem.chapter} lezen
         </Link>
@@ -100,12 +100,11 @@ function WithRefs({
                 aria-controls={`${blockKey}-ref-${i}`}
                 aria-label={`Schrifttekst ${ref.label}`}
                 title={ref.label}
-                className={`ml-1 inline-flex min-w-[1.5em] -translate-y-[0.4em] items-center justify-center rounded-[5px] px-1 py-px align-baseline font-sans text-[0.6em] font-semibold leading-[1.4] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
+                className={`ml-1 inline-flex h-[18px] min-w-[20px] items-center justify-center rounded-[6px] px-1 align-[0.35em] font-sans text-[11px] font-bold leading-none tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                   isOpen(i)
-                    ? "text-white"
-                    : "bg-teal-faint text-teal-dark hover:bg-[var(--teal-wash)] dark:text-teal-400"
+                    ? "bg-[#0F766E] text-white"
+                    : "bg-[var(--teal-tint)] text-[color:var(--accent-ink)] hover:bg-[var(--teal-soft)]"
                 }`}
-                style={isOpen(i) ? { backgroundColor: "#0D9488" } : undefined}
               >
                 {i + 1}
               </button>
@@ -129,14 +128,14 @@ export function BronBlocks({ blocks }: { blocks: Block[] }) {
   const allOpen = refsOpen === "1";
 
   return (
-    <div className="space-y-8" style={{ fontSize: `${TEXT_SIZES[size] ?? TEXT_SIZES.md}px` }}>
+    <div className="space-y-7" style={{ fontSize: `${TEXT_SIZES[size] ?? TEXT_SIZES.md}px` }}>
       {blocks.map((block, i) => {
         const key = `b${i}`;
         if (block.type === "heading") {
           return (
             <h2
               key={key}
-              className="pt-2 text-[12.5px] font-semibold uppercase tracking-[1.2px] text-teal-dark dark:text-teal-400"
+              className="bs-eyebrow pt-1"
             >
               {block.text}
             </h2>
@@ -153,16 +152,16 @@ export function BronBlocks({ blocks }: { blocks: Block[] }) {
                 {block.number != null && (
                   <span
                     aria-label={`Vraag ${block.number}`}
-                    className="mt-[3px] flex h-7 min-w-7 flex-none items-center justify-center rounded-full bg-teal-faint px-1.5 text-[12px] font-bold tabular-nums text-teal-dark dark:text-teal-400"
+                    className="bs-num flex h-[30px] min-w-[30px] flex-none items-center justify-center rounded-full bg-[var(--teal-tint)] px-1.5 text-[13px] font-bold text-[color:var(--accent-ink)]"
                   >
                     {block.number}
                   </span>
                 )}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 pt-0.5">
                   {block.question.split(/\n\s*\n/).map((para, p) => (
                     <p
                       key={p}
-                      className={`${p > 0 ? "mt-3" : ""} whitespace-pre-line text-[0.92em] font-semibold leading-[1.6] text-ink`}
+                      className={`${p > 0 ? "mt-3" : ""} whitespace-pre-line text-[0.94em] font-bold leading-[1.55] text-ink`}
                     >
                       {para}
                     </p>
@@ -171,7 +170,7 @@ export function BronBlocks({ blocks }: { blocks: Block[] }) {
                     <WithRefs
                       blockKey={key}
                       text={block.answer}
-                      className="font-serif leading-[1.85] text-ink-body"
+                      className="font-lora leading-[1.75] text-[color:var(--scripture)]"
                       refs={block.refs}
                       allOpen={allOpen}
                     />
@@ -185,7 +184,7 @@ export function BronBlocks({ blocks }: { blocks: Block[] }) {
           <section key={key} className="scroll-mt-6">
             <div className="flex gap-3.5 sm:gap-4">
               {block.number != null && (
-                <span className="mt-[0.3em] w-7 flex-none text-right text-[13px] font-bold tabular-nums text-teal-dark dark:text-teal-400">
+                <span className="mt-[0.3em] w-7 flex-none text-right text-[13px] font-bold tabular-nums text-[color:var(--accent-ink)]">
                   {block.number}.
                 </span>
               )}
@@ -193,7 +192,7 @@ export function BronBlocks({ blocks }: { blocks: Block[] }) {
                 <WithRefs
                   blockKey={key}
                   text={block.text}
-                  className="font-serif leading-[1.85] text-ink-body"
+                  className="font-lora leading-[1.75] text-[color:var(--scripture)]"
                   refs={block.refs}
                   allOpen={allOpen}
                 />

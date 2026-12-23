@@ -33,7 +33,7 @@ export interface TriageItem {
 
 /** ADMIN_FIELD without its fixed height. */
 const TEXTAREA =
-  "mt-1.5 w-full resize-y rounded-[9px] border border-line bg-surface px-3 py-2 text-[12.5px] leading-[1.55] text-ink-body outline-none transition-colors hover:border-line-strong focus-visible:border-teal"
+  "mt-1.5 w-full resize-y rounded-[12px] border border-line-strong bg-surface px-3.5 py-3 text-[13.5px] leading-[1.55] text-ink-body outline-none transition-colors focus-visible:border-teal focus-visible:shadow-[0_0_0_3px_var(--teal-tint)]"
 
 const SENTIMENT_LABELS: Record<string, string> = {
   negatief: "Negatief",
@@ -130,11 +130,11 @@ export default function FeedbackTriagePanel({
   }
 
   return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-line-soft pt-3">
+    <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3">
       {item.replies.length > 0 && (
         <div className="flex flex-col gap-2">
           {item.replies.map((reply, i) => (
-            <div key={i} className="rounded-[10px] border border-line bg-sunken px-3 py-2">
+            <div key={i} className="rounded-[12px] border border-line bg-sunken px-3 py-2">
               <p className="whitespace-pre-wrap break-words text-[13px] leading-[1.55] text-ink">{reply.body}</p>
               <p className="mt-1 text-[11px] text-ink-faint">
                 {formatDate(reply.at)} · {EMAIL_STATUS_LABELS[reply.emailStatus ?? ""] ?? "in Mijn feedback"}
@@ -145,7 +145,7 @@ export default function FeedbackTriagePanel({
       )}
 
       <div>
-        <label htmlFor={`reply-${item._id}`} className="text-[11px] font-semibold uppercase tracking-[0.8px] text-ink-faint">
+        <label htmlFor={`reply-${item._id}`} className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">
           Antwoord {recipient ? `aan ${recipient}` : "(alleen zichtbaar in Mijn feedback)"}
         </label>
         <textarea
@@ -179,7 +179,7 @@ export default function FeedbackTriagePanel({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor={`note-${item._id}`} className="text-[11px] font-semibold uppercase tracking-[0.8px] text-ink-faint">
+          <label htmlFor={`note-${item._id}`} className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">
             Interne notitie
           </label>
           <textarea
@@ -197,7 +197,7 @@ export default function FeedbackTriagePanel({
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-ink-faint">Sentiment</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">Sentiment</span>
           <div className="flex flex-wrap gap-1.5">
             {Object.entries(SENTIMENT_LABELS).map(([value, label]) => {
               const active = item.sentiment === value
@@ -208,9 +208,7 @@ export default function FeedbackTriagePanel({
                   aria-pressed={active}
                   disabled={busy !== null}
                   onClick={() => void patch({ sentiment: active ? null : value }, "sentiment")}
-                  className={`rounded-full border px-2.5 py-1 text-[12px] font-semibold transition-colors ${
-                    active ? "border-transparent bg-teal text-white" : "border-line text-ink-body hover:bg-line-soft"
-                  }`}
+                  className={active ? "bs-chip bs-on h-[30px] px-3 text-[12.5px]" : "bs-chip h-[30px] px-3 text-[12.5px]"}
                 >
                   {label}
                 </button>
@@ -218,7 +216,7 @@ export default function FeedbackTriagePanel({
             })}
           </div>
 
-          <span className="mt-1 text-[11px] font-semibold uppercase tracking-[0.8px] text-ink-faint">Thema&apos;s</span>
+          <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">Thema&apos;s</span>
           <div className="flex flex-wrap gap-1.5">
             {item.themes.map((theme) => (
               <button
@@ -227,7 +225,7 @@ export default function FeedbackTriagePanel({
                 disabled={busy !== null}
                 onClick={() => void patch({ themes: item.themes.filter((t) => t !== theme) }, "themes")}
                 aria-label={`Thema ${theme} verwijderen`}
-                className="rounded-full border border-transparent bg-teal px-2.5 py-1 text-[12px] font-semibold text-white"
+                className="bs-chip bs-on h-[30px] px-3 text-[12.5px]"
               >
                 {theme} ×
               </button>
@@ -238,7 +236,7 @@ export default function FeedbackTriagePanel({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => addTheme(theme)}
-                className="rounded-full border border-line px-2.5 py-1 text-[12px] text-ink-muted hover:bg-line-soft"
+                className="bs-chip h-[30px] px-3 text-[12.5px] font-medium text-ink-muted"
               >
                 {theme}
               </button>

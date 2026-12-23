@@ -13,8 +13,7 @@ export const PLATFORM_LABEL: Record<ClientPlatform, string> = { ios: "iOS", andr
 export const INTERVAL_LABEL: Record<"weekly" | "monthly" | "annual", string> = { weekly: "Wekelijks", monthly: "Maandelijks", annual: "Jaarlijks" }
 
 /** A neutral chip. */
-export const FLAG =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-line-soft px-[7px] py-[2px] text-[10.5px] font-semibold text-ink-muted"
+export const FLAG = "bs-tag h-5 whitespace-nowrap"
 
 export interface AdminUser {
   _id: string
@@ -156,7 +155,7 @@ export function shortDate(d: string): string {
 export function UserDetailDialog({ userId, onClose }: { userId: string | null; onClose: () => void }) {
   return (
     <Dialog open={userId !== null} onOpenChange={open => !open && onClose()}>
-      <DialogContent className={`max-h-[85dvh] max-w-2xl grid-cols-[minmax(0,1fr)] overflow-y-auto ${HUE_VARS}`}>
+      <DialogContent className={`max-h-[85dvh] max-w-2xl rounded-[24px] sm:rounded-[24px] grid-cols-[minmax(0,1fr)] overflow-y-auto ${HUE_VARS}`}>
         {userId && <UserDetail key={userId} userId={userId} />}
       </DialogContent>
     </Dialog>
@@ -197,9 +196,9 @@ function UserDetail({ userId }: { userId: string }) {
   return (
     <>
       <div className="min-w-0 pr-6">
-        <DialogTitle className="break-words text-[17px] text-ink">{user.name || "Naamloos"}</DialogTitle>
+        <DialogTitle className="break-words text-[18px] text-ink">{user.name || "Naamloos"}</DialogTitle>
         <DialogDescription className="mt-1 break-all text-[12.5px]">
-          <a href={`mailto:${user.email}`} className="text-teal hover:underline">{user.email}</a>
+          <a href={`mailto:${user.email}`} className="bs-link text-[13px]">{user.email}</a>
         </DialogDescription>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
@@ -222,7 +221,7 @@ function UserDetail({ userId }: { userId: string }) {
       <div className="border-t border-line pt-3">
         <BillingPanel userId={user._id} />
       </div>
-      <a href={`/beheer/gebruikers?q=${encodeURIComponent(user.email)}`} className="text-[13px] font-semibold text-teal hover:underline">
+      <a href={`/beheer/gebruikers?q=${encodeURIComponent(user.email)}`} className="bs-link">
         Beheren in Gebruikersbeheer →
       </a>
     </>
@@ -280,7 +279,7 @@ export function BillingPanel({ userId }: { userId: string }) {
           admin actually opened this for. */}
       <div className={`${INSET} flex items-start gap-2 px-3 py-2.5`}>
         <Info size={14} className="mt-[2px] flex-none text-ink-muted" aria-hidden />
-        <p className="text-[12.5px] leading-relaxed text-ink-body">{j.explanation}</p>
+        <p className="text-[13.5px] leading-[1.5] text-ink-body">{j.explanation}</p>
       </div>
 
       {j.issues.length > 0 && (
@@ -288,7 +287,7 @@ export function BillingPanel({ userId }: { userId: string }) {
           {j.issues.map(issue => (
             <li
               key={issue.code}
-              className="flex items-start gap-2 rounded-[10px] px-3 py-2 text-[12.5px] leading-relaxed"
+              className="flex items-start gap-2 rounded-[12px] px-3 py-2 text-[13.5px] leading-relaxed"
               style={{
                 backgroundColor: tint(issue.level === "error" ? DANGER : WARN, 10),
                 color: issue.level === "error" ? DANGER : WARN,
@@ -356,7 +355,7 @@ export function BillingPanel({ userId }: { userId: string }) {
       {/* The money itself. A trial's EUR 0,00 invoice is marked, because it is
           what makes "heeft betaald" look true when nothing was collected. */}
       <div>
-        <h4 className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+        <h4 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
           <CreditCard size={13} aria-hidden /> Facturen in Stripe
         </h4>
         {report.stripe.error ? (
@@ -377,7 +376,7 @@ export function BillingPanel({ userId }: { userId: string }) {
                 <span className={FLAG}>{(inv.status ?? "?").toUpperCase()}</span>
                 {inv.isTrialInvoice && <span className={FLAG}>PROEF, GEEN BEDRAG</span>}
                 {inv.hostedUrl && (
-                  <a href={inv.hostedUrl} target="_blank" rel="noreferrer" className="text-teal hover:underline">
+                  <a href={inv.hostedUrl} target="_blank" rel="noreferrer" className="bs-link text-[13px]">
                     bekijk
                   </a>
                 )}
@@ -407,7 +406,7 @@ function ReferralSection({ referral }: { referral: ReferralReport }) {
   if (!referral.invitedBy && referral.invitedTotal === 0) return null
   return (
     <div>
-      <h4 className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+      <h4 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
         <Gift size={13} aria-hidden /> Uitnodigingen
       </h4>
       <p className="mt-1 text-[12px] text-ink-body">
@@ -443,8 +442,8 @@ function ReferralSection({ referral }: { referral: ReferralReport }) {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[10.5px] font-semibold uppercase tracking-wide text-ink-faint">{label}</dt>
-      <dd className="mt-[2px] break-words text-[12.5px] text-ink-body">{value}</dd>
+      <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-muted">{label}</dt>
+      <dd className="mt-[2px] break-words text-[13.5px] font-medium leading-[1.4] text-ink">{value}</dd>
     </div>
   )
 }

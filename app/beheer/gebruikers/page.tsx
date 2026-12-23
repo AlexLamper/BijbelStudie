@@ -16,6 +16,9 @@ import AppShell from "../../../components/shell/AppShell"
 import { Card, Skeleton } from "../../../components/kit/primitives"
 import {
   BACK_LINK,
+  CARD_SUBTITLE,
+  CARD_TITLE,
+  INITIAL,
   DANGER,
   HUE_VARS,
   ROW_LINE,
@@ -24,11 +27,8 @@ import {
   SEG_ON,
   SEG_TRACK,
   TABLE_HEAD,
-  WARN,
-  GOOD,
   isRecentlyActive,
   relativeTime,
-  tint,
 } from "../../../components/admin/adminSurface"
 import {
   BillingPanel, FLAG, INTERVAL_LABEL, PLATFORM_LABEL, UserDetailDialog, formatDate, shortDate,
@@ -294,8 +294,8 @@ export default function AdminUsersPage() {
         <Card className="flex-none overflow-hidden">
           <section aria-labelledby="gebruikers-lijst">
             <div className="px-4 pt-[14px] sm:px-5">
-              <h2 id="gebruikers-lijst" className="text-[15.5px] font-bold text-ink">Alle accounts</h2>
-              <p className="mt-1 text-[12.5px] text-ink-muted">Zoek, filter en beheer rechten en abonnementen</p>
+              <h2 id="gebruikers-lijst" className={CARD_TITLE}>Alle accounts</h2>
+              <p className={CARD_SUBTITLE}>Zoek, filter en beheer rechten en abonnementen</p>
             </div>
 
             {segment && (
@@ -303,7 +303,7 @@ export default function AdminUsersPage() {
                 <button
                   type="button"
                   onClick={clearSegment}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--teal-wash)] px-3 py-1 text-[12px] font-semibold text-teal-dark dark:text-teal-400"
+                  className="bs-tag bs-teal h-[26px] gap-1.5 px-2.5 text-[12.5px]"
                 >
                   {SEGMENT_LABELS[segment]} <X size={13} aria-label="Selectie wissen" />
                 </button>
@@ -312,7 +312,7 @@ export default function AdminUsersPage() {
 
             {/* Filters bar */}
             <div className="flex flex-col items-stretch gap-3 px-4 py-[14px] sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
-              <div className="flex h-[34px] w-full items-center gap-2 rounded-[9px] bg-line-soft px-[11px] sm:w-[260px]">
+              <div className="bs-field h-9 gap-2 rounded-[10px] px-3 sm:w-[260px]">
                 {/* Names the field; not decoration. */}
                 <Search size={14} className="flex-none text-ink-muted" aria-hidden />
                 <input
@@ -320,7 +320,7 @@ export default function AdminUsersPage() {
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   aria-label="Zoek op naam of e-mail"
-                  className="min-w-0 flex-1 border-0 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink-faint"
+                  className="min-w-0 flex-1 text-[13.5px] text-ink placeholder:text-ink-faint"
                 />
               </div>
               <div className={SEG_TRACK} role="group" aria-label="Filter">
@@ -341,7 +341,7 @@ export default function AdminUsersPage() {
                       className={`${SEG_ITEM} ${active ? SEG_ON : SEG_OFF}`}
                     >
                       {opt.label}
-                      <span className={`tabular-nums ${active ? "text-white/80" : "text-ink-faint"}`}>{opt.n}</span>
+                      <span className="tabular-nums opacity-75">{opt.n}</span>
                     </button>
                   )
                 })}
@@ -507,10 +507,7 @@ export default function AdminUsersPage() {
 
 function Initial({ user }: { user: AdminUser }) {
   return (
-    <span
-      aria-hidden
-      className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-line-soft text-[12px] font-semibold text-ink-muted"
-    >
+    <span aria-hidden className={INITIAL}>
       {(user.name || user.email).slice(0, 1).toUpperCase()}
     </span>
   )
@@ -573,7 +570,7 @@ function StatusFlags({ user: u }: { user: AdminUser }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {u.isPro ? (
-        <span className="whitespace-nowrap rounded-full bg-pro-soft px-[7px] py-[2px] text-[10.5px] font-semibold text-gold-ink dark:text-gold-badge">
+        <span className="bs-tag bs-pro h-5">
           PRO
         </span>
       ) : (
@@ -601,10 +598,7 @@ function StatusFlags({ user: u }: { user: AdminUser }) {
         </span>
       )}
       {u.subscriptionStatus && u.subscriptionStatus !== "active" && (
-        <span
-          className="inline-flex items-center whitespace-nowrap rounded-full px-[7px] py-[2px] text-[10.5px] font-semibold"
-          style={{ backgroundColor: tint(WARN, 14), color: WARN }}
-        >
+        <span className="bs-tag bs-warn h-5 whitespace-nowrap">
           {u.subscriptionStatus.toUpperCase()}
         </span>
       )}
@@ -614,14 +608,13 @@ function StatusFlags({ user: u }: { user: AdminUser }) {
       {u.needsReconcile && (
         <span
           title="Stripe-klant zonder abonnementsstatus - controleer of deze gebruiker betaalt"
-          className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-[7px] py-[2px] text-[10.5px] font-semibold"
-          style={{ backgroundColor: tint(DANGER, 14), color: DANGER }}
+          className="bs-tag bs-bad h-5 whitespace-nowrap"
         >
           <AlertTriangle size={10} aria-hidden /> CONTROLEER
         </span>
       )}
       {u.isAdmin && (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--teal-wash)] px-[7px] py-[2px] text-[10.5px] font-semibold text-teal-dark dark:text-teal-400">
+        <span className="bs-tag bs-teal h-5 whitespace-nowrap">
           <ShieldCheck size={10} aria-hidden /> ADMIN
         </span>
       )}
@@ -644,7 +637,7 @@ function UserActions({
         <button
           disabled={busy}
           aria-label={`Acties voor ${u.name || u.email}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-btn text-ink-muted outline-none transition-colors hover:bg-line-soft hover:text-ink focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-ink-muted outline-none transition-colors hover:bg-line-soft hover:text-ink focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-50"
         >
           <MoreVertical size={15} aria-hidden />
         </button>
@@ -700,12 +693,12 @@ function UserActions({
 
 /* ── Billing: which step, which plan, and whether money moved ─────────── */
 
-const TONE_COLOR: Record<"good" | "info" | "warn" | "bad" | "flat", string | null> = {
-  good: GOOD,
-  info: "var(--ad-teal)",
-  warn: WARN,
-  bad: DANGER,
-  flat: null,
+const TONE_CLASS: Record<"good" | "info" | "warn" | "bad" | "flat", string> = {
+  good: "bs-tag bs-ok h-5 whitespace-nowrap",
+  info: "bs-tag bs-teal h-5 whitespace-nowrap",
+  warn: "bs-tag bs-warn h-5 whitespace-nowrap",
+  bad: "bs-tag bs-bad h-5 whitespace-nowrap",
+  flat: FLAG,
 }
 
 /**
@@ -714,16 +707,8 @@ const TONE_COLOR: Record<"good" | "info" | "warn" | "bad" | "flat", string | nul
  * this screen is that those two are not the same thing.
  */
 function StageChip({ journey }: { journey: JourneySummary }) {
-  const color = TONE_COLOR[STAGE_TONE[journey.stage] ?? "flat"]
-  if (!color) {
-    return <span className={FLAG} title={journey.explanation}>{journey.label}</span>
-  }
   return (
-    <span
-      title={journey.explanation}
-      className="inline-flex items-center whitespace-nowrap rounded-full px-[7px] py-[2px] text-[10.5px] font-semibold"
-      style={{ backgroundColor: tint(color, 14), color }}
-    >
+    <span title={journey.explanation} className={TONE_CLASS[STAGE_TONE[journey.stage] ?? "flat"]}>
       {journey.label}
     </span>
   )
@@ -756,11 +741,7 @@ function BillingSummary({ user: u }: { user: AdminUser }) {
         {j.issues.length > 0 && (
           <span
             title={j.issues.map(i => i.message).join("\n")}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-[7px] py-[2px] text-[10.5px] font-semibold"
-            style={{
-              backgroundColor: tint(j.issues.some(i => i.level === "error") ? DANGER : WARN, 14),
-              color: j.issues.some(i => i.level === "error") ? DANGER : WARN,
-            }}
+            className={j.issues.some(i => i.level === "error") ? "bs-tag bs-bad h-5 whitespace-nowrap" : "bs-tag bs-warn h-5 whitespace-nowrap"}
           >
             <AlertTriangle size={10} aria-hidden /> {j.issues.length}
           </span>
@@ -778,7 +759,7 @@ function BillingToggle({ open, onClick }: { open: boolean; onClick: () => void }
     <button
       onClick={onClick}
       aria-expanded={open}
-      className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold text-teal hover:underline"
+      className="bs-link mt-1 inline-flex items-center gap-1 text-[12px]"
     >
       {open ? <ChevronUp size={12} aria-hidden /> : <ChevronDown size={12} aria-hidden />}
       {open ? "Verberg betaaldetails" : "Betaaldetails"}

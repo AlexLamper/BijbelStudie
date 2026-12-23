@@ -3,18 +3,9 @@
 import { useState, Suspense } from "react"
 import Link from "next/link"
 import { signIn } from "next-auth/react"
-import { Loader2, Eye, EyeOff } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { safeRedirect } from "../../lib/safeRedirect"
-import AuthShell, {
-  ACCENT_LINK,
-  ERROR_BOX,
-  FIELD,
-  LABEL,
-  OAuthButtons,
-  PRIMARY_BUTTON,
-  REVEAL_BUTTON,
-} from "../../components/auth/AuthShell"
+import AuthShell, { AuthField, ErrorBox, LINK, OAuthButtons, SubmitButton } from "../../components/auth/AuthShell"
 
 function RegisterPageInner() {
   const router = useRouter()
@@ -25,8 +16,6 @@ function RegisterPageInner() {
   // where the user has just typed a password.
   const nextTarget = safeRedirect(searchParams.get("next"))
   const [formData, setFormData] = useState({ name: "", email: "", password: "", confirmPassword: "" })
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirm, setShowConfirm] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
 
@@ -90,84 +79,27 @@ function RegisterPageInner() {
 
   return (
     <AuthShell agreeAction="te registreren">
-      <h1 className="text-[26px] font-bold tracking-[-0.5px] text-ink">Account aanmaken</h1>
-      <p className="mb-5 mt-1.5 text-sm text-ink-muted">
+      <h1 className="bs-h1">Account aanmaken</h1>
+      <p className="bs-body mt-[5px] !text-ink-muted mb-5">
         Heb je al een account?{" "}
-        <Link href={rawNext ? `/inloggen?next=${encodeURIComponent(rawNext)}` : "/inloggen"} className={ACCENT_LINK}>
+        <Link href={rawNext ? `/inloggen?next=${encodeURIComponent(rawNext)}` : "/inloggen"} className={LINK}>
           Log in
         </Link>
       </p>
 
       {error && (
-        <div role="alert" className={`mb-4 ${ERROR_BOX}`}>
-          {error}
-        </div>
+        <ErrorBox>{error}</ErrorBox>
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div>
-          <label htmlFor="name" className={LABEL}>Naam</label>
-          <input
-            id="name" name="name" type="text" required autoComplete="name"
-            value={formData.name} onChange={handleChange}
-            className={FIELD}
-            placeholder="Jouw naam"
-          />
+      <form onSubmit={handleSubmit}>
+        <div className="space-y-3.5">
+          <AuthField id="name" label="Naam" required autoComplete="name" value={formData.name} onChange={handleChange} placeholder="Jouw naam" />
+          <AuthField id="email" label="E-mailadres" type="email" required autoComplete="email" value={formData.email} onChange={handleChange} placeholder="jouw@email.nl" />
+          <AuthField id="password" label="Wachtwoord" reveal required autoComplete="new-password" value={formData.password} onChange={handleChange} placeholder="Minimaal 8 tekens" />
+          <AuthField id="confirmPassword" label="Bevestig wachtwoord" reveal required autoComplete="new-password" value={formData.confirmPassword} onChange={handleChange} placeholder="Herhaal wachtwoord" />
         </div>
-
-        <div>
-          <label htmlFor="email" className={LABEL}>E-mailadres</label>
-          <input
-            id="email" name="email" type="email" required autoComplete="email"
-            value={formData.email} onChange={handleChange}
-            className={FIELD}
-            placeholder="jouw@email.nl"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className={LABEL}>Wachtwoord</label>
-          <div className="relative">
-            <input
-              id="password" name="password" type={showPassword ? "text" : "password"} required autoComplete="new-password"
-              value={formData.password} onChange={handleChange}
-              className={`${FIELD} pr-10`}
-              placeholder="Minimaal 8 tekens"
-            />
-            <button type="button" onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
-              className={REVEAL_BUTTON}>
-              {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="confirmPassword" className={LABEL}>Bevestig wachtwoord</label>
-          <div className="relative">
-            <input
-              id="confirmPassword" name="confirmPassword" type={showConfirm ? "text" : "password"} required autoComplete="new-password"
-              value={formData.confirmPassword} onChange={handleChange}
-              className={`${FIELD} pr-10`}
-              placeholder="Herhaal wachtwoord"
-            />
-            <button type="button" onClick={() => setShowConfirm(!showConfirm)}
-              aria-label={showConfirm ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
-              className={REVEAL_BUTTON}>
-              {showConfirm ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="submit" disabled={isLoading}
-          className={`${PRIMARY_BUTTON} mt-1`}
-        >
-          {isLoading ? (
-            <><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Account aanmaken...</>
-          ) : "Account aanmaken"}
-        </button>
+        <SubmitButton busy={isLoading} busyLabel="Account aanmaken...">Account aanmaken</SubmitButton>
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />

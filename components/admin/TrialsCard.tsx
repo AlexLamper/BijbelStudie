@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { Gift, RefreshCw } from "lucide-react"
 import { Card } from "../kit/primitives"
-import { relativeTime } from "./adminSurface"
+import { ADMIN_BUTTON, relativeTime } from "./adminSurface"
 
 type TrialRow = {
   id: string
@@ -104,12 +104,12 @@ export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string
   const shownInvites = invites ? (all ? invites : invites.slice(0, 8)) : []
 
   return (
-    <Card className="p-4 sm:p-[17px]">
+    <Card className="!rounded-[16px] p-4 sm:p-[17px]">
       <div className="flex items-center gap-3">
         <Gift size={18} className="flex-none text-teal" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-bold text-ink">Pro via uitnodiging</p>
-          <p className="mt-0.5 text-[12.5px] text-ink-muted">
+          <p className="text-[16px] font-bold text-ink">Pro via uitnodiging</p>
+          <p className="mt-0.5 text-[13px] text-ink-muted">
             {invites === null
               ? "Laden..."
               : `${invites.length} ${invites.length === 1 ? "lezer heeft" : "lezers hebben"} nu een week Pro via een link`}
@@ -120,14 +120,14 @@ export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string
           onClick={syncStores}
           disabled={syncing}
           title="Leest elk store-Pro-account opnieuw uit RevenueCat en zet vrienden/familie op altijd gratis Pro"
-          className="flex flex-none cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[12px] font-semibold text-ink-muted hover:text-ink disabled:opacity-60"
+          className={ADMIN_BUTTON}
         >
-          <RefreshCw size={13} className={syncing ? "animate-spin" : ""} aria-hidden />
+          <RefreshCw size={15} className={syncing ? "animate-spin" : ""} aria-hidden />
           Synchroniseren
         </button>
       </div>
 
-      {syncMsg && <p className="mt-2 text-[12.5px] text-ink-muted">{syncMsg}</p>}
+      {syncMsg && <p role="status" className="mt-2 text-[13px] text-ink-muted">{syncMsg}</p>}
 
       {rows !== null && rows.length > 0 && (
         <>
@@ -176,7 +176,7 @@ export default function TrialsCard({ onSelectUser }: { onSelectUser: (id: string
         <button
           type="button"
           onClick={() => setAll((v) => !v)}
-          className="mt-2 cursor-pointer text-[13px] font-semibold text-teal hover:underline focus-visible:underline dark:text-teal-400"
+          className="bs-link mt-2 cursor-pointer text-[13px] focus-visible:underline"
         >
           {all ? "Minder tonen" : `Alle ${invites.length} tonen`}
         </button>

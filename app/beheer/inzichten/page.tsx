@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft } from "lucide-react"
 import AppShell from "../../../components/shell/AppShell"
 import { Skeleton } from "../../../components/kit/primitives"
@@ -382,7 +382,7 @@ export default function AdminInsightsPage() {
                             <td className="py-2.5 text-right tabular-nums text-ink-body">{n(row.lessonsCompleted)}</td>
                             <td className="py-2.5 text-right">
                               <span className="inline-flex items-center justify-end gap-2">
-                                <span className="h-1.5 w-16 overflow-hidden rounded-full bg-line">
+                                <span className="h-2 w-16 overflow-hidden rounded-full bg-line">
                                   <span
                                     className="block h-full rounded-full"
                                     style={{ width: `${rate}%`, backgroundColor: TEAL_SERIES }}
@@ -481,8 +481,8 @@ export default function AdminInsightsPage() {
 function SectionTitle({ id, title, subtitle }: { id: string; title: string; subtitle?: string }) {
   return (
     <div>
-      <h2 id={id} className="text-[16px] font-bold text-ink">{title}</h2>
-      {subtitle && <p className="mt-[2px] text-[12.5px] text-ink-muted">{subtitle}</p>}
+      <h2 id={id} className="text-[18px] font-bold tracking-[-0.2px] text-ink">{title}</h2>
+      {subtitle && <p className="mt-[2px] text-[13px] text-ink-muted">{subtitle}</p>}
     </div>
   )
 }
@@ -519,7 +519,7 @@ function SummaryCard({
 }) {
   return (
     <div className={`min-w-0 px-[15px] py-[13px] sm:px-[17px] sm:py-[15px] ${PANEL}`}>
-      <dt className="flex items-center gap-[7px] text-[12px] text-ink-muted">
+      <dt className="flex items-center gap-[7px] text-[13px] text-ink-muted">
         {/* The dot ties the figure to its series colour in the charts below. */}
         <span aria-hidden className="h-[7px] w-[7px] flex-none rounded-full" style={{ backgroundColor: color }} />
         <span className="min-w-0 truncate">{label}</span>
@@ -530,7 +530,7 @@ function SummaryCard({
         </dd>
       ) : (
         <dd className="content-in mt-[6px]">
-          <span className="block text-[22px] font-bold leading-tight tracking-[-0.5px] text-ink tabular-nums sm:text-[25px]">
+          <span className="block text-[22px] font-bold leading-tight tracking-[-0.5px] text-ink tabular-nums sm:text-[24px]">
             {n(value)}{suffix}
           </span>
           {hint && <span className="mt-1 block text-[11.5px] leading-snug text-ink-faint">{hint}</span>}
@@ -569,12 +569,12 @@ function RankCard({
       ) : rows.length === 0 ? (
         <p className="py-8 text-center text-[13px] text-ink-muted">{empty}</p>
       ) : (
-        <ol className="mt-3 max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
+        <ol className="mt-3 max-h-[320px] space-y-[7px] overflow-y-auto pr-1">
           {rows.map(row => (
-            <li key={row.key} className="relative overflow-hidden rounded-[7px]">
+            <li key={row.key} className="relative overflow-hidden rounded-[8px]">
               <span
                 aria-hidden
-                className="absolute inset-y-0 left-0 rounded-[7px]"
+                className="absolute inset-y-0 left-0 rounded-[8px]"
                 style={{ width: `${Math.max(row.ratio * 100, 2)}%`, backgroundColor: tint(color, 16) }}
               />
               <span className="relative flex items-center justify-between gap-3 px-2.5 py-1.5">
@@ -607,9 +607,16 @@ function LineCard({
   loading: boolean
   compact?: boolean
 }) {
-  const width = 800
+  const [width, setWidth] = useState(800)
+  const observer = useRef<ResizeObserver | null>(null)
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect()
+    if (!el) return
+    observer.current = new ResizeObserver(() => el.clientWidth && setWidth(el.clientWidth))
+    observer.current.observe(el)
+  }, [])
   const height = compact ? 140 : 200
-  const padding = { top: 10, right: 10, bottom: 24, left: 32 }
+  const padding = { top: 10, right: 16, bottom: 24, left: 46 }
   const innerW = width - padding.left - padding.right
   const innerH = height - padding.top - padding.bottom
 
@@ -657,11 +664,11 @@ function LineCard({
       ) : series.length === 0 ? (
         <p className="py-10 text-center text-[13px] text-ink-muted">Geen data.</p>
       ) : (
-        <div className="mt-4 w-full overflow-hidden">
+        <div ref={measure} className="mt-4 w-full overflow-hidden">
           {/* Colours go through `style`, not presentation attributes: they are
               custom properties that flip with the theme, and var() is only
               reliable in the CSS cascade. */}
-          <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="w-full" style={{ height }}>
+          <svg viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ height }}>
             <defs>
               <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.22 }} />
@@ -680,8 +687,8 @@ function LineCard({
                     strokeWidth="1"
                     strokeDasharray={i === yTicks.length - 1 ? "0" : "3 4"}
                   />
-                  <text x={-6} y={t.y + 3} fontSize="9" textAnchor="end" style={{ fill: "var(--ink-faint)" }}>
-                    {t.value}
+                  <text x={-6} y={t.y + 3} fontSize="11" textAnchor="end" style={{ fill: "var(--ink-faint)" }}>
+                    {t.value.toLocaleString("nl-NL")}
                   </text>
                 </g>
               ))}
@@ -696,7 +703,7 @@ function LineCard({
                 const p = points[i]
                 if (!p) return null
                 return (
-                  <text key={i} x={p.x} y={innerH + 14} fontSize="9" textAnchor="middle" style={{ fill: "var(--ink-faint)" }}>
+                  <text key={i} x={p.x} y={innerH + 14} fontSize="11" textAnchor={i === 0 ? "start" : i === points.length - 1 ? "end" : "middle"} style={{ fill: "var(--ink-faint)" }}>
                     {formatDate(p.d)}
                   </text>
                 )
