@@ -51,7 +51,7 @@ export default function AnswerPanel({
       <div className="px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-[18px]">
         <div role="status" className="flex items-center gap-3">
           <Verdict correct={correct} />
-          <p className={`min-w-0 flex-1 text-[21px] font-bold leading-[1.2] tracking-[-0.5px] ${correct ? OK_TEXT : BAD_TEXT}`}>
+          <p className={`min-w-0 flex-1 text-[length:calc(21*var(--u,1px))] font-bold leading-[1.2] tracking-[-0.5px] ${correct ? OK_TEXT : BAD_TEXT}`}>
             {words[seed % words.length]}
           </p>
           {correct && combo >= 3 ? (
@@ -59,7 +59,7 @@ export default function AnswerPanel({
               initial={still ? false : { scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 320, damping: 14, delay: 0.22 }}
-              className="flex flex-none items-center gap-1 rounded-full bg-surface py-1.5 pl-2 pr-3 text-[14px] font-bold text-ink"
+              className="flex flex-none items-center gap-1 rounded-full bg-surface py-1.5 pl-2 pr-3 text-[length:calc(14*var(--u,1px))] font-bold text-ink"
             >
               <Flame size={18} className="fill-[#EA580C] text-[#EA580C]" aria-hidden />
               {combo} op rij
@@ -70,14 +70,14 @@ export default function AnswerPanel({
         <div className="max-h-[30dvh] overflow-y-auto">
           {!correct && rightAnswer ? (
             <div className="mt-3">
-              <p className="text-[12px] font-bold text-ink-muted">Goede antwoord</p>
-              <p className="mt-0.5 text-[16px] font-semibold leading-[1.35] text-ink">{rightAnswer}</p>
+              <p className="text-[length:calc(12*var(--u,1px))] font-bold text-ink-muted">Goede antwoord</p>
+              <p className="mt-0.5 text-[length:calc(16*var(--u,1px))] font-semibold leading-[1.35] text-ink">{rightAnswer}</p>
             </div>
           ) : null}
-          {explanation ? <p className="mt-2.5 text-[15px] leading-[1.45] text-ink">{explanation}</p> : null}
+          {explanation ? <p className="mt-2.5 text-[length:calc(15*var(--u,1px))] leading-[1.45] text-ink">{explanation}</p> : null}
           {link ? <div className="mt-2.5">{link}</div> : null}
           {note ? (
-            <p className="mt-2.5 flex items-center gap-1.5 text-[12px] text-ink-muted">
+            <p className="mt-2.5 flex items-center gap-1.5 text-[length:calc(12*var(--u,1px))] text-ink-muted">
               <RotateCcw size={16} className="flex-none" aria-hidden />
               {note}
             </p>

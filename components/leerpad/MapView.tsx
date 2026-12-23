@@ -4,11 +4,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Check, MapPin } from 'lucide-react';
-import { btnClass, Eyebrow } from '../learn/ui';
+import { btnClass } from '../learn/ui';
 import type { Step } from '../../lib/leerpad/types';
 import { project, useBaseMap, usePlaces, type Place } from './data';
 import { answerFeel, selectFeel, tapFeel } from './sound';
-import { CARD, FOCUS, OK_TEXT, TEAL_TEXT } from './ui';
+import { CARD, Eyebrow, FOCUS, OK_TEXT, TEAL_TEXT } from './ui';
 
 const SEA = '#BFDCE3';
 const LAND = '#F1ECDD';
@@ -53,6 +53,9 @@ function fit(places: Place[], size: Size, padX: number, padY: number, maxZoom: n
   );
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(maxZoom, Math.log2(scale)) };
 }
+
+/** Room for the labels, which grow with the wide column on a big screen. */
+const roomFor = (size: Size) => Math.max(1, size.w / 620);
 
 function useSize(): [React.RefObject<HTMLDivElement | null>, Size | null] {
   const ref = useRef<HTMLDivElement>(null);
@@ -138,7 +141,7 @@ function Drawing({
             key={name}
             aria-hidden
             style={{ left: x, top: y, color: region ? '#A79C7C' : '#4F8593' }}
-            className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[10.5px] font-semibold ${
+            className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[length:calc(10.5*var(--u,1px))] font-semibold ${
               region ? 'tracking-[2px]' : 'italic tracking-[0.3px]'
             }`}
           >
@@ -154,7 +157,7 @@ function Drawing({
         const label = (
           <span
             style={{ borderColor: color, background: filled ? color : '#fff', color: filled ? '#fff' : color }}
-            className="block whitespace-nowrap rounded-[9px] border-[1.5px] px-[9px] py-[4px] text-[12px] font-bold leading-[16px] shadow-[0_2px_6px_rgba(17,24,39,0.16)]"
+            className="block whitespace-nowrap rounded-[9px] border-[1.5px] px-[9px] py-[4px] text-[length:calc(12*var(--u,1px))] font-bold leading-[calc(16*var(--u,1px))] shadow-[0_2px_6px_rgba(17,24,39,0.16)]"
           >
             {place.name}
           </span>
@@ -183,7 +186,7 @@ function Drawing({
           </div>
         );
       })}
-      <span className="pointer-events-none absolute bottom-[5px] right-2.5 text-[9px] text-[#6B7280]">
+      <span className="pointer-events-none absolute bottom-[5px] right-2.5 text-[length:calc(9*var(--u,1px))] text-[#6B7280]">
         OpenBible.info (CC BY) · Natural Earth
       </span>
     </>
@@ -263,7 +266,7 @@ export function JourneyMap({ walked, others, height }: { walked: string[]; other
   let camera: Camera | null = null;
   if (here && size) {
     if (overview) {
-      camera = fit(distinct, size, 60, 40, 11);
+      camera = fit(distinct, size, 60 * roomFor(size), 40 * roomFor(size), 11);
     } else if (!from) {
       camera = cameraOn(here.lat, here.lon, 8.7);
     } else {
@@ -317,7 +320,7 @@ export function MapStep({ step, onDone }: { step: Extract<Step, { t: 'map' }>; o
   const initial =
     size && places.length
       ? places.length > 1
-        ? fit(places, size, 64, 56, 9.6)
+        ? fit(places, size, 64 * roomFor(size), 56 * Math.min(1.4, roomFor(size)), 9.6)
         : cameraOn(places[0].lat, places[0].lon, 9)
       : null;
   const camera = moved ?? initial;
@@ -348,13 +351,13 @@ export function MapStep({ step, onDone }: { step: Extract<Step, { t: 'map' }>; o
           Plaats {task + 1} van {tasks.length}
         </Eyebrow>
       ) : null}
-      <h1 className="mb-3.5 text-[22px] font-bold leading-[1.25] tracking-[-0.5px] text-ink">{current?.q ?? step.title}</h1>
+      <h1 className="mb-3.5 text-[length:calc(22*var(--u,1px))] font-bold leading-[1.25] tracking-[-0.5px] text-ink">{current?.q ?? step.title}</h1>
       <div
         ref={ref}
         data-map="step"
         {...gestures}
         style={{ background: SEA, touchAction: 'none' }}
-        className="relative h-[360px] cursor-grab select-none overflow-hidden rounded-[18px] border border-line active:cursor-grabbing md:h-[400px] [@media(max-height:700px)]:h-[300px]"
+        className="relative h-[360px] cursor-grab select-none overflow-hidden rounded-[18px] border border-line active:cursor-grabbing md:h-[400px] lg:h-[min(calc(400*var(--u,1px)),50dvh)] [@media(max-height:700px)]:h-[300px]"
       >
         {camera && size ? (
           <Drawing camera={camera} size={size} pins={places.map((place) => ({ place, tone: tone(place.name) }))} onPin={tap} />
@@ -362,7 +365,7 @@ export function MapStep({ step, onDone }: { step: Extract<Step, { t: 'map' }>; o
       </div>
       <div className="mt-3" aria-live="polite">
         {message === null ? (
-          <p className="text-[14px] leading-[1.55] text-ink-muted">Tik op een plaats op de kaart.</p>
+          <p className="text-[length:calc(14*var(--u,1px))] leading-[1.55] text-ink-muted">Tik op een plaats op de kaart.</p>
         ) : (
           <div className={`${CARD} flex items-start gap-2.5 px-4 py-3.5`}>
             {solved ? (
@@ -370,7 +373,7 @@ export function MapStep({ step, onDone }: { step: Extract<Step, { t: 'map' }>; o
             ) : (
               <MapPin size={20} className={`flex-none ${TEAL_TEXT}`} aria-hidden />
             )}
-            <p className="text-[15px] leading-[1.6] text-ink-muted">{message}</p>
+            <p className="text-[length:calc(15*var(--u,1px))] leading-[1.6] text-ink-muted">{message}</p>
           </div>
         )}
       </div>
@@ -384,7 +387,7 @@ export function MapStep({ step, onDone }: { step: Extract<Step, { t: 'map' }>; o
             setTapped(null);
             setSolved(false);
           }}
-          className={`${btnClass('secondary')} mt-3`}
+          className={`${btnClass('secondary')} mt-3 lg:mx-auto lg:h-[calc(48*var(--u,1px))] lg:max-w-[calc(480*var(--u,1px))] lg:text-[length:calc(15*var(--u,1px))]`}
         >
           Volgende plaats
         </button>

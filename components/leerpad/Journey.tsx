@@ -7,13 +7,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, CheckCircle2, X, XCircle } from 'lucide-react';
-import { Eyebrow } from '../learn/ui';
 import type { Beat, Scene, Step } from '../../lib/leerpad/types';
 import { usePhotos } from './data';
 import { JourneyMap } from './MapView';
 import { answerFeel, tapFeel } from './sound';
 import { PassageCard, useReader } from './Verses';
-import { BAD_BORDER, BAD_TEXT, CARD, FOCUS, LessonIcon, MainButton, OK_BORDER, OK_TEXT } from './ui';
+import { BAD_BORDER, BAD_TEXT, CARD, Eyebrow, FOCUS, LessonIcon, MainButton, OK_BORDER, OK_TEXT } from './ui';
 
 type Ask = Extract<Beat, { k: 'ask' }>;
 
@@ -71,7 +70,7 @@ export default function Journey({
         }}
       >
         <Eyebrow>{now.ref}</Eyebrow>
-        <h1 className="mb-3.5 mt-1 text-[23px] font-bold leading-[1.2] tracking-[-0.5px] text-ink">{now.title}</h1>
+        <h1 className="mb-3.5 mt-1 text-[length:calc(23*var(--u,1px))] font-bold leading-[1.2] tracking-[-0.5px] text-ink">{now.title}</h1>
         <Picture key={scene} scene={now} walked={walked} chapter={chapter} />
         {now.beats.slice(0, beats).map((beat, i) => (
           <motion.div
@@ -82,7 +81,7 @@ export default function Journey({
             transition={{ duration: 0.42, ease: [0.33, 1, 0.68, 1] }}
           >
             {beat.k === 'text' ? (
-              <p className="text-[17px] leading-[1.55] text-ink">{beat.text}</p>
+              <p className="text-[length:calc(17*var(--u,1px))] leading-[1.55] text-ink">{beat.text}</p>
             ) : beat.k === 'verse' ? (
               <PassageCard passage={beat.passage} />
             ) : (
@@ -131,6 +130,9 @@ function Trail({ scenes, current }: { scenes: Scene[]; current: number }) {
   );
 }
 
+/** Where the picture is wider than the 640px thumbnail. */
+const WIDE = '(min-width: 1440px)';
+
 const fold = (s: string) =>
   s
     .toLowerCase()
@@ -146,9 +148,9 @@ function Picture({ scene, walked, chapter }: { scene: Scene; walked: string[]; c
   if (!scene.place || visual === 'none') return null;
   // Several places at once need the room to stay apart.
   const many = (scene.mapPlaces?.length ?? 0) > 1;
-  const height = many ? 'clamp(300px, 42dvh, 370px)' : 'clamp(170px, 27dvh, 240px)';
+  const height = many ? 'clamp(300px, 42dvh, calc(370 * var(--u, 1px)))' : 'clamp(170px, var(--picture, 27dvh), calc(240 * var(--u, 1px)))';
   const map = <JourneyMap walked={walked} others={scene.mapPlaces ?? []} height={height} />;
-  return <div className="mb-4">{visual === 'photo' ? <PlacePhoto place={scene.place} chapter={chapter} height={height} orElse={map} /> : map}</div>;
+  return <div className="mb-4 lg:[--picture:32dvh]">{visual === 'photo' ? <PlacePhoto place={scene.place} chapter={chapter} height={height} orElse={map} /> : map}</div>;
 }
 
 /** Only when the photo data really has this place. */
@@ -156,22 +158,32 @@ function PlacePhoto({ place, chapter, height, orElse }: { place: string; chapter
   const { book } = useReader();
   const { data, failed } = usePhotos(book, chapter);
   const [broken, setBroken] = useState(false);
+  const [sharp, setSharp] = useState(true);
   if (!data && !failed) return <div className="skeleton-pulse rounded-[16px] bg-line" style={{ height }} />;
   const image = data?.find((i) => fold(i.placeName) === fold(place));
   if (!image || broken) return <>{orElse}</>;
+  const src = image.thumbnailUrl || image.url;
+  const large = src.replace('/640px-', '/1280px-');
   const caption = `${image.placeName} · foto: ${image.credit} (${image.license})`;
   return (
     <figure>
       {/* A plain img: remote pictures never go through the image optimizer (next.config.ts). */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={image.thumbnailUrl || image.url}
-        alt={image.placeName}
-        onError={() => setBroken(true)}
-        style={{ height }}
-        className="w-full rounded-[16px] bg-line object-cover"
-      />
-      <figcaption className="mt-[5px] truncate text-[11px] text-ink-faint" title={caption}>
+      <picture>
+        {sharp && large !== src ? <source media={WIDE} srcSet={large} /> : null}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={image.placeName}
+          onError={() => {
+            // Not every original is large enough for the big size: fall back to the thumbnail.
+            if (sharp && large !== src && window.matchMedia(WIDE).matches) setSharp(false);
+            else setBroken(true);
+          }}
+          style={{ height }}
+          className="w-full rounded-[16px] bg-line object-cover"
+        />
+      </picture>
+      <figcaption className="mt-[5px] truncate text-[length:calc(11*var(--u,1px))] text-ink-faint" title={caption}>
         {caption}
       </figcaption>
     </figure>
@@ -183,7 +195,7 @@ function AskCard({ beat, picked, onPick }: { beat: Ask; picked: number | undefin
   const good = picked === beat.answer;
   return (
     <div className={`${CARD} p-4`}>
-      <p className="mb-3 text-[16px] font-semibold leading-[1.45] text-ink">{beat.q}</p>
+      <p className="mb-3 text-[length:calc(16*var(--u,1px))] font-semibold leading-[1.45] text-ink">{beat.q}</p>
       {beat.options.map((option, i) => {
         const right = done && i === beat.answer;
         const mine = i === picked;
@@ -194,7 +206,7 @@ function AskCard({ beat, picked, onPick }: { beat: Ask; picked: number | undefin
             data-option={done ? undefined : i + 1}
             disabled={done}
             onClick={() => onPick(i)}
-            className={`mb-2 flex w-full items-center gap-2 rounded-[12px] px-3.5 py-[13px] text-left text-[15px] font-semibold leading-[1.45] transition-[background-color,transform] ${FOCUS} ${
+            className={`mb-2 flex w-full items-center gap-2 rounded-[12px] px-3.5 py-[13px] text-left text-[length:calc(15*var(--u,1px))] font-semibold leading-[1.45] transition-[background-color,transform] ${FOCUS} ${
               done ? '' : 'cursor-pointer hover:bg-line-soft active:scale-[0.98]'
             } ${
               right
@@ -211,11 +223,11 @@ function AskCard({ beat, picked, onPick }: { beat: Ask; picked: number | undefin
       })}
       {done ? (
         <div role="status">
-          <p className={`mt-1 flex items-center gap-2 text-[16px] font-bold ${good ? OK_TEXT : BAD_TEXT}`}>
+          <p className={`mt-1 flex items-center gap-2 text-[length:calc(16*var(--u,1px))] font-bold ${good ? OK_TEXT : BAD_TEXT}`}>
             {good ? <CheckCircle2 size={20} aria-hidden /> : <XCircle size={20} aria-hidden />}
             {good ? 'Goed!' : 'Net niet'}
           </p>
-          <p className="mt-1.5 text-[15px] leading-[1.6] text-ink-muted">{beat.reply}</p>
+          <p className="mt-1.5 text-[length:calc(15*var(--u,1px))] leading-[1.6] text-ink-muted">{beat.reply}</p>
         </div>
       ) : null}
     </div>

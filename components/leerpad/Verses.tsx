@@ -6,14 +6,14 @@ import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import { BookOpen, ChevronDown, Type } from 'lucide-react';
 import VersionPicker from '../study/VersionPicker';
-import { btnClass, Eyebrow } from '../learn/ui';
+import { btnClass } from '../learn/ui';
 import { copyGuardProps, COPY_RESTRICTED_NOTICE, isCopyRestricted } from '../../lib/bibleCopyPolicy';
 import { getBibleAttribution } from '../../lib/bible-attribution';
 import type { ReadingPreferences } from '../../hooks/useReadingPreferences';
 import type { Passage } from '../../lib/leerpad/types';
 import { useChapter } from './data';
 import { tapFeel } from './sound';
-import { CARD, FOCUS, TEAL_TEXT } from './ui';
+import { CARD, Eyebrow, FOCUS, TEAL_TEXT } from './ui';
 
 export interface Reader {
   /** The book a passage without one belongs to. */
@@ -39,7 +39,7 @@ export function passageLabel(p: Passage, book: string): string {
 }
 
 function typography(p: ReadingPreferences): string {
-  const size: Record<string, string> = { sm: 'text-[15.5px]', base: 'text-[17.5px]', lg: 'text-[19.5px]', xl: 'text-[21.5px]' };
+  const size: Record<string, string> = { sm: 'text-[length:calc(15.5*var(--u,1px))]', base: 'text-[length:calc(17.5*var(--u,1px))]', lg: 'text-[length:calc(19.5*var(--u,1px))]', xl: 'text-[length:calc(21.5*var(--u,1px))]' };
   const family: Record<string, string> = { sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
   const leading: Record<string, string> = { normal: 'leading-[1.6]', relaxed: 'leading-[1.85]', loose: 'leading-[2.1]' };
   const tracking: Record<string, string> = { tight: 'tracking-tight', normal: 'tracking-normal', wide: 'tracking-wide' };
@@ -58,8 +58,8 @@ function PassageText({ passage }: { passage: Passage }) {
   if (failed) {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[14px] text-ink-muted">De tekst laadt niet.</p>
-        <button type="button" onClick={retry} className={`rounded px-2 py-1 text-[14px] font-bold ${TEAL_TEXT} ${FOCUS}`}>
+        <p className="text-[length:calc(14*var(--u,1px))] text-ink-muted">De tekst laadt niet.</p>
+        <button type="button" onClick={retry} className={`rounded px-2 py-1 text-[length:calc(14*var(--u,1px))] font-bold ${TEAL_TEXT} ${FOCUS}`}>
           Opnieuw
         </button>
       </div>
@@ -75,7 +75,7 @@ function PassageText({ passage }: { passage: Passage }) {
     );
   }
   const verses = data.filter(([n]) => n >= passage.from && n <= (passage.to ?? passage.from));
-  if (verses.length === 0) return <p className="text-[14px] text-ink-muted">Deze verzen staan niet in deze vertaling.</p>;
+  if (verses.length === 0) return <p className="text-[length:calc(14*var(--u,1px))] text-ink-muted">Deze verzen staan niet in deze vertaling.</p>;
 
   const restricted = isCopyRestricted(reader.version);
   const guard = copyGuardProps(restricted);
@@ -86,14 +86,14 @@ function PassageText({ passage }: { passage: Passage }) {
         {verses.map(([n, text]) => (
           <React.Fragment key={n}>
             {reader.preferences.showVerseNumbers ? (
-              <sup className={`select-none font-sans text-[11px] font-semibold ${TEAL_TEXT}`}>{n} </sup>
+              <sup className={`select-none font-sans text-[length:calc(11*var(--u,1px))] font-semibold ${TEAL_TEXT}`}>{n} </sup>
             ) : null}
             {text.trim()}{' '}
           </React.Fragment>
         ))}
       </p>
-      {attribution ? <p className="mt-2 text-[11px] leading-snug text-ink-muted">{attribution}</p> : null}
-      {restricted ? <p className="mt-1 text-[11px] leading-snug text-ink-muted">{COPY_RESTRICTED_NOTICE}</p> : null}
+      {attribution ? <p className="mt-2 text-[length:calc(11*var(--u,1px))] leading-snug text-ink-muted">{attribution}</p> : null}
+      {restricted ? <p className="mt-1 text-[length:calc(11*var(--u,1px))] leading-snug text-ink-muted">{COPY_RESTRICTED_NOTICE}</p> : null}
     </>
   );
 }
@@ -113,7 +113,7 @@ export function PassageCard({ passage }: { passage: Passage }) {
 export function ReaderControls() {
   const reader = useReader();
   const name = reader.versions.find((v) => v.id === reader.version)?.name;
-  const box = 'flex h-[43px] items-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-[14px] font-semibold text-ink';
+  const box = 'flex h-[43px] items-center gap-2 rounded-[12px] border border-line bg-surface px-3 text-[length:calc(14*var(--u,1px))] font-semibold text-ink';
   return (
     <div className="flex gap-2">
       <VersionPicker versions={reader.versions} current={reader.version} onPick={reader.setVersion}>
@@ -141,7 +141,7 @@ export function PassageChip({ passage }: { passage: Passage }) {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         onClick={tapFeel}
-        className={`inline-flex max-w-full items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-3 py-[9px] text-left text-[14px] font-semibold text-ink ${FOCUS}`}
+        className={`inline-flex max-w-full items-center gap-2 rounded-[10px] border border-line-strong bg-surface px-3 py-[9px] text-left text-[length:calc(14*var(--u,1px))] font-semibold text-ink ${FOCUS}`}
       >
         <BookOpen size={16} className="flex-none" aria-hidden />
         Lees {label}

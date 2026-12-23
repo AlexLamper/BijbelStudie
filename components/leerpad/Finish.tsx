@@ -76,7 +76,7 @@ export default function Finish({
       <canvas ref={canvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center">
         <div
-          className="relative h-[230px] w-[230px] flex-none"
+          className="relative h-[calc(230*var(--u,1px))] w-[calc(230*var(--u,1px))] flex-none"
           role="img"
           aria-label={total === 0 ? 'Klaar' : `${correct} van ${total} goed`}
         >
@@ -115,13 +115,13 @@ export default function Finish({
               <Check size={96} className="text-teal" />
             ) : (
               <span className="flex items-baseline font-bold leading-none tabular-nums">
-                <span className="text-[68px] text-ink">{Math.round(correct * fill)}</span>
-                <span className="text-[28px] text-ink-muted">/{total}</span>
+                <span className="text-[length:calc(68*var(--u,1px))] text-ink">{Math.round(correct * fill)}</span>
+                <span className="text-[length:calc(28*var(--u,1px))] text-ink-muted">/{total}</span>
               </span>
             )}
           </div>
         </div>
-        <h1 className="mt-[34px] max-w-[320px] text-[28px] font-bold leading-[1.2] tracking-[-0.5px] text-ink">{title}</h1>
+        <h1 className="mt-[34px] max-w-[calc(320*var(--u,1px))] text-[length:calc(28*var(--u,1px))] font-bold leading-[1.2] tracking-[-0.5px] text-ink">{title}</h1>
         <div className="mt-[22px] flex gap-3" style={{ opacity: below, transform: `translateY(${18 * (1 - below)}px)` }}>
           {xp > 0 ? (
             <Reward icon={<Zap size={26} className={`fill-current ${TEAL_TEXT}`} aria-hidden />} text={`+${Math.round(xp * easeOut(part(LANDED, 0.72)))} XP`} />
@@ -146,7 +146,7 @@ function Reward({ icon, text, label }: { icon: React.ReactNode; text: string; la
   return (
     <div aria-label={label} className="flex items-center gap-[7px] rounded-[16px] border border-line bg-surface py-2.5 pl-3.5 pr-[18px]">
       {icon}
-      <span className="text-[21px] font-bold leading-none tabular-nums text-ink">{text}</span>
+      <span className="text-[length:calc(21*var(--u,1px))] font-bold leading-none tabular-nums text-ink">{text}</span>
     </div>
   );
 }
@@ -172,7 +172,7 @@ function drawConfetti(canvas: HTMLCanvasElement | null, t: number) {
     const speed = 0.45 + random() * 0.75;
     const spin = (random() - 0.5) * 14;
     const size = 6 + random() * 6;
-    const reach = w * 0.62 * speed * out;
+    const reach = Math.min(w, 760) * 0.62 * speed * out;
     ctx.save();
     ctx.translate(w / 2 + Math.cos(angle) * reach, h * 0.33 + Math.sin(angle) * reach + h * 0.5 * t * t);
     ctx.rotate(spin * t);

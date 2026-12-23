@@ -6,6 +6,7 @@ import { Reorder } from 'framer-motion';
 import { BookOpen, Brain, Check, GripHorizontal, RefreshCw, X } from 'lucide-react';
 import { CrownIcon } from './icons';
 import EnergyOffer from './EnergyOffer';
+import { COLUMN, RAIL_BALANCE } from '../leerpad/ui';
 import { Btn, Card, Eyebrow, Medallion, Tile } from './ui';
 import type { FinishResult, PublicExercise, SessionKind, SessionView } from './types';
 
@@ -32,6 +33,10 @@ interface Turn {
 }
 
 const BACK = '/studies';
+
+/** The buttons under a question, in proportion to the wide column. */
+const BUTTONS =
+  'lg:[&>button]:mx-auto lg:[&>button]:h-[calc(48*var(--u,1px))] lg:[&>button]:max-w-[calc(480*var(--u,1px))] lg:[&>button]:text-[length:calc(15*var(--u,1px))]';
 
 function readerHref(reference: string | null): string | null {
   const match = reference?.match(/^(.+?)\s(\d+)(?::(\d+))?/);
@@ -189,14 +194,15 @@ export default function RoundPlayer({
     </header>
   );
 
-  const shell = (body: React.ReactNode, foot?: React.ReactNode) => (
+  // The questions take the lesson's column from lg; intro and end screens stay compact.
+  const shell = (body: React.ReactNode, foot?: React.ReactNode, wide = false) => (
     <div className={`flex h-full min-h-0 flex-col text-ink ${embedded ? 'bg-les-bg' : 'bg-surface'}`}>
       {embedded ? null : header}
-      <div className="min-h-0 flex-1 overflow-auto">
-        <div className="mx-auto flex min-h-full w-full max-w-[420px] flex-col justify-center gap-3.5 px-5 py-8">
+      <div className={`min-h-0 flex-1 overflow-auto ${embedded ? '' : RAIL_BALANCE}`}>
+        <div className={`${wide ? `${COLUMN} max-lg:max-w-[420px]` : 'mx-auto w-full max-w-[420px]'} flex min-h-full flex-col justify-center gap-3.5 px-5 py-8`}>
           {body}
           {error ? <p role="alert" className="text-[13px] text-[#b91c1c]">{error}</p> : null}
-          {foot ? <div className="mt-1 flex flex-col gap-1.5">{foot}</div> : null}
+          {foot ? <div className={`mt-1 flex flex-col gap-1.5 ${wide ? BUTTONS : ''}`}>{foot}</div> : null}
         </div>
       </div>
     </div>
@@ -251,12 +257,12 @@ export default function RoundPlayer({
         disabled={Boolean(feedback)}
         onClick={() => setChoice(o.id)}
         aria-pressed={picked}
-        className={`flex min-h-[56px] items-center gap-2.5 rounded-[14px] px-4 py-2.5 text-left text-[15px] font-semibold text-ink ${look}`}
+        className={`flex min-h-[calc(56*var(--u,1px))] items-center gap-2.5 rounded-[14px] px-4 py-2.5 text-left text-[length:calc(15*var(--u,1px))] font-semibold text-ink ${look}`}
       >
         <span className="flex-1">
           {o.text}
-          {bad ? <span className="block text-[13px] font-normal text-ink-muted">Jouw antwoord</span> : null}
-          {ok && ex.type === 'tf' && !picked ? <span className="block text-[13px] font-normal text-ink-muted">Goede antwoord</span> : null}
+          {bad ? <span className="block text-[length:calc(13*var(--u,1px))] font-normal text-ink-muted">Jouw antwoord</span> : null}
+          {ok && ex.type === 'tf' && !picked ? <span className="block text-[length:calc(13*var(--u,1px))] font-normal text-ink-muted">Goede antwoord</span> : null}
         </span>
         {bad ? <X size={20} className="text-[#dc2626]" /> : ok || picked ? <Check size={20} className="text-teal-dark" /> : null}
       </button>
@@ -267,7 +273,7 @@ export default function RoundPlayer({
   if (ex.type === 'tf') {
     body = (
       <>
-        <Card className="text-[15px] font-semibold">Antwoord: {ex.statement}</Card>
+        <Card className="text-[length:calc(15*var(--u,1px))] font-semibold">Antwoord: {ex.statement}</Card>
         {feedback ? (
           ex.options.map(option)
         ) : (
@@ -281,7 +287,7 @@ export default function RoundPlayer({
                   setChoice(o.id);
                   void answer(o.id);
                 }}
-                className="flex h-[120px] flex-1 flex-col items-center justify-center gap-2 rounded-card border-2 border-b-[5px] border-line bg-surface text-[17px] font-bold text-ink hover:bg-line-soft"
+                className="flex h-[calc(120*var(--u,1px))] flex-1 flex-col items-center justify-center gap-2 rounded-card border-2 border-b-[5px] border-line bg-surface text-[length:calc(17*var(--u,1px))] font-bold text-ink hover:bg-line-soft"
               >
                 {o.id === 'true' ? <Check size={30} className="text-teal-dark" /> : <X size={30} className="text-teal-dark" />}
                 {o.text}
@@ -295,7 +301,7 @@ export default function RoundPlayer({
     const [before, after] = (ex.statement ?? '').split('_____');
     body = (
       <>
-        <Card className="p-[18px] font-serif text-[18px] leading-[1.75]">
+        <Card className="p-[18px] font-serif text-[length:calc(18*var(--u,1px))] leading-[1.75]">
           {before}
           <span className="mx-1 inline-block min-w-[78px] border-b-2 border-teal text-center">{choice ?? ' '}</span>
           {after}
@@ -310,7 +316,7 @@ export default function RoundPlayer({
                 type="button"
                 disabled={Boolean(feedback)}
                 onClick={() => setChoice(o.id)}
-                className={`h-12 rounded-[12px] px-5 font-serif text-[16px] font-semibold text-ink ${ok ? 'border-2 border-[#059669]' : bad ? 'border-2 border-[#dc2626]' : choice === o.id ? 'border-2 border-teal bg-teal-faint' : 'border border-line-strong bg-surface'}`}
+                className={`h-12 rounded-[12px] px-5 font-serif text-[length:calc(16*var(--u,1px))] font-semibold text-ink ${ok ? 'border-2 border-[#059669]' : bad ? 'border-2 border-[#dc2626]' : choice === o.id ? 'border-2 border-teal bg-teal-faint' : 'border border-line-strong bg-surface'}`}
               >
                 {o.text}
               </button>
@@ -322,7 +328,7 @@ export default function RoundPlayer({
   } else if (ex.type === 'order') {
     body = (
       <>
-        <p className="-mt-1.5 text-[14px] text-ink-muted">Sleep de regels op hun plek.</p>
+        <p className="-mt-1.5 text-[length:calc(14*var(--u,1px))] text-ink-muted">Sleep de regels op hun plek.</p>
         <Reorder.Group axis="y" values={order} onReorder={feedback ? () => {} : setOrder} className="flex flex-col gap-2.5">
           {order.map((item, i) => {
             const ok = feedback && feedback.answer[i] === item.id;
@@ -331,9 +337,9 @@ export default function RoundPlayer({
                 key={item.id}
                 value={item}
                 drag={feedback ? false : 'y'}
-                className={`flex min-h-[56px] touch-none cursor-grab items-center gap-3 rounded-[14px] bg-surface px-3.5 py-2.5 text-[14px] font-semibold active:cursor-grabbing ${feedback ? (ok ? 'border-2 border-[#059669]' : 'border-2 border-[#dc2626]') : 'border border-line'}`}
+                className={`flex min-h-[calc(56*var(--u,1px))] touch-none cursor-grab items-center gap-3 rounded-[14px] bg-surface px-3.5 py-2.5 text-[length:calc(14*var(--u,1px))] font-semibold active:cursor-grabbing ${feedback ? (ok ? 'border-2 border-[#059669]' : 'border-2 border-[#dc2626]') : 'border border-line'}`}
               >
-                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-teal-soft text-[13px] font-bold text-[#0F766E]">{i + 1}</span>
+                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-teal-soft text-[length:calc(13*var(--u,1px))] font-bold text-[#0F766E]">{i + 1}</span>
                 <span className="flex-1">{item.text}</span>
                 <GripHorizontal size={18} className="flex-none text-ink-faint" />
               </Reorder.Item>
@@ -350,22 +356,22 @@ export default function RoundPlayer({
   const foot = feedback ? (
     <>
       <div className={`rounded-[14px] border border-line px-4 py-3 ${feedback.correct ? 'border-l-4 border-l-[#059669]' : 'border-l-4 border-l-[#dc2626]'}`} role="status">
-        <div className={`flex items-center gap-2 text-[18px] font-bold ${feedback.correct ? 'text-[#047857]' : 'text-[#b91c1c]'}`}>
+        <div className={`flex items-center gap-2 text-[length:calc(18*var(--u,1px))] font-bold ${feedback.correct ? 'text-[#047857]' : 'text-[#b91c1c]'}`}>
           {feedback.correct ? <Check size={22} /> : null}
           {feedback.correct ? 'Goed!' : 'Nog niet goed'}
         </div>
         {feedback.explanation || feedback.reference ? (
-          <p className="mt-1 text-[14px] leading-[1.5]">
+          <p className="mt-1 text-[length:calc(14*var(--u,1px))] leading-[1.5]">
             {[feedback.explanation, feedback.reference].filter(Boolean).join(' - ')}
           </p>
         ) : null}
         {!feedback.correct && href ? (
-          <a href={href} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-2 text-[14px] font-bold text-teal-dark no-underline dark:text-teal-400">
+          <a href={href} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-2 text-[length:calc(14*var(--u,1px))] font-bold text-teal-dark no-underline dark:text-teal-400">
             <BookOpen size={18} /> Lees het vers
           </a>
         ) : null}
         {!feedback.correct && session.kind !== 'test' ? (
-          <p className="mt-1 text-[13px] text-ink-muted">
+          <p className="mt-1 text-[length:calc(13*var(--u,1px))] text-ink-muted">
             {(session.kind === 'practice' || session.kind === 'lesson') && !turn.retry ? 'Deze vraag komt straks terug.' : 'Deze vraag komt morgen terug.'}
           </p>
         ) : null}
@@ -386,16 +392,17 @@ export default function RoundPlayer({
         <div className="h-full rounded-full bg-teal transition-[width]" style={{ width: `${progress}%` }} />
       </div>
       {turn.retry ? (
-        <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-[#ea580c]">
+        <div className="flex items-center gap-1.5 text-[length:calc(11*var(--u,1px))] font-bold tracking-[0.08em] text-[#ea580c]">
           <RefreshCw size={14} /> NOG EEN KEER
         </div>
       ) : (
-        <Eyebrow>{eyebrow}</Eyebrow>
+        <Eyebrow className="lg:text-[length:calc(11*var(--u,1px))]">{eyebrow}</Eyebrow>
       )}
-      <h1 className="text-[21px] font-bold leading-tight">{ex.prompt}</h1>
+      <h1 className="text-[length:calc(21*var(--u,1px))] font-bold leading-tight">{ex.prompt}</h1>
       {body}
     </>,
     foot,
+    true,
   );
 }
 

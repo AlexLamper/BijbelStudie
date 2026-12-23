@@ -8,7 +8,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Type, X } from 'lucide-react';
-import { Eyebrow } from '../learn/ui';
 import StudySettingsMenu from '../study/flow/StudySettingsMenu';
 import { useReadingPreferences } from '../../hooks/useReadingPreferences';
 import { useProgressTree } from '../../hooks/useProgressTree';
@@ -25,7 +24,7 @@ import { StopLessonDialog } from './StopLessonDialog';
 import { answerFeel, play, SOUND_KEY, soundEnabled, tapFeel } from './sound';
 import { Info, Outline, Read, Reflect } from './Steps';
 import { PassageChip, ReaderContext, type Reader } from './Verses';
-import { FOCUS, MainButton } from './ui';
+import { COLUMN, Eyebrow, FOCUS, MainButton, RAIL_BALANCE } from './ui';
 
 export interface LessonPlayerProps {
   lesson: Lesson;
@@ -206,7 +205,7 @@ export default function LessonPlayer({
   const progress = (index + (result === null ? 0.4 : 1)) / queue.length;
   const ready = step.t !== 'map' || mapDone || !step.tasks?.length;
   const failed = error ? (
-    <div role="alert" className="mb-2 flex items-center gap-3 rounded-[12px] bg-ink px-4 py-2.5 text-[14px] text-surface">
+    <div role="alert" className="mb-2 flex items-center gap-3 rounded-[12px] bg-ink px-4 py-2.5 text-[length:calc(14*var(--u,1px))] text-surface">
       <span className="min-w-0 flex-1">{error}</span>
       <button type="button" onClick={() => void finish()} className={`rounded font-bold underline ${FOCUS}`}>
         Opnieuw
@@ -214,11 +213,11 @@ export default function LessonPlayer({
     </div>
   ) : null;
 
-  const column = 'mx-auto flex h-full w-full max-w-[560px] flex-col';
+  const column = `${COLUMN} flex h-full flex-col`;
 
   if (done) {
     return (
-      <div ref={root} className="h-full bg-background text-ink">
+      <div ref={root} className={`h-full bg-background text-ink ${RAIL_BALANCE}`}>
         <div className={column}>
           <Finish
             title={lesson.title}
@@ -236,7 +235,7 @@ export default function LessonPlayer({
   return (
     <ReaderContext.Provider value={reader}>
       {/* `data-ready` tells the tests the player listens. */}
-      <div ref={root} data-ready={shown || undefined} data-step={step.t} data-index={index} className="h-full bg-background text-ink">
+      <div ref={root} data-ready={shown || undefined} data-step={step.t} data-index={index} className={`h-full bg-background text-ink ${RAIL_BALANCE}`}>
         <div className={column}>
           <header className="relative flex flex-none items-center gap-1 px-1.5 pb-1.5 pt-1 md:pt-3">
             <button
@@ -257,7 +256,7 @@ export default function LessonPlayer({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress * 100)}
-              className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-line"
+              className="h-[calc(10*var(--u,1px))] min-w-0 flex-1 overflow-hidden rounded-full bg-line"
             >
               <motion.div
                 className="h-full bg-teal"

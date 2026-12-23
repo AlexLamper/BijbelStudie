@@ -44,8 +44,8 @@ const LIVE = 'cursor-pointer active:scale-[0.98] motion-reduce:transform-none';
 function Mark({ right }: { right: boolean }) {
   const Icon = right ? Check : X;
   return (
-    <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full text-white ${right ? OK_FILL : BAD_FILL}`}>
-      <Icon size={15} strokeWidth={3} aria-hidden />
+    <span className={`flex h-[calc(24*var(--u,1px))] w-[calc(24*var(--u,1px))] flex-none items-center justify-center rounded-full text-white ${right ? OK_FILL : BAD_FILL}`}>
+      <Icon size={15} strokeWidth={3} className="h-[calc(15*var(--u,1px))] w-[calc(15*var(--u,1px))]" aria-hidden />
       <span className="sr-only">{right ? 'Goed' : 'Fout'}</span>
     </span>
   );
@@ -90,7 +90,7 @@ export function Choice({ step, locked, onReady }: QuestionProps<'mc'>) {
               selectFeel();
               setPicked(i);
             }}
-            className={`${CARD} mb-2.5 flex items-center gap-3 px-4 py-3.5 ${border} ${
+            className={`${CARD} mb-2.5 flex items-center gap-3 px-4 py-[calc(14*var(--u,1px))] ${border} ${
               mine && !locked ? 'bg-[var(--teal-wash)]' : 'bg-surface'
             } ${locked ? (right || wrong ? '' : 'opacity-55') : `${LIVE} ${mine ? '' : 'hover:border-line-strong'}`}`}
           >
@@ -99,14 +99,14 @@ export function Choice({ step, locked, onReady }: QuestionProps<'mc'>) {
             ) : (
               <span
                 aria-hidden
-                className={`flex h-6 w-6 flex-none items-center justify-center rounded-full text-[12px] font-bold ${
+                className={`flex h-[calc(24*var(--u,1px))] w-[calc(24*var(--u,1px))] flex-none items-center justify-center rounded-full text-[length:calc(12*var(--u,1px))] font-bold ${
                   mine ? 'bg-teal text-white' : 'bg-line-soft text-ink-muted'
                 }`}
               >
                 {String.fromCharCode(65 + place)}
               </span>
             )}
-            <span className="min-w-0 flex-1 text-[16px] font-semibold leading-[1.35] text-ink">{step.options[i]}</span>
+            <span className="min-w-0 flex-1 text-[length:calc(16*var(--u,1px))] font-semibold leading-[1.35] text-ink">{step.options[i]}</span>
           </button>
         );
       })}
@@ -176,16 +176,16 @@ export function Order({ step, locked, onReady }: QuestionProps<'order'>) {
               disabled={locked}
               aria-pressed={is}
               onClick={(e) => tap(item, e.detail === 0)}
-              className={`flex w-full items-center rounded-[14px] border-[1.5px] bg-surface px-3 text-left ${tight ? 'min-h-[44px] py-1' : 'min-h-[46px] py-2'} ${FOCUS} ${border} ${locked ? '' : 'cursor-pointer'}`}
+              className={`flex w-full items-center rounded-[14px] border-[1.5px] bg-surface px-3 text-left ${tight ? 'min-h-[calc(44*var(--u,1px))] py-1' : 'min-h-[calc(46*var(--u,1px))] py-2'} ${FOCUS} ${border} ${locked ? '' : 'cursor-pointer'}`}
             >
               <span
-                className={`flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full border-[1.5px] text-[13px] font-bold text-ink-muted ${
+                className={`flex h-[calc(26*var(--u,1px))] w-[calc(26*var(--u,1px))] flex-none items-center justify-center rounded-full border-[1.5px] text-[length:calc(13*var(--u,1px))] font-bold text-ink-muted ${
                   is ? 'border-line bg-line' : 'border-line-strong'
                 }`}
               >
                 {is ? slot + 1 : null}
               </span>
-              <span className="mx-3 min-w-0 flex-1 text-[15px] font-semibold leading-[1.25] text-ink">{step.items[item]}</span>
+              <span className="mx-3 min-w-0 flex-1 text-[length:calc(15*var(--u,1px))] font-semibold leading-[1.25] text-ink">{step.items[item]}</span>
               <span className="flex w-6 flex-none justify-center">
                 {!checked ? (
                   is ? <Undo2 size={18} className="text-ink-faint" aria-hidden /> : null
@@ -193,7 +193,7 @@ export function Order({ step, locked, onReady }: QuestionProps<'order'>) {
                   <Mark right />
                 ) : (
                   // Where this one belongs.
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-[#FEF2F2] text-[12px] font-bold dark:bg-[#3A1A1A] ${BAD_TEXT}`}>
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full bg-[#FEF2F2] text-[length:calc(12*var(--u,1px))] font-bold dark:bg-[#3A1A1A] ${BAD_TEXT}`}>
                     <span className="sr-only">Hoort op plaats </span>
                     {item + 1}
                   </span>
@@ -352,7 +352,7 @@ export function Match({ step, locked, onReady }: QuestionProps<'match'>) {
         aria-label={linked !== null ? `${text}, gekoppeld aan ${side === 'left' ? step.pairs[links[linked]][1] : step.pairs[linked][0]}` : undefined}
         onClick={onClick}
         style={tint}
-        className={`${CARD} flex min-h-[64px] items-center px-[13px] py-[13px] text-[15px] font-semibold leading-[1.3] text-ink ${fill} ${border} ${linked !== null ? PAIRS[linked % PAIRS.length] : ''} ${locked ? '' : LIVE}`}
+        className={`${CARD} flex min-h-[calc(64*var(--u,1px))] items-center px-[calc(13*var(--u,1px))] py-[calc(13*var(--u,1px))] text-[length:calc(15*var(--u,1px))] font-semibold leading-[1.3] text-ink ${fill} ${border} ${linked !== null ? PAIRS[linked % PAIRS.length] : ''} ${locked ? '' : LIVE}`}
       >
         {text}
       </button>
@@ -362,7 +362,7 @@ export function Match({ step, locked, onReady }: QuestionProps<'match'>) {
   return (
     <div>
       <Question eyebrow="Koppelen" title="Wat hoort bij elkaar?" hint={locked ? undefined : 'Tik links en dan rechts op wat erbij hoort.'} />
-      <div ref={board} className="relative grid grid-cols-2 items-center gap-x-[52px]">
+      <div ref={board} className="relative grid grid-cols-2 items-center gap-x-[52px] lg:gap-x-[max(52px,14%)]">
         <div className="flex flex-col gap-3.5">
           {step.pairs.map(([text], i) => card('left', i, text, left === i, i in links ? i : null, () => tapLeft(i)))}
         </div>
