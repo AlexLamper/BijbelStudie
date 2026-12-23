@@ -149,7 +149,7 @@ function Picture({ scene, walked, chapter }: { scene: Scene; walked: string[]; c
   // Several places at once need the room to stay apart.
   const many = (scene.mapPlaces?.length ?? 0) > 1;
   const height = many ? 'clamp(300px, 42dvh, calc(370 * var(--u, 1px)))' : 'clamp(170px, var(--picture, 27dvh), calc(240 * var(--u, 1px)))';
-  const map = <JourneyMap walked={walked} others={scene.mapPlaces ?? []} height={height} />;
+  const map = <JourneyMap walked={walked} others={scene.mapPlaces ?? []} chapter={chapter} height={height} />;
   return <div className="mb-4 lg:[--picture:32dvh]">{visual === 'photo' ? <PlacePhoto place={scene.place} chapter={chapter} height={height} orElse={map} /> : map}</div>;
 }
 

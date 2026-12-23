@@ -11,7 +11,8 @@ import { copyGuardProps, COPY_RESTRICTED_NOTICE, isCopyRestricted } from '../../
 import { getBibleAttribution } from '../../lib/bible-attribution';
 import type { ReadingPreferences } from '../../hooks/useReadingPreferences';
 import type { Passage } from '../../lib/leerpad/types';
-import { useChapter } from './data';
+import { piecesLabel, versePieces } from '../../lib/leerpad/verseNumbering';
+import { useChapters } from './data';
 import { tapFeel } from './sound';
 import { CARD, Eyebrow, FOCUS, TEAL_TEXT } from './ui';
 
@@ -38,6 +39,11 @@ export function passageLabel(p: Passage, book: string): string {
   return `${p.book ?? book} ${p.chapter}:${p.from}${to === p.from ? '' : `-${to}`}`;
 }
 
+/** The reference as the reader's translation numbers it. */
+function labelIn(version: string, p: Passage, book: string): string {
+  return piecesLabel(p.book ?? book, versePieces(version, p, book));
+}
+
 function typography(p: ReadingPreferences): string {
   const size: Record<string, string> = { sm: 'text-[length:calc(15.5*var(--u,1px))]', base: 'text-[length:calc(17.5*var(--u,1px))]', lg: 'text-[length:calc(19.5*var(--u,1px))]', xl: 'text-[length:calc(21.5*var(--u,1px))]' };
   const family: Record<string, string> = { sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
@@ -53,7 +59,8 @@ function typography(p: ReadingPreferences): string {
 
 function PassageText({ passage }: { passage: Passage }) {
   const reader = useReader();
-  const { data, failed, retry } = useChapter(reader.version, passage.book ?? reader.book, passage.chapter);
+  const pieces = versePieces(reader.version, passage, reader.book);
+  const { data, failed, retry } = useChapters(reader.version, passage.book ?? reader.book, pieces.map((p) => p.chapter));
 
   if (failed) {
     return (
@@ -74,7 +81,11 @@ function PassageText({ passage }: { passage: Passage }) {
       </div>
     );
   }
-  const verses = data.filter(([n]) => n >= passage.from && n <= (passage.to ?? passage.from));
+  const verses = pieces.flatMap((p, i) =>
+    data[i]
+      .filter(([n]) => n >= p.from && n <= p.to)
+      .map(([n, text]): [string, string] => [pieces.length > 1 ? `${p.chapter}:${n}` : String(n), text]),
+  );
   if (verses.length === 0) return <p className="text-[length:calc(14*var(--u,1px))] text-ink-muted">Deze verzen staan niet in deze vertaling.</p>;
 
   const restricted = isCopyRestricted(reader.version);
@@ -100,11 +111,18 @@ function PassageText({ passage }: { passage: Passage }) {
 
 /** A passage in a white card, with its reference on top. */
 export function PassageCard({ passage }: { passage: Passage }) {
-  const { book } = useReader();
+  const { book, version } = useReader();
+  const inLesson = passageLabel(passage, book);
+  const label = labelIn(version, passage, book);
   return (
     <div className={`${CARD} px-4 pb-4 pt-3.5`}>
-      <Eyebrow className="mb-2">{passageLabel(passage, book)}</Eyebrow>
+      <Eyebrow className="mb-2">{label}</Eyebrow>
       <PassageText passage={passage} />
+      {label !== inLesson ? (
+        <p className="mt-2 text-[length:calc(12.5*var(--u,1px))] leading-snug text-ink-muted">
+          In de les: {inLesson}. Deze vertaling telt de verzen anders.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -135,8 +153,9 @@ export function ReaderControls() {
 export function PassageChip({ passage }: { passage: Passage }) {
   const reader = useReader();
   const [open, setOpen] = useState(false);
-  const label = passageLabel(passage, reader.book);
-  const href = `/lezen?${new URLSearchParams({ book: passage.book ?? reader.book, chapter: String(passage.chapter), version: reader.version })}`;
+  const label = labelIn(reader.version, passage, reader.book);
+  const start = versePieces(reader.version, passage, reader.book)[0];
+  const href = `/lezen?${new URLSearchParams({ book: passage.book ?? reader.book, chapter: String(start.chapter), version: reader.version })}`;
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger

@@ -1,5 +1,6 @@
 /** What the lesson loads in the browser: verses, places, the base map and photographs. */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { placesFor, type Place, type PlaceRow } from '../../lib/leerpad/places';
 
 export interface Remote<T> {
   data: T | null;
@@ -52,32 +53,30 @@ function useRemote<T>(key: string, load: () => Promise<T>): Remote<T> {
 
 export type Verses = [number: number, text: string][];
 
-export function useChapter(version: string, book: string, chapter: number): Remote<Verses> {
-  return useRemote(`chapter|${version}|${book}|${chapter}`, async () => {
-    const params = new URLSearchParams({ book, chapter: String(chapter), version });
-    const data = await json<{ verses?: Record<string, string> }>(`/api/bible/chapter?${params}`);
-    const rows = Object.entries(data.verses ?? {})
-      .map(([n, text]) => [Number(n), text] as [number, string])
-      .filter(([n]) => Number.isFinite(n))
-      .sort((a, b) => a[0] - b[0]);
-    if (rows.length === 0) throw new Error('empty');
-    return rows;
-  });
+/** The chapters a passage touches, usually one. */
+export function useChapters(version: string, book: string, chapters: number[]): Remote<Verses[]> {
+  return useRemote(`chapters|${version}|${book}|${chapters.join(',')}`, () =>
+    Promise.all(chapters.map((c) => once(`chapter|${version}|${book}|${c}`, () => loadChapter(version, book, c)))),
+  );
 }
 
-export interface Place {
-  name: string;
-  lat: number;
-  lon: number;
+async function loadChapter(version: string, book: string, chapter: number): Promise<Verses> {
+  const params = new URLSearchParams({ book, chapter: String(chapter), version });
+  const data = await json<{ verses?: Record<string, string> }>(`/api/bible/chapter?${params}`);
+  const rows = Object.entries(data.verses ?? {})
+    .map(([n, text]) => [Number(n), text] as [number, string])
+    .filter(([n]) => Number.isFinite(n))
+    .sort((a, b) => a[0] - b[0]);
+  if (rows.length === 0) throw new Error('empty');
+  return rows;
 }
 
-export function usePlaces(): Map<string, Place> | null {
-  return useRemote('places', async () => {
-    const rows = await json<[string, number, number, string][]>('/leerpad/places.json');
-    const byName = new Map<string, Place>();
-    for (const [name, lat, lon] of rows) if (!byName.has(name)) byName.set(name, { name, lat, lon });
-    return byName;
-  }).data;
+export type { Place };
+
+/** The places of one lesson by name. */
+export function usePlaces(book: string, chapter: number): Map<string, Place> | null {
+  const rows = useRemote('places', () => json<PlaceRow[]>('/leerpad/places.json')).data;
+  return useMemo(() => rows && placesFor(rows, book, chapter), [rows, book, chapter]);
 }
 
 /** Web Mercator in a world of 256 units wide (zoom 0). */

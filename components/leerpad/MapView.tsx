@@ -7,6 +7,7 @@ import { Check, MapPin } from 'lucide-react';
 import { btnClass } from '../learn/ui';
 import type { Step } from '../../lib/leerpad/types';
 import { project, useBaseMap, usePlaces, type Place } from './data';
+import { useReader } from './Verses';
 import { answerFeel, selectFeel, tapFeel } from './sound';
 import { CARD, Eyebrow, FOCUS, OK_TEXT, TEAL_TEXT } from './ui';
 
@@ -234,8 +235,8 @@ function usePanZoom(camera: Camera | null, setCamera: (c: Camera) => void) {
  * The strip on top of a scene: the map travels along to where it plays, with the
  * road already walked behind it. With `others` it shows them all and no road.
  */
-export function JourneyMap({ walked, others, height }: { walked: string[]; others: string[]; height: string }) {
-  const places = usePlaces();
+export function JourneyMap({ walked, others, chapter, height }: { walked: string[]; others: string[]; chapter: number; height: string }) {
+  const places = usePlaces(useReader().book, chapter);
   const still = useReducedMotion();
   const [ref, size] = useSize();
   const [t, setT] = useState(still ? 1 : 0);
@@ -299,8 +300,8 @@ export function JourneyMap({ walked, others, height }: { walked: string[]; other
 }
 
 /** "Waar gebeurde het?": find the places of the story on the map. */
-export function MapStep({ step, onDone }: { step: Extract<Step, { t: 'map' }>; onDone: () => void }) {
-  const index = usePlaces();
+export function MapStep({ step, chapter, onDone }: { step: Extract<Step, { t: 'map' }>; chapter: number; onDone: () => void }) {
+  const index = usePlaces(useReader().book, chapter);
   const [ref, size] = useSize();
   const [task, setTask] = useState(0);
   const [tapped, setTapped] = useState<string | null>(null);

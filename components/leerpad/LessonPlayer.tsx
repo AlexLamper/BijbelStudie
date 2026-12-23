@@ -326,7 +326,7 @@ export default function LessonPlayer({
                   ) : step.t === 'reflect' ? (
                     <Reflect step={step} value={reflection} onChange={setReflection} />
                   ) : step.t === 'map' ? (
-                    <MapStep step={step} onDone={onMapDone} />
+                    <MapStep step={step} chapter={lesson.chapter} onDone={onMapDone} />
                   ) : step.t === 'mc' ? (
                     <Choice step={step} locked={result !== null} onReady={onReady} />
                   ) : step.t === 'order' ? (
