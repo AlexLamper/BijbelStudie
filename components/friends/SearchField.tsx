@@ -10,17 +10,17 @@ export function SearchField({
   placeholder: string
 }) {
   return (
-    <label className="flex h-[52px] items-center gap-3 rounded-[14px] border border-line bg-surface px-4 focus-within:ring-2 focus-within:ring-teal">
-      <Search size={20} className="flex-none text-ink-muted" />
+    <label className="bs-field">
+      <Search size={18} className="flex-none text-ink-muted" />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-muted"
+        className="text-ink placeholder:text-ink-muted max-md:!text-[16px]"
       />
       {value ? (
-        <button type="button" onClick={() => onChange("")} aria-label="Wissen" className="grid h-8 w-8 flex-none place-items-center rounded-full text-ink-muted hover:bg-line-soft">
+        <button type="button" onClick={() => onChange("")} aria-label="Wissen" className="-mr-2 grid h-8 w-8 flex-none place-items-center rounded-[10px] text-ink-muted hover:bg-line-soft">
           <X size={18} />
         </button>
       ) : null}

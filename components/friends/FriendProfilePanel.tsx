@@ -4,18 +4,18 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Ban, MoreHorizontal, UserMinus } from "lucide-react"
+import { btn } from "../kit/Btn"
+import { PathArt } from "../learn/art/PathArt"
 import { StreakFlame } from "../kit/StreakIcons"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
 import { ConfirmDialog } from "../ui/ConfirmDialog"
-import { Card, Skeleton } from "../kit/primitives"
 import { friendsClient, mutualLabel, profileHref, theirKringState } from "../../lib/friends/client"
-import type { FriendProfileView, FriendSummary } from "../../lib/friends/types"
+import type { FriendProfileView } from "../../lib/friends/types"
 import { BLOCK_CONFIRM_COPY, blockConfirmTitle } from "../settings/vriendenkringCopy"
 import { FriendAvatar } from "./FriendAvatar"
-import { FriendLink } from "./FriendLink"
-import { CARDS } from "./KringTab"
+import { FriendRowLink, PANEL, PanelHead } from "./ui"
 import {
   PROFILE_COPY,
   friendCountLabel,
@@ -102,19 +102,17 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
 
   if (status === "failed") {
     return (
-      <div className="mx-auto w-full max-w-[720px] min-[1101px]:max-w-none">
-        <Card className="p-6 text-center">
-          <p className="text-[14px] text-ink-faint">{PROFILE_COPY.unavailable}</p>
-        </Card>
+      <div className="bs-card p-7 text-center">
+        <p className="bs-body">{PROFILE_COPY.unavailable}</p>
       </div>
     )
   }
 
   if (status === "loading" || !view) {
     return (
-      <div className="mx-auto w-full max-w-[720px] space-y-3 min-[1101px]:grid min-[1101px]:max-w-none min-[1101px]:grid-cols-[380px_minmax(0,1fr)] min-[1101px]:gap-7 min-[1101px]:space-y-0">
-        <Skeleton className="h-28 w-full rounded-card" />
-        <Skeleton className="h-28 w-full rounded-card" />
+      <div className="grid gap-[22px] min-[1101px]:grid-cols-[360px_minmax(0,1fr)]" role="status" aria-label="Profiel laden">
+        <div className="skeleton-pulse h-40 rounded-card bg-line" />
+        <div className="skeleton-pulse h-40 rounded-card bg-line" />
       </div>
     )
   }
@@ -130,130 +128,106 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
   const hasLists = Boolean(mutual) || kringState !== "hidden"
 
   return (
-    <div
-      className={`mx-auto w-full max-w-[720px] space-y-4 min-[1101px]:max-w-none ${
-        hasLists ? "min-[1101px]:grid min-[1101px]:grid-cols-[380px_minmax(0,1fr)] min-[1101px]:items-start min-[1101px]:gap-7 min-[1101px]:space-y-0 min-[1700px]:grid-cols-[420px_minmax(0,1fr)]" : ""
-      }`}
-    >
-      <Card className="p-5">
-        <div className={`flex items-start gap-4 ${hasLists ? "min-[1101px]:flex-wrap" : ""}`}>
-          <FriendAvatar name={person.name} image={person.image} size={56} />
+    <div className={`grid items-start gap-[22px] ${hasLists ? "min-[1101px]:grid-cols-[360px_minmax(0,1fr)]" : ""}`}>
+      <section className="bs-card p-5">
+        <div className="flex items-start gap-4">
+          <FriendAvatar name={person.name} image={person.image} size={64} />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[18px] font-bold text-ink">{name}</h1>
+            <h1 className="bs-h2 truncate text-ink">{name}</h1>
             {/* A non-friend's numbers are zeroed server-side, so the line is
                 left off rather than printed as a row of zeros. */}
             {view.isFriend && (
-              <p className="mt-0.5 truncate text-[13px] text-ink-faint">
+              <p className="bs-meta mt-0.5 flex items-center gap-2.5">
                 {PROFILE_COPY.readsAlong}
                 {person.streak > 0 && (
-                  <span className="ml-2 inline-flex items-center gap-1 align-middle">
-                    <StreakFlame size={14} className="text-warn" />
+                  <span aria-label={`Reeks van ${person.streak} dagen`} className="inline-flex items-center gap-1 font-bold tabular-nums text-ink">
+                    <StreakFlame size={18} />
                     {person.streak}
                   </span>
                 )}
               </p>
             )}
-            <p className="mt-0.5 truncate text-[12.5px] text-ink-faint">
-              {friendCountLabel(view.friendCount)}
-              {since && <span className="ml-2 min-[1101px]:ml-0 min-[1101px]:block">{since}</span>}
-            </p>
+            <p className="bs-meta mt-0.5">{friendCountLabel(view.friendCount)}</p>
+            {since && <p className="bs-meta mt-0.5">{since}</p>}
           </div>
 
-          {view.isFriend ? (
-            /* Not modal, for the same reason FriendRow says: a modal Radix menu
-               plus a Radix dialog each set `pointer-events: none` on <body>,
-               and the dialog closing puts the menu's back. */
+          {view.isFriend && (
+            /* Not modal: a modal Radix menu plus a Radix dialog each set
+               `pointer-events: none` on <body>, and the dialog closing puts
+               the menu's back. */
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   aria-label={`Acties voor ${name}`}
-                  className="press grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-faint outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
+                  className="-mr-1.5 -mt-1.5 grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-ink-muted outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                 >
-                  <MoreHorizontal size={17} />
+                  <MoreHorizontal size={20} />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem className="cursor-pointer" onSelect={() => setConfirming("remove")}>
-                  <UserMinus size={14} className="mr-2" />
+              <DropdownMenuContent align="end" className="w-[210px] rounded-[14px] p-1.5 shadow-[var(--pop)]">
+                <DropdownMenuItem className="min-h-10 cursor-pointer gap-3 rounded-[10px] px-3 text-[14.5px]" onSelect={() => setConfirming("remove")}>
+                  <UserMinus size={18} className="text-ink-muted" />
                   {PROFILE_COPY.remove}
                 </DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer text-destructive" onSelect={() => setConfirming("block")}>
-                  <Ban size={14} className="mr-2" />
+                <DropdownMenuItem className="min-h-10 cursor-pointer gap-3 rounded-[10px] px-3 text-[14.5px] text-danger focus:text-danger" onSelect={() => setConfirming("block")}>
+                  <Ban size={18} />
                   {PROFILE_COPY.block}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            !invited && (
-              <button
-                type="button"
-                onClick={() => void invite()}
-                disabled={busy}
-                className={`press shrink-0 rounded-btn bg-teal-dark px-4 py-2 text-[13.5px] font-semibold text-white outline-none transition-colors hover:bg-[#115E59] focus-visible:ring-2 focus-visible:ring-[#0D9488] disabled:opacity-50 ${hasLists ? "min-[1101px]:w-full" : ""}`}
-              >
-                {busy ? PROFILE_COPY.befriending : PROFILE_COPY.befriend}
-              </button>
-            )
           )}
         </div>
 
+        {!view.isFriend && !invited && (
+          <button type="button" onClick={() => void invite()} disabled={busy} className={btn(busy ? "off" : "p", "md", true, "mt-4 disabled:opacity-100")}>
+            {busy ? PROFILE_COPY.befriending : PROFILE_COPY.befriend}
+          </button>
+        )}
         {!view.isFriend && invited && (
-          <p className="mt-3 text-[13px] text-ink-faint">{PROFILE_COPY.requestSent}</p>
+          <p role="status" className="bs-meta bs-a-rise mt-3.5">{PROFILE_COPY.requestSent}</p>
         )}
 
         {/* The one place `/gebruiker/<id>` is still worth linking: a deliberate
             way on to the public profile, shown only when its owner opted in. */}
         {publicHref && (
-          <Link
-            href={publicHref}
-            prefetch={false}
-            className="press mt-3 inline-block text-[13px] font-semibold text-teal no-underline hover:text-teal-dark focus-visible:ring-2 focus-visible:ring-[#0D9488] dark:text-teal-400 dark:hover:text-teal-300"
-          >
-            {publicProfileLabel(name)}
-          </Link>
+          <p className="mt-3.5 border-t border-line pt-3.5">
+            <Link href={publicHref} prefetch={false} className="bs-link no-underline hover:underline">
+              {publicProfileLabel(name)}
+            </Link>
+          </p>
         )}
-      </Card>
+      </section>
 
       {hasLists && (
-      <div className="min-w-0 space-y-4 min-[1101px]:space-y-7">
-      {mutual && (
-        <section>
-          <h2 className="text-[13px] font-semibold uppercase tracking-wide text-ink-faint">{mutual}</h2>
-          <p className="mt-0.5 mb-2 text-[12.5px] text-ink-faint">{PROFILE_COPY.mutualsHint}</p>
-          {view.mutuals.length > 0 && (
-            <div className={`${CARDS} [--card-min:260px]`}>
+        <div className="flex min-w-0 flex-col gap-3.5">
+          {mutual && (
+            <section className={`${PANEL} overflow-hidden`}>
+              <PanelHead title={mutual} description={PROFILE_COPY.mutualsHint} />
               {view.mutuals.map((friend) => (
-                <PersonRow key={friend.userId} person={friend} />
+                <FriendRowLink key={friend.userId} person={friend} />
               ))}
-            </div>
+              {hiddenMutuals && <p className="bs-meta border-t border-line px-[18px] py-3">{hiddenMutuals}</p>}
+            </section>
           )}
-          {hiddenMutuals && <p className="mt-2 text-[12.5px] text-ink-faint">{hiddenMutuals}</p>}
-        </section>
-      )}
 
-      {/* `null` is "not yours to see" and gets nothing at all; `[]` is a friend
-          whose only friend is the reader. `theirKringState` owns that call. */}
-      {kringState !== "hidden" && (
-        <section>
-          <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-ink-faint">
-            {theirKringTitle(name)}
-          </h2>
-          {kringState === "list" ? (
-            <div className={`${CARDS} [--card-min:260px]`}>
-              {view.friends!.map((friend) => (
-                <PersonRow key={friend.userId} person={friend} />
-              ))}
-            </div>
-          ) : (
-            <Card className="p-5">
-              <p className="text-[13px] text-ink-faint">{noOtherFriendsLabel(name)}</p>
-            </Card>
+          {/* `null` is "not yours to see" and gets nothing at all; `[]` is a
+              friend whose only friend is the reader. `theirKringState` owns
+              that call. */}
+          {kringState !== "hidden" && (
+            <section className={`${PANEL} overflow-hidden`}>
+              <PanelHead title={theirKringTitle(name)} />
+              {kringState === "list" ? (
+                view.friends!.map((friend) => <FriendRowLink key={friend.userId} person={friend} />)
+              ) : (
+                <div className="flex flex-col items-center gap-2.5 border-t border-line p-7 text-center">
+                  <PathArt name="readingSill" size={128} />
+                  <p className="bs-body">{noOtherFriendsLabel(name)}</p>
+                </div>
+              )}
+            </section>
           )}
-        </section>
-      )}
-
-      </div>
+        </div>
       )}
 
       <ConfirmDialog
@@ -278,26 +252,6 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
         pending={busy}
         destructive
       />
-    </div>
-  )
-}
-
-/** A name and a face, linking to that person's own profile. Nothing else: a
- *  mutual friend or a friend-of-a-friend is not the subject of this page. */
-function PersonRow({ person }: { person: FriendSummary }) {
-  const name = person.name || "Een lezer"
-  return (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <FriendLink
-        person={person}
-        name={name}
-        className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
-      >
-        <FriendAvatar name={person.name} image={person.image} size={36} />
-      </FriendLink>
-      <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">
-        <FriendLink person={person}>{name}</FriendLink>
-      </p>
     </div>
   )
 }

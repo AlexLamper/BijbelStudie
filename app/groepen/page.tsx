@@ -27,26 +27,22 @@ interface Group {
  * (#0F766E) on the light surface and teal-400 on the dark one; a filled button
  * that carries white type is teal-dark as well (5.5:1).
  */
-const TEAL_TEXT = "text-teal-dark dark:text-teal-400"
+const TEAL_TEXT = "text-[var(--accent-ink)]"
 
 /** The one filled button shape on this page. */
-const BTN_PRIMARY =
-  "press inline-flex items-center justify-center gap-2 rounded-btn bg-teal-dark text-[13.5px] font-semibold text-white outline-none transition-colors hover:bg-[#115E59] focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
+const BTN_PRIMARY = "bs-btn bs-btn-p"
 
 /** The quiet button next to it: a hairline, no fill. */
-const BTN_SECONDARY =
-  "press inline-flex items-center justify-center gap-1.5 rounded-btn border border-line bg-surface text-[13.5px] font-semibold text-ink-body no-underline outline-none transition-colors hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
+const BTN_SECONDARY = "bs-btn bs-btn-s"
 
 /** A text field on the page (not inside the dialog). */
-const FIELD =
-  "h-10 w-full rounded-btn border border-line bg-surface px-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink-faint focus-visible:border-teal max-md:h-11 max-md:text-base"
+const FIELD = "bs-field text-[14.5px] text-ink outline-none max-md:!text-[16px]"
 
 /** A text field inside the dialogs. */
-const DIALOG_FIELD =
-  "w-full rounded-btn border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint focus-visible:border-teal max-md:text-base"
+const DIALOG_FIELD = "bs-field text-[14.5px] text-ink outline-none max-md:!text-[16px]"
 
 /** The small uppercase label the rail cards on /notities use. */
-const EYEBROW = "text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint"
+const EYEBROW = "bs-eyebrow"
 
 /* ── One group, as a row in the list ────────────────────────────── */
 /**
@@ -70,19 +66,19 @@ function GroupRow({ group, isMember, onJoin, first }: {
           {group.isPublic
             ? <Globe size={12} className="shrink-0 text-ink-faint" aria-hidden />
             : <Lock size={12} className="shrink-0 text-ink-faint" aria-hidden />}
-          <span className={EYEBROW}>
+          <span className="bs-tag">
             {group.isPublic ? "Openbaar" : "Privé"}
           </span>
           {isMember && (
-            <span className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${TEAL_TEXT}`}>
-              · Lid
+            <span className="bs-tag bs-teal">
+              Lid
             </span>
           )}
         </div>
 
-        <h3 className="mt-1 truncate text-[14.5px] font-semibold text-ink">{group.name}</h3>
+        <h3 className="bs-h3 mt-1.5 truncate text-ink">{group.name}</h3>
         {group.description && (
-          <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-relaxed text-ink-muted">{group.description}</p>
+          <p className="bs-meta mt-0.5 line-clamp-2 break-words">{group.description}</p>
         )}
 
         <div className="mt-2 flex items-center gap-2">
@@ -103,11 +99,11 @@ function GroupRow({ group, isMember, onJoin, first }: {
 
       <div className="mt-3 flex-shrink-0 sm:mt-0">
         {isMember ? (
-          <Link href={`/groepen/${group._id}`} className={`${BTN_SECONDARY} h-9 px-3.5 max-md:h-10`}>
+          <Link href={`/groepen/${group._id}`} className={`${BTN_SECONDARY} bs-btn-sm`}>
             Bekijken <ChevronRight size={14} aria-hidden />
           </Link>
         ) : (
-          <button onClick={() => onJoin(group)} className={`${BTN_PRIMARY} h-9 px-3.5 max-md:h-10 max-md:px-4`}>
+          <button onClick={() => onJoin(group)} className={`${BTN_PRIMARY} bs-btn-sm`}>
             <UserPlus size={14} aria-hidden /> Deelnemen
           </button>
         )}
@@ -163,7 +159,7 @@ function JoinModal({ group, onClose, onJoined }: {
         )}
         {error && <p className="mb-3 text-sm text-danger">{error}</p>}
         <button onClick={handleJoin} disabled={loading || (!group.isPublic && code.length < 6)}
-          className={`${BTN_PRIMARY} h-11 w-full`}>
+          className={`${BTN_PRIMARY} bs-btn-full`}>
           {loading ? "Bezig..." : "Deelnemen"}
         </button>
       </div>
@@ -231,7 +227,7 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
             <textarea id="groep-beschrijving" value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
               placeholder="Vertel iets over de groep..."
               rows={3}
-              className={`${DIALOG_FIELD} resize-none`}
+              className={`${DIALOG_FIELD} !h-auto resize-none py-3`}
             />
           </div>
           <div className="grid grid-cols-2 gap-3 max-[380px]:grid-cols-1">
@@ -277,10 +273,10 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
         )}
 
         <div className="mt-5 flex gap-3">
-          <button onClick={onClose} className={`${BTN_SECONDARY} h-11 flex-1`}>
+          <button onClick={onClose} className={`${BTN_SECONDARY} flex-1`}>
             Annuleren
           </button>
-          <button onClick={handleCreate} disabled={loading} className={`${BTN_PRIMARY} h-11 flex-1`}>
+          <button onClick={handleCreate} disabled={loading} className={`${BTN_PRIMARY} flex-1`}>
             {loading ? "Aanmaken..." : "Aanmaken"}
           </button>
         </div>
@@ -324,7 +320,7 @@ function InviteJoinBar({ onJoined }: { onJoined: () => void }) {
           onKeyDown={e => e.key === "Enter" && handleJoin()}
         />
         <button onClick={handleJoin} disabled={loading || code.length < 6}
-          className={`${BTN_PRIMARY} h-10 flex-shrink-0 px-4 max-md:h-11`}>
+          className={`${BTN_PRIMARY} flex-shrink-0 px-4`}>
           {loading ? "..." : "Deelnemen"}
         </button>
       </div>
@@ -451,15 +447,15 @@ export default function GroepenPage() {
         {/* The top bar already carries the page's h1, so the intro starts at h2. */}
         <section aria-labelledby="groepen-titel" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="min-w-0 max-w-[40rem]">
-            <p className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${TEAL_TEXT}`}>Groepen</p>
-            <h2 id="groepen-titel" className="mt-2 text-[24px] font-bold leading-tight tracking-[-0.4px] text-ink">
+            <p className={EYEBROW}>Groepen</p>
+            <h2 id="groepen-titel" className="mt-2 bs-h1 text-ink">
               Samen lezen
             </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">
+            <p className="bs-body mt-2">
               Een kleine groep leest hetzelfde gedeelte en praat er samen over door. Deelnemen is gratis.
             </p>
           </div>
-          <button onClick={() => setShowCreate(true)} className={`${BTN_PRIMARY} h-11 px-[18px]`}>
+          <button onClick={() => setShowCreate(true)} className={`${BTN_PRIMARY}`}>
             <Plus size={16} aria-hidden /> Groep aanmaken
           </button>
         </section>
@@ -471,7 +467,7 @@ export default function GroepenPage() {
           <div className="min-w-0">
             <label htmlFor="groepen-zoeken" className={EYEBROW}>Zoeken</label>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <div className="search-field flex h-10 min-w-0 flex-1 items-center gap-2 rounded-btn border border-line bg-surface px-3 max-md:h-11">
+              <div className="bs-field min-w-0 flex-1">
                 {/* Identifies the field, not decoration. */}
                 <Search size={15} aria-hidden className="flex-none text-ink-muted" />
                 <input id="groepen-zoeken" type="search" value={search} onChange={e => setSearch(e.target.value)}
@@ -480,14 +476,10 @@ export default function GroepenPage() {
                 />
               </div>
 
-              <div className="flex flex-shrink-0 gap-1 rounded-btn border border-line bg-sunken p-1 max-md:w-full">
+              <div className="bs-seg flex-shrink-0 max-md:w-full">
                 {(["discover", "mine"] as const).map(t => (
-                  <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t}
-                    className={`rounded-[7px] px-3 py-1.5 text-[12.5px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:min-h-9 max-md:flex-1 max-md:text-sm ${
-                      tab === t
-                        ? "bg-surface text-ink shadow-[0_1px_2px_rgba(17,24,39,.08)]"
-                        : "text-ink-muted hover:text-ink-body"
-                    }`}>
+                  <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
+                    className={`outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:flex-1 ${tab === t ? "bs-on" : ""}`}>
                     {t === "discover" ? "Ontdekken" : `Mijn groepen (${myGroups.length})`}
                   </button>
                 ))}
@@ -524,12 +516,12 @@ export default function GroepenPage() {
           ) : loadFailed ? (
             <Card className="content-in mt-3 p-[22px] max-md:p-4">
               <div className="max-w-xl">
-                <h3 className="text-[15.5px] font-bold text-ink">Groepen konden niet worden geladen</h3>
+                <h3 className="bs-h3 text-ink">Groepen konden niet worden geladen</h3>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
                   Er ging iets mis bij het ophalen van de groepen. Dit betekent niet dat er geen
                   groepen zijn - probeer het opnieuw.
                 </p>
-                <button onClick={loadGroups} className={`${BTN_PRIMARY} mt-5 h-11 px-5`}>
+                <button onClick={loadGroups} className={`${BTN_PRIMARY} mt-5`}>
                   <RefreshCw size={15} aria-hidden /> Opnieuw proberen
                 </button>
               </div>
@@ -537,7 +529,7 @@ export default function GroepenPage() {
           ) : filtered.length === 0 ? (
             <Card className="content-in mt-3 p-[22px] max-md:p-4">
               <div className="max-w-2xl">
-                <h3 className="text-[15.5px] font-bold text-ink">{empty.title}</h3>
+                <h3 className="bs-h3 text-ink">{empty.title}</h3>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">{empty.body}</p>
 
                 {/* The explainer and the aanmaak-CTA are onboarding, not search results:
@@ -565,7 +557,7 @@ export default function GroepenPage() {
                         ))}
                       </dl>
                     </div>
-                    <button onClick={() => setShowCreate(true)} className={`${BTN_PRIMARY} mt-6 h-11 px-5`}>
+                    <button onClick={() => setShowCreate(true)} className={`${BTN_PRIMARY} mt-6`}>
                       <Plus size={15} aria-hidden /> Groep aanmaken
                     </button>
                   </>

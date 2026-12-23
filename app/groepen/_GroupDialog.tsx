@@ -21,8 +21,7 @@ import { X } from "lucide-react"
  * also brings the things a hand-rolled overlay was missing: focus trap, Escape,
  * scroll lock, `aria-modal` and a labelled dialog.
  *
- * The panel wears the app shell's own surface (`rounded-card border-line
- * bg-surface`, ink type) so it matches the cards on the page behind it.
+ * The panel is the site's dialog plate (`.bs-modal`).
  */
 export function GroupDialog({
   open,
@@ -43,14 +42,14 @@ export function GroupDialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
-          className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm
+          className="fixed inset-0 z-[100] bg-black/50
             data-[state=open]:animate-in data-[state=open]:fade-in-0
             data-[state=closed]:animate-out data-[state=closed]:fade-out-0
             motion-reduce:animate-none"
         />
         <DialogPrimitive.Content
           className={`fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2
-            rounded-card border border-line bg-surface p-6 shadow-2xl focus:outline-none
+            bs-modal focus:outline-none
             max-md:max-h-[calc(100dvh-2rem)] max-md:overflow-y-auto max-md:p-5
             data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95
             data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95
@@ -58,11 +57,11 @@ export function GroupDialog({
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <div className="max-md:min-w-0">
-              <DialogPrimitive.Title className="text-lg font-bold text-ink">
+              <DialogPrimitive.Title className="bs-h2 text-ink">
                 {title}
               </DialogPrimitive.Title>
               {description && (
-                <DialogPrimitive.Description className="mt-1 text-sm text-ink-muted">
+                <DialogPrimitive.Description className="bs-body mt-1.5">
                   {description}
                 </DialogPrimitive.Description>
               )}

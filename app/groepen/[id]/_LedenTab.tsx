@@ -101,9 +101,9 @@ export default function LedenTab({
   return (
     <div className="space-y-5">
       {/* Member list */}
-      <div className="bg-surface border border-line rounded-card overflow-hidden">
+      <div className="bs-card overflow-hidden p-0">
         <div className="px-4 py-3 border-b border-line">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
+          <p className="bs-h3 text-ink">
             Leden ({group.members.length})
           </p>
         </div>
@@ -121,7 +121,7 @@ export default function LedenTab({
                       {m.userId.name} {isCurrentUser && <span className="text-ink-faint">(u)</span>}
                     </span>
                     {isLeader && (
-                      <span className="flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 bg-teal-faint text-teal-dark dark:text-teal-400">
+                      <span className="bs-tag bs-teal flex-shrink-0">
                         <Shield size={8} aria-hidden /> Leider
                       </span>
                     )}
@@ -137,7 +137,7 @@ export default function LedenTab({
                     <button
                       onClick={() => handleRoleChange(m.userId._id, isLeader ? "member" : "leader")}
                       disabled={actionLoading === loadKey + (isLeader ? "member" : "leader")}
-                      className="text-xs px-2 py-1 max-md:min-h-10 max-md:px-3 rounded-md border border-line text-ink-body hover:bg-line-soft transition-colors disabled:opacity-50"
+                      className="bs-btn bs-btn-s bs-btn-sm mb-0"
                     >
                       {isLeader ? "Degraderen" : "Promoveren"}
                     </button>
@@ -159,8 +159,8 @@ export default function LedenTab({
       </div>
 
       {/* Invite code */}
-      <div className="bg-surface border border-line rounded-card p-4">
-        <p className="text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint mb-3">
+      <div className="bs-card">
+        <p className="bs-h3 text-ink mb-3">
           Uitnodigingscode
         </p>
         {group.inviteCode ? (
@@ -170,7 +170,7 @@ export default function LedenTab({
                 {group.inviteCode}
               </code>
               <button onClick={copyCode}
-                className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 max-md:min-h-10 max-md:px-3 rounded-lg border border-line text-ink-body hover:bg-line-soft transition-colors">
+                className="bs-btn bs-btn-s bs-btn-sm">
                 {copied ? <Check size={13} style={{ color: "#0D9488" }} /> : <Copy size={13} />}
                 {copied ? "Gekopieerd!" : "Kopieer"}
               </button>
@@ -186,8 +186,8 @@ export default function LedenTab({
 
       {/* Group settings - leaders only */}
       {currentUserRole === "leader" && (
-        <div className="bg-surface border border-line rounded-card p-4">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint mb-4">
+        <div className="bs-card">
+          <p className="bs-h3 text-ink mb-4">
             Groepsinstellingen
           </p>
 
@@ -198,8 +198,7 @@ export default function LedenTab({
                 type="text"
                 value={settingsName}
                 onChange={e => setSettingsName(e.target.value)}
-                className="w-full px-3 py-2 max-md:min-h-11 max-md:text-base border border-line rounded-btn text-sm bg-surface text-ink focus:outline-none focus:ring-2"
-                style={{ '--tw-ring-color': '#0D9488' } as React.CSSProperties}
+                className="bs-field text-[14.5px] text-ink outline-none max-md:!text-[16px]"
               />
             </div>
 
@@ -209,8 +208,7 @@ export default function LedenTab({
                 value={settingsDesc}
                 onChange={e => setSettingsDesc(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 max-md:text-base border border-line rounded-btn text-sm bg-surface text-ink focus:outline-none focus:ring-2 resize-none"
-                style={{ '--tw-ring-color': '#0D9488' } as React.CSSProperties}
+                className="bs-field !h-auto resize-none py-3 text-[14.5px] text-ink outline-none max-md:!text-[16px]"
               />
             </div>
 
@@ -239,7 +237,7 @@ export default function LedenTab({
             <button
               onClick={handleSaveSettings}
               disabled={settingsSaving}
-              className="flex items-center gap-2 px-4 py-2 max-md:min-h-11 rounded-btn bg-teal-dark text-sm font-semibold text-white disabled:opacity-50 transition-colors hover:bg-[#115E59]">
+              className="bs-btn bs-btn-p">
               {settingsSaving ? (
                 <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
               ) : (

@@ -1,24 +1,25 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Card, Skeleton } from "../kit/primitives"
+import { btn } from "../kit/Btn"
+import { PathArt } from "../learn/art/PathArt"
 import { feedCursor, friendsClient } from "../../lib/friends/client"
 import type { FriendPost, FriendRequestsResponse, FriendSummary } from "../../lib/friends/types"
 import { FeedTimeline } from "./FeedTimeline"
 import { FriendRequestRow } from "./FriendRequestRow"
 import { InviteCard } from "./InviteCard"
 import { InviteFriendsCard } from "./InviteFriendsCard"
-import { Heading, KringTab, LIST, WITH_ASIDE } from "./KringTab"
+import { KringTab } from "./KringTab"
 import { PeopleTab } from "./PeopleTab"
 import { SuggestionsCard } from "./SuggestionsCard"
+import { GRID, PANEL, PanelHead } from "./ui"
 
 /**
  * /vriendenkring in the app's three tabs (friends_screen.dart): Overzicht (who
  * you may know and the feed), Je vrienden and Ontdek.
  *
  * On a wide screen Overzicht puts the people to act on beside the feed; on a
- * phone they come first, as in the app. From 1101 px every tab fills the
- * width beside the sidebar.
+ * narrow one they come first.
  */
 const TABS = [
   { key: "overzicht", label: "Overzicht" },
@@ -93,12 +94,12 @@ export function VriendenkringView() {
 
   const incoming = requests?.incoming ?? []
   const index = TABS.findIndex((t) => t.key === tab)
+  const friendly = hasFriends || kring.length > 0
 
   return (
     <div ref={scroller} className="flex-1 overflow-y-auto">
-      <div className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div className="md:px-7">
-        <div role="tablist" className="relative flex h-12 min-[1101px]:max-w-[540px]">
+      <div className="sticky top-0 z-30 border-b border-line bg-surface px-7 max-md:px-0">
+        <div role="tablist" aria-label="Vriendenkring" className="relative flex h-12 max-w-[540px]">
           {TABS.map((item) => (
             <button
               key={item.key}
@@ -106,75 +107,77 @@ export function VriendenkringView() {
               role="tab"
               aria-selected={tab === item.key}
               onClick={() => open(item.key)}
-              className={`flex-1 truncate text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal ${
-                tab === item.key ? "font-bold text-teal-dark dark:text-teal-400" : "font-medium text-ink-muted hover:text-ink"
+              className={`flex-1 truncate text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D9488] ${
+                tab === item.key ? "font-bold text-[var(--accent-ink)]" : "font-semibold text-ink-muted hover:text-ink"
               }`}
             >
               {item.label}
             </button>
           ))}
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]" aria-hidden="true">
-            <span className="block h-full w-1/3 bg-teal transition-transform duration-200 ease-out motion-reduce:transition-none" style={{ transform: `translateX(${index * 100}%)` }} />
-          </span>
-        </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-px left-0 h-[3px] w-1/3 bg-[#0D9488] transition-transform duration-200 ease-out motion-reduce:transition-none"
+            style={{ transform: `translateX(${index * 100}%)` }}
+          />
         </div>
       </div>
 
-      {tab === "overzicht" ? (
-          <div className={`grid gap-4 px-4 pb-10 pt-4 md:px-7 md:pt-6 ${WITH_ASIDE} min-[1101px]:has-[>aside:empty]:grid-cols-1`}>
-            <aside className="flex min-w-0 flex-col gap-4 min-[1101px]:col-start-2 min-[1101px]:row-start-1 min-[1101px]:empty:hidden">
+      <div className="px-4 pb-10 pt-4 md:px-7 md:pt-[26px]">
+        {tab === "overzicht" ? (
+          <div className={`${GRID} min-[1101px]:has-[>aside:empty]:grid-cols-1`}>
+            <aside className="flex min-w-0 flex-col gap-3.5 min-[1101px]:col-start-2 min-[1101px]:row-start-1 min-[1101px]:empty:hidden">
               {incoming.length > 0 ? (
-                <section>
-                  <Heading title={`Verzoeken (${incoming.length})`} />
-                  <div className={`${LIST} mt-2.5`}>
-                    {incoming.map((r) => <FriendRequestRow key={r.id} request={r} direction="incoming" onChanged={load} />)}
-                  </div>
+                <section className={PANEL}>
+                  <PanelHead title={`Verzoeken (${incoming.length})`} />
+                  {incoming.map((r) => <FriendRequestRow key={r.id} request={r} direction="incoming" onChanged={load} stacked />)}
                 </section>
               ) : null}
               <SuggestionsCard onAll={() => open("ontdek")} onChanged={load} />
-              {/* Beside the feed there is room for the link; the app keeps it under Je vrienden. */}
-              {kring.length > 0 ? <div className="max-[1100px]:hidden"><InviteCard onJoined={load} /></div> : null}
+              {friendly ? <InviteCard onJoined={load} /> : null}
             </aside>
             <div className="min-w-0 min-[1101px]:col-start-1 min-[1101px]:row-start-1">
               {loading ? (
-                <div className="flex flex-col gap-3" role="status" aria-label="Berichten laden">
-                  <Skeleton className="h-[150px] w-full rounded-card" />
-                  <Skeleton className="h-[150px] w-full rounded-card" />
+                <div className="flex flex-col gap-3.5" role="status" aria-label="Berichten laden">
+                  <div className="skeleton-pulse h-[150px] rounded-card bg-line" />
+                  <div className="skeleton-pulse h-[150px] rounded-card bg-line" />
                 </div>
               ) : posts.length > 0 ? (
-                <>
-                  <FeedTimeline posts={posts} onChanged={load} spread />
-                  {hasMore ? (
-                    <button type="button" onClick={() => void more()} disabled={paging} className="press mt-3.5 h-11 w-full rounded-btn border border-line bg-surface text-[14px] font-semibold text-ink disabled:opacity-50">
-                      {paging ? "Laden..." : "Meer laden"}
-                    </button>
-                  ) : null}
-                </>
+                <FeedTimeline
+                  posts={posts}
+                  onChanged={load}
+                  footer={
+                    hasMore ? (
+                      <div className="border-t border-line p-1.5">
+                        <button type="button" onClick={() => void more()} disabled={paging} className={btn("t", "md", true)}>
+                          {paging ? "Laden..." : "Meer laden"}
+                        </button>
+                      </div>
+                    ) : null
+                  }
+                />
               ) : failed ? (
-                <Card className="flex flex-col items-center gap-3 p-6 text-center">
-                  <p className="text-[14px] text-ink-muted">{failed}</p>
-                  <button type="button" onClick={() => void load()} className="h-10 rounded-btn border border-line px-4 text-[14px] font-semibold text-ink">Opnieuw proberen</button>
-                </Card>
-              ) : hasFriends || kring.length > 0 ? (
-                <Card className="p-5 text-center">
-                  <p className="text-[13.5px] text-ink-muted">
+                <div className="bs-card flex flex-col items-center gap-3 p-7 text-center">
+                  <p className="bs-body">{failed}</p>
+                  <button type="button" onClick={() => void load()} className={btn("s", "sm")}>Opnieuw proberen</button>
+                </div>
+              ) : friendly ? (
+                <div className="bs-card flex flex-col items-center gap-2.5 p-7 text-center">
+                  <PathArt name="readingSill" size={128} />
+                  <p className="bs-body max-w-[440px]">
                     Nog niets te zien in je kring. Zodra iemand een studie afrondt of een tekst bewaart, staat het hier.
                   </p>
-                </Card>
+                </div>
               ) : (
                 <InviteFriendsCard onJoined={load} wide />
               )}
             </div>
           </div>
-      ) : (
-        <div className="mx-auto max-w-[720px] px-4 pb-10 pt-4 md:px-7 md:pt-6 min-[1101px]:mx-0 min-[1101px]:max-w-none">
-          {tab === "vrienden" ? (
-            <KringTab friends={kring} requests={requests} loading={loading} onChanged={load} onDiscover={() => open("ontdek")} />
-          ) : (
-            <PeopleTab onChanged={load} />
-          )}
-        </div>
-      )}
+        ) : tab === "vrienden" ? (
+          <KringTab friends={kring} requests={requests} loading={loading} onChanged={load} onDiscover={() => open("ontdek")} />
+        ) : (
+          <PeopleTab onChanged={load} />
+        )}
+      </div>
     </div>
   )
 }

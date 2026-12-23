@@ -1,16 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { Plus } from "lucide-react"
+import { X } from "lucide-react"
 import { friendsClient, mutualLabel } from "../../lib/friends/client"
 import type { PersonRelation } from "../../lib/friends/types"
+import { btn } from "../kit/Btn"
 import { FriendAvatar } from "./FriendAvatar"
 import { FriendLink } from "./FriendLink"
-
-export const ADD_BUTTON =
-  "press inline-flex h-10 flex-none items-center justify-center gap-1.5 rounded-btn bg-teal px-3.5 text-[14px] font-semibold text-white outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 disabled:opacity-60"
-export const DONE_BUTTON =
-  "inline-flex h-10 flex-none items-center justify-center gap-1.5 rounded-btn border border-line bg-surface px-3.5 text-[14px] font-semibold text-ink-muted"
+import { NAME, ROW } from "./ui"
 
 /** Sends the request and remembers what came of it, so the row can say so. */
 export function useRelation(id: string, start: PersonRelation, onChanged?: () => void) {
@@ -39,35 +36,44 @@ export function useRelation(id: string, start: PersonRelation, onChanged?: () =>
 export function PersonRow({
   person,
   onChanged,
+  onHide,
+  line: shared,
 }: {
   person: { id: string; name: string; image: string | null; mutualCount?: number; relation?: PersonRelation }
   onChanged?: () => void
+  /** Given: a cross that hides this row. */
+  onHide?: () => void
+  /** Instead of the usual "gezamenlijke vrienden" line. */
+  line?: string | null
 }) {
   const { relation, busy, error, act } = useRelation(person.id, person.relation ?? "none", onChanged)
   const name = person.name.trim() || "Een lezer"
-  const line = error ?? mutualLabel(person)
+  const line = error ?? (shared === undefined ? mutualLabel(person) : shared)
   return (
-    <div className="flex items-center gap-3 px-3.5 py-2.5">
-      <FriendLink person={{ userId: person.id }} name={name} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal">
+    <div className={ROW}>
+      <FriendLink person={{ userId: person.id }} name={name} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]">
         <FriendAvatar name={person.name} image={person.image} size={40} />
       </FriendLink>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-semibold text-ink">
-          <FriendLink person={{ userId: person.id }}>{name}</FriendLink>
-        </p>
-        {line ? <p role={error ? "alert" : undefined} className={`truncate text-[12.5px] ${error ? "text-danger" : "text-ink-muted"}`}>{line}</p> : null}
+        <FriendLink person={{ userId: person.id }} className={NAME}>{name}</FriendLink>
+        {line ? <p role={error ? "alert" : undefined} className={`bs-meta truncate ${error ? "text-danger" : ""}`}>{line}</p> : null}
       </div>
       {relation === "friend" ? (
-        <span className="pr-1.5 text-[12.5px] text-ink-muted">Vriend</span>
+        <span className="bs-meta">Vriend</span>
       ) : relation === "requestSent" ? (
-        <span className={DONE_BUTTON}>Verzonden</span>
+        <span className="bs-meta">{onHide ? "Verstuurd" : "Verzonden"}</span>
+      ) : busy ? (
+        <span className="bs-meta">Versturen...</span>
       ) : relation === "requestReceived" ? (
-        <button type="button" onClick={() => void act()} disabled={busy} className={ADD_BUTTON}>{busy ? "Bezig..." : "Accepteren"}</button>
+        <button type="button" onClick={() => void act()} className={btn("p", "sm", false, "mb-0")}>Accepteren</button>
       ) : (
-        <button type="button" onClick={() => void act()} disabled={busy} className={ADD_BUTTON}>
-          {busy ? "Versturen..." : <><Plus size={17} /> Toevoegen</>}
-        </button>
+        <button type="button" onClick={() => void act()} className={btn("s", "sm", false, "mb-0")}>Toevoegen</button>
       )}
+      {onHide ? (
+        <button type="button" onClick={onHide} aria-label={`Verberg ${name}`} title="Verberg" className="-ml-1 -mr-2 grid h-9 w-7 flex-none place-items-center rounded-[10px] text-ink-muted outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]">
+          <X size={16} />
+        </button>
+      ) : null}
     </div>
   )
 }

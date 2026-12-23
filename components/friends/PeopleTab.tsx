@@ -4,10 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { RefreshCw, SearchX } from "lucide-react"
 import { friendsClient } from "../../lib/friends/client"
 import type { PersonResult } from "../../lib/friends/types"
+import { btn } from "../kit/Btn"
 import { InviteCard } from "./InviteCard"
-import { CARDS, Heading, WITH_ASIDE } from "./KringTab"
 import { PersonRow } from "./PersonRow"
 import { SearchField } from "./SearchField"
+import { GRID, PANEL, PanelHead } from "./ui"
 
 /** "Ontdek": search readers by name, or browse. The app's friends_people_tab.dart. */
 const PAUSE = 350
@@ -58,26 +59,27 @@ export function PeopleTab({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <div className={`grid min-[1101px]:items-start ${WITH_ASIDE}`}>
-    <div className="flex min-w-0 flex-col gap-5">
-      <SearchField value={text} onChange={setText} placeholder="Zoek op naam" />
-      <section>
-        <Heading title={query ? "Resultaten" : "Ontdek mensen"} description={query ? undefined : "Mensen uit de kring van je vrienden en andere lezers."} />
-        <div className="mt-3">
+    <div className={GRID}>
+      <div className="flex min-w-0 flex-col gap-3.5">
+        <SearchField value={text} onChange={setText} placeholder="Zoek op naam" />
+        <section className={`${PANEL} overflow-hidden`}>
+          <PanelHead title={query ? "Resultaten" : "Ontdek mensen"} description={query ? undefined : "Mensen uit de kring van je vrienden en andere lezers."} />
           {failed ? (
-            <div className="flex flex-col items-center gap-3 rounded-card border border-line bg-surface p-6 text-center">
-              <p className="text-[14px] text-ink-muted">{failed}</p>
-              <button type="button" onClick={() => void load(query)} className="inline-flex h-11 items-center gap-2 rounded-btn border border-line px-4 text-[14px] font-semibold text-ink">
+            <div className="flex flex-col items-center gap-3 border-t border-line p-6 text-center">
+              <p className="bs-body">{failed}</p>
+              <button type="button" onClick={() => void load(query)} className={btn("s", "sm")}>
                 <RefreshCw size={16} /> Opnieuw proberen
               </button>
             </div>
           ) : people === null ? (
-            <div role="status" aria-label="Mensen laden" className="skeleton-pulse h-[240px] rounded-card bg-line" />
+            <div className="px-[18px] pb-[18px]">
+              <div role="status" aria-label="Mensen laden" className="skeleton-pulse h-[240px] rounded-card bg-line" />
+            </div>
           ) : people.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-card border border-line bg-surface p-6 text-center">
+            <div className="flex flex-col items-center gap-1.5 border-t border-line p-6 text-center">
               <SearchX size={26} className="text-ink-faint" />
-              <p className="text-[15px] font-semibold text-ink">{query ? "Niemand gevonden" : "Nog niemand om te laten zien"}</p>
-              <p className="max-w-[340px] text-[13.5px] text-ink-muted">
+              <p className="bs-h3 mt-1 text-ink">{query ? "Niemand gevonden" : "Nog niemand om te laten zien"}</p>
+              <p className="bs-meta max-w-[340px]">
                 {query
                   ? "Er is niemand met die naam. Controleer de spelling of zoek op een andere naam."
                   : "Kom later nog eens terug, of nodig iemand uit met je link of code."}
@@ -85,21 +87,21 @@ export function PeopleTab({ onChanged }: { onChanged: () => void }) {
             </div>
           ) : (
             <>
-              <div className={CARDS}>
-                {people.map((person) => <PersonRow key={person.id} person={person} onChanged={onChanged} />)}
-              </div>
+              {people.map((person) => <PersonRow key={person.id} person={person} onChanged={onChanged} />)}
               {cursor ? (
-                <button type="button" onClick={() => void more()} disabled={paging} className="press mt-3.5 h-11 w-full rounded-btn border border-line bg-surface text-[14px] font-semibold text-ink disabled:opacity-50">
-                  {paging ? "Laden..." : "Meer laden"}
-                </button>
+                <div className="border-t border-line p-1.5">
+                  <button type="button" onClick={() => void more()} disabled={paging} className={btn("t", "md", true)}>
+                    {paging ? "Laden..." : "Meer laden"}
+                  </button>
+                </div>
               ) : null}
             </>
           )}
-        </div>
-      </section>
-    </div>
-    {/* As on Overzicht: only where there is room beside the list. */}
-    <aside className="min-w-0 max-[1100px]:hidden"><InviteCard onJoined={onChanged} /></aside>
+        </section>
+      </div>
+      <aside className="min-w-0">
+        <InviteCard onJoined={onChanged} />
+      </aside>
     </div>
   )
 }

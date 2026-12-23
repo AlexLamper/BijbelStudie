@@ -9,6 +9,8 @@ import DiscussieTab  from "./_DiscussieTab"
 import NotitiesTab   from "./_NotitiesTab"
 import VoortgangTab  from "./_VoortgangTab"
 import LedenTab      from "./_LedenTab"
+import { FriendAvatar } from "../../../components/friends/FriendAvatar"
+import Tabs from "../../../components/kit/Tabs"
 import AppShell from "../../../components/shell/AppShell"
 import { Card, Skeleton } from "../../../components/kit/primitives"
 
@@ -33,41 +35,19 @@ type Tab = "discussie" | "notities" | "voortgang" | "leden"
  * white type. Teal type is teal-dark on the light surface, teal-400 on the dark
  * one; a filled button with white type is teal-dark (5.5:1).
  */
-const TEAL_TEXT = "text-teal-dark dark:text-teal-400"
+const TEAL_TEXT = "text-[var(--accent-ink)]"
 
-const BTN_PRIMARY =
-  "press inline-flex items-center justify-center gap-1.5 rounded-btn bg-teal-dark font-semibold text-white no-underline outline-none transition-colors hover:bg-[#115E59] focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50"
+const BTN_PRIMARY = "bs-btn bs-btn-p bs-btn-sm"
 
-const BTN_SECONDARY =
-  "press inline-flex items-center justify-center gap-1.5 rounded-btn border border-line bg-surface font-semibold text-ink-body outline-none transition-colors hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488] disabled:cursor-not-allowed disabled:opacity-50"
+const BTN_SECONDARY = "bs-btn bs-btn-s bs-btn-sm"
 
 /** A field in the sidebar cards - the /notities rail's field shape. */
-const FIELD =
-  "h-9 w-full rounded-[9px] border border-line bg-surface px-[11px] text-[13px] text-ink outline-none transition-colors placeholder:text-ink-faint focus-visible:border-teal max-md:h-11 max-md:text-base"
+const FIELD = "bs-field text-[14.5px] text-ink outline-none max-md:!text-[16px]"
 
 /** A rail card's title, as on /notities. */
-const CARD_TITLE = "text-[14px] font-semibold text-ink"
+const CARD_TITLE = "bs-h3 text-ink"
 
 /* ── Helpers ────────────────────────────────────────────────────── */
-/**
- * `h-${size} w-${size}` never worked: Tailwind reads class names as literal
- * text and generates nothing for a spliced-in value, so every avatar fell back
- * to its intrinsic size. The dimension is an inline style now.
- */
-function Avatar({ name, size = 8 }: { name: string; size?: number }) {
-  const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()
-  const px = size * 4
-  return (
-    <span
-      aria-hidden
-      className="flex flex-shrink-0 items-center justify-center rounded-full bg-teal-dark font-bold text-white"
-      style={{ height: px, width: px, fontSize: size <= 7 ? 10 : 12 }}
-    >
-      {initials}
-    </span>
-  )
-}
-
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })
 }
@@ -122,7 +102,7 @@ function AssignmentCard({
             )}
             <Link
               href={`/lezen?book=${encodeURIComponent(assignment.book)}&chapter=${assignment.chapter}`}
-              className={`${BTN_PRIMARY} mt-3 h-9 px-3.5 text-[13px] max-md:h-10 max-md:px-4 max-md:text-sm`}>
+              className={`${BTN_PRIMARY} mt-3`}>
               Lees nu
             </Link>
             {isLeader && (
@@ -159,12 +139,12 @@ function AssignmentCard({
               className={`${FIELD} dark:[color-scheme:dark]`} />
             <div className="flex gap-2">
               <button onClick={handleSave} disabled={saving || !book.trim() || !chapter.trim()}
-                className={`${BTN_PRIMARY} h-9 flex-1 text-[13px] max-md:h-11 max-md:text-sm`}>
+                className={`${BTN_PRIMARY} flex-1`}>
                 {saving ? "..." : "Opslaan"}
               </button>
               {showForm && (
                 <button onClick={() => setShowForm(false)}
-                  className={`${BTN_SECONDARY} h-9 px-3 text-[13px] max-md:h-11 max-md:text-sm`}>
+                  className={`${BTN_SECONDARY}`}>
                   Annuleren
                 </button>
               )}
@@ -293,18 +273,18 @@ export default function GroupDetailPage() {
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div className="min-w-0 max-w-[42rem]">
-              <p className={`flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[1.1px] ${TEAL_TEXT}`}>
+              <p className="bs-eyebrow flex items-center gap-1.5">
                 {/* Identifies who can see the group - a data type, not decoration. */}
                 {group.isPublic
                   ? <Globe size={11} aria-hidden />
                   : <Lock size={11} aria-hidden />}
                 {group.isPublic ? "Openbare groep" : "Privégroep"}
               </p>
-              <h2 id="groep-titel" className="mt-2 break-words text-[24px] font-bold leading-tight tracking-[-0.4px] text-ink">
+              <h2 id="groep-titel" className="bs-h1 mt-2 break-words text-ink">
                 {group.name}
               </h2>
               {group.description && (
-                <p className="mt-2 break-words text-[14px] leading-relaxed text-ink-muted">{group.description}</p>
+                <p className="bs-body mt-2 break-words">{group.description}</p>
               )}
               <p className="mt-2 text-[12.5px] text-ink-faint">
                 {group.members.length} {group.members.length === 1 ? "lid" : "leden"}
@@ -315,7 +295,7 @@ export default function GroupDetailPage() {
 
             <div className="flex flex-shrink-0 items-center gap-2 max-md:flex-wrap">
               {group.inviteCode && (
-                <button onClick={handleCopyCode} className={`${BTN_SECONDARY} h-9 px-3 text-[12.5px] max-md:h-10`}>
+                <button onClick={handleCopyCode} className={`${BTN_SECONDARY}`}>
                   {copied
                     ? <Check size={13} aria-hidden className={TEAL_TEXT} />
                     : <Copy size={13} aria-hidden />}
@@ -323,7 +303,7 @@ export default function GroupDetailPage() {
                 </button>
               )}
               <button onClick={handleLeave} disabled={leaving}
-                className="press inline-flex h-9 items-center justify-center gap-1.5 rounded-btn border border-line bg-surface px-3 text-[12.5px] font-semibold text-danger outline-none transition-colors hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488] disabled:cursor-not-allowed disabled:opacity-50 max-md:h-10">
+                className="bs-btn bs-btn-d bs-btn-sm">
                 <LogOut size={13} aria-hidden />
                 Verlaten
               </button>
@@ -331,22 +311,13 @@ export default function GroupDetailPage() {
           </div>
         </section>
 
-        {/* -- The tab bar: the /notities underline tabs -------------------- */}
-        <div className="mt-6 flex gap-[22px] overflow-x-auto border-b border-line max-md:gap-5">
-          {TABS.map(tab => {
-            const active = activeTab === tab.id
-            return (
-              <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={active}
-                className={`-mb-px flex-shrink-0 border-b-2 pb-[11px] pt-2 text-[14px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
-                  active
-                    ? "border-teal font-semibold text-teal-dark dark:text-teal-400"
-                    : "border-transparent font-medium text-ink-muted hover:text-ink-body"
-                }`}>
-                {tab.label}
-              </button>
-            )
-          })}
-        </div>
+        {/* -- The tab bar -------------------------------------------------- */}
+        <Tabs
+          className="mt-6 overflow-x-auto"
+          items={TABS.map(tab => ({ value: tab.id, label: tab.label }))}
+          value={activeTab}
+          onChange={value => setActiveTab(value as Tab)}
+        />
 
         {/* -- The tab, with the standing cards beside it ------------------- */}
         <div className="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -380,7 +351,7 @@ export default function GroupDetailPage() {
               <section aria-labelledby="groep-over">
                 <h3 id="groep-over" className={CARD_TITLE}>Over deze groep</h3>
                 <div className="mt-3 flex items-center gap-2.5">
-                  <Avatar name={group.createdBy.name} size={6} />
+                  <FriendAvatar name={group.createdBy.name} image={group.createdBy.image} size={32} />
                   <div className="min-w-0">
                     <p className="text-[12px] text-ink-faint">Aangemaakt door</p>
                     <p className="truncate text-[13.5px] font-semibold text-ink">{group.createdBy.name}</p>

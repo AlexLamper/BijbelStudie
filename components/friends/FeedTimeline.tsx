@@ -1,18 +1,20 @@
 "use client"
 
-import { Fragment, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Ban, ChevronLeft, Copy, Ellipsis, Flag, Heart, MessageSquare } from "lucide-react"
+import { Ban, ChevronLeft, ChevronRight, Copy, Ellipsis, Flag, Heart, MessageSquare } from "lucide-react"
 import { friendsClient } from "../../lib/friends/client"
 import { REPORT_REASONS, type FriendPost, type FriendPostComment, type ReportReason } from "../../lib/friends/types"
+import { btn } from "../kit/Btn"
+import { PathArt } from "../learn/art/PathArt"
 import { FriendAvatar } from "./FriendAvatar"
 import { FriendLink } from "./FriendLink"
-import { milestoneOf, sentenceOf, studyIdOf, TONE } from "./milestone"
+import { milestoneOf, sentenceOf, studyIdOf } from "./milestone"
 
 /**
- * The Vriendenkring feed as a calm timeline: one heading per day, one card per
- * day, one row per post with a line down to the next. The app's
- * friend_feed_timeline.dart, also on the dashboard ("Bij je vrienden").
+ * The Vriendenkring feed as a calm timeline: one card, a heading per day, one
+ * row per post with a line down to the next. Also on the dashboard
+ * ("Bij je vrienden").
  */
 
 const WEEKDAYS = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"]
@@ -20,7 +22,7 @@ const MONTHS = [
   "januari", "februari", "maart", "april", "mei", "juni",
   "juli", "augustus", "september", "oktober", "november", "december",
 ]
-const ICON = "press inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-1.5 text-[13px] font-medium tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-teal"
+const STAT = "bs-stat inline-flex h-9 items-center gap-1.5 rounded-[10px] px-[9px] text-[14.5px] font-bold tabular-nums text-ink outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
 
 const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 
@@ -72,7 +74,7 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
     setOpen("done")
   }
 
-  const row = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink outline-none hover:bg-line-soft focus-visible:bg-line-soft"
+  const row = "flex min-h-10 w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14.5px] text-ink outline-none hover:bg-line-soft focus-visible:bg-line-soft"
   return (
     <span ref={box} className="relative ml-auto">
       <button
@@ -80,12 +82,12 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
         aria-label="Meer"
         aria-expanded={open !== null}
         onClick={() => setOpen(open ? null : "menu")}
-        className={`${ICON} text-ink-muted hover:text-ink`}
+        className="-mr-2.5 inline-flex h-10 w-10 items-center justify-center rounded-[12px] text-ink-muted outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
       >
         <Ellipsis size={18} />
       </button>
       {open ? (
-        <span className="absolute right-0 top-10 z-20 block w-[250px] overflow-hidden rounded-[14px] border border-line bg-surface py-1.5 shadow-[0_12px_32px_rgba(17,24,39,.16)]">
+        <span className="bs-a-rise absolute right-0 top-[42px] z-20 block w-[270px] rounded-[14px] border border-line bg-surface p-1.5 shadow-[var(--pop)]">
           {open === "menu" ? (
             <>
               <button
@@ -117,22 +119,22 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
               ))}
             </>
           ) : open === "block" ? (
-            <span className="block px-4 py-2">
-              <span className="block text-[14px] font-semibold text-ink">{name} blokkeren?</span>
-              <span className="mt-1 block text-[13px] leading-[1.45] text-ink-muted">
+            <span className="block px-2.5 pb-1.5 pt-2">
+              <span className="bs-h3 block text-ink">{name} blokkeren?</span>
+              <span className="bs-meta mt-1 block">
                 Jullie zijn dan geen vrienden meer en zien elkaars berichten niet.
               </span>
               <span className="mt-3 flex gap-2">
-                <button type="button" onClick={() => setOpen(null)} className="h-9 flex-1 rounded-btn border border-line text-[13.5px] font-semibold text-ink">
+                <button type="button" onClick={() => setOpen(null)} className={btn("s", "sm", false, "flex-1")}>
                   Annuleren
                 </button>
-                <button type="button" onClick={() => void block()} className="h-9 flex-1 rounded-btn bg-danger text-[13.5px] font-semibold text-white">
+                <button type="button" onClick={() => void block()} className={btn("bad", "sm", false, "flex-1")}>
                   Blokkeren
                 </button>
               </span>
             </span>
           ) : (
-            <span role="status" className="block px-4 py-2 text-[14px] text-ink">{message}</span>
+            <span role="status" className="bs-body block px-2.5 py-2 text-ink">{message}</span>
           )}
         </span>
       ) : null}
@@ -148,27 +150,30 @@ function Content({ post }: { post: FriendPost }) {
   if (post.kind === "verse") {
     if (!body && !reference) return null
     return (
-      <div className="mt-2.5 rounded-[12px] border border-teal/20 bg-teal-tint px-4 py-3.5">
-        {body ? <p className="line-clamp-6 max-w-[720px] font-lora text-[16px] leading-[1.55] text-ink">{`\u201C${body}\u201D`}</p> : null}
-        {reference ? <p className="mt-2 text-[13px] font-semibold text-teal-dark dark:text-teal-400">{reference}</p> : null}
+      <div className="mt-2 border-l-[3px] border-[#0D9488] pl-3.5">
+        {body ? <p className="bs-verse line-clamp-6 max-w-[860px] text-[16px] leading-[1.6] text-ink">{`\u201C${body}\u201D`}</p> : null}
+        {reference ? <p className="mt-1 text-[13px] font-bold text-[var(--accent-ink)]">{reference}</p> : null}
       </div>
     )
   }
   if (post.kind === "milestone") {
     const m = milestoneOf(post)
     const studyId = studyIdOf(post)
+    const source = post.sourceId ?? ""
+    const art = studyId ? "bread" : m.tone === "flame" || source.startsWith("streak:") ? "runner" : "chestOpen"
     const tile = (
       <>
-        <span className={`grid h-10 w-10 flex-none place-items-center rounded-full bg-surface ${TONE[m.tone]}`}>
-          <m.icon size={21} aria-hidden="true" />
-        </span>
+        <PathArt name={art} size={52} ground={false} className="flex-none" />
         <span className="min-w-0">
-          <span className="line-clamp-2 text-[15px] font-semibold leading-[1.35] text-ink">{m.label}</span>
-          {m.description ? <span className="block truncate text-[13px] text-ink-muted">{m.description}</span> : null}
+          <span className="bs-h3 flex items-center gap-1 text-ink">
+            <span className="line-clamp-2">{m.label}</span>
+            {studyId ? <ChevronRight size={17} strokeWidth={2.4} className="flex-none text-ink-muted" /> : null}
+          </span>
+          {m.description ? <span className="bs-meta block truncate">{m.description}</span> : null}
         </span>
       </>
     )
-    const box = "mt-2.5 flex items-center gap-3 rounded-[14px] bg-line-soft px-3 py-2.5 no-underline"
+    const box = "mt-1.5 flex items-center gap-3 no-underline"
     return studyId ? (
       <Link href={`/studies/${encodeURIComponent(studyId)}`} prefetch={false} className={box}>{tile}</Link>
     ) : (
@@ -177,10 +182,10 @@ function Content({ post }: { post: FriendPost }) {
   }
   if (!body) return null
   return (
-    <div className="mt-1.5">
-      <p className={`max-w-[720px] whitespace-pre-line text-[15px] leading-[1.45] text-ink ${expanded ? "" : "line-clamp-6"}`}>{body}</p>
+    <div className="mt-1">
+      <p className={`bs-body max-w-[860px] whitespace-pre-line text-ink ${expanded ? "" : "line-clamp-4"}`}>{body}</p>
       {body.length > 320 ? (
-        <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="mt-1 text-[13px] font-semibold text-teal-dark dark:text-teal-400">
+        <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="mt-1 text-[13.5px] font-bold text-[var(--accent-ink)]">
           {expanded ? "Minder lezen" : "Meer lezen"}
         </button>
       ) : null}
@@ -222,27 +227,29 @@ function Comments({ post, onSent }: { post: FriendPost; onSent: () => void }) {
   }
 
   return (
-    <div className="mb-2 mt-1 flex flex-col gap-2.5">
+    <div className="mb-3 mt-1.5 flex flex-col gap-2.5">
       {(rows ?? []).map((comment) => (
         <div key={comment.id} className="flex gap-2.5">
           <FriendAvatar name={comment.authorName} image={comment.authorImage} size={28} />
-          <p className="min-w-0 flex-1 rounded-[12px] bg-line-soft px-3 py-2 text-[14px] leading-[1.45] text-ink">
+          <p className="bs-body min-w-0 flex-1 text-ink">
             <b className="block text-[13px]">{comment.authorName || "Een vriend"}</b>
             {comment.body}
           </p>
         </div>
       ))}
-      <div className="flex gap-2">
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && void send()}
-          placeholder="Schrijf een reactie"
-          aria-label="Schrijf een reactie"
-          maxLength={500}
-          className="h-10 min-w-0 flex-1 rounded-btn border border-line bg-surface px-3 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-teal max-md:text-[16px]"
-        />
-        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className="press h-10 rounded-btn bg-teal px-4 text-[14px] font-semibold text-white disabled:opacity-50">
+      <div className="flex items-start gap-2">
+        <label className="bs-field min-w-0 flex-1">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && void send()}
+            placeholder="Schrijf een reactie"
+            aria-label="Schrijf een reactie"
+            maxLength={500}
+            className="text-ink placeholder:text-ink-muted max-md:!text-[16px]"
+          />
+        </label>
+        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className={btn(text.trim() && !busy ? "p" : "off", "md", false, "disabled:opacity-100")}>
           Plaatsen
         </button>
       </div>
@@ -274,26 +281,26 @@ function PostRow({ post, last, onChanged }: { post: FriendPost; last: boolean; o
   }
 
   return (
-    <article className="flex gap-3 px-4">
-      <div className="flex w-11 flex-none flex-col items-center pt-3">
+    <article className="flex gap-3.5 px-[18px] max-sm:gap-3 max-sm:px-3.5">
+      <div className="flex w-11 flex-none flex-col items-center pt-3.5">
         <FriendLink person={author} name={name} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal">
           <FriendAvatar name={post.authorName} image={post.authorImage} size={44} />
         </FriendLink>
         {last ? null : <span aria-hidden="true" className="mt-2 w-0.5 flex-1 rounded-full bg-line" />}
       </div>
-      <div className={`min-w-0 flex-1 pt-3.5 ${last ? "pb-1" : "pb-2"}`}>
+      <div className={`min-w-0 flex-1 pt-3.5 pb-1.5`}>
         <div className="flex items-baseline gap-3">
-          <p className="min-w-0 flex-1 text-[15px] leading-[1.4] text-ink-body">
-            <FriendLink person={author} className="font-semibold text-ink no-underline hover:underline">{name}</FriendLink> {sentenceOf(post)}
+          <p className="min-w-0 flex-1 bs-body">
+            <FriendLink person={author} className="font-bold text-ink no-underline hover:underline">{name}</FriendLink> {sentenceOf(post)}
           </p>
-          <time dateTime={post.createdAt} className="flex-none text-[13px] font-medium tabular-nums text-ink-muted">{clock}</time>
+          <time dateTime={post.createdAt} className="bs-meta flex-none tabular-nums">{clock}</time>
         </div>
         <Content post={post} />
-        <div className="-ml-1.5 mt-0.5 flex items-center gap-1.5">
-          <button type="button" onClick={toggleLike} aria-pressed={liked} aria-label={liked ? "Hart weghalen" : "Hart geven"} className={`${ICON} ${liked ? "text-[#EA580C]" : "text-ink-muted hover:text-ink"}`}>
-            <Heart size={18} className={liked ? "fill-current" : ""} /> {likes}
+        <div className="-ml-[9px] mt-1 flex items-center gap-1">
+          <button type="button" onClick={toggleLike} aria-pressed={liked} aria-label={liked ? "Hart weghalen" : "Hart geven"} className={STAT}>
+            <Heart size={18} className={liked ? "fill-current text-danger" : ""} /> {likes}
           </button>
-          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Reageren" className={`${ICON} text-ink-muted hover:text-ink`}>
+          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Reageren" className={STAT}>
             <MessageSquare size={18} /> {comments}
           </button>
           <MoreMenu post={post} onBlocked={onChanged} />
@@ -304,62 +311,31 @@ function PostRow({ post, last, onChanged }: { post: FriendPost; last: boolean; o
   )
 }
 
-/** How many columns of days fit beside the side column on /vriendenkring. */
-function useDayColumns(spread: boolean): number {
-  const [columns, setColumns] = useState(1)
-  useEffect(() => {
-    if (!spread) return
-    const two = window.matchMedia("(min-width: 1700px)")
-    const three = window.matchMedia("(min-width: 2400px)")
-    const read = () => setColumns(three.matches ? 3 : two.matches ? 2 : 1)
-    read()
-    two.addEventListener("change", read)
-    three.addEventListener("change", read)
-    return () => {
-      two.removeEventListener("change", read)
-      three.removeEventListener("change", read)
-    }
-  }, [spread])
-  return columns
-}
-
-type Day = { day: Date; posts: FriendPost[] }
-
-/** `spread`: on a very wide screen the days stand side by side. */
-export function FeedTimeline({ posts, onChanged, spread = false }: { posts: FriendPost[]; onChanged?: () => void; spread?: boolean }) {
-  const wanted = useDayColumns(spread)
+/** `footer`: what stands under the last day, inside the card. */
+export function FeedTimeline({ posts, onChanged, footer }: { posts: FriendPost[]; onChanged?: () => void; footer?: React.ReactNode }) {
   // Posts arrive newest first; group them by local calendar day, in order.
-  const days: Day[] = []
+  const days: { day: Date; posts: FriendPost[] }[] = []
   for (const post of posts) {
     const day = midnight(new Date(post.createdAt))
     const current = days[days.length - 1]
     if (current && current.day.getTime() === day.getTime()) current.posts.push(post)
     else days.push({ day, posts: [post] })
   }
-  // Each day goes to the column with the fewest posts, so newest stays top left.
-  const columns: Day[][] = Array.from({ length: Math.max(1, Math.min(wanted, days.length)) }, () => [])
-  const size = (column: Day[]) => column.reduce((n, d) => n + d.posts.length, 0)
-  for (const day of days) {
-    columns.reduce((best, column) => (size(column) < size(best) ? column : best)).push(day)
-  }
-  const list = (column: Day[]) => (
-    <div className="flex min-w-0 flex-1 flex-col gap-4">
-      {column.map(({ day, posts: rows }) => (
-        <section key={day.getTime()}>
-          <div className="mb-2.5 flex items-baseline px-1">
-            <h3 className="flex-1 text-[17px] font-bold text-ink">{dayTitle(day)}</h3>
-            <span className="text-[13px] text-ink-muted">{WEEKDAYS[day.getDay()]} {day.getDate()} {MONTHS[day.getMonth()]}</span>
+  return (
+    // Not clipped: the menu behind the dots may stick out.
+    <div className="bs-card p-0">
+      {days.map(({ day, posts: rows }, d) => (
+        <section key={day.getTime()} className={d ? "border-t border-line" : ""}>
+          <div className="flex items-baseline gap-3 border-b border-line px-[18px] py-3">
+            <h3 className="bs-h3 flex-1 text-ink">{dayTitle(day)}</h3>
+            <span className="bs-meta">{WEEKDAYS[day.getDay()]} {day.getDate()} {MONTHS[day.getMonth()]}</span>
           </div>
-          {/* Not clipped: the menu behind the dots may stick out. */}
-          <div className="rounded-card border border-line bg-surface py-1">
-            {rows.map((post, i) => (
-              <PostRow key={post.id} post={post} last={i === rows.length - 1} onChanged={onChanged} />
-            ))}
-          </div>
+          {rows.map((post, i) => (
+            <PostRow key={post.id} post={post} last={i === rows.length - 1} onChanged={onChanged} />
+          ))}
         </section>
       ))}
+      {footer}
     </div>
   )
-  if (columns.length === 1) return list(columns[0])
-  return <div className="flex items-start gap-7">{columns.map((column, i) => <Fragment key={i}>{list(column)}</Fragment>)}</div>
 }

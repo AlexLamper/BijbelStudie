@@ -6,7 +6,7 @@ import { Skeleton } from "../../../components/kit/primitives"
 
 const TEAL = "#0D9488"
 /** #0F766E on the light card; teal-400 on the dark one. */
-const TEAL_TEXT = "text-teal-dark dark:text-teal-400"
+const TEAL_TEXT = "text-[var(--accent-ink)]"
 
 interface MemberRow {
   id: string
@@ -50,7 +50,7 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
 
   if (loading) {
     return (
-      <div role="status" aria-label="Voortgang laden" className="space-y-2 rounded-card border border-line bg-surface p-[18px] max-md:p-4">
+      <div role="status" aria-label="Voortgang laden" className="bs-card space-y-2 max-md:p-4">
         {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-9 rounded-btn" />)}
       </div>
     )
@@ -68,8 +68,8 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
 
   if (!assignment && !challenge) {
     return (
-      <div className="flex flex-col items-center rounded-card border border-line bg-surface text-center py-16 px-4 content-in">
-        <p className="font-semibold text-ink mb-1">Nog niets om te volgen</p>
+      <div className="bs-card flex flex-col items-center text-center py-16 px-4 content-in">
+        <p className="bs-h3 text-ink mb-1">Nog niets om te volgen</p>
         <p className="text-sm text-ink-muted max-w-xs mb-4">
           Zodra een groepsleider een weekopdracht of een challenge instelt, zie je hier
           hoe ver iedereen is.
@@ -84,12 +84,12 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
   const doneCount = members.filter(m => m.assignmentDone).length
 
   return (
-    <div className="rounded-card border border-line bg-surface p-[18px] max-md:p-4 space-y-6 content-in">
+    <div className="bs-card max-md:p-4 space-y-6 content-in">
       {assignment && (
         <section>
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div>
-              <p className={`text-xs font-bold uppercase tracking-widest ${TEAL_TEXT}`}>
+              <p className={`bs-eyebrow`}>
                 Weekopdracht
               </p>
               <p className="text-sm font-semibold text-ink mt-0.5">
@@ -128,7 +128,7 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
         <section>
           <div className="mb-3">
             <div>
-              <p className={`text-xs font-bold uppercase tracking-widest ${TEAL_TEXT}`}>
+              <p className={`bs-eyebrow`}>
                 Challenge
               </p>
               <p className="text-sm font-semibold text-ink mt-0.5">

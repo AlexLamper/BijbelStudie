@@ -37,14 +37,7 @@ function relativeTime(iso: string) {
 function TypeBadge({ type }: { type: MsgType }) {
   if (type === "bericht") return null
   const label = type === "gebedsverzoek" ? "Gebedsverzoek" : "Aankondiging"
-  const tone = type === "gebedsverzoek"
-    ? "bg-purple-100 text-purple-800 dark:bg-purple-500/15 dark:text-purple-300"
-    : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
-  return (
-    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${tone}`}>
-      {label}
-    </span>
-  )
+  return <span className={type === "gebedsverzoek" ? "bs-tag bs-teal" : "bs-tag bs-warn"}>{label}</span>
 }
 
 function ReactionBar({
@@ -86,7 +79,7 @@ function ReactionBar({
       {Object.entries(grouped).map(([emoji, { count, mine }]) => (
         <button key={emoji} onClick={() => toggle(emoji)}
           className={`flex items-center gap-0.5 px-1.5 py-0.5 max-md:min-h-8 max-md:px-2.5 rounded-full text-xs border transition-colors ${
-            mine ? "bg-teal/10 border-teal/30 text-teal dark:text-teal-400" : "bg-sunken border-line text-ink-muted"
+            mine ? "bg-teal-tint border-transparent text-[var(--accent-ink)]" : "bg-surface border-line text-ink-muted"
           }`}>
           {emoji} {count}
         </button>
@@ -97,7 +90,7 @@ function ReactionBar({
           +
         </button>
         {showPicker && (
-          <div className="absolute bottom-7 left-0 flex gap-1 max-md:bottom-10 max-md:grid max-md:grid-cols-4 bg-surface border border-line rounded-btn p-2 shadow-lg z-10">
+          <div className="absolute bottom-7 left-0 flex gap-1 max-md:bottom-10 max-md:grid max-md:grid-cols-4 bg-surface border border-line rounded-[14px] p-2 shadow-[var(--pop)] z-10">
             {EMOJI_PICKER.map(e => (
               <button key={e} onClick={() => toggle(e)} className="hover:scale-125 transition-transform text-base max-md:h-10 max-md:w-10 max-md:text-xl">
                 {e}
@@ -182,13 +175,8 @@ function MessageCard({
   const [showReplies, setShowReplies] = useState(false)
   const [localReplyCount, setLocalReplyCount] = useState(msg.replyCount)
 
-  const cardBg =
-    msg.type === "gebedsverzoek" ? "bg-purple-50 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800" :
-    msg.type === "aankondiging"  ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800" :
-    "bg-surface border-line"
-
   return (
-    <div className={`rounded-card p-4 max-md:p-3 border ${cardBg}`}>
+    <div className="bs-card max-md:p-3">
       {msg.deletedAt ? (
         <p className="text-sm text-ink-faint italic">Dit bericht is verwijderd.</p>
       ) : (
@@ -197,16 +185,16 @@ function MessageCard({
             {msg.userId ? <FriendAvatar name={msg.userId.name} image={msg.userId.image} size={32} /> : <div className="w-8 h-8 rounded-full bg-line" />}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="text-sm font-semibold text-ink">{msg.userId?.name}</span>
+                <span className="text-[14.5px] font-bold text-ink">{msg.userId?.name}</span>
                 <TypeBadge type={msg.type} />
                 <span className="text-xs text-ink-faint ml-auto">{relativeTime(msg.createdAt)}</span>
               </div>
               {msg.verseRef && (
-                <p className="text-xs font-semibold mb-1 text-teal-dark dark:text-teal-400">
+                <p className="text-[13px] font-bold mb-1 text-[var(--accent-ink)]">
                   {msg.verseRef.book} {msg.verseRef.chapter}{msg.verseRef.verse ? `:${msg.verseRef.verse}` : ""}
                 </p>
               )}
-              <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap break-words">
+              <p className="bs-body text-ink whitespace-pre-wrap break-words">
                 {msg.content}
               </p>
 
@@ -370,7 +358,7 @@ export default function DiscussieTab({
       {/* "Load older" */}
       {hasMore && (
         <button onClick={handleLoadMore} disabled={loadingMore}
-          className="text-xs max-md:min-h-10 font-medium text-center py-2 text-ink-faint hover:text-ink-body transition-colors">
+          className="bs-btn bs-btn-t bs-btn-full">
           {loadingMore ? "Laden..." : "Oudere berichten laden"}
         </button>
       )}
@@ -379,7 +367,7 @@ export default function DiscussieTab({
       {loading ? (
         <div className="space-y-3">
           {[1,2,3].map(i => (
-            <div key={i} className="bg-surface border border-line rounded-card p-4 space-y-2">
+            <div key={i} className="bs-card space-y-2">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-line skeleton-pulse" />
                 <div className="h-3 rounded bg-line skeleton-pulse w-24" />
@@ -390,8 +378,8 @@ export default function DiscussieTab({
           ))}
         </div>
       ) : messages.length === 0 ? (
-        <div className="content-in flex flex-col items-center rounded-card border border-line bg-surface text-center py-12 px-4">
-          <p className="font-semibold text-ink mb-1">Nog geen berichten</p>
+        <div className="content-in bs-card flex flex-col items-center text-center py-12 px-4">
+          <p className="bs-h3 text-ink mb-1">Nog geen berichten</p>
           <p className="text-sm text-ink-muted">
             Start de discussie - deel je gedachten over een bijbelgedeelte!
           </p>
@@ -416,7 +404,7 @@ export default function DiscussieTab({
       <div ref={bottomRef} />
 
       {/* Composer */}
-      <div className="bg-surface border border-line rounded-card p-4 max-md:p-3 space-y-3 sticky bottom-4">
+      <div className="bs-card max-md:p-3 space-y-3 sticky bottom-4">
         {/* Reply-to banner */}
         {replyTo && (
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-teal-faint text-xs">
@@ -445,16 +433,15 @@ export default function DiscussieTab({
             {/* Type pills */}
             {!replyTo && MSG_TYPES.map(({ type, label }) => (
               <button key={type} onClick={() => setType(type)}
-                className={`text-xs px-2.5 py-1 max-md:min-h-9 max-md:px-3 rounded-full border font-medium transition-colors ${
-                  composerType === type ? "bg-teal-dark border-teal-dark text-white" : "bg-transparent border-line text-ink-muted"
-                }`}>
+                aria-pressed={composerType === type}
+                className={`bs-chip ${composerType === type ? "bs-on" : ""}`}>
                 {label}
               </button>
             ))}
 
             {/* Verse ref toggle */}
             <button onClick={() => setShowVI(v => !v)}
-              className="flex items-center gap-1 text-xs px-2 py-1 max-md:min-h-9 max-md:px-3 rounded-full border text-ink-muted border-line hover:text-ink-body transition-colors">
+              className="bs-chip">
               <BookOpen size={10} />
               {showVerseInput ? "Verwijzing verbergen" : "Bijbelverwijzing"}
             </button>
@@ -463,7 +450,7 @@ export default function DiscussieTab({
           <button
             onClick={handleSubmit}
             disabled={!composerText.trim() || submitting}
-            className="flex items-center gap-1.5 px-4 py-1.5 max-md:min-h-10 max-md:ml-auto rounded-btn bg-teal-dark text-sm font-semibold text-white disabled:opacity-40 transition-colors hover:bg-[#115E59]">
+            className="bs-btn bs-btn-p bs-btn-sm max-md:ml-auto">
             <Send size={13} />
             {submitting ? "..." : "Versturen"}
           </button>
@@ -476,19 +463,19 @@ export default function DiscussieTab({
               <label className="text-[10px] text-ink-faint block mb-1">Boek</label>
               <input value={verseBook} onChange={e => setVerseBook(e.target.value)}
                 placeholder="bijv. Johannes"
-                className="w-full px-2 py-1.5 max-md:min-h-10 max-md:text-base border border-line rounded-md text-xs bg-surface text-ink placeholder:text-ink-faint focus:outline-none focus-visible:border-teal" />
+                className="bs-field !px-3 text-[14.5px] text-ink outline-none max-md:!text-[16px]" />
             </div>
             <div className="w-16 max-md:w-[4.5rem]">
               <label className="text-[10px] text-ink-faint block mb-1">Hfdst.</label>
               <input type="number" value={verseChapter} onChange={e => setVerseChapter(e.target.value)}
                 placeholder="3"
-                className="w-full px-2 py-1.5 max-md:min-h-10 max-md:text-base border border-line rounded-md text-xs bg-surface text-ink placeholder:text-ink-faint focus:outline-none focus-visible:border-teal" />
+                className="bs-field !px-3 text-[14.5px] text-ink outline-none max-md:!text-[16px]" />
             </div>
             <div className="w-16 max-md:w-[4.5rem]">
               <label className="text-[10px] text-ink-faint block mb-1">Vers</label>
               <input type="number" value={verseVerse} onChange={e => setVerseVerse(e.target.value)}
                 placeholder="16"
-                className="w-full px-2 py-1.5 max-md:min-h-10 max-md:text-base border border-line rounded-md text-xs bg-surface text-ink placeholder:text-ink-faint focus:outline-none focus-visible:border-teal" />
+                className="bs-field !px-3 text-[14.5px] text-ink outline-none max-md:!text-[16px]" />
             </div>
           </div>
         )}

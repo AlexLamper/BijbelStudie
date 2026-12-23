@@ -45,12 +45,12 @@ export function FriendAvatar({
   return (
     <span
       aria-hidden="true"
-      className="relative grid flex-none place-items-center overflow-hidden rounded-full font-semibold leading-none text-white"
+      className="relative grid flex-none place-items-center overflow-hidden rounded-full font-bold leading-none text-white"
       style={{
         width: size,
         height: size,
         backgroundColor: avatarFill(name),
-        fontSize: Math.round(size * (initials.length > 1 ? 0.42 : 0.52)),
+        fontSize: Math.round(size * 0.38),
       }}
     >
       {initials}
