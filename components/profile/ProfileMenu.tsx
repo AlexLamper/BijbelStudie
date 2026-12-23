@@ -16,14 +16,11 @@ import {
 } from "../ui/dropdown-menu"
 
 /**
- * The profile's top bar: the section label, then share the app, settings and
- * the rest of the menu - the app's `_HeaderBar` and `showProfileMenuSheet`.
+ * The three buttons in the corner of the profile card: share the app, settings
+ * and the rest of the menu.
  */
 
-const ICON_BUTTON =
-  "flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full text-ink transition-colors hover:bg-line lg:h-11 lg:w-11"
-
-const ITEM = "min-h-10 cursor-pointer gap-3 rounded-[8px] px-3 text-[14px] font-medium text-ink no-underline"
+const ITEM = "bs-nav-row cursor-pointer no-underline"
 
 type Entry = { label: string; href: string; icon: LucideIcon }
 
@@ -46,7 +43,7 @@ function Entries({ items }: { items: Entry[] }) {
   return items.map(({ label, href, icon: Icon }) => (
     <DropdownMenuItem key={href} asChild className={ITEM}>
       <Link href={href}>
-        <Icon className="text-ink-muted" aria-hidden /> {label}
+        <Icon size={18} className="text-ink-muted" aria-hidden /> {label}
       </Link>
     </DropdownMenuItem>
   ))
@@ -78,33 +75,27 @@ export default function ProfileMenu() {
   }
 
   return (
-    <div className="flex h-11 items-center gap-1 pl-1">
-      <p className="flex-1 text-[12px] font-semibold uppercase tracking-[1.2px] text-ink-faint lg:text-[13px] lg:tracking-[1.6px]">
-        Profiel
-      </p>
-      <span role="status" className="text-[13px] font-semibold text-teal-dark dark:text-teal-400">
+    <div className="flex items-center gap-0.5">
+      <span role="status" className={copied ? "bs-tag bs-teal bs-a-rise absolute right-1 top-11 whitespace-nowrap" : "sr-only"}>
         {copied ? "Link gekopieerd" : ""}
       </span>
-      <button type="button" onClick={shareApp} aria-label="Deel de app" title="Deel de app" className={ICON_BUTTON}>
-        {copied ? <Check size={22} aria-hidden /> : <Share size={22} aria-hidden />}
+      <button type="button" onClick={shareApp} aria-label="Deel de app" title="Deel de app" className="bs-icon-btn">
+        {copied ? <Check size={20} className="text-link" aria-hidden /> : <Share size={20} aria-hidden />}
       </button>
-      <Link href="/instellingen" aria-label="Instellingen" title="Instellingen" className={ICON_BUTTON}>
-        <Settings size={22} aria-hidden />
+      <Link href="/instellingen" aria-label="Instellingen" title="Instellingen" className="bs-icon-btn">
+        <Settings size={20} aria-hidden />
       </Link>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label="Menu" title="Menu" className={ICON_BUTTON}>
-          <Menu size={24} aria-hidden />
+        <DropdownMenuTrigger aria-label="Menu" title="Menu" className="bs-icon-btn">
+          <Menu size={21} aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-[264px] rounded-card border-line bg-surface p-[6px]">
+        <DropdownMenuContent align="end" className="w-[264px] rounded-[16px] border-line bg-surface p-2">
           <Entries items={PLACES} />
           <DropdownMenuSeparator className="bg-line" />
           <Entries items={SUPPORT} />
           <DropdownMenuSeparator className="bg-line" />
-          <DropdownMenuItem
-            onSelect={() => void signOut({ callbackUrl: "/" })}
-            className={`${ITEM} text-danger focus:text-danger dark:text-red-400 dark:focus:text-red-400`}
-          >
-            <LogOut aria-hidden /> Uitloggen
+          <DropdownMenuItem onSelect={() => void signOut({ callbackUrl: "/" })} className={`${ITEM} !text-danger`}>
+            <LogOut size={18} aria-hidden /> Uitloggen
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

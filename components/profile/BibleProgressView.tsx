@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { Check, ChevronLeft } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { BookOpen, ChevronLeft, Search } from "lucide-react"
 import AppShell from "../shell/AppShell"
-import { Card, Skeleton } from "../kit/primitives"
-import { Btn } from "../learn/ui"
+import { Skeleton } from "../kit/primitives"
+import { Btn } from "../kit/Btn"
+import { PathArt } from "../learn/art/PathArt"
+import { BOOK_GROUPS, BookLeadGrid, BookSection, bookArt, type BookLeadData } from "../learn/BookGrid"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../ui/dialog"
-import { chapterReaderHref, computeBibleProgress, type BookProgress } from "../../lib/bibleProgress"
+import { BIBLE_CANON, chapterReaderHref, computeBibleProgress, type BookProgress } from "../../lib/bibleProgress"
 import {
   firstUnreadChapter,
   formatBiblePercent,
@@ -16,11 +19,12 @@ import {
   newlyFinishedBooks,
   nextUnreadChapter,
 } from "../../lib/bookcase"
+import { BIBLE_BOOKS } from "../../lib/content/bibleBooks"
 
 /**
  * "Je boekenkast" at /profiel/bijbel: how far along the Bible the reader is,
- * one button to carry on, and every book by group. A book opens its chapters.
- * The app's bible_progress_screen.dart.
+ * one button to carry on, the books under way and every book by group, drawn
+ * like "Kies een bijbelboek". A book opens its chapters.
  *
  * Reads only what the server already returns. Nothing here writes, apart from
  * remembering on this device which books were finished last time, so a newly
@@ -32,30 +36,28 @@ type LoadState = "loading" | "ready" | "error"
 /** Finished book names last shown on this device. */
 const FINISHED_KEY = "bs.boekenkast.uit"
 
-/** The groups of the canon, by position. */
-const GROUPS = [
-  { label: "Wet", from: 0, to: 5 },
-  { label: "Geschiedenis", from: 5, to: 17 },
-  { label: "Poëzie", from: 17, to: 22 },
-  { label: "Profeten", from: 22, to: 39 },
-  { label: "Evangeliën en Handelingen", from: 39, to: 44 },
-  { label: "Brieven en Openbaring", from: 44, to: 66 },
-]
+/** The drawing of a book, by its place in the canon. */
+const artOf = (name: string) => bookArt(BIBLE_BOOKS[BIBLE_CANON.findIndex(b => b.name === name)]?.slug ?? "")
 
-function Bar({ value, className = "" }: { value: number; className?: string }) {
-  return (
-    <span className={`block overflow-hidden rounded-full bg-line ${className}`} aria-hidden="true">
-      <span className="block h-full rounded-full bg-teal" style={{ width: `${Math.min(100, value * 100)}%` }} />
-    </span>
-  )
-}
+const TESTAMENTS = [
+  { key: "all", label: "Alle boeken" },
+  { key: "oude-testament", label: "Oude Testament" },
+  { key: "nieuwe-testament", label: "Nieuwe Testament" },
+] as const
+
+const word = (n: number) => `${n} ${n === 1 ? "hoofdstuk" : "hoofdstukken"}`
+
+/** Without accents and case, so "ezechiel" finds Ezechiël. */
+const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
 
 export default function BibleProgressView() {
   const [state, setState] = useState<LoadState>("loading")
   const [raw, setRaw] = useState<Record<string, unknown>>({})
   const [lastRead, setLastRead] = useState<{ book: string; chapter: number } | null>(null)
   const [fresh, setFresh] = useState<string[]>([])
-  const [picked, setPicked] = useState<"ot" | "nt" | null>(null)
+  const [testament, setTestament] = useState<(typeof TESTAMENTS)[number]["key"]>("all")
+  const [query, setQuery] = useState("")
+  const router = useRouter()
   const [openBook, setOpenBook] = useState<string | null>(null)
   const checkedFinished = useRef(false)
 
@@ -101,97 +103,150 @@ export default function BibleProgressView() {
     setFresh(newlyFinishedBooks(before, progress))
   }, [state, books, progress])
 
-  // Opens on the testament the leeslint lies in.
-  const testament = picked ?? (next && books.indexOf(next.book) >= 39 ? "nt" : "ot")
-  const groups = testament === "ot" ? GROUPS.slice(0, 4) : GROUPS.slice(4)
   const dialogBook = openBook ? books.find(b => b.name === openBook) ?? null : null
   const booksOut = `${totals.booksCompleted} ${totals.booksCompleted === 1 ? "boek" : "boeken"} uit`
+  const out = (list: BookProgress[]) => `${list.filter(b => b.completed).length} van ${list.length} uit`
+
+  const tile = (book: BookProgress) => ({
+    id: book.name,
+    title: book.name,
+    art: artOf(book.name),
+    line: book.completed
+      ? `Uit, ${word(book.chapters)}`
+      : book.started
+        ? `${book.readCount} van ${word(book.chapters)}`
+        : word(book.chapters),
+    part: book.readCount / Math.max(1, book.chapters),
+    label: `${book.name}, ${book.completed ? "uit, " : ""}${book.readCount} van ${book.chapters} hoofdstukken gelezen`,
+  })
+
+  const busyBooks = books.filter(b => b.started && !b.completed)
+  const busy: BookLeadData[] = busyBooks.map(book => {
+    const chapter = next?.book.name === book.name ? next.chapter : firstUnreadChapter(book)
+    return {
+      ...tile(book),
+      description: `Lees ${book.name} ${chapter}`,
+      label: `${book.name}, ${book.readCount} van ${book.chapters} hoofdstukken gelezen. Lees verder bij hoofdstuk ${chapter}`,
+    }
+  })
+  const readNext = (name: string) => {
+    const book = books.find(b => b.name === name)
+    if (book) router.push(chapterReaderHref(book, next?.book.name === name ? next.chapter : firstUnreadChapter(book)))
+  }
+
+  const needle = fold(query.trim())
+  const sections = (["oude-testament", "nieuwe-testament"] as const)
+    .filter(key => testament === "all" || testament === key)
+    .map(key => ({
+      key,
+      title: key === "oude-testament" ? "Oude Testament" : "Nieuwe Testament",
+      books: books.filter(b => b.testament === (key === "oude-testament" ? books[0].testament : books[65].testament)),
+      groups: BOOK_GROUPS.filter(g => g.testament === key)
+        .map(g => {
+          const all = books.slice(g.from - 1, g.to)
+          return {
+            name: g.name,
+            count: out(all),
+            books: all.filter(b => !needle || fold(b.name).includes(needle)).map(tile),
+          }
+        })
+        .filter(g => g.books.length > 0),
+    }))
+    .filter(section => section.groups.length > 0)
 
   return (
     <AppShell title="Je boekenkast">
-      <div className="mx-auto w-full max-w-[560px] pb-6 lg:max-w-[860px]">
-        <Link href="/dashboard" className="inline-flex items-center gap-1 text-[13px] font-semibold text-ink-muted no-underline hover:text-ink">
-          <ChevronLeft size={15} aria-hidden="true" />
+      <div className="mx-auto w-full max-w-[1320px] pb-6">
+        <Link href="/dashboard" className="bs-meta mb-3 inline-flex items-center gap-1 font-semibold no-underline">
+          <ChevronLeft size={16} aria-hidden />
           Dashboard
         </Link>
 
         {state === "error" ? (
-          <Card className="mt-3 p-5">
-            <p className="text-[15px] font-semibold text-ink">Leesvoortgang niet geladen</p>
-            <p className="mt-1 text-[14px] text-ink-muted">Controleer je verbinding en probeer het opnieuw.</p>
-            <button type="button" onClick={load} className="mt-3 h-10 rounded-btn border border-line bg-surface px-4 text-[14px] font-semibold text-ink hover:border-line-strong">
-              Opnieuw proberen
-            </button>
-          </Card>
+          <section className="bs-card flex flex-col items-center !px-6 !py-9 text-center">
+            <PathArt name="hourglass" size={110} />
+            <h2 className="bs-h2 mt-3 text-ink">Leesvoortgang niet geladen</h2>
+            <p className="bs-body mb-4 mt-1">Controleer je verbinding en probeer het opnieuw.</p>
+            <Btn kind="s" onClick={load}>Opnieuw proberen</Btn>
+          </section>
         ) : state === "loading" ? (
-          <div role="status" aria-label="Leesvoortgang laden" className="mt-3 flex flex-col gap-4">
-            <Skeleton className="h-[190px] rounded-card" />
-            <Skeleton className="h-12 rounded-[12px]" />
-            <Skeleton className="h-[250px] rounded-card" />
+          <div role="status" aria-label="Leesvoortgang laden" className="flex flex-col gap-3.5">
+            <Skeleton className="h-[118px] !rounded-card" />
+            <Skeleton className="h-[170px] !rounded-card" />
+            <Skeleton className="h-[380px] !rounded-card" />
           </div>
         ) : (
           <>
-            <Card className="mt-3 p-4 md:p-5">
-              <p className="text-[48px] font-extrabold leading-[1.1] tracking-[-1.2px] tabular-nums text-ink">{formatBiblePercent(totals.percent)}</p>
-              <p className="text-[15px] text-ink-muted">
-                {formatShelfCount(totals.chaptersRead)} van {formatShelfCount(totals.chaptersTotal)} hoofdstukken, {booksOut}
-              </p>
-              <Bar value={totals.chaptersRead / Math.max(1, totals.chaptersTotal)} className="mt-3.5 h-1.5" />
-              {fresh.length > 0 ? (
-                <p role="status" className="mt-2.5 text-[15px] font-semibold text-teal-dark dark:text-teal-400">Nieuw uit: {joinBookNames(fresh)}</p>
-              ) : null}
-              <div className="mt-5">
-                <Btn raised href={next ? chapterReaderHref(next.book, next.chapter) : chapterReaderHref(books[0], 1)}>
-                  {next ? `Lees ${next.book.name} ${next.chapter}` : `Begin opnieuw bij ${books[0].name} 1`}
-                </Btn>
-              </div>
-            </Card>
-
-            <div className="mt-4 flex rounded-[12px] bg-line p-1 dark:bg-line-soft" role="group" aria-label="Testament">
-              {(["ot", "nt"] as const).map(key => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={testament === key}
-                  onClick={() => setPicked(key)}
-                  className={`min-h-10 flex-1 rounded-[9px] px-1.5 text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-teal ${
-                    testament === key ? "bg-surface text-ink dark:bg-line-strong" : "text-ink-muted hover:text-ink"
-                  }`}
+            <section aria-label="Je voortgang" className="bs-card flex flex-wrap items-center gap-x-8 gap-y-4 !px-6 !py-[18px]">
+              <div className="min-w-0 flex-1 basis-[260px]">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <b className="bs-h1 bs-num text-ink">{formatBiblePercent(totals.percent)}</b>
+                  <span className="bs-body bs-num">
+                    {formatShelfCount(totals.chaptersRead)} van {formatShelfCount(totals.chaptersTotal)} hoofdstukken, {booksOut}
+                  </span>
+                </div>
+                <div
+                  className="bs-bar mt-2.5"
+                  role="progressbar"
+                  aria-label="Gelezen van de hele Bijbel"
+                  aria-valuenow={totals.percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
                 >
-                  {key === "ot" ? "Oude Testament" : "Nieuwe Testament"}
-                </button>
-              ))}
+                  <i style={{ width: `${(totals.chaptersRead / Math.max(1, totals.chaptersTotal)) * 100}%` }} />
+                </div>
+                {fresh.length > 0 ? (
+                  <p role="status" className="bs-meta mt-[9px] font-bold !text-link">Nieuw uit: {joinBookNames(fresh)}</p>
+                ) : null}
+              </div>
+              <Btn href={next ? chapterReaderHref(next.book, next.chapter) : chapterReaderHref(books[0], 1)}>
+                <BookOpen size={18} aria-hidden />
+                {next ? `Lees ${next.book.name} ${next.chapter}` : `Begin opnieuw bij ${books[0].name} 1`}
+              </Btn>
+            </section>
+
+            <div className="mt-[22px] flex flex-wrap items-center gap-4">
+              <div className="bs-field w-full sm:!w-[380px]">
+                <Search size={18} className="text-ink-muted" aria-hidden />
+                <input
+                  value={query}
+                  onChange={event => setQuery(event.target.value)}
+                  placeholder="Zoek een bijbelboek"
+                  aria-label="Zoek een bijbelboek"
+                />
+              </div>
+              <div className="bs-seg max-w-full overflow-x-auto" role="group" aria-label="Testament">
+                {TESTAMENTS.map(item => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    aria-pressed={testament === item.key}
+                    onClick={() => setTestament(item.key)}
+                    className={testament === item.key ? "bs-on" : ""}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="lg:columns-2 lg:gap-5">
-              {groups.map(group => (
-                <section key={group.label} className="pt-6 lg:break-inside-avoid">
-                  <h2 className="px-1 pb-2 text-[13px] font-semibold text-ink-muted">{group.label}</h2>
-                  <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-                    {books.slice(group.from, group.to).map(book => (
-                      <li key={book.name}>
-                        <button
-                          type="button"
-                          onClick={() => setOpenBook(book.name)}
-                          aria-label={`${book.name}, ${book.completed ? "uit, " : ""}${book.readCount} van ${book.chapters} hoofdstukken gelezen`}
-                          className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left outline-none hover:bg-line-soft focus-visible:bg-line-soft"
-                        >
-                          <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ink">{book.name}</span>
-                          {book.completed ? (
-                            <Check size={20} strokeWidth={2.4} className="flex-none text-teal" />
-                          ) : book.started ? (
-                            <>
-                              <span className="flex-none text-[13px] tabular-nums text-ink-muted">{book.readCount}/{book.chapters}</span>
-                              <Bar value={book.readCount / Math.max(1, book.chapters)} className="h-1 w-12 flex-none" />
-                            </>
-                          ) : null}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
+            {busy.length > 0 && !needle && testament === "all" && (
+              <section className="mt-[26px]">
+                <h2 className="bs-h2 mb-2.5 text-ink">Mee bezig</h2>
+                <BookLeadGrid books={busy} onPick={readNext} />
+              </section>
+            )}
+
+            {sections.map(section => (
+              <BookSection
+                key={section.key}
+                title={section.title}
+                count={out(section.books)}
+                groups={section.groups}
+                onPick={setOpenBook}
+              />
+            ))}
+            {sections.length === 0 && <p className="bs-body mt-[26px]">Geen bijbelboek gevonden.</p>}
           </>
         )}
       </div>
@@ -207,17 +262,26 @@ export default function BibleProgressView() {
 function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number | null }) {
   const next = leeslint ?? (book.completed ? 1 : firstUnreadChapter(book))
   const read = new Set(book.readChapters)
-  const chapters = `${book.chapters} ${book.chapters === 1 ? "hoofdstuk" : "hoofdstukken"}`
   return (
-    <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-[460px] gap-0 overflow-y-auto border-line bg-surface p-6 sm:rounded-[20px]">
-      <DialogTitle className="pr-8 text-[24px] font-bold leading-tight text-ink">{book.name}</DialogTitle>
-      <DialogDescription className="mt-0.5 text-[15px] text-ink-muted">
-        {book.completed ? `Uit, ${chapters}` : book.started ? `${book.readCount} van ${chapters} gelezen` : chapters}
-      </DialogDescription>
-      <div className="mt-5">
-        <Btn raised href={chapterReaderHref(book, next)}>{book.completed ? `Lees ${book.name} opnieuw` : `Lees ${book.name} ${next}`}</Btn>
+    <DialogContent className="bs max-h-[calc(100dvh-2rem)] max-w-[480px] gap-0 overflow-y-auto border-line bg-surface p-6 sm:rounded-[24px]">
+      <div className="bs-row pr-10">
+        <PathArt name={artOf(book.name)} size={84} ground={false} />
+        <div className="min-w-0 flex-1">
+          <DialogTitle className="bs-h1 text-ink">{book.name}</DialogTitle>
+          <DialogDescription className="bs-body bs-num">
+            {book.completed ? `Uit, ${word(book.chapters)}` : book.started ? `${book.readCount} van ${word(book.chapters)} gelezen` : word(book.chapters)}
+          </DialogDescription>
+        </div>
       </div>
-      <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5">
+      {book.started && !book.completed && (
+        <div className="bs-bar mt-3.5">
+          <i style={{ width: `${(book.readCount / Math.max(1, book.chapters)) * 100}%` }} />
+        </div>
+      )}
+      <Btn full className="mt-4" href={chapterReaderHref(book, next)}>
+        {book.completed ? `Lees ${book.name} opnieuw` : `Lees ${book.name} ${next}`}
+      </Btn>
+      <ul className="mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-[7px]">
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map(n => {
           const done = read.has(n)
           const here = n === leeslint
@@ -227,9 +291,13 @@ function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number |
                 href={chapterReaderHref(book, n)}
                 prefetch={false}
                 aria-label={`${book.name} ${n}, ${done ? "gelezen" : "nog niet gelezen"}${here ? ", hier ligt je leeslint" : ""}`}
-                className={`flex h-11 items-center justify-center rounded-[10px] text-[15px] tabular-nums text-ink no-underline outline-none focus-visible:ring-2 focus-visible:ring-teal ${
-                  done ? "bg-teal-soft font-semibold hover:brightness-95 dark:bg-teal/30" : "hover:bg-line-soft"
-                } ${here ? "font-semibold shadow-[inset_0_0_0_1.5px_#0D9488]" : ""}`}
+                className={`flex h-11 items-center justify-center rounded-[11px] border font-semibold tabular-nums no-underline ${
+                  here
+                    ? "border-2 border-teal font-bold text-link"
+                    : done
+                      ? "border-transparent bg-teal-soft font-bold text-link dark:bg-teal/30"
+                      : "border-line text-ink-body hover:bg-line-soft"
+                } ${here && done ? "bg-teal-soft dark:bg-teal/30" : ""}`}
               >
                 {n}
               </Link>

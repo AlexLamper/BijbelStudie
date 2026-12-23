@@ -3,23 +3,25 @@
 import { useEffect, useState } from "react"
 import { useSession, getSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { BadgesDialog, RewardsCard } from "../../components/profile/badges"
+import { BADGE_TOTAL, BadgesDialog, RewardsCard, knownBadges } from "../../components/profile/badges"
+import BadgeReward from "../../components/profile/BadgeReward"
+import { useNewBadges } from "../../components/profile/useNewBadges"
 import ActivityFeed, { type ActivityFilter } from "../../components/profile/ActivityFeed"
 import AppShell from "../../components/shell/AppShell"
-import { Card, Skeleton } from "../../components/kit/primitives"
+import { Skeleton } from "../../components/kit/primitives"
 import { useProgressTree } from "../../hooks/useProgressTree"
 import { useIsPro } from "../../hooks/useIsPro"
 import { INTENT_EVENT, PROFIEL_ACTIES, consumeIntent, readIntent } from "../../lib/commands/deepLink"
 import AccountCard from "../../components/profile/AccountCard"
-import LibraryCard from "../../components/profile/LibraryCard"
+import LibraryCard, { BookcaseCard } from "../../components/profile/LibraryCard"
 import ProfileHeader, { ProfileBio, type SaveStatus } from "../../components/profile/ProfileHeader"
-import ProfileMenu from "../../components/profile/ProfileMenu"
 import ProfileStats from "../../components/profile/ProfileStats"
-import { SectionTitle } from "../../components/profile/ui"
+import StreakCard, { type WeekDay } from "../../components/profile/StreakCard"
+import { ProfileStyles } from "../../components/profile/ui"
 import { FreeMembershipPanel, ProMembershipPanel, proChipWord, type BillingInfo } from "../../components/profile/MembershipPanel"
 import InviteCard from "../../components/profile/InviteCard"
 import { computeBibleProgress } from "../../lib/bibleProgress"
-import { FREEZE_EVERY_DAYS, streakView } from "../../lib/streak"
+import { streakView } from "../../lib/streak"
 
 interface UserData {
   _id: string
@@ -41,17 +43,14 @@ interface UserData {
 }
 
 /**
- * /profiel, drawn as the app's Profiel tab on a wide canvas.
- *
- * The header, three figures, then one grid that is a single column on a phone:
- * Beloningen, Bibliotheek, the invite, Activiteit, membership and account. From
- * lg the activity takes the wide column and the rest stands beside it.
+ * /profiel: the profile card, four figures and the activity on the left; the
+ * streak, rewards, bookcase, library, membership, invite and account beside it.
  *
  * Reads and writes: GET /api/user, PUT /api/user/update for the name and the
  * bio, and `updateSession()` after a rename so the sidebar does not keep the old
- * one. The level and the lesson counts come from `useProgressTree`, the Bible
- * books and the days in the app from GET /api/v1/dashboard, as in the app. For
- * Pro accounts GET /api/subscription/billing-state gives the plan.
+ * one. The level and the lesson counts come from `useProgressTree`; the books,
+ * the week and the days in the app from GET /api/v1/dashboard. For Pro accounts
+ * GET /api/subscription/billing-state gives the plan.
  *
  * Pro comes from `useIsPro` (the session's resolved entitlement), the same
  * source as the top bar and the sidebar - `/api/user`'s `subscribed` is only the
@@ -76,7 +75,7 @@ export default function ProfilePage() {
 
   const isPro = useIsPro()
   const [billing, setBilling] = useState<BillingInfo | null>(null)
-  const [reading, setReading] = useState<{ books: number; days: number | null } | null>(null)
+  const [reading, setReading] = useState<{ books: number; chapters: number; total: number; days: number | null; week: WeekDay[] } | null>(null)
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -124,7 +123,7 @@ export default function ProfilePage() {
     return () => window.removeEventListener(INTENT_EVENT, applyIntent)
   }, [profileReady])
 
-  // The two reading figures. Without an answer the tiles show a dash.
+  // The reading figures. Without an answer they show a dash.
   useEffect(() => {
     if (!mounted) return
     let cancelled = false
@@ -132,8 +131,12 @@ export default function ProfilePage() {
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
         if (cancelled || !data) return
+        const { totals } = computeBibleProgress(data.readChapters)
         setReading({
-          books: computeBibleProgress(data.readChapters).totals.booksStarted,
+          books: totals.booksCompleted,
+          chapters: totals.chaptersRead,
+          total: totals.chaptersTotal,
+          week: Array.isArray(data.weeklyStats?.days) ? data.weeklyStats.days : [],
           days: typeof data.activeDaysThisYear === "number" ? data.activeDaysThisYear : null,
         })
       })
@@ -226,6 +229,8 @@ export default function ProfilePage() {
   }
 
   const waiting = !mounted || loading
+  // A badge earned since the last visit is celebrated once.
+  const reward = useNewBadges(user?._id, user ? knownBadges(user.badges ?? []).map(b => b.id) : undefined)
 
   const memberSince = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString("nl-NL", { month: "long", year: "numeric" })
@@ -243,70 +248,58 @@ export default function ProfilePage() {
 
   return (
     <AppShell title="Profiel">
-      <div className="mx-auto w-full max-w-[1320px] pb-6 max-md:-mt-2">
-        <ProfileMenu />
-
+      <ProfileStyles />
+      <div className="mx-auto w-full max-w-[1320px] pb-6">
         {error && (
-          <Card className="mt-3 p-5">
-            <p role="alert" className="text-[14px] text-danger dark:text-red-400">{error}</p>
-          </Card>
+          <p role="alert" className="bs-card bs-body mb-3.5 !text-danger">{error}</p>
         )}
 
-        <div className="mt-[10px] lg:mt-2">
-          <ProfileHeader
-            loading={waiting}
-            name={user?.name ?? ""}
-            isPro={isPro}
-            proWord={proChipWord(billing, isAdmin)}
-            streak={streak}
-            freezes={freezes}
-            freezeHolding={freezeHolding}
-            editing={editing === "name"}
-            draft={draftName}
-            status={nameStatus}
-            onDraft={setDraftName}
-            onEdit={() => setEditing("name")}
-            onSave={saveName}
-            onCancel={cancelEdit}
-          >
-            <ProfileBio
-              bio={user?.bio ?? ""}
-              editing={editing === "bio"}
-              draft={draftBio}
-              status={bioStatus}
-              onDraft={setDraftBio}
-              onEdit={() => setEditing("bio")}
-              onSave={saveBio}
+        <div className="pr-grid">
+          <div className="pr-col">
+            <ProfileHeader
+              loading={waiting}
+              name={user?.name ?? ""}
+              email={user?.email ?? ""}
+              memberSince={memberSince}
+              isPro={isPro}
+              proWord={proChipWord(billing, isAdmin)}
+              streak={streak}
+              freezes={freezes}
+              freezeHolding={freezeHolding}
+              editing={editing === "name"}
+              draft={draftName}
+              status={nameStatus}
+              onDraft={setDraftName}
+              onEdit={() => setEditing("name")}
+              onSave={saveName}
               onCancel={cancelEdit}
+            >
+              <ProfileBio
+                bio={user?.bio ?? ""}
+                editing={editing === "bio"}
+                draft={draftBio}
+                status={bioStatus}
+                onDraft={setDraftBio}
+                onEdit={() => setEditing("bio")}
+                onSave={saveBio}
+                onCancel={cancelEdit}
+              />
+            </ProfileHeader>
+            <ProfileStats
+              streak={waiting ? null : streak}
+              badges={waiting ? null : knownBadges(earnedBadges).length}
+              badgeTotal={BADGE_TOTAL}
+              lessons={progressTree?.lessonsCompleted ?? null}
+              studies={progressTree?.studiesCompleted ?? null}
             />
-          </ProfileHeader>
-        </div>
-
-        <div className="mt-[22px] lg:mt-9">
-          <ProfileStats
-            books={reading?.books ?? null}
-            days={reading?.days ?? null}
-            streak={waiting ? null : streak}
-          />
-        </div>
-
-        {/* The last row takes the slack, so the cards beside a long feed stay
-            together at the top. */}
-        <div className="mt-[22px] grid grid-cols-1 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <div className="min-w-0">
-            <RewardsCard earned={earnedBadges} loading={waiting} onOpen={() => setBadgesOpen(true)} />
-          </div>
-          <div className="mt-3 min-w-0 lg:mt-0">
-            <LibraryCard />
-          </div>
-          <div className="mt-[22px] min-w-0 empty:hidden lg:col-start-2 lg:mt-9">
-            <InviteCard />
-          </div>
-          <section aria-label="Activiteit" className="mt-[22px] min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-9">
-            <SectionTitle>Activiteit</SectionTitle>
             <ActivityFeed filter={activityTab} onFilter={setActivityTab} name={user?.name} />
-          </section>
-          <div className="mt-[22px] flex min-w-0 flex-col gap-[22px] lg:col-start-2 lg:mt-9 lg:gap-9">
+          </div>
+
+          <aside className="pr-col">
+            <StreakCard streak={streak} freezes={freezes} week={reading?.week ?? []} />
+            <RewardsCard earned={earnedBadges} loading={waiting} onOpen={() => setBadgesOpen(true)} />
+            <BookcaseCard books={reading?.books ?? null} chapters={reading?.chapters ?? 0} total={reading?.total ?? 1189} />
+            <LibraryCard />
             {waiting ? (
               <Skeleton className="h-[190px] w-full !rounded-card" />
             ) : isPro ? (
@@ -314,13 +307,13 @@ export default function ProfilePage() {
             ) : (
               <FreeMembershipPanel />
             )}
+            <InviteCard />
             <AccountCard
               rows={[
                 { label: "E-mailadres", value: user?.email ?? "-" },
                 { label: "Lid sinds", value: memberSince ?? "-" },
-                { label: "Lessen afgerond", value: progressTree ? String(progressTree.lessonsCompleted) : "-" },
-                { label: "Studies afgerond", value: progressTree ? String(progressTree.studiesCompleted) : "-" },
-                { label: "Vriesdagen", value: waiting ? "-" : `${freezes} (een per ${FREEZE_EVERY_DAYS} dagen op rij)` },
+                { label: "Dagen in de app dit jaar", value: reading?.days != null ? String(reading.days) : "-" },
+                { label: "Vriesdagen", value: waiting ? "-" : String(freezes) },
               ]}
               level={
                 progressTree
@@ -333,11 +326,12 @@ export default function ProfilePage() {
                   : null
               }
             />
-          </div>
+          </aside>
         </div>
       </div>
 
       <BadgesDialog open={badgesOpen} onClose={() => setBadgesOpen(false)} earned={earnedBadges} />
+      {reward.badge && <BadgeReward key={reward.badge} id={reward.badge} onClose={reward.next} />}
     </AppShell>
   )
 }

@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { useMemo } from "react"
-import { Card } from "../kit/primitives"
 import { computeBibleProgress, type BookProgress } from "../../lib/bibleProgress"
 import { formatBiblePercent } from "../../lib/bookcase"
 
@@ -30,31 +29,29 @@ export default function BibleCard({ readChapters }: { readChapters: Record<strin
     <Link
       href="/profiel/bijbel"
       aria-label={`Je Bijbel, ${formatBiblePercent(totals.percent)} van alle hoofdstukken gelezen. ${totals.booksCompleted} van 66 boeken gelezen.`}
-      className="block flex-none rounded-card no-underline outline-none focus-visible:ring-2 focus-visible:ring-teal"
+      className="bs-tile flex-none px-[18px] py-3.5 no-underline outline-none focus-visible:ring-2 focus-visible:ring-teal"
     >
-      <Card className="px-4 py-3.5 transition-colors hover:border-line-strong">
-        <div className="flex items-baseline">
-          <span className="flex-1 text-[13px] font-semibold text-ink-muted">Je Bijbel</span>
-          <span className="text-[11.5px] tabular-nums text-ink-faint">{totals.booksCompleted} van 66 boeken</span>
-        </div>
-        <div className="mt-0.5 text-[32px] font-extrabold leading-[1.1] tracking-[-0.5px] tabular-nums text-teal dark:text-teal-400">
-          {formatBiblePercent(totals.percent)}
-        </div>
-        <div className="mt-2.5 grid grid-cols-[repeat(22,minmax(0,1fr))] gap-[2px]" aria-hidden="true">
-          {books.map((book) => (
-            <span
-              key={book.name}
-              title={`${book.name}: ${book.readCount} van ${book.chapters}`}
-              className={`aspect-square rounded-[2px] ${colour(book)}`}
-            />
-          ))}
-        </div>
-        <div className="mt-2 flex items-center justify-end gap-[3px] text-[10.5px] text-ink-faint" aria-hidden="true">
-          <span className="mr-0.5">Minder</span>
-          {STEPS.map((c) => <span key={c} className={`h-2.5 w-2.5 rounded-[2px] ${c}`} />)}
-          <span className="ml-0.5">Meer</span>
-        </div>
-      </Card>
+      <span className="flex items-baseline">
+        <span className="bs-h3 flex-1">Je Bijbel</span>
+        <span className="bs-meta bs-num">{totals.booksCompleted} van 66 boeken</span>
+      </span>
+      <span className="bs-num mt-0.5 block text-[24px] font-bold leading-[1.25] tracking-[-0.4px] text-link">
+        {formatBiblePercent(totals.percent)}
+      </span>
+      <span className="mt-2 grid grid-cols-[repeat(22,minmax(0,1fr))] gap-[2px]" aria-hidden="true">
+        {books.map((book) => (
+          <span
+            key={book.name}
+            title={`${book.name}: ${book.readCount} van ${book.chapters}`}
+            className={`aspect-square rounded-[3px] ${colour(book)}`}
+          />
+        ))}
+      </span>
+      <span className="bs-small mt-2 flex items-center justify-end gap-[3px]" aria-hidden="true">
+        <span className="mr-0.5">Minder</span>
+        {STEPS.map((c) => <span key={c} className={`h-2.5 w-2.5 rounded-[3px] ${c}`} />)}
+        <span className="ml-0.5">Meer</span>
+      </span>
     </Link>
   )
 }

@@ -2,12 +2,10 @@
 
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
-import { BANNER, BANNER_CLIP, BannerPhoto } from "../learn/BannerSurface"
 import type { DashboardResume, ResumeItem } from "../../lib/resumeTypes"
 
 /**
- * "Waar je gebleven was": the banner that says where the reader is, first on
- * the dashboard, in the look of the banner above the learning path. The app's
+ * "Waar je gebleven was": the banner first on the dashboard. The app's
  * continue_study_card.dart.
  *
  * The whole banner continues; "Verder" is the label on it that says so. The
@@ -17,25 +15,7 @@ import type { DashboardResume, ResumeItem } from "../../lib/resumeTypes"
  */
 
 export function ResumeCardSkeleton() {
-  return <div aria-busy="true" className="skeleton-pulse mb-[5px] h-[112px] flex-none rounded-[18px] bg-line" />
-}
-
-/** A segment per lesson, or one bar for a long study, where fifty segments say nothing. */
-function LessonBar({ done, total }: { done: number; total: number }) {
-  if (total > 14) {
-    return (
-      <span className="block h-1.5 overflow-hidden rounded-full bg-white/30">
-        <span className="block h-full rounded-full bg-white" style={{ width: `${(done / total) * 100}%` }} />
-      </span>
-    )
-  }
-  return (
-    <span className="flex gap-1">
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? "bg-white" : i === done ? "bg-[#99F6E4]" : "bg-white/30"}`} />
-      ))}
-    </span>
-  )
+  return <div aria-busy="true" className="skeleton-pulse h-[205px] flex-none rounded-[18px] bg-line" />
 }
 
 function parts(item: ResumeItem): { title: string; line: string } {
@@ -44,35 +24,48 @@ function parts(item: ResumeItem): { title: string; line: string } {
     const m = /^(.*) (\d+)$/.exec(item.title)
     if (m) return { title: m[1], line: `Hoofdstuk ${m[2]}` }
   }
-  // "Les 6 van 50 · Gerechtvaardigd door geloof" -> "Les 6 van 50".
-  return { title: item.title, line: item.subtitle?.split(" · ")[0].trim() ?? "" }
+  return { title: item.title, line: item.subtitle?.split(" · ").join(" - ") ?? "" }
 }
 
 export default function ResumeCard({ resume }: { resume: DashboardResume | null }) {
   const item = resume?.primary
   if (!item || item.kind === "start") return null
   const { title, line } = parts(item)
-  const progress = item.kind === "study" && item.progress && item.progress.total > 0 ? item.progress : null
+  const percent =
+    item.kind === "study" && item.progress && item.progress.total > 0
+      ? Math.round((item.progress.done / item.progress.total) * 100)
+      : null
 
   return (
     <Link
       href={item.href}
       data-track={item.kind === "study" ? "study_resume" : "reading_resume"}
       aria-label={["Waar je gebleven was", title, line, "Verder"].filter(Boolean).join(", ")}
-      className={`${BANNER} transition-transform active:scale-[0.99] motion-reduce:transition-none`}
-      style={BANNER_CLIP}
+      className="bs-banner h-[200px] flex-none no-underline outline-none transition-transform focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 active:translate-y-[3px] motion-reduce:transition-none"
     >
-      <BannerPhoto image={item.imageUrl ?? ""} />
-      <span className="relative block px-4 py-3.5 md:px-5 md:py-4">
-        <span className="block text-[12.5px] font-semibold text-[#CCFBF1]">Waar je gebleven was</span>
-        <span className="mt-0.5 line-clamp-2 pr-9 text-[19px] font-bold leading-[1.25] md:text-[21px]">{title}</span>
-        <span className="mt-2.5 flex items-center gap-4">
-          <span className="min-w-0 flex-1">
-            {line ? <span className="block truncate text-[13px] font-semibold">{line}</span> : null}
-            {progress ? <span className="mt-2 block max-w-[420px]"><LessonBar {...progress} /></span> : null}
+      {item.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.imageUrl} alt="" className="bs-ph w-[72%] object-[50%_36%]" />
+      ) : null}
+      <span className="bs-fade bg-[linear-gradient(90deg,#0F766E_29%,rgba(15,118,110,.62)_56%,rgba(15,118,110,.2)_82%,rgba(15,118,110,.06))]" />
+      <span className="relative flex min-w-0 flex-1 flex-col pb-5 pl-6 pr-[22px] pt-5 max-md:px-4">
+        <span className="text-[13px] font-semibold text-[#CCFBF1]">Waar je gebleven was</span>
+        <span className="bs-h1 bs-trunc mt-0.5">{title}</span>
+        {line ? <span className="bs-trunc text-[14.5px] font-semibold">{line}</span> : null}
+        <span className="flex-1" />
+        <span className="flex items-center gap-[18px]">
+          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+            {percent !== null && (
+              <>
+                <span className="h-2.5 max-w-[420px] flex-1 overflow-hidden rounded-full bg-white/30">
+                  <span className="block h-full rounded-full bg-white" style={{ width: `${percent}%` }} />
+                </span>
+                <span className="bs-num text-[13px] font-bold">{percent}%</span>
+              </>
+            )}
           </span>
-          <span className="flex min-h-[42px] flex-none items-center gap-1 rounded-[12px] bg-white pl-4 pr-2.5 text-[15px] font-bold text-[#0F766E]">
-            Verder <ChevronRight size={20} strokeWidth={2.4} />
+          <span className="bs-btn flex-none bg-white text-[#0F766E] shadow-[0_4px_0_rgba(8,63,58,.6)]">
+            Verder <ChevronRight size={19} strokeWidth={2.6} aria-hidden />
           </span>
         </span>
       </span>

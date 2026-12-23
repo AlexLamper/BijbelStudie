@@ -1,42 +1,23 @@
-import type { ReactNode } from "react"
-
 /**
- * The shapes the profile page is built from, at the app's proportions
- * (`AppCard`, `ProfileSectionHeading`, `SiteButton` in the Flutter app) and a
- * step larger from lg.
+ * What the profile cards share, and the few styles only this page needs
+ * (`pr-*`); everything else comes from the `bs-` classes in app/globals.css.
  */
 
-/** White card, hairline, 16 px radius. */
-export const CARD = "rounded-card border border-line bg-surface"
+export const PROFILE_CSS = `
+.pr-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.pr-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1180px){.pr-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1180px),(max-width:640px){.pr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pr-medals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px;list-style:none;margin:0;padding:0}
+@media (max-width:640px){.pr-medals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pr-medal{position:relative;display:flex;align-items:center;justify-content:center;flex:none;border-radius:999px;background:#FBEBC0;border:3px solid #F4C95D;box-shadow:0 4px 0 #DFAA38;margin-bottom:4px}
+.dark .pr-medal{background:#453C24;border-color:#DFAA38;box-shadow:0 4px 0 #8A6A25}
+.pr-medal.pr-off,.pr-medal.pr-more,.dark .pr-medal.pr-off,.dark .pr-medal.pr-more{background:var(--line-soft);border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+.pr-menu{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--pop)}
+.pr-tile.bs-tile{padding:16px 18px;width:100%;text-align:left}
+`;
 
-/** The app's full-width primary button. */
-export const PRIMARY_BUTTON =
-  "press flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-teal px-4 text-[14px] font-semibold text-white no-underline transition-colors hover:bg-teal-dark disabled:opacity-60 lg:text-[15px]"
-
-/** Its outlined counterpart. */
-export const OUTLINE_BUTTON =
-  "press flex h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-line bg-surface px-4 text-[14px] font-semibold text-ink no-underline transition-colors hover:border-line-strong lg:text-[15px]"
-
-/** Teal as type: the darker step on light, the lighter one on dark. */
-export const TEAL_TEXT = "text-teal-dark dark:text-teal-400"
-
-/** The heading above a card, indented so it lines up with the card's text. */
-export function SectionTitle({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="mb-[10px] pl-1 text-[18px] font-bold leading-[1.35] tracking-[-0.2px] text-ink lg:mb-3 lg:text-[22px] lg:tracking-[-0.4px]">
-      {children}
-    </h2>
-  )
-}
-
-/** One label and its value inside a card. */
-export function InfoRow({ label, value, last = false }: { label: string; value: ReactNode; last?: boolean }) {
-  return (
-    <div className={`flex items-baseline gap-4 py-[11px] ${last ? "" : "border-b border-line"}`}>
-      <dt className="flex-none text-[13px] text-ink-muted lg:text-[14px]">{label}</dt>
-      <dd className="m-0 min-w-0 flex-1 break-words text-right text-[13px] font-semibold text-ink [overflow-wrap:anywhere] lg:text-[14px]">
-        {value}
-      </dd>
-    </div>
-  )
+export function ProfileStyles() {
+  return <style dangerouslySetInnerHTML={{ __html: PROFILE_CSS }} />;
 }

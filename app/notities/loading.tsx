@@ -9,9 +9,9 @@ import { Skeleton } from "../../components/kit/primitives"
 export default function NotitiesLoading() {
   return (
     <AppShell title="Notities">
-      <div role="status" aria-label="Notities laden" className="flex min-h-full gap-5">
-        <Skeleton className="min-w-0 flex-1 rounded-card" />
-        <div className="flex w-[300px] flex-none flex-col gap-[14px]">
+      <div role="status" aria-label="Notities laden" className="grid items-start gap-[22px] max-md:grid-cols-1 md:grid-cols-[minmax(0,1fr)_320px]">
+        <Skeleton className="min-h-[640px] rounded-card max-md:min-h-[320px]" />
+        <div className="flex min-w-0 flex-col gap-3.5 max-md:order-first">
           <Skeleton className="h-11 rounded-[12px]" />
           <Skeleton className="h-[280px] rounded-card" />
           <Skeleton className="h-[140px] rounded-card" />

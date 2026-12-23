@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { BookOpen, Brush, History, Lock, MoreHorizontal, NotebookPen, PencilLine, Share, type LucideIcon } from "lucide-react"
+import { BookOpen, Lock, MoreHorizontal, NotebookPen, Share } from "lucide-react"
 import { useSession } from "next-auth/react"
 import UserPhoto from "../kit/UserPhoto"
 import { Skeleton } from "../kit/primitives"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { BIBLE_CANON, chapterReaderHref } from "../../lib/bibleProgress"
 import { toCanonicalDutchBook } from "../../lib/readChaptersCanon"
-import { CARD, TEAL_TEXT } from "./ui"
+import { btn } from "../kit/Btn"
+import { PathArt } from "../learn/art/PathArt"
 
 /**
- * The Activiteit section, drawn as the app's `ProfileActivityFeed`: pill
- * filters over one card per entry.
+ * The Activiteit card: tabs over one row per entry.
  *
  * The web keeps no activity stream, so this reads the SAME GET /api/notes the
  * /notities page reads, newest first. Nothing here writes. The app's heart and
@@ -43,29 +43,29 @@ export type ActivityFilter = "all" | "highlights" | "notes"
 
 const ROW_LIMIT = 12
 
-const FILTERS: { value: ActivityFilter; label: string; icon: LucideIcon; emptyTitle: string; emptyLine: string }[] = [
+const FILTERS: { value: ActivityFilter; label: string; emptyTitle: string; emptyLine: string }[] = [
   {
-    value: "all", label: "Alle activiteit", icon: History, emptyTitle: "Nog geen activiteit",
+    value: "all", label: "Alle activiteit", emptyTitle: "Nog geen activiteit",
     emptyLine: "Zodra je een vers markeert of een notitie schrijft, verschijnt het hier.",
   },
   {
-    value: "highlights", label: "Markeringen", icon: Brush, emptyTitle: "Nog geen markeringen",
+    value: "highlights", label: "Markeringen", emptyTitle: "Nog geen markeringen",
     emptyLine: "Je hebt nog geen vers gemarkeerd.",
   },
   {
-    value: "notes", label: "Notities", icon: PencilLine, emptyTitle: "Nog geen notities",
+    value: "notes", label: "Notities", emptyTitle: "Nog geen notities",
     emptyLine: "Je hebt nog geen notitie geschreven.",
   },
 ]
 
-/** The app's highlight swatches and their dark fills (`HighlightColorX`). */
-const HIGHLIGHTS: Record<string, [swatch: string, dark: string]> = {
-  yellow: ["#F2E3A8", "#4A3F17"],
-  blue: ["#BFD2EE", "#1E3A5F"],
-  green: ["#BCD8C3", "#1F4A33"],
-  pink: ["#F0C7D2", "#5C2A3A"],
-  purple: ["#D5C9E8", "#3C2A5C"],
-  orange: ["#F3CDB0", "#5C3517"],
+// Whole class names: Tailwind drops what it cannot read literally.
+const HIGHLIGHTS: Record<string, string> = {
+  yellow: "bs-hl bs-geel",
+  blue: "bs-hl bs-blauw",
+  green: "bs-hl bs-groen",
+  pink: "bs-hl bs-roze",
+  purple: "bs-hl bs-paars",
+  orange: "bs-hl bs-oranje",
 }
 
 /**
@@ -144,129 +144,93 @@ export default function ActivityFeed({
   const who = name?.trim() || "Jij"
 
   return (
-    <>
-      {/* The padding keeps the focus outline inside the scrolling strip. */}
-      <div
-        role="group"
-        aria-label="Filter je activiteit"
-        className="-m-1 mb-[10px] flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] lg:mb-3 lg:flex-wrap [&::-webkit-scrollbar]:hidden"
-      >
-        {FILTERS.map(({ value, label, icon: Icon }) => {
-          const on = value === filter
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={on}
-              onClick={() => onFilter(value)}
-              className={`flex h-10 flex-none items-center gap-[6px] whitespace-nowrap rounded-full border px-[14px] text-[12px] font-semibold transition-colors lg:h-11 lg:gap-2 lg:px-5 lg:text-[14px] ${
-                on ? "border-teal bg-teal text-white" : "border-line bg-surface text-ink-body hover:border-line-strong"
-              }`}
-            >
-              <Icon className={`h-[14px] w-[14px] lg:h-4 lg:w-4 ${on ? "" : "text-ink-muted"}`} aria-hidden />
-              {label}
-            </button>
-          )
-        })}
+    <section aria-label="Activiteit" className="bs-card !p-0">
+      <div role="group" aria-label="Activiteit filteren" className="bs-tabs overflow-x-auto !px-2 [scrollbar-width:none]">
+        {FILTERS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={value === filter}
+            onClick={() => onFilter(value)}
+            className={`whitespace-nowrap ${value === filter ? "bs-on" : ""}`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {loading ? (
-        <div role="status" aria-label="Activiteit laden" className="space-y-3 lg:space-y-4">
-          {[0, 1].map(i => <FeedSkeletonCard key={i} />)}
+        <div role="status" aria-label="Activiteit laden" className="bs-rows">
+          {[0, 1].map(i => <FeedSkeletonRow key={i} />)}
         </div>
       ) : failed ? (
-        <div className={`${CARD} p-5`}>
-          <p className="text-[14px] text-danger dark:text-red-400">Je activiteit kon niet worden geladen.</p>
-        </div>
+        <p className="bs-body p-[18px] !text-danger">Je activiteit kon niet worden geladen.</p>
       ) : rows.length === 0 ? (
-        <div className={`${CARD} p-5 lg:p-6`}>
-          <p className="flex items-center gap-[10px] text-[14px] font-semibold text-ink lg:text-[16px]">
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-line-soft text-ink-muted">
-              <active.icon size={18} aria-hidden />
-            </span>
-            {active.emptyTitle}
-          </p>
-          <p className="mt-2 text-[14px] leading-[1.55] text-ink-muted">{active.emptyLine}</p>
-          <Link href="/notities" className={`mt-1 inline-flex min-h-10 items-center text-[13px] font-semibold no-underline hover:underline ${TEAL_TEXT}`}>
-            Bekijk je notities
-          </Link>
+        <div className="flex flex-col items-center px-[18px] py-14 text-center">
+          <PathArt name="letter" size={128} />
+          <h3 className="bs-h2 mt-2.5 text-ink">{active.emptyTitle}</h3>
+          <p className="bs-body mb-4 mt-1">{active.emptyLine}</p>
+          <Link href="/notities" className={btn("s")}>Bekijk je notities</Link>
         </div>
       ) : (
         <>
-          <ul className="m-0 list-none space-y-3 p-0 lg:space-y-4">
+          <ul className="bs-rows">
             {rows.map(note => (
-              <ActivityCard key={note._id} note={note} who={who} image={session?.user?.image} />
+              <ActivityRow key={note._id} note={note} who={who} image={session?.user?.image} />
             ))}
           </ul>
-          <Link
-            href="/notities"
-            className={`mt-2 flex min-h-11 items-center justify-center text-[13px] font-semibold no-underline hover:underline lg:text-[15px] ${TEAL_TEXT}`}
-          >
+          <Link href="/notities" className="bs-link flex min-h-12 items-center justify-center border-t border-line no-underline">
             Bekijk al je notities en markeringen
           </Link>
         </>
       )}
-    </>
+    </section>
   )
 }
 
 /** One entry: who, what and when, then the verse and the reader's own words. */
-function ActivityCard({ note, who, image }: { note: ActivityNote; who: string; image?: string | null }) {
-  const marked = note.type !== "note"
-  const [swatch, darkFill] = HIGHLIGHTS[note.highlightColor ?? ""] ?? HIGHLIGHTS.yellow
+function ActivityRow({ note, who, image }: { note: ActivityNote; who: string; image?: string | null }) {
+  const highlight = note.type === "note" ? "" : HIGHLIGHTS[note.highlightColor ?? ""] ?? HIGHLIGHTS.yellow
   // A finished lesson's note ("studie") carries its whole passage as verse text.
   const verse = note.tags?.includes("studie") ? "" : note.verseText?.trim()
+  const href = readerHref(note)
 
   return (
-    <li className={`${CARD} pb-4 pl-4 pr-2 pt-[14px] lg:pb-6 lg:pl-6 lg:pr-4 lg:pt-5`}>
-      <div className="flex items-start gap-[10px] lg:gap-[14px]">
-        <UserPhoto name={who} image={image} size={48} className="!h-[34px] !w-[34px] !text-[14px] lg:!h-12 lg:!w-12 lg:!text-[20px]" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] leading-[1.45] text-ink-muted [overflow-wrap:anywhere] lg:text-[16px]">
-            <span className="font-semibold text-ink">{who}</span> {whatHappened(note.type)}
-          </p>
-          <p className="mt-[3px] flex flex-wrap items-center gap-x-[7px] text-[12px] leading-[1.45] text-ink-faint lg:text-[14px]">
-            <time dateTime={note.createdAt}>{whenWritten(note.createdAt)}</time>
-            {note.isPrivate && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="inline-flex items-center gap-1">
-                  <Lock className="h-[11px] w-[11px] lg:h-[13px] lg:w-[13px]" aria-hidden /> Alleen jij
-                </span>
-              </>
-            )}
-          </p>
-        </div>
-        <EntryMenu note={note} verse={verse ?? ""} />
-      </div>
-
-      <div className="mt-3 pr-2 lg:mt-4">
-        {note.verseReference && (
-          <p className="text-[12px] font-semibold leading-[1.45] text-teal dark:text-teal-400 lg:text-[15px]">{note.verseReference}</p>
-        )}
+    <li className="relative flex gap-3 px-[18px] py-4">
+      <UserPhoto name={who} image={image} size={38} fill="#0F766E" />
+      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <p className="bs-body pr-11">
+          <b className="text-ink">{who}</b> {whatHappened(note.type)}
+        </p>
+        <p className="bs-small flex flex-wrap items-center gap-1.5">
+          <time dateTime={note.createdAt}>{whenWritten(note.createdAt)}</time>
+          {note.isPrivate && (
+            <>
+              <span aria-hidden>·</span>
+              <Lock size={12} aria-hidden />
+              Alleen jij
+            </>
+          )}
+        </p>
+        {note.verseReference &&
+          (href ? (
+            <Link href={href} className="bs-link mt-2 inline-block">{note.verseReference}</Link>
+          ) : (
+            <p className="bs-link mt-2">{note.verseReference}</p>
+          ))}
         {verse && (
-          <div
-            className={`mt-2 rounded-[12px] border-l-[3px] px-3 py-[10px] lg:border-l-4 lg:px-5 lg:py-4 ${
-              marked
-                ? "border-[var(--hl)] bg-[color-mix(in_srgb,var(--hl)_35%,transparent)] dark:bg-[var(--hl-dark)]"
-                : "border-line bg-line-soft"
-            }`}
-            style={{ "--hl": swatch, "--hl-dark": darkFill } as React.CSSProperties}
-          >
-            <p className="line-clamp-5 text-[14px] leading-[1.55] text-ink-muted [overflow-wrap:anywhere] dark:text-ink-body lg:text-[17px]">{verse}</p>
-          </div>
-        )}
-        {note.noteText && (
-          <p className="mt-[10px] whitespace-pre-line text-[14px] leading-[1.55] text-ink-body [overflow-wrap:anywhere] lg:text-[16px]">
-            {note.noteText}
+          <p className="bs-body mt-1 line-clamp-5">
+            <span className={highlight}>{verse}</span>
           </p>
         )}
+        {note.noteText && <p className="bs-body mt-2 whitespace-pre-line !text-ink">{note.noteText}</p>}
       </div>
+      <EntryMenu note={note} verse={verse ?? ""} />
     </li>
   )
 }
 
-const ITEM = "min-h-10 cursor-pointer gap-3 rounded-[8px] px-3 text-[14px] font-medium text-ink no-underline"
+const ITEM = "bs-nav-row cursor-pointer no-underline"
 
 /** Open the chapter, share the text, or go to the notes page to edit. */
 function EntryMenu({ note, verse }: { note: ActivityNote; verse: string }) {
@@ -287,25 +251,22 @@ function EntryMenu({ note, verse }: { note: ActivityNote; verse: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Meer bij ${note.verseReference}`}
-        className="flex h-10 w-10 flex-none items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-line-soft"
-      >
+      <DropdownMenuTrigger aria-label={`Meer bij ${note.verseReference}`} className="bs-icon-btn !absolute right-3 top-3">
         <MoreHorizontal size={20} aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-[220px] rounded-[12px] border-line bg-surface p-[6px]">
+      <DropdownMenuContent align="end" className="w-[224px] rounded-[16px] border-line bg-surface p-2">
         {href && (
           <DropdownMenuItem asChild className={ITEM}>
-            <Link href={href}><BookOpen className="text-ink-muted" aria-hidden /> Openen in de lezer</Link>
+            <Link href={href}><BookOpen size={18} aria-hidden /> Openen in de lezer</Link>
           </DropdownMenuItem>
         )}
         {canShare && (
           <DropdownMenuItem className={ITEM} onSelect={() => void share()}>
-            <Share className="text-ink-muted" aria-hidden /> Delen
+            <Share size={18} aria-hidden /> Delen
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild className={ITEM}>
-          <Link href="/notities"><NotebookPen className="text-ink-muted" aria-hidden /> Naar je notities</Link>
+          <Link href="/notities"><NotebookPen size={18} aria-hidden /> Naar je notities</Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -313,17 +274,15 @@ function EntryMenu({ note, verse }: { note: ActivityNote; verse: string }) {
 }
 
 /** An entry that is still loading. */
-export function FeedSkeletonCard() {
+export function FeedSkeletonRow() {
   return (
-    <div className={`${CARD} p-4 lg:p-6`}>
-      <div className="flex items-center gap-[10px] lg:gap-[14px]">
-        <Skeleton className="h-[34px] w-[34px] flex-none !rounded-full lg:h-12 lg:w-12" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <Skeleton className="h-3 w-[170px] max-w-full" />
-          <Skeleton className="h-[9px] w-[110px]" />
-        </div>
+    <div className="flex gap-3 px-[18px] py-4">
+      <Skeleton className="h-[38px] w-[38px] flex-none !rounded-full" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <Skeleton className="h-3 w-[170px] max-w-full" />
+        <Skeleton className="h-[9px] w-[110px]" />
+        <Skeleton className="h-10 w-full" />
       </div>
-      <Skeleton className="mt-[14px] h-[84px] w-full !rounded-[12px]" />
     </div>
   )
 }

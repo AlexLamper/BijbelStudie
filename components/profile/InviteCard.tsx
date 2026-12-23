@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Check, Copy, Share } from "lucide-react"
 import { Skeleton } from "../kit/primitives"
-import { CARD, PRIMARY_BUTTON, SectionTitle, TEAL_TEXT } from "./ui"
+import { Btn } from "../kit/Btn"
 import { useIsPro } from "../../hooks/useIsPro"
 import type { ReferralOverview } from "../../lib/referral"
 
@@ -21,7 +21,7 @@ function HighlightWeek({ text }: { text: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <b className={`whitespace-nowrap font-bold ${TEAL_TEXT}`}>{phrase}</b>
+      <b className="whitespace-nowrap text-link">{phrase}</b>
       {text.slice(at + phrase.length)}
     </>
   )
@@ -130,63 +130,59 @@ export default function InviteCard() {
         : "Maakt een vriend via jouw link een account, dan krijgt die meteen een week Pro."
 
   return (
-    <section aria-label="Nodig een vriend uit">
-      <SectionTitle>Nodig een vriend uit</SectionTitle>
-      <div className={`${CARD} !rounded-[18px] p-4 lg:p-6`}>
-        {!overview ? (
-          <Skeleton className="h-[172px] w-full rounded-[12px]" />
-        ) : (
-          <>
-            <p className="text-[14.5px] leading-[1.5] text-ink-body lg:text-[16px]">
-              <HighlightWeek text={pitch} />
-            </p>
+    <section aria-label="Nodig een vriend uit" className="bs-card">
+      <h2 className="bs-h3 text-ink">Nodig een vriend uit</h2>
+      {!overview ? (
+        <Skeleton className="mt-3 h-[120px] w-full rounded-[12px]" />
+      ) : (
+        <>
+          <p className="bs-body mb-3.5 mt-1.5">
+            <HighlightWeek text={pitch} />
+          </p>
 
-            {/* Without a share sheet (most desktop browsers) the button copies. */}
+          {/* Without a share sheet (most desktop browsers) the button copies. */}
+          <Btn full onClick={canShare ? share : copyLink} data-track={canShare ? "referral_share" : "referral_copy"}>
+            <Share size={18} aria-hidden /> Deel je link
+          </Btn>
+
+          <div className="bs-field mt-2.5 !border-line !bg-sunken !pr-0.5">
+            <span className="bs-meta bs-trunc min-w-0 flex-1" title={overview.url}>
+              {overview.url.replace(/^https:\/\//, "")}
+            </span>
+            <span role="status" className="bs-small font-bold !text-link">
+              {copied ? "Gekopieerd" : ""}
+            </span>
             <button
               type="button"
-              onClick={canShare ? share : copyLink}
-              data-track={canShare ? "referral_share" : "referral_copy"}
-              className={`${PRIMARY_BUTTON} mt-3 lg:mt-4`}
+              onClick={copyLink}
+              data-track="referral_copy"
+              aria-label="Kopieer link"
+              title="Kopieer link"
+              className="bs-icon-btn flex-none !text-link"
             >
-              <Share size={17} aria-hidden /> Deel je link
+              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
             </button>
+          </div>
 
-            <div className="mt-3 flex items-center rounded-[8px] border border-line bg-line-soft pl-3">
-              <span className="min-w-0 flex-1 truncate text-[12px] text-ink-muted lg:text-[13px]" title={overview.url}>
-                {overview.url.replace(/^https:\/\//, "")}
-              </span>
-              <span role="status" className={`flex-none pl-2 text-[12px] font-semibold ${TEAL_TEXT}`}>
-                {copied ? "Gekopieerd" : ""}
-              </span>
-              <button
-                type="button"
-                onClick={copyLink}
-                data-track="referral_copy"
-                aria-label="Kopieer link"
-                title="Kopieer link"
-                className={`flex h-11 w-11 flex-none items-center justify-center rounded-[8px] ${TEAL_TEXT}`}
-              >
-                {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
-              </button>
+          {(overview.joined > 0 || (overview.youEarn && overview.proUntil)) && (
+            <div className="bs-meta mt-3 space-y-1">
+              {overview.joined > 0 && (
+                <p>
+                  {overview.joined} {overview.joined === 1 ? "vriend" : "vrienden"} via jouw link
+                </p>
+              )}
+              {overview.youEarn && overview.proUntil && <p>Je hebt Pro tot {formatDay(overview.proUntil)}.</p>}
             </div>
+          )}
 
-            {(overview.joined > 0 || (overview.youEarn && overview.proUntil)) && (
-              <div className="mt-3 space-y-1 text-[12px] text-ink-muted lg:text-[13px]">
-                {overview.joined > 0 && (
-                  <p>
-                    {overview.joined} {overview.joined === 1 ? "vriend" : "vrienden"} via jouw link
-                  </p>
-                )}
-                {overview.youEarn && overview.proUntil && <p>Je hebt Pro tot {formatDay(overview.proUntil)}.</p>}
-              </div>
-            )}
-
-            {overview.claim.eligible && (
-              <div className="mt-[14px] border-t border-line pt-3">
-                <label htmlFor="uitnodigingscode" className="text-[14px] font-semibold text-ink">
-                  Heb je zelf een uitnodigingscode?
-                </label>
-                <div className="mt-2 flex gap-[10px]">
+          {overview.claim.eligible && (
+            <>
+              <div className="bs-divider mb-3 mt-3.5" />
+              <label htmlFor="uitnodigingscode" className="block font-bold text-ink">
+                Heb je zelf een uitnodigingscode?
+              </label>
+              <div className="mt-2 flex items-start gap-2">
+                <div className="bs-field min-w-0 !w-auto flex-1">
                   <input
                     id="uitnodigingscode"
                     value={codeInput}
@@ -194,28 +190,27 @@ export default function InviteCard() {
                     placeholder="ABCD 2345"
                     autoCapitalize="characters"
                     autoComplete="off"
-                    className="h-11 min-w-0 flex-1 rounded-[12px] border border-line bg-surface px-3 text-[14px] uppercase tracking-wider text-ink"
+                    className="uppercase tracking-wider"
                   />
-                  <button
-                    type="button"
-                    onClick={claim}
-                    disabled={claiming || codeInput.trim().length === 0}
-                    data-track="referral_claim_profile"
-                    className="press h-11 flex-none rounded-[12px] bg-teal px-4 text-[14px] font-semibold text-white transition-colors hover:bg-teal-dark disabled:opacity-60"
-                  >
-                    {claiming ? "Bezig..." : "Gebruiken"}
-                  </button>
                 </div>
+                <Btn
+                  kind={codeInput.trim() ? "s" : "off"}
+                  onClick={claim}
+                  disabled={claiming || codeInput.trim().length === 0}
+                  data-track="referral_claim_profile"
+                >
+                  {claiming ? "Bezig..." : "Gebruiken"}
+                </Btn>
               </div>
-            )}
-            {claimMessage && (
-              <p className={`mt-2 text-[12.5px] ${claimMessage.ok ? TEAL_TEXT : "text-ink-muted"}`} role="status">
-                {claimMessage.text}
-              </p>
-            )}
-          </>
-        )}
-      </div>
+            </>
+          )}
+          {claimMessage && (
+            <p className={`bs-meta mt-1.5 font-semibold ${claimMessage.ok ? "!text-link" : ""}`} role="status">
+              {claimMessage.text}
+            </p>
+          )}
+        </>
+      )}
     </section>
   )
 }

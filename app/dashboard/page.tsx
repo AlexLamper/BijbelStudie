@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ChartNoAxesColumn, Snowflake } from "lucide-react"
-import { useDashboardData } from "../../hooks/useDashboardData"
+import { Snowflake } from "lucide-react"
+import { readHref, useDashboardData } from "../../hooks/useDashboardData"
 import { useProgressTree } from "../../hooks/useProgressTree"
 import type { DashboardResume } from "../../lib/resumeTypes"
 import ResumeCard, { ResumeCardSkeleton } from "../../components/dashboard/ResumeCard"
@@ -12,20 +12,19 @@ import DailyVerseCard from "../../components/dashboard/DailyVerseCard"
 import DashboardFeedbackSlot from "../../components/feedback/DashboardFeedbackSlot"
 import StoreReviewPopup from "../../components/feedback/StoreReviewPopup"
 import { FriendsDashboardSection } from "../../components/friends/FriendsDashboardSection"
-import DailyGoalCard from "../../components/dailyGoal/DailyGoalCard"
+import GoalCard from "../../components/dashboard/GoalCard"
+import ReadingCard from "../../components/dashboard/ReadingCard"
 import AppShell from "../../components/shell/AppShell"
-import StreakPill from "../../components/kit/StreakPill"
-import {
-  Card,
-  WeekBars,
-} from "../../components/kit/primitives"
+import { StreakFlame, StreakFrost } from "../../components/kit/StreakIcons"
+import { WeekBars } from "../../components/kit/primitives"
 
 /**
  * The dashboard (design_handoff_web/PAGES.md §1).
  *
- * Two columns: the work at `flex-1` and a 320 px rail, 20 px apart. The work
- * column is the one thing to carry on with (ResumeCard), the verse and the
- * friends block; the rail is today's goal, the week and the 66 books.
+ * Two columns: the work (the resume banner, a feedback card, the friends) and
+ * a 320 px rail (the verse, today's goal, the last chapter, the week and the 66
+ * books). Below md the two columns dissolve into one, with the verse directly
+ * under the banner.
  *
  * The numbers come from `useDashboardData`, with the shared level state as the
  * stand-in until it answers. The one addition is `useDashboardResume` below: the server-built `DashboardResume`, so "Verder
@@ -76,54 +75,58 @@ export default function DashboardPage() {
   return (
     <AppShell title="Dashboard">
       <StoreReviewPopup />
-      <div className="flex min-h-full gap-5 max-md:flex-col">
+      <div className="grid items-start gap-[22px] max-md:flex max-md:flex-col max-md:items-stretch max-md:gap-3.5 md:grid-cols-[minmax(0,1fr)_320px] min-[1700px]:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── The work ─────────────────────────────────────────────── */}
-        {/* Below md the page stacks: this column first at its own height, the
-            rail under it, everything 20 px apart. */}
-        <div className="flex min-w-0 flex-1 flex-col gap-[18px] max-md:flex-none max-md:gap-5">
-          {/* A flex gap is not created for a `display:none` child, so on the
-              usual screen - where there is no billing notice - the verse still
-              starts flush with the rail beside it. */}
+        <div className="flex min-w-0 flex-col gap-3.5 max-md:contents">
+          {/* A flex gap is not created for a `display:none` child. */}
           <div className="empty:hidden">
             <BillingNotices />
           </div>
 
-          {/* First, as on the app's Start tab. Nothing when there is nothing to
-              carry on with. */}
           {resumeLoading ? <ResumeCardSkeleton /> : <ResumeCard resume={resume} />}
 
-          <DailyVerseCard verse={d.verse} loading={d.verseLoading} />
+          {/* At most one feedback card. Usually nothing. */}
+          <div className="empty:hidden max-md:order-2">
+            <DashboardFeedbackSlot />
+          </div>
 
-          {/* At most one feedback card: an unseen answer or a welcome-back
-              question. Usually nothing. */}
-          <DashboardFeedbackSlot />
-
-          {/* Bij je vrienden: the two newest posts in the kring, or the
-              invitation. The same block the app's Start tab carries, so the
-              kring is in the same place on both. */}
-          <FriendsDashboardSection />
+          {/* Bij je vrienden: the two newest posts, or the invitation. */}
+          <section className="mt-2 flex flex-col gap-2.5 max-md:order-2">
+            <FriendsDashboardSection />
+          </section>
         </div>
 
         {/* ── The rail ─────────────────────────────────────────────── */}
-        <aside className="flex w-[320px] flex-none flex-col gap-4 max-md:w-full">
-          {/* Vandaag: the daily goal ring and the level with its XP bar.
- */}
-          <DailyGoalCard
-            level={level}
-            xpIntoLevel={d.level?.xpIntoLevel ?? 0}
-            xpForNextLevel={d.level?.xpForNextLevel ?? Math.max(1, remainingXp)}
-          />
+        <aside className="flex min-w-0 flex-col gap-3.5 max-md:contents">
+          <div className="max-md:order-1">
+            <DailyVerseCard verse={d.verse} loading={d.verseLoading} />
+          </div>
 
-          {/* Deze week */}
-          <Card className="flex-none p-[18px]">
-            <div className="flex items-center gap-[9px]">
-              <ChartNoAxesColumn size={16} className="text-teal" />
-              <span className="flex-1 text-[15px] font-bold text-ink">Deze week</span>
-              <span className="text-[12.5px] text-ink-faint tabular-nums">
-                {d.weekTotal}× gelezen
-              </span>
+          <div className="max-md:order-3">
+            <GoalCard
+              level={level}
+              xpIntoLevel={d.level?.xpIntoLevel ?? 0}
+              xpForNextLevel={d.level?.xpForNextLevel ?? Math.max(1, remainingXp)}
+            />
+          </div>
+
+          {/* When the banner already is the last chapter, this would say it twice. */}
+          {d.lastRead && !resumeLoading && resume?.primary.kind !== "chapter" && (
+            <div className="max-md:order-3">
+              <ReadingCard
+                book={d.lastRead.book}
+                chapter={d.lastRead.chapter}
+                href={readHref(d.lastRead.book, d.lastRead.chapter, d.lastRead.version)}
+              />
             </div>
-            <div className="mt-[15px]">
+          )}
+
+          <section className="bs-card max-md:order-3">
+            <div className="flex items-baseline">
+              <h2 className="bs-h3 flex-1">Deze week</h2>
+              <span className="bs-meta bs-num">{d.weekTotal}× gelezen</span>
+            </div>
+            <div className="mt-3.5">
               <WeekBars
                 values={d.weekDays.map(day => day.count)}
                 labels={d.weekDays.map(day => day.label)}
@@ -131,36 +134,31 @@ export default function DashboardPage() {
                 todayIndex={todayIndex}
               />
             </div>
-            {/* The streak, under the week it is made of: a flame and the days
-                in a row, so the number says what it counts. Hidden at 0 -
-                there is no reeks to name yet. The vriesdag line under it is
-                the one place the web said nothing: a reader could not see that
-                they had freezes, or how a freeze is earned, until one quietly
-                saved a day. */}
             {d.streak > 0 && (
-              <div className="mt-[15px] border-t border-line-soft pt-[13px]">
-                <StreakPill streak={d.streak} withLabel frozen={d.freezeHolding} />
-                <p className="mt-[9px] flex items-start gap-[6px] text-[12px] leading-[1.45] text-ink-muted">
-                  <Snowflake
-                    size={13}
-                    strokeWidth={2.2}
-                    aria-hidden
-                    className="mt-[2px] flex-none"
-                    style={{ color: "var(--frost)" }}
-                  />
-                  <span>
-                    {d.freezeHolding
-                      ? `Een vriesdag houdt je reeks heel voor de dag die je oversloeg. Je hebt er nog ${d.freezes} over.`
-                      : d.freezes > 0
-                        ? `${d.freezes} ${d.freezes === 1 ? "vriesdag" : "vriesdagen"} gespaard: mis je een dag, dan blijft je reeks staan. Je krijgt er een bij elke ${d.freezeEveryDays} dagen op rij.`
-                        : `Nog geen vriesdagen. Je krijgt er een bij elke ${d.freezeEveryDays} dagen op rij; die vangt een dag op die je mist.`}
-                  </span>
-                </p>
+              <div className="mt-3.5 flex items-start gap-2.5 border-t border-line pt-3">
+                {d.freezeHolding ? <StreakFrost size={26} /> : <StreakFlame size={26} />}
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14.5px] font-bold text-ink">
+                    {d.streak} {d.streak === 1 ? "dag" : "dagen"} op rij
+                  </div>
+                  <p className="bs-small mt-1 flex items-start gap-1.5">
+                    <Snowflake size={14} strokeWidth={2.2} aria-hidden className="mt-px flex-none" style={{ color: "var(--frost)" }} />
+                    <span>
+                      {d.freezeHolding
+                        ? `Een vriesdag houdt je reeks heel voor de dag die je oversloeg. Je hebt er nog ${d.freezes} over.`
+                        : d.freezes > 0
+                          ? `${d.freezes} ${d.freezes === 1 ? "vriesdag" : "vriesdagen"} gespaard: mis je een dag, dan blijft je reeks staan. Je krijgt er een bij elke ${d.freezeEveryDays} dagen op rij.`
+                          : `Nog geen vriesdagen. Je krijgt er een bij elke ${d.freezeEveryDays} dagen op rij; die vangt een dag op die je mist.`}
+                    </span>
+                  </p>
+                </div>
               </div>
             )}
-          </Card>
+          </section>
 
-          <BibleCard readChapters={d.readChapters} />
+          <div className="flex flex-col max-md:order-3">
+            <BibleCard readChapters={d.readChapters} />
+          </div>
         </aside>
       </div>
     </AppShell>

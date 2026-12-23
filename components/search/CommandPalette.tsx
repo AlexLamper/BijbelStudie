@@ -5,7 +5,8 @@ import type { KeyboardEvent as ReactKeyboardEvent, MutableRefObject } from "reac
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { signOut } from "next-auth/react";
-import { ProBadge } from "../ui/ProBadge";
+import { ArrowDown, ArrowUp, CornerDownLeft, Search, X } from "lucide-react";
+import { PathArt } from "../learn/art/PathArt";
 import { toast } from "../../hooks/use-toast";
 import { useCommandContext } from "../../hooks/useCommandContext";
 import { ALL_COMMANDS, getCommand } from "../../lib/commands/registry";
@@ -26,16 +27,21 @@ export const THEME_TOAST: Record<string, string> = {
 };
 
 /**
- * The command palette's dropdown. The input lives in CommandTrigger (it is the
- * top bar's field); this component owns the results, the active row and what
- * running a command does, and hands the trigger its key handler.
+ * The command palette: a centred dialog with its own field. CommandTrigger (the
+ * top bar) opens it and hands over what was typed before this chunk loaded;
+ * from then on the field here owns the query, the results, the active row and
+ * what running a command does.
  *
- * ARIA: the input is the combobox, this is its listbox with one group per
+ * ARIA: the input is the combobox, the list is its listbox with one group per
  * section, the active row is announced through aria-activedescendant, and the
  * result count through a polite live region.
  */
+
+const KBD =
+  "inline-flex h-5 min-w-5 items-center justify-center rounded-[6px] border border-line-strong bg-surface px-[5px] font-sans text-[11px] font-semibold leading-none text-ink-body";
+
 export default function CommandPalette({
-  query,
+  query: typed,
   onClose,
   handlerRef,
   onActiveChange,
@@ -48,6 +54,10 @@ export default function CommandPalette({
   listboxId: string;
 }) {
   const router = useRouter();
+  const [query, setQuery] = useState(typed);
+  useEffect(() => setQuery(typed), [typed]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => inputRef.current?.focus({ preventScroll: true }), []);
   const { setTheme, resolvedTheme } = useTheme();
   const ctx = useCommandContext();
   const [recents, setRecents] = useState<string[]>([]);
@@ -159,42 +169,51 @@ export default function CommandPalette({
     [onClose, router, resolvedTheme, setTheme]
   );
 
+  const onKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    const n = flat.length;
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        if (n) setActive((i) => (i + 1) % n);
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        if (n) setActive((i) => (i - 1 + n) % n);
+        break;
+      case "Home":
+        if (n && !query) {
+          e.preventDefault();
+          setActive(0);
+        }
+        break;
+      case "End":
+        if (n && !query) {
+          e.preventDefault();
+          setActive(n - 1);
+        }
+        break;
+      case "Enter":
+        if (activeItem) {
+          e.preventDefault();
+          run(activeItem, e.metaKey || e.ctrlKey);
+        }
+        break;
+    }
+  };
+
+  // Keys pressed in the top bar's field before this one took the focus.
   useEffect(() => {
-    handlerRef.current = (e) => {
-      const n = flat.length;
-      switch (e.key) {
-        case "ArrowDown":
-          e.preventDefault();
-          if (n) setActive((i) => (i + 1) % n);
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          if (n) setActive((i) => (i - 1 + n) % n);
-          break;
-        case "Home":
-          if (n && !query) {
-            e.preventDefault();
-            setActive(0);
-          }
-          break;
-        case "End":
-          if (n && !query) {
-            e.preventDefault();
-            setActive(n - 1);
-          }
-          break;
-        case "Enter":
-          if (activeItem) {
-            e.preventDefault();
-            run(activeItem, e.metaKey || e.ctrlKey);
-          }
-          break;
-      }
-    };
+    handlerRef.current = onKey;
     return () => {
       handlerRef.current = null;
     };
-  }, [flat, activeItem, run, handlerRef, query, setActive]);
+  });
+
+  const type = (next: string) => {
+    setQuery(next);
+    if (listRef.current) listRef.current.scrollTop = 0;
+    inputRef.current?.focus();
+  };
 
   const countText = noResults
     ? `Niets gevonden voor "${shownQuery || trimmed}"`
@@ -216,75 +235,143 @@ export default function CommandPalette({
           if (i !== active) setActive(i);
         }}
         onClick={(e) => run(item, e.metaKey || e.ctrlKey)}
-        className={`relative flex cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 py-2 ${isActive ? "bg-line-soft" : ""}`}
+        className={`flex cursor-pointer items-center gap-3 rounded-[12px] px-2.5 py-[7px] ${isActive ? "bg-teal-tint" : ""}`}
       >
-        {isActive && (
-          <span aria-hidden className="absolute bottom-1.5 left-0 top-1.5 w-[2px] rounded-full" style={{ background: "#0D9488" }} />
-        )}
-        <Icon size={16} strokeWidth={1.9} className="flex-none text-ink-muted" aria-hidden />
+        <span
+          className={`flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[10px] ${isActive ? "bg-[#0D9488] text-white" : "bg-line-soft text-ink-muted"}`}
+        >
+          <Icon size={18} aria-hidden />
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13.5px] font-medium text-ink" title={item.title}>
+          <span className={`block truncate text-[14.5px] font-semibold leading-[1.35] ${isActive ? "text-link" : "text-ink"}`} title={item.title}>
             {item.title}
           </span>
-          {item.subtitle && <span className="block truncate text-[12px] text-ink-faint">{item.subtitle}</span>}
+          {item.subtitle && <span className="bs-small block truncate">{item.subtitle}</span>}
         </span>
-        {item.pro && <ProBadge size="xs" tone="soft" className="flex-none" />}
+        {item.pro && <span className="bs-tag bs-pro flex-none">Pro</span>}
+        {isActive && <CornerDownLeft size={16} className="flex-none text-link" aria-hidden />}
       </div>
     );
   };
 
   return (
     <div
-      className="absolute right-0 top-[46px] z-50 flex w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[10px] border border-line bg-surface shadow-[0_8px_24px_-10px_rgba(17,24,39,.25)] dark:shadow-[0_8px_24px_-10px_rgba(0,0,0,.6)]"
-      style={{ maxHeight: "min(70vh, 520px)" }}
+      className="bs-scrim fixed items-start px-5 pb-5 pt-[88px]"
+      onMouseDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        onClose();
+      }}
     >
-      <p aria-live="polite" className="sr-only">
-        {countText}
-      </p>
-
-      <div ref={listRef} id={listboxId} role="listbox" aria-label="Resultaten" className="relative min-h-0 flex-1 overflow-y-auto p-1.5">
-        {noResults ? (
-          <>
-            <p className="break-words px-2.5 pb-2 pt-2 text-[13px] text-ink-muted">
-              {shownQuery ? <>Niets gevonden voor &ldquo;{shownQuery}&rdquo;</> : <>Niets gevonden</>}
-            </p>
-            <div role="group" aria-label="Hulp">
-              {fallback.map(renderRow)}
-            </div>
-          </>
-        ) : (
-          groups.map((group) => {
-            const headingId = `command-group-${group.key}`;
-            return (
-              <div key={group.key} role="group" aria-labelledby={headingId} className="pb-1">
-                <div
-                  id={headingId}
-                  role="presentation"
-                  className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint"
-                >
-                  {group.label}
-                </div>
-                {group.items.map(renderRow)}
-              </div>
-            );
-          })
-        )}
-      </div>
-
-      <div className="flex flex-none items-center justify-between gap-3 border-t border-line px-3 py-2 text-[11.5px] text-ink-faint">
-        <span className="min-w-0 truncate">
-          {scope === "actie" ? (
-            "Alleen acties"
-          ) : scope === "hulp" ? (
-            "Alleen hulp"
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Zoeken"
+        className="bs-modal flex max-h-[min(74vh,640px)] w-[580px] max-w-full flex-col overflow-hidden p-0 text-left"
+      >
+        <div className="flex h-[62px] flex-none items-center gap-3 border-b border-line pl-5 pr-3.5">
+          <Search size={20} strokeWidth={2.2} className="flex-none text-link" aria-hidden />
+          <input
+            ref={inputRef}
+            type="text"
+            role="combobox"
+            aria-label="Zoek pagina, instelling of hulp"
+            aria-expanded
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeItem ? optionId(activeItem) : undefined}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="Zoek pagina, instelling of hulp"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (listRef.current) listRef.current.scrollTop = 0;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                if (query) type("");
+                else onClose();
+              } else if (e.key === "Tab") onClose();
+              else onKey(e);
+            }}
+            className="h-11 min-w-0 flex-1 border-0 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-ink-muted"
+          />
+          {query ? (
+            <button type="button" aria-label="Zoekveld leegmaken" onClick={() => type("")} className="bs-icon-btn h-9 w-9">
+              <X size={18} aria-hidden />
+            </button>
           ) : (
-            <>
-              Typ <kbd className="font-mono font-semibold">{SCOPE_PREFIXES.actie}</kbd> voor acties,{" "}
-              <kbd className="font-mono font-semibold">{SCOPE_PREFIXES.hulp}</kbd> voor hulp
-            </>
+            <button type="button" aria-label="Sluiten" onClick={onClose} className={`${KBD} mr-1.5 h-6 px-2`}>
+              esc
+            </button>
           )}
-        </span>
-        <span className="flex-none">↑↓ navigeren · ↵ openen · esc sluiten</span>
+        </div>
+
+        <p aria-live="polite" className="sr-only">
+          {countText}
+        </p>
+
+        <div ref={listRef} id={listboxId} role="listbox" aria-label="Resultaten" className="relative min-h-0 flex-1 overflow-y-auto px-2.5 pb-2.5 pt-1.5">
+          {noResults ? (
+            <>
+              <div className="bs-a-rise flex flex-col items-center px-2.5 pb-2 pt-3.5 text-center">
+                <PathArt name="lamp" size={88} />
+                <p className="bs-h3 mt-2 [overflow-wrap:anywhere]">
+                  {shownQuery ? <>Niets gevonden voor &quot;{shownQuery}&quot;</> : <>Niets gevonden</>}
+                </p>
+              </div>
+              <div role="group" aria-label="Hulp">
+                {fallback.map(renderRow)}
+              </div>
+            </>
+          ) : (
+            groups.map((group) => {
+              const headingId = `command-group-${group.key}`;
+              return (
+                <div key={group.key} role="group" aria-labelledby={headingId}>
+                  <div id={headingId} role="presentation" className="bs-eyebrow px-2.5 pb-[5px] pt-3 text-ink-muted">
+                    {group.label}
+                  </div>
+                  {group.items.map(renderRow)}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <div
+          className="bs-small flex flex-none items-center justify-between gap-3.5 border-t border-line px-5 py-[11px]"
+          style={{ background: "var(--surface-sunken)" }}
+        >
+          <span className="min-w-0 truncate">
+            {scope === "actie" ? (
+              "Alleen acties"
+            ) : scope === "hulp" ? (
+              "Alleen hulp"
+            ) : (
+              <>
+                Typ{" "}
+                <button type="button" aria-label="Alleen acties zoeken" onClick={() => type(SCOPE_PREFIXES.actie)} className={KBD}>
+                  {SCOPE_PREFIXES.actie}
+                </button>{" "}
+                voor acties,{" "}
+                <button type="button" aria-label="Alleen hulp zoeken" onClick={() => type(SCOPE_PREFIXES.hulp)} className={KBD}>
+                  {SCOPE_PREFIXES.hulp}
+                </button>{" "}
+                voor hulp
+              </>
+            )}
+          </span>
+          <span className="flex flex-none items-center gap-1.5">
+            <kbd className={KBD}><ArrowUp size={12} aria-hidden /></kbd>
+            <kbd className={KBD}><ArrowDown size={12} aria-hidden /></kbd>
+            navigeren
+            <kbd className={`${KBD} ml-1.5`}><CornerDownLeft size={12} aria-hidden /></kbd>
+            openen
+          </span>
+        </div>
       </div>
     </div>
   );

@@ -1,24 +1,43 @@
 import Link from "next/link"
-import { ChevronRight, LibraryBig } from "lucide-react"
-import { CARD } from "./ui"
+import { ChevronRight } from "lucide-react"
 
-/** The way into the Bibliotheek (/bronnen) - the app's `LibraryCard`. */
+/** The way into the Bibliotheek (/bronnen). */
 export default function LibraryCard() {
   return (
-    <Link
-      href="/bronnen"
-      className={`${CARD} press flex h-full items-center gap-3 py-[14px] pl-4 pr-3 no-underline transition-colors hover:border-line-strong lg:gap-4 lg:px-6 lg:py-5`}
-    >
-      <span className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[12px] bg-line-soft text-ink-body lg:h-12 lg:w-12">
-        <LibraryBig className="h-5 w-5 lg:h-6 lg:w-6" aria-hidden />
+    <Link href="/bronnen" className="bs-tile pr-tile no-underline">
+      <span className="flex items-center gap-2">
+        <span className="bs-h3 flex-1 text-ink">Bibliotheek</span>
+        <ChevronRight size={20} className="text-ink-faint" aria-hidden />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold leading-[1.45] text-ink lg:text-[17px]">Bibliotheek</span>
-        <span className="mt-[2px] block text-[12px] leading-[1.45] text-ink-muted lg:text-[14px]">
-          Belijdenis, catechismus, formulieren en de kerkorde.
-        </span>
+      <span className="bs-body mt-1 block">Belijdenis, catechismus, formulieren en de kerkorde.</span>
+    </Link>
+  )
+}
+
+/** The way into "Je boekenkast", with how far the reader is. */
+export function BookcaseCard({
+  books,
+  chapters,
+  total,
+}: {
+  /** Books finished; null while loading. */
+  books: number | null
+  chapters: number
+  total: number
+}) {
+  return (
+    <Link href="/profiel/bijbel" className="bs-tile pr-tile no-underline">
+      <span className="flex items-center gap-2">
+        <span className="bs-h3 flex-1 text-ink">Je boekenkast</span>
+        {books !== null && <span className="bs-meta bs-num">{books} van 66 boeken uit</span>}
+        <ChevronRight size={20} className="text-ink-faint" aria-hidden />
       </span>
-      <ChevronRight size={20} className="flex-none text-ink-faint" aria-hidden />
+      <span className="bs-bar bs-sm mb-2.5 mt-3 block">
+        <i style={{ width: `${(chapters / Math.max(1, total)) * 100}%` }} />
+      </span>
+      <span className="bs-meta bs-num block">
+        {books === null ? "-" : `${chapters.toLocaleString("nl-NL")} van ${total.toLocaleString("nl-NL")} hoofdstukken gelezen`}
+      </span>
     </Link>
   )
 }

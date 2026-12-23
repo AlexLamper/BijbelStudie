@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
-  Search, Plus, Edit, Trash2, ChevronDown, MoreHorizontal, Lock, Users,
+  Search, Plus, Pencil, Trash2, MoreHorizontal, Lock, Share2, Download,
 } from "lucide-react"
 import {
   SHARE_TO_KRING_LABEL, ShareToKringStatus, notePostBody, useShareToKring,
@@ -16,7 +16,10 @@ import {
 import { EditNoteModal } from "../../components/study/EditNoteModal"
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog"
 import AppShell from "../../components/shell/AppShell"
-import { Card, Skeleton } from "../../components/kit/primitives"
+import { Chip, Skeleton } from "../../components/kit/primitives"
+import Tabs from "../../components/kit/Tabs"
+import { Btn } from "../../components/kit/Btn"
+import { PathArt } from "../../components/learn/art/PathArt"
 import SavedStudies from "./SavedStudies"
 import { INTENT_EVENT } from "../../lib/commands/deepLink"
 
@@ -42,19 +45,13 @@ const TYPE_LABELS: Record<string, string> = {
   note: "Notitie", highlight: "Markering", both: "Notitie & markering",
 }
 
-/**
- * The reader's own highlight colours, as they are stored on the note. The six
- * the note editors offer (components/study/EditNoteModal.tsx).
- *
- * The only literal colours in this redesign that are not design tokens, and
- * deliberately so: they are DATA, not styling. Which of the six a note carries
- * is the reader's own choice, stored on the document, and the swatch has to
- * show that choice rather than a palette value of ours.
- */
-const HIGHLIGHT_HEX: Record<string, string> = {
-  yellow: "#FEF3C7", blue: "#DBEAFE", green: "#D1FAE5",
-  pink: "#FCE7F3", purple: "#E9D5FF", orange: "#FED7AA",
+/** The reader's stored highlight colour, as the design's dot. Data, not styling. */
+const HIGHLIGHT_DOT: Record<string, string> = {
+  yellow: "bs-geel", blue: "bs-blauw", green: "bs-groen",
+  pink: "bs-roze", purple: "bs-paars", orange: "bs-oranje",
 }
+
+const GRID = "grid items-start gap-[22px] max-md:grid-cols-1 md:grid-cols-[minmax(0,1fr)_320px]"
 
 /** The note tabs map onto the `type` filter /api/notes already takes;
  *  "saved" is not a note filter but the studies saved on /studies/[id]. */
@@ -69,9 +66,9 @@ const TABS: { value: string; label: string }[] = [
 /**
  * Notities (design_handoff_web/PAGES.md §4).
  *
- * Rows, not cards: one card holds the whole list and each note is a row inside
- * it, edge to edge, with a single hairline between. No date headings and no
- * grouping - the date sits in the row's own meta line.
+ * One card holds the whole list and each note is a row inside it; the rail
+ * beside it creates, searches, filters, sorts and exports. The page scrolls as
+ * a whole.
  *
  * The data layer is untouched: the same /api/notes query with the same
  * server-side book/tag/type filters, the same twenty per page, the same edit
@@ -246,9 +243,9 @@ export default function NotesPage() {
   if (status === "loading" || !session) {
     return (
       <AppShell title="Notities">
-        <div role="status" aria-label="Notities laden" className="flex min-h-full gap-5 max-md:flex-col">
-          <Skeleton className="min-w-0 flex-1 rounded-card max-md:min-h-[320px]" />
-          <div className="flex w-[300px] flex-none flex-col gap-[14px] max-md:order-first max-md:w-full">
+        <div role="status" aria-label="Notities laden" className={GRID}>
+          <Skeleton className="min-h-[640px] rounded-card max-md:min-h-[320px]" />
+          <div className="flex flex-col gap-3.5 max-md:order-first">
             <Skeleton className="h-11 rounded-[12px]" />
             <Skeleton className="h-[280px] rounded-card" />
             <Skeleton className="h-[140px] rounded-card" />
@@ -259,44 +256,31 @@ export default function NotesPage() {
   }
 
   const rowLabel = `${counts.noteCount} ${counts.noteCount === 1 ? "notitie" : "notities"} · ${counts.highlightCount} ${counts.highlightCount === 1 ? "markering" : "markeringen"}`
+  const narrowed = Boolean(searchTerm) || selectedBook !== "all" || selectedTag !== "all" || selectedType !== "all"
+
+  const pickTab = (value: string) => {
+    setSelectedType(value)
+    setCurrentPage(1)
+    const url = new URL(window.location.href)
+    if (value === SAVED_TAB) url.searchParams.set("tab", "bewaard")
+    else url.searchParams.delete("tab")
+    window.history.replaceState(null, "", url)
+  }
+  const showAll = () => {
+    setSearchTerm("")
+    setSelectedBook("all")
+    setSelectedTag("all")
+    pickTab("all")
+  }
 
   return (
-    <AppShell title="Notities" fit>
-      {/* md and up: exactly the shell body's height. The list card and the
-          rail each scroll on their own; the document never does. */}
-      <div className="flex min-h-full gap-5 max-md:flex-col md:min-h-0 md:flex-1">
+    <AppShell title="Notities">
+      <div className={GRID}>
         {/* ── The list ─────────────────────────────────────────────── */}
-        <Card className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          {/* Tabs. Same filter, same values - only the shape changed. */}
-          <div className="flex flex-none items-center gap-[22px] border-b border-line px-[22px] max-md:flex-wrap max-md:gap-x-5 max-md:gap-y-0 max-md:px-4">
-            {TABS.map(tab => {
-              const active = tab.value === selectedType
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  onClick={() => {
-                    setSelectedType(tab.value)
-                    setCurrentPage(1)
-                    const url = new URL(window.location.href)
-                    if (tab.value === SAVED_TAB) url.searchParams.set("tab", "bewaard")
-                    else url.searchParams.delete("tab")
-                    window.history.replaceState(null, "", url)
-                  }}
-                  aria-pressed={active}
-                  className={[
-                    "border-b-2 pb-[13px] pt-4 text-[14px] transition-colors",
-                    active
-                      ? "border-teal font-semibold text-teal dark:text-teal-400"
-                      : "border-transparent font-medium text-ink-muted hover:text-ink-body",
-                  ].join(" ")}
-                >
-                  {tab.label}
-                </button>
-              )
-            })}
-            <div className="flex-1 max-md:hidden" />
-            {!loading && !showSaved && <span className="text-[12.5px] text-ink-faint tabular-nums max-md:basis-full max-md:pb-3">{rowLabel}</span>}
+        <section aria-label="Je notities" className="bs-card min-h-[640px] min-w-0 p-0 max-md:min-h-0">
+          <div className="flex items-center border-b border-line pl-2 pr-5 max-md:flex-wrap max-md:pr-2">
+            <Tabs items={TABS} value={selectedType} onChange={pickTab} className="flex-1 border-b-0 max-md:gap-0" />
+            {!loading && !showSaved && <span className="bs-small bs-num max-md:basis-full max-md:px-3 max-md:pb-2">{rowLabel}</span>}
           </div>
 
           {showSaved ? (
@@ -304,15 +288,15 @@ export default function NotesPage() {
           ) : (
           <>
           {error && (
-            <div role="alert" className="border-b border-line px-[22px] py-4 max-md:px-4 text-[13.5px] text-danger">
+            <div role="alert" className="border-b border-line px-5 py-4 text-[13.5px] text-danger">
               {error}
             </div>
           )}
 
           {loading ? (
-            <div role="status" aria-label="Notities laden">
+            <div role="status" aria-label="Notities laden" className="bs-rows">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="space-y-3 border-b border-line px-[22px] py-[18px] max-md:px-4">
+                <div key={i} className="space-y-3 px-5 py-[18px]">
                   <Skeleton className="h-3 w-32" />
                   <Skeleton className="h-4 w-2/3" />
                   <Skeleton className="h-3 w-1/2" />
@@ -320,105 +304,95 @@ export default function NotesPage() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="max-w-[34rem] px-[22px] py-10 max-md:px-4">
-              <h3 className="text-[15.5px] font-bold text-ink">Geen notities gevonden</h3>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-                {searchTerm || selectedBook !== "all" || selectedTag !== "all" || selectedType !== "all"
+            <div className="flex flex-col items-center gap-2 px-5 py-16 text-center">
+              <PathArt name="letter" size={110} />
+              <h2 className="bs-h3">Geen notities gevonden</h2>
+              <p className="bs-meta">
+                {narrowed
                   ? "Geen notitie past bij deze zoekopdracht of filters."
                   : "Begin met bestuderen om hier je notities te zien."}
               </p>
-              <button
-                type="button"
-                onClick={() => router.push("/studie")}
-                className="mt-5 inline-flex items-center gap-2 rounded-btn border border-line px-4 py-2.5 max-md:min-h-11 text-[13.5px] font-semibold text-ink-body transition-colors hover:bg-line-soft"
-              >
-                <Plus className="h-4 w-4" aria-hidden /> Begin met bestuderen
-              </button>
+              {narrowed ? (
+                <Btn kind="s" onClick={showAll} className="mt-2">Alles tonen</Btn>
+              ) : (
+                <Btn kind="s" href="/studie" className="mt-2 no-underline">Begin met bestuderen</Btn>
+              )}
             </div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <>
+              <div className="bs-rows">
               {filtered.map(note => {
-                const swatch = note.type === "note" ? null : HIGHLIGHT_HEX[note.highlightColor] || null
+                const dot = note.type === "note" ? null : HIGHLIGHT_DOT[note.highlightColor] || null
                 return (
-                  <article key={note._id} className="border-b border-line px-[22px] py-[18px] last:border-b-0 max-md:px-4">
+                  <article key={note._id} className="bs-a-rise px-5 pb-[18px] pt-3.5">
                     {/* Meta: where it is, when it was written, and the menu. */}
-                    <div className="flex items-center gap-[9px]">
-                      <span className="text-[12.5px] font-semibold text-teal dark:text-teal-400 max-md:min-w-0 max-md:truncate">{note.verseReference}</span>
-                      <span className="h-[3px] w-[3px] rounded-full bg-line-strong" />
-                      <time dateTime={note.createdAt} className="text-[12.5px] text-ink-faint max-md:shrink-0">
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/lezen?book=${encodeURIComponent(note.book)}&chapter=${note.chapter}&version=${encodeURIComponent(note.translation || "statenvertaling")}`}
+                        className="bs-link min-w-0 truncate"
+                      >
+                        {note.verseReference}
+                      </Link>
+                      <time dateTime={note.createdAt} className="bs-small shrink-0">
                         {new Date(note.createdAt).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}
                       </time>
-                      {swatch && (
-                        <span
-                          aria-hidden
-                          title={TYPE_LABELS[note.type]}
-                          className="inline-block h-2 w-2 shrink-0 rounded-full ring-1 ring-line"
-                          style={{ backgroundColor: swatch }}
-                        />
+                      {dot && (
+                        <span role="img" aria-label="Gemarkeerd" title={TYPE_LABELS[note.type]} className={`bs-hl-stip shrink-0 ${dot}`} />
                       )}
                       {note.isPrivate && (
                         <>
-                          <Lock className="h-3 w-3 shrink-0 text-ink-faint" aria-hidden />
+                          <Lock size={13} className="shrink-0 text-ink-faint" aria-hidden />
                           <span className="sr-only">Alleen voor jou zichtbaar</span>
                         </>
                       )}
-                      <div className="flex-1" />
+                      <span className="flex-1" />
                       {/* Not modal: both items open a Radix Dialog
                           (EditNoteModal, ConfirmDialog). A modal menu and the
                           Dialog each set `pointer-events: none` on <body> from
                           separate copies of Radix's DismissableLayer, and the
-                          Dialog, opened while the menu is still up, restores
-                          the menu's "none" when it closes - the page stays
-                          unclickable. Full account in
+                          page stays unclickable. Full account in
                           components/dashboard/DailyVerseCard.tsx. */}
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            aria-label={`Acties voor notitie bij ${note.verseReference}`}
-                            className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] text-ink-faint max-md:-my-2 max-md:-mr-2 max-md:h-10 max-md:w-10 max-md:shrink-0 transition-colors hover:bg-line-soft hover:text-ink-body"
+                            aria-label={`Opties voor ${note.verseReference}`}
+                            className="bs-icon-btn h-8 w-8 shrink-0 max-md:-my-1 max-md:h-10 max-md:w-10"
                           >
-                            <MoreHorizontal size={17} aria-hidden />
+                            <MoreHorizontal size={18} aria-hidden />
                           </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => editNote(note)}>
-                            <Edit className="mr-2 h-4 w-4" /> Bewerken
+                        <DropdownMenuContent align="end" className="w-[230px] rounded-[14px] p-1.5 shadow-pop">
+                          <DropdownMenuItem onClick={() => editNote(note)} className="bs-nav-row cursor-pointer">
+                            <Pencil size={17} aria-hidden /> Bewerken
                           </DropdownMenuItem>
-                          {/* Always a deliberate choice, never a default:
-                              notes are private, and what the kring gets is a
-                              COPY of these words (VRIENDENKRING_PLAN.md §8),
-                              so editing the note tomorrow does not rewrite
-                              what they read today. */}
+                          {/* A COPY of these words goes to the kring
+                              (VRIENDENKRING_PLAN.md §8), never a default. */}
                           <DropdownMenuItem
                             disabled={kringShare.busy || !(note.noteText || note.verseText)}
                             onClick={() => shareWithKring(note)}
+                            className="bs-nav-row cursor-pointer"
                           >
-                            <Users className="mr-2 h-4 w-4" /> {SHARE_TO_KRING_LABEL}
+                            <Share2 size={17} aria-hidden /> {SHARE_TO_KRING_LABEL}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setPendingDeleteId(note._id)} className="text-destructive">
-                            <Trash2 className="mr-2 h-4 w-4" /> Verwijderen
+                          <DropdownMenuItem onClick={() => setPendingDeleteId(note._id)} className="bs-nav-row cursor-pointer text-danger focus:text-danger">
+                            <Trash2 size={17} aria-hidden /> Verwijderen
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
 
-                    {/* The reader's own words: regular weight, not bold - they
-                        are a sentence, not a heading. */}
                     {note.noteText && (
-                      <p className="mt-2 max-w-[720px] break-words text-[14.5px] leading-[1.6] text-ink">
-                        {note.noteText}
-                      </p>
+                      <p className="bs-body mt-0.5 break-words font-medium text-ink">{note.noteText}</p>
                     )}
 
-                    {/* The verse, behind a 2 px rule, in the serif face. */}
                     {note.verseText && (
-                      <div className="mt-[9px] flex max-w-[720px] items-stretch gap-[10px]">
-                        <span className="w-[2px] flex-none bg-teal-soft" />
-                        <p className="min-w-0 break-words font-serif text-[13px] leading-[1.6] text-ink-muted">
-                          {note.verseText}
-                        </p>
-                      </div>
+                      <p
+                        className="bs-verse mt-2 max-w-[720px] break-words border-l-[3px] pl-3 text-[14.5px] leading-[1.65] text-ink-muted"
+                        style={{ borderColor: "var(--teal-soft)" }}
+                      >
+                        {note.verseText}
+                      </p>
                     )}
 
                     {sharedNoteId === note._id && (
@@ -426,92 +400,75 @@ export default function NotesPage() {
                     )}
 
                     {note.tags.length > 0 && (
-                      <ul className="m-0 mt-[9px] flex flex-wrap gap-x-3 gap-y-1 p-0">
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {note.tags.map((tag, i) => (
-                          <li key={i} className="min-w-0 list-none break-all text-[11px] text-ink-faint">#{tag}</li>
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => { setSelectedTag(tag); setCurrentPage(1) }}
+                            className="bs-tag max-w-full truncate"
+                          >
+                            #{tag}
+                          </button>
                         ))}
-                      </ul>
+                      </div>
                     )}
                   </article>
                 )
               })}
+              </div>
 
               {totalPages > 1 && (
-                <nav aria-label="Paginering" className="flex items-center justify-center gap-4 py-6 max-md:gap-2 max-md:px-4">
-                  <button
-                    type="button"
-                    className="rounded-btn border border-line px-3 py-2 text-[13px] font-semibold text-ink-body transition-colors hover:bg-line-soft disabled:opacity-40 max-md:min-h-10"
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                  >
+                <nav aria-label="Paginering" className="flex items-center justify-center gap-4 border-t border-line py-5 max-md:gap-2 max-md:px-4">
+                  <Btn kind="s" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>
                     Vorige
-                  </button>
-                  <span className="text-[12.5px] text-ink-faint tabular-nums">
+                  </Btn>
+                  <span className="bs-small bs-num">
                     Pagina {currentPage} van {totalPages}
                   </span>
-                  <button
-                    type="button"
-                    className="rounded-btn border border-line px-3 py-2 text-[13px] font-semibold text-ink-body transition-colors hover:bg-line-soft disabled:opacity-40 max-md:min-h-10"
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                  >
+                  <Btn kind="s" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>
                     Volgende
-                  </button>
+                  </Btn>
                 </nav>
               )}
-            </div>
+            </>
           )}
           </>
           )}
-        </Card>
+        </section>
 
         {/* ── The rail ─────────────────────────────────────────────── */}
-        <aside className="flex w-[300px] flex-none flex-col gap-[14px] max-md:order-first max-md:w-full md:min-h-0 md:overflow-y-auto md:overscroll-contain">
-          <button
-            type="button"
-            onClick={() => router.push("/studie")}
-            className="flex h-11 flex-none items-center justify-center gap-2 rounded-[12px] bg-teal text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <Plus size={18} strokeWidth={2.2} />
+        <aside className="flex min-w-0 flex-col gap-3.5 max-md:order-first">
+          <Btn full onClick={() => router.push("/studie")}>
+            <Plus size={18} strokeWidth={2.6} aria-hidden />
             Nieuwe notitie
-          </button>
+          </Btn>
 
           {showSaved ? (
-          <Card className="flex-none p-[18px]">
-            <div className="text-[14px] font-semibold text-ink">Bewaarde studies</div>
-            <p className="mt-[6px] text-[12.5px] leading-[1.55] text-ink-muted">
+          <div className="bs-card">
+            <h2 className="bs-h3">Bewaarde studies</h2>
+            <p className="bs-meta mb-3 mt-1">
               Studies die je op een studiepagina bewaart, staan hier. Zo vind je ze terug zonder er meteen aan te beginnen.
             </p>
-            <Link
-              href="/studies"
-              className="mt-3 flex h-9 w-full items-center justify-center rounded-[9px] border border-line text-[13px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft max-md:h-11"
-            >
-              Alle studies
-            </Link>
-          </Card>
+            <Btn kind="s" full href="/studies" className="no-underline">Alle studies</Btn>
+          </div>
           ) : (
           <>
-          <Card className="flex-none p-[18px]">
-            {/* The search lives here rather than in a toolbar of its own: the
-                design gives this page one rail for narrowing the list, and this
-                is what narrows it most. */}
-            <label htmlFor="notities-zoeken" className="sr-only">Zoek in je notities</label>
-            <div className="search-field flex h-9 items-center gap-2 rounded-[9px] border border-line px-[11px] max-md:h-11">
-              <Search size={15} className="flex-none text-ink-muted" aria-hidden />
+          <div className="bs-card flex flex-col gap-3.5">
+            <label className="bs-field">
+              <Search size={17} className="flex-none text-ink-muted" aria-hidden />
               <input
-                id="notities-zoeken"
                 type="search"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Zoek in je notities"
-                className="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-faint max-md:text-base"
+                aria-label="Zoek in je notities"
+                className="text-ink max-md:text-base"
               />
-            </div>
+            </label>
 
-            <div className="mt-[14px] text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
-              Filteren
-            </div>
-            <div className="mt-[10px] flex flex-col gap-[2px] max-md:flex-row max-md:flex-wrap max-md:gap-1.5">
+            <div>
+              <h2 className="bs-h3 mb-1.5">Filteren</h2>
               <FilterRow
                 label="Alle notities"
                 count={notes.length}
@@ -531,60 +488,39 @@ export default function NotesPage() {
 
             {uniqueTags.length > 0 && (
               <>
-                <div className="my-[14px] h-px bg-line" />
-                <div className="text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
-                  Tags
-                </div>
-                <div className="mt-[10px] flex flex-col gap-[2px] max-md:flex-row max-md:flex-wrap max-md:gap-1.5">
-                  <FilterRow
-                    label="Alle tags"
-                    active={selectedTag === "all"}
-                    onClick={() => { setSelectedTag("all"); setCurrentPage(1) }}
-                  />
-                  {uniqueTags.map(tag => (
-                    <FilterRow
-                      key={tag}
-                      label={`#${tag}`}
-                      active={selectedTag === tag}
-                      onClick={() => { setSelectedTag(tag); setCurrentPage(1) }}
-                    />
-                  ))}
+                <div className="bs-divider" />
+                <div>
+                  <h2 className="bs-h3 mb-2">Tags</h2>
+                  <div className="flex flex-wrap gap-[7px]">
+                    <Chip label="Alle tags" active={selectedTag === "all"} onClick={() => { setSelectedTag("all"); setCurrentPage(1) }} />
+                    {uniqueTags.map(tag => (
+                      <Chip key={tag} label={`#${tag}`} active={selectedTag === tag} onClick={() => { setSelectedTag(tag); setCurrentPage(1) }} />
+                    ))}
+                  </div>
                 </div>
               </>
             )}
 
-            <div className="my-[14px] h-px bg-line" />
-            <div className="text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
-              Sorteren
-            </div>
-            <div className="relative mt-[10px] flex h-9 items-center rounded-[9px] border border-line max-md:h-11">
-              <select
+            <div className="bs-divider" />
+            <div>
+              <h2 className="bs-h3 mb-2">Sorteren</h2>
+              <Tabs
+                variant="segmented"
+                items={[{ value: "new", label: "Nieuwste eerst" }, { value: "old", label: "Oudste eerst" }]}
                 value={sortOrder}
-                onChange={e => setSortOrder(e.target.value as "new" | "old")}
-                aria-label="Sorteervolgorde"
-                className="h-full w-full cursor-pointer appearance-none rounded-[9px] bg-transparent pl-3 pr-8 text-[13px] font-medium text-ink-body outline-none max-md:text-base"
-              >
-                <option value="new">Nieuwste eerst</option>
-                <option value="old">Oudste eerst</option>
-              </select>
-              <ChevronDown size={15} strokeWidth={2} className="pointer-events-none absolute right-[10px] text-ink-muted" />
+                onChange={v => setSortOrder(v as "new" | "old")}
+                className="flex [&>*]:flex-1 [&>*]:px-1.5"
+              />
             </div>
-          </Card>
+          </div>
 
-          <Card className="flex-none p-[18px]">
-            <div className="text-[14px] font-semibold text-ink">Exporteren</div>
-            <p className="mt-[6px] text-[12.5px] leading-[1.55] text-ink-muted">
-              Download de notities die je nu ziet als tekstbestand.
-            </p>
-            <button
-              type="button"
-              onClick={exportNotes}
-              disabled={filtered.length === 0}
-              className="mt-3 flex h-9 w-full items-center justify-center rounded-[9px] max-md:h-11 border border-line text-[13px] font-semibold text-ink-body transition-colors hover:bg-line-soft disabled:opacity-40"
-            >
-              Downloaden
-            </button>
-          </Card>
+          <div className="bs-card">
+            <h2 className="bs-h3">Exporteren</h2>
+            <p className="bs-meta mb-3 mt-1">Download de notities die je nu ziet als tekstbestand.</p>
+            <Btn kind="s" full onClick={exportNotes} disabled={filtered.length === 0}>
+              <Download size={17} aria-hidden /> Downloaden
+            </Btn>
+          </div>
           </>
           )}
         </aside>
@@ -613,7 +549,7 @@ export default function NotesPage() {
   )
 }
 
-/** One 34 px row in the rail's filter list. */
+/** One row in the rail's filter list. */
 function FilterRow({
   label,
   count,
@@ -621,7 +557,7 @@ function FilterRow({
   onClick,
 }: {
   label: string
-  count?: number
+  count: number
   active: boolean
   onClick: () => void
 }) {
@@ -629,15 +565,11 @@ function FilterRow({
     <button
       type="button"
       onClick={onClick}
-      className={[
-        "flex h-[34px] items-center rounded-[8px] px-[11px] text-left transition-colors max-md:h-10 max-md:max-w-full max-md:gap-2 max-md:border max-md:border-line",
-        active ? "bg-[var(--teal-wash-2)]" : "hover:bg-line-soft",
-      ].join(" ")}
+      aria-pressed={active}
+      className={`bs-nav-row h-9 w-full text-left${active ? " bs-on" : ""}`}
     >
-      <span className={`flex-1 truncate text-[13px] ${active ? "font-semibold text-teal dark:text-teal-400" : "font-medium text-ink-body"}`}>
-        {label}
-      </span>
-      {count != null && <span className="text-[12px] font-medium text-ink-faint tabular-nums">{count}</span>}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="bs-small bs-num">{count}</span>
     </button>
   )
 }

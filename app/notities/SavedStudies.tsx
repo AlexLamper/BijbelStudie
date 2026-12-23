@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 
-import StudyArtwork from "../studies/StudyArtwork"
+import { Btn } from "../../components/kit/Btn"
+import { PathArt } from "../../components/learn/art/PathArt"
+import { artForChapter } from "../../components/learn/art/artFor"
 import { Skeleton } from "../../components/kit/primitives"
 import type { SavedStudyCard } from "../../lib/savedStudies"
 
@@ -16,6 +18,12 @@ import type { SavedStudyCard } from "../../lib/savedStudies"
  * page uses - a `$pull` on `savedStudies` - optimistically, and puts the card
  * back where it was if the write fails.
  */
+/** The drawing for a saved study: the one of its first chapter. */
+function artName(passage: string): string {
+  const m = /^(.*?)(?: (\d+)(?::.*)?)?$/.exec(passage)
+  return artForChapter(m?.[1] ?? passage, Number(m?.[2] ?? 1))?.names[0] ?? "bookOpen"
+}
+
 export default function SavedStudies() {
   const [studies, setStudies] = useState<SavedStudyCard[]>([])
   const [loading, setLoading] = useState(true)
@@ -63,71 +71,49 @@ export default function SavedStudies() {
 
   if (loading) {
     return (
-      <div role="status" aria-label="Bewaarde studies laden" className="grid grid-cols-1 gap-3 p-[22px] sm:grid-cols-2 xl:grid-cols-3 max-md:p-4">
+      <div role="status" aria-label="Bewaarde studies laden" className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5 p-5">
         {[1, 2, 3].map(i => <Skeleton key={i} className="h-[150px] rounded-card" />)}
       </div>
     )
   }
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div>
       {error && (
-        <div role="alert" className="border-b border-line px-[22px] py-4 text-[13.5px] text-danger max-md:px-4">
+        <div role="alert" className="border-b border-line px-5 py-4 text-[13.5px] text-danger">
           {error}
         </div>
       )}
 
       {studies.length === 0 ? (
         !error && (
-          <div className="max-w-[34rem] px-[22px] py-10 max-md:px-4">
-            <h3 className="text-[15.5px] font-bold text-ink">Nog geen bewaarde studies</h3>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-              Je volgt een bijbelboek op je pad. Je kunt altijd van boek wisselen.
-            </p>
-            <Link
-              href="/studies"
-              className="mt-5 inline-flex items-center rounded-btn border border-line px-4 py-2.5 text-[13.5px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft max-md:min-h-11"
-            >
-              Naar je pad
-            </Link>
+          <div className="flex flex-col items-center gap-2 px-5 py-11 text-center">
+            <PathArt name="trail" size={104} />
+            <h2 className="bs-h3">Nog geen bewaarde studies</h2>
+            <p className="bs-meta">Je volgt een bijbelboek op je pad. Je kunt altijd van boek wisselen.</p>
+            <Btn kind="s" href="/studies" className="mt-2 no-underline">Naar je pad</Btn>
           </div>
         )
       ) : (
-        <ul className="m-0 grid list-none grid-cols-1 gap-3 p-[22px] sm:grid-cols-2 xl:grid-cols-3 max-md:p-4">
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5 p-5">
           {studies.map(study => {
             const lessons = `${study.lessonCount} ${study.lessonCount === 1 ? "les" : "lessen"}`
             return (
-              <li key={study.id} className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors hover:border-line-strong">
-                <Link href={`/studies/${study.id}`} className="flex min-w-0 flex-1 flex-col no-underline">
-                  <div className="relative h-[72px] flex-none overflow-hidden">
-                    <StudyArtwork id={study.id} kind={study.type} ratio={3.4} quiet className="h-full w-full" />
-                  </div>
-                  <div className="flex flex-1 flex-col px-[14px] pt-[11px]">
-                    <div className="line-clamp-2 text-[14px] font-bold leading-[1.35] text-ink">{study.title}</div>
-                    <div className="mt-[4px] truncate text-[12px] font-semibold text-[#0D9488] dark:text-teal-400">{study.passage}</div>
-                    <div className="mt-[2px] truncate text-[11.5px] text-ink-faint">
-                      {study.kind} · {lessons} · ±{study.avgMinutes} min
-                    </div>
-                  </div>
+              <li key={study.id} className="bs-tile flex min-w-0 flex-col p-3.5">
+                <Link href={`/studies/${study.id}`} className="block min-w-0 flex-1 no-underline">
+                  <PathArt name={artName(study.passage)} size={96} className="mx-auto" />
+                  <h3 className="bs-h3 mt-2 line-clamp-2">{study.title}</h3>
+                  <p className="bs-small">{study.kind} · {lessons} · ±{study.avgMinutes} min</p>
+                  <p className="bs-small truncate">{study.passage}</p>
                 </Link>
-                <div className="flex items-center justify-between gap-3 px-[14px] pb-3 pt-[10px]">
-                  <Link
-                    href={`/studies/${study.id}`}
-                    tabIndex={-1}
-                    aria-hidden
-                    className="text-[13px] font-semibold text-[#0D9488] no-underline dark:text-teal-400"
-                  >
-                    Openen
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => void unsave(study)}
-                    aria-label={`${study.title} niet meer bewaren`}
-                    className="rounded-[8px] px-2 py-1 text-[12.5px] font-medium text-ink-muted transition-colors hover:bg-line-soft hover:text-ink-body max-md:min-h-10"
-                  >
-                    Niet meer bewaren
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => void unsave(study)}
+                  aria-label={`${study.title} niet meer bewaren`}
+                  className="bs-btn bs-btn-t bs-btn-sm -ml-3.5 mt-2 self-start"
+                >
+                  Niet meer bewaren
+                </button>
               </li>
             )
           })}

@@ -42,9 +42,8 @@ import {
   shareOrDownload,
 } from "../../lib/dailyVerseShareImage"
 
-const TEAL = "#0D9488"
-/** The liked heart: red-600, the same red as the app's heart. Unliked it stays a white outline. */
-const HEART_RED = "#DC2626"
+/** The liked heart, on the photograph. Unliked it stays a white outline. */
+const HEART_RED = "#F87171"
 
 /**
  * Half of the heart's beat: it swells for this long and settles back over the
@@ -299,56 +298,48 @@ export default function DailyVerseCard({
   const photo = dailyVersePhoto()
 
   return (
-    // `min-h`, not `h`: 218 px is the design's height, but a long verse at a
-    // phone's width (or four lines at the 680 px measure) needs more, and a
-    // fixed height clipped it under the action row.
+    // `min-h`, not `h`: a long verse needs more than the design's 340 px.
     <div
       ref={cardRef}
-      className="relative flex min-h-[218px] min-w-0 flex-none flex-col overflow-hidden rounded-card"
+      className="relative flex min-h-[340px] min-w-0 flex-none flex-col overflow-hidden rounded-[18px] bg-[#16302c] text-white"
     >
       {/* The day's nature photograph, the same file the app shows today
-          (`dailyVersePhoto`), under a light wash of its own: the photos are
-          mid-bright, and the wash is what keeps white text readable on the
-          lightest skies and dunes.
-
-          Two scrims go over it: a flat layer that guarantees contrast over a
-          bright sky, and a gradient that keeps the eyebrow and the action row
-          readable over a light patch at either edge. Both are copied from the
-          app's _PhotoScrim. */}
-      <div aria-hidden className="absolute inset-0 overflow-hidden">
-        <DayPhoto src={photo} />
-      </div>
-      <div
+          (`dailyVersePhoto`), under the design's gradient. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={photo}
+        alt=""
+        decoding="async"
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover object-[50%_78%]"
+      />
+      <span
         aria-hidden
-        className="absolute inset-0"
-        style={{
-          backgroundColor: "rgba(0,0,0,0.34)",
-          backgroundImage:
-            "linear-gradient(to bottom, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.22) 45%, rgba(0,0,0,0.52) 100%)",
-        }}
+        className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,.62)_0%,rgba(0,0,0,.42)_42%,rgba(0,0,0,.08)_68%,rgba(0,0,0,.45)_100%)]"
       />
 
-      <div className="relative z-[1] flex flex-1 flex-col px-[26px] pb-5 pt-[22px] max-md:px-5">
-        {/* One eyebrow carries both the label and the reference, so the verse
-            itself is the next thing the eye lands on. */}
-        <p className="text-[10.5px] font-semibold uppercase tracking-[1.5px] text-white/[0.82]">
-          Tekst van de dag
-          {verse ? ` · ${verse.reference}${version ? ` ${version}` : ""}` : ""}
-        </p>
+      <div className="relative z-[1] flex flex-1 flex-col px-[18px] pb-4 pt-[18px]">
+        <h2 className="text-[11px] font-bold uppercase tracking-[.08em] text-white/90">Tekst van de dag</h2>
 
         {loading ? (
-          <div className="mt-3 space-y-2.5">
-            <div className="skeleton-pulse h-4 rounded bg-white/25" />
-            <div className="skeleton-pulse h-4 w-4/5 rounded bg-white/25" />
+          <div className="mt-3.5 space-y-2.5">
+            <div className="skeleton-pulse h-4 rounded-[6px] bg-white/25" />
+            <div className="skeleton-pulse h-4 w-4/5 rounded-[6px] bg-white/25" />
           </div>
         ) : verse ? (
-          <p
-            ref={verseRef}
-            className="content-in mt-3 max-w-[680px] font-serif text-[21px] font-normal leading-[1.45] text-white sm:text-[25px] lg:text-[22px]"
-            style={{ textShadow: "0 1px 3px rgba(0,0,0,.28)", overflowWrap: "break-word" }}
-          >
-            {verse.text}
-          </p>
+          <>
+            <p
+              ref={verseRef}
+              className="content-in mt-2 break-words font-serif text-[18px] leading-[1.5]"
+              style={{ textShadow: "0 1px 3px rgba(0,0,0,.28)" }}
+            >
+              {verse.text}
+            </p>
+            <p className="mt-1.5 text-[13px] font-bold">
+              {verse.reference}
+              {version ? ` ${version}` : ""}
+            </p>
+          </>
         ) : null}
 
         {/* The licensing line, verbatim - the NBG51 notice is a contractual
@@ -358,11 +349,10 @@ export default function DailyVerseCard({
           <p className="mt-2 text-[11px] leading-snug text-white/[0.78]">{attribution}</p>
         )}
 
-        <div className="flex-1" />
+        <div className="min-h-[14px] flex-1" />
 
-        {/* Three round actions along the foot of the card, in the design's
-            order: heart, share, overflow. */}
-        <div className="mt-4 flex items-center gap-[10px]">
+        {/* Three round actions along the foot of the card: heart, share, overflow. */}
+        <div className="flex flex-wrap items-center gap-[10px]">
           <RoundAction
             label={liked ? "Verwijder uit favorieten" : "Favoriet"}
             onClick={handleLike}
@@ -473,14 +463,14 @@ export default function DailyVerseCard({
             that is gone by then), so without this focus would drop to the top
             of the page on close. Back to the "…" button it came from. */}
         <DialogContent
-          className="max-w-lg max-h-[72vh] overflow-y-auto"
+          className="max-h-[72vh] max-w-lg overflow-y-auto rounded-[24px]"
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             menuButton.current?.focus()
           }}
         >
           <DialogHeader>
-            <DialogTitle>Voorgaande dagen</DialogTitle>
+            <DialogTitle className="bs-h2">Voorgaande dagen</DialogTitle>
           </DialogHeader>
 
           {/* The device's own days show at once; the archive's join them when
@@ -501,7 +491,7 @@ export default function DailyVerseCard({
               </p>
             )
           ) : (
-            <ul className="divide-y divide-gray-200 dark:divide-border">
+            <ul className="bs-rows">
               {earlierDays.map((entry) => (
                 <li key={entry.date} className="py-3.5">
                   <Link
@@ -509,19 +499,12 @@ export default function DailyVerseCard({
                     className="block group no-underline"
                     onClick={() => setHistoryOpen(false)}
                   >
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-400 dark:text-muted-foreground">
-                      {dayLabel(entry.date)}
-                    </p>
-                    <p className="text-sm font-semibold mt-1.5" style={{ color: TEAL }}>
+                    <p className="bs-small">{dayLabel(entry.date)}</p>
+                    <p className="mt-0.5 text-[14.5px] font-bold text-link">
                       {entry.reference}
                       {entry.version ? ` ${entry.version}` : ""}
                     </p>
-                    <p
-                      className="text-sm text-gray-600 dark:text-muted-foreground mt-1 line-clamp-3"
-                      style={{ fontFamily: "Georgia, serif" }}
-                    >
-                      {entry.text}
-                    </p>
+                    <p className="bs-verse mt-0.5 line-clamp-3 text-[16px] leading-[1.6]">{entry.text}</p>
                     {getBibleAttribution(entry.versionId) && (
                       <p className="mt-1 text-[11px] leading-snug text-gray-500 dark:text-muted-foreground">
                         {getBibleAttribution(entry.versionId)}
@@ -546,23 +529,6 @@ export default function DailyVerseCard({
         </DialogContent>
       </Dialog>
     </div>
-  )
-}
-
-/** The day's photo, cover-cropped, under a light wash of its own. */
-function DayPhoto({ src }: { src: string }) {
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt=""
-        decoding="async"
-        draggable={false}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-black/[0.18]" />
-    </>
   )
 }
 
