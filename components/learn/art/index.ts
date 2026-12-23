@@ -6,7 +6,9 @@ import { paintManger } from './gospel';
 import { jesusArt } from './jesus';
 import type { ArtPainter } from './kit';
 import { kingsArt } from './kings';
+import { libraryArt } from './library';
 import { paintReadingSill } from './sill';
+import { welkomArt } from './welkom';
 
 export const ART: Record<string, ArtPainter> = {
   manger: paintManger,
@@ -16,4 +18,6 @@ export const ART: Record<string, ArtPainter> = {
   ...jesusArt,
   ...churchArt,
   ...goalsArt,
+  ...libraryArt,
+  ...welkomArt,
 };

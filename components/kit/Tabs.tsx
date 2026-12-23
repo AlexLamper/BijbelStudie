@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * Two tab shapes, one component (design_handoff_web/COMPONENTS.md).
+ * Two tab shapes, one component.
  *
- * `underline` - teal label with a 2 px teal rule under it. Used on the reading
- * pane, /notities and /profiel.
- * `segmented` - a teal plate behind the active label, radius 9. Used where the
- * tabs are a control rather than a heading.
+ * `underline` - green label with a 3 px rule under it, on a hairline. For the
+ * parts of a page.
+ * `segmented` - a grey tray with a white plate behind the active label. For a
+ * choice between two or three views of the same thing.
  *
- * `tone="dark"` is the same two shapes inside the ProgressTree panel, which is
- * `--panel-dark`: white on the active tab, 60 % white on the rest.
+ * `tone="dark"` is the underline on a dark ground: white on the active tab,
+ * 60 % white on the rest.
  */
 
 export type TabItem = {
@@ -37,18 +37,16 @@ export default function Tabs({
 }) {
   if (variant === "segmented") {
     return (
-      <div className={`inline-flex items-center gap-1 rounded-[12px] border border-line bg-surface p-[5px] ${className}`}>
+      <div className={`bs-seg ${className}`}>
         {items.map((item) => {
           const active = item.value === value;
           return (
             <button
               key={item.value}
               type="button"
+              aria-pressed={active}
               onClick={() => onChange(item.value)}
-              className={[
-                "inline-flex h-9 items-center gap-2 rounded-[9px] px-[14px] text-[13px] transition-colors",
-                active ? "bg-teal font-semibold text-white" : "font-medium text-ink-body hover:bg-line-soft",
-              ].join(" ")}
+              className={`gap-2 whitespace-nowrap transition-colors${active ? " bs-on" : ""}`}
             >
               {item.icon}
               {item.label}
@@ -61,27 +59,21 @@ export default function Tabs({
   }
 
   return (
-    <div className={`flex items-stretch gap-[22px] ${className}`}>
+    <div className={`bs-tabs ${tone === "dark" ? "border-white/15" : ""} ${className}`}>
       {items.map((item) => {
         const active = item.value === value;
-        const colour = active
-          ? tone === "dark"
-            ? "text-white font-bold"
-            : "text-teal font-semibold dark:text-teal-400"
-          : tone === "dark"
-            ? "text-white/60 font-medium hover:text-white/85"
-            : "text-ink-muted font-medium hover:text-ink-body";
+        const colour = tone === "dark" ? (active ? "text-white" : "text-white/60 hover:text-white/85") : "";
         return (
           <button
             key={item.value}
             type="button"
+            aria-pressed={active}
             onClick={() => onChange(item.value)}
-            className={`relative inline-flex items-center gap-[6px] whitespace-nowrap text-[13px] transition-colors ${colour}`}
+            className={`inline-flex items-center gap-[6px] whitespace-nowrap transition-colors ${colour}${active ? " bs-on" : ""}`}
           >
             {item.icon}
             {item.label}
             {item.badge}
-            {active && <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-teal" />}
           </button>
         );
       })}

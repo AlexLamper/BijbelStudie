@@ -8,40 +8,35 @@ import Link from 'next/link';
 type Kind = 'primary' | 'secondary' | 'text' | 'ok' | 'bad' | 'off';
 
 const KIND: Record<Kind, string> = {
-  primary: 'bg-teal text-white hover:opacity-90',
-  secondary: 'border border-line-strong bg-surface text-ink hover:bg-line-soft',
-  text: 'text-teal-dark hover:underline dark:text-teal-400',
-  ok: 'bg-[#059669] text-white hover:opacity-90',
-  bad: 'bg-[#dc2626] text-white hover:opacity-90',
-  off: 'cursor-default bg-line text-ink-faint',
+  primary: 'bs-btn-p',
+  secondary: 'bs-btn-s',
+  text: 'bs-btn-t',
+  ok: 'bs-btn-ok',
+  bad: 'bs-btn-bad',
+  off: 'bs-btn-off',
 };
 
+/** The site's button at the size of the learning screens: 48 px, full width. */
 export function btnClass(kind: Kind = 'primary') {
-  return `flex h-12 w-full flex-none items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-bold no-underline outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-60 ${KIND[kind]}`;
+  return `bs-btn bs-btn-lg bs-btn-full flex-none ${KIND[kind]}`;
 }
-
-/** On a darker edge that it sinks into when pressed, like the path's tiles. */
-const RAISED: Partial<Record<Kind, string>> = {
-  primary: 'shadow-[0_4px_0_#0a766d] active:shadow-[0_1px_0_#0a766d]',
-  secondary: 'shadow-[0_4px_0_var(--line-strong)] active:shadow-[0_1px_0_var(--line-strong)]',
-};
 
 export function Btn({
   kind = 'primary',
-  raised = false,
   href,
   onClick,
   disabled,
   children,
 }: {
   kind?: Kind;
+  /** Every button has the edge now; the prop stays for its callers. */
   raised?: boolean;
   href?: string;
   onClick?: () => void;
   disabled?: boolean;
   children: React.ReactNode;
 }) {
-  const className = `${btnClass(kind)}${raised ? ` mb-1 transition-[transform,box-shadow] duration-75 active:translate-y-[3px] ${RAISED[kind] ?? ''}` : ''}`;
+  const className = btnClass(kind);
   if (href) {
     return (
       <Link href={href} className={className} onClick={onClick}>
@@ -62,7 +57,7 @@ export function Card({ className = '', children }: { className?: string; childre
 
 export function Eyebrow({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`text-[11px] font-bold uppercase tracking-[0.08em] text-teal-dark dark:text-teal-400 ${className}`}>
+    <div className={`bs-eyebrow ${className}`}>
       {children}
     </div>
   );

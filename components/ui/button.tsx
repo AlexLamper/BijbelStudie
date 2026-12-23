@@ -5,28 +5,25 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "bs-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
+      // The raised button of the site (app/globals.css, `.bs-btn`).
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 rounded-md",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md",
-        outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md",
-        ghost: "hover:bg-accent hover:text-accent-foreground rounded-md",
-        link: "text-primary underline-offset-4 hover:underline",
-        // Custom button variants as requested - NO rounded corners
-        dark: "bg-[#262626] dark:bg-[#e0e0e0] text-white dark:text-black font-semibold font-inter hover:bg-[#1a1a1a] dark:hover:bg-[#d0d0d0] transition-colors duration-200 rounded-none",
-        transparent: "bg-transparent text-[#262626] dark:text-white font-semibold font-inter border border-[#262626] dark:border-white hover:bg-[#262626] dark:hover:bg-white hover:text-white dark:hover:text-[#262626] transition-colors duration-200 rounded-none",
+        default: "bs-btn-p",
+        destructive: "bs-btn-bad",
+        outline: "bs-btn-s",
+        secondary: "bs-btn-s",
+        ghost: "bs-btn-t",
+        link: "bs-btn-t",
+        dark: "bs-btn-p",
+        transparent: "bs-btn-s",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 px-3",
-        lg: "h-11 px-8",
-        icon: "h-9 w-9 px-0",
+        default: "",
+        sm: "bs-btn-sm",
+        lg: "bs-btn-lg",
+        icon: "h-10 w-10 px-0",
       },
     },
     defaultVariants: {

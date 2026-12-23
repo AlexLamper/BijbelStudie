@@ -6,29 +6,21 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Bell, User, Settings, LogOut } from "lucide-react";
 import AccountAvatar from "../kit/AccountAvatar";
-import StreakPill from "../kit/StreakPill";
+import { StreakFlame, StreakFrost } from "../kit/StreakIcons";
+import { PathArt } from "../learn/art/PathArt";
+import { btn } from "../kit/Btn";
 import { MobileMenuButton } from "./MobileNav";
 import CommandTrigger from "../search/CommandTrigger";
 import { useProgressTree } from "../../hooks/useProgressTree";
 
 /**
- * The top bar, identical on all nine routes.
+ * The top bar, identical on every signed-in route: the page title, the search
+ * field (the command palette), the three counters - daily goal, streak, energy -
+ * the bell and the account circle. The goal and the energy open a small card,
+ * the streak opens "Je leesreeks".
  *
- * Spec: design_handoff_web/SHELL.md. 64 px, white, one hairline underneath, and
- * exactly six things in it: the page title, a spacer, the 260 px search field,
- * the streak pill, the bell, and the account circle. No subtitle, no
- * breadcrumb, no date - the page's own first block says what the reader is
- * looking at.
- *
- * The search field opens the command palette (components/search/): pages,
- * settings, actions and help, all client-side. It deliberately does not search
- * bible text, commentaries or notes.
- *
- * ONE CONTROL HAS NO BACKEND YET (see design_handoff_web/RULES.md §5):
- *
- * - The bell. Nothing on the web produces a notification feed, so it says so
- *   instead of showing an invented count. The design's orange dot is therefore
- *   not drawn: a dot that is always on is a worse lie than no dot.
+ * The bell has no backend yet, so it says so instead of showing an invented
+ * count, and draws no dot.
  */
 export default function TopBar({ title, ownHeading = false }: { title: string; ownHeading?: boolean }) {
   const Title = ownHeading ? "p" : "h1";
@@ -49,7 +41,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
   return (
     // Below md: 56 px, the menu button (the sidebar as a drawer) before the
     // title, and no search field or bell - see components/shell/MobileNav.tsx.
-    <header className="flex h-topbar flex-none items-center gap-4 border-b border-line bg-surface px-[28px] max-md:h-14 max-md:gap-2 max-md:pl-2 max-md:pr-4">
+    <header className="relative z-20 flex h-topbar flex-none items-center gap-[6px] border-b border-line bg-surface pl-[28px] pr-6 max-md:h-14 max-md:gap-2 max-md:pl-2 max-md:pr-4">
       <MobileMenuButton className="text-ink-body" />
 
       {/* 1. Title */}
@@ -65,7 +57,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
       {status !== "loading" && !session?.user && (
         <Link
           href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}
-          className="flex h-[38px] flex-none items-center rounded-btn bg-teal px-4 max-md:h-9 max-md:px-3 text-[13.5px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
+          className="bs-btn bs-btn-p bs-btn-sm flex-none"
         >
           Inloggen
         </Link>
@@ -73,11 +65,8 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
 
       {session?.user && (
         <>
-          {/* 4. The reading streak, beside the bell rather than squeezed into
-                 the avatar's corner, where a flame and a number had no room to
-                 say what they counted. Flame, frost snowflake or quiet zero -
-                 the same three states as the app's own header pill. */}
-          <StreakBar />
+          {/* 4. The counters */}
+          <Counters />
 
           {/* 5. Notifications */}
           <div className="relative flex-none max-md:hidden" ref={bellRef}>
@@ -86,22 +75,18 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
               aria-label="Meldingen"
               aria-expanded={bellOpen}
               onClick={() => setBellOpen((v) => !v)}
-              className="flex h-[38px] w-[38px] items-center justify-center rounded-btn transition-colors hover:bg-line-soft"
+              className="bs-icon-btn ml-[2px]"
             >
-              <Bell size={19} strokeWidth={1.8} className="text-ink-body" />
+              <Bell size={20} strokeWidth={1.9} />
             </button>
             {bellOpen && (
-              <div className="absolute right-0 top-[44px] z-50 w-[232px] rounded-[10px] border border-line bg-surface p-3 text-[12.5px] leading-[1.55] text-ink-muted shadow-[0_8px_24px_-10px_rgba(17,24,39,.25)] dark:shadow-[0_8px_24px_-10px_rgba(0,0,0,.6)]">
+              <div className="bs-card bs-a-rise bs-meta absolute right-0 top-[49px] z-50 w-[240px] shadow-pop">
                 Geen nieuwe meldingen.
               </div>
             )}
           </div>
 
-          {/* 6. Account. The same AccountAvatar as the profile header - one
-                 component, one Pro source (useIsPro) - so they can never
-                 disagree. 38 px is the old 34 px circle plus the 2 px ring it
-                 drew outside itself. The PRO mark sits bottom-right, drawn as a
-                 sibling of the clipped disc so it is not cut off. */}
+          {/* 6. Account */}
           <AccountMenu />
         </>
       )}
@@ -109,46 +94,145 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
   );
 }
 
-/**
- * The streak pill in the bar, beside the bell.
- *
- * Its own component so the top bar reads the progress state only where it is used,
- * and so a signed-in reader without a streak costs nothing but a null render.
- *
- * It is the same `StreakPill` the dashboard draws, in its compact form (flame
- * plus count) so the bar stays quiet, with its own metrics left alone: at about
- * 25 px tall it already sits level with the 38 px bell button, and the
- * dashboard carries those same defaults. The count comes from
- * `useProgressTree`, the source the account avatar reads too, so the bar and
- * the avatar can never disagree.
- *
- * `frozen` comes from the same summary (`freezeHolding`, derived server-side by
- * `readProgressSummary`), so a run standing on a banked freeze shows the frost
- * snowflake here exactly as it does in the app's header and on the dashboard,
- * instead of a flame the reader has not earned today.
- *
- * At 0 the pill stays, quiet: that is the app's dormant state, and it keeps the
- * bar from changing shape the day a reader's first streak starts. It is hidden
- * below md, like the bell, because the mobile bar has no room for it - and it
- * renders nothing at all until the summary has loaded, so it does not flash a
- * dormant 0 at a reader who has a run going.
- */
-function StreakBar() {
-  const { data } = useProgressTree();
-  if (!data) return null;
+/** The daily goal as a ring that fills. */
+function GoalRing({ value, goal }: { value: number; goal: number }) {
+  const part = goal > 0 ? Math.min(1, value / goal) : 0;
   return (
-    <StreakPill
-      streak={data.streak}
-      frozen={data.freezeHolding}
-      className="flex-none max-md:hidden"
-    />
+    <svg width="24" height="24" viewBox="0 0 24 24" className="flex-none" aria-hidden>
+      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--line)" strokeWidth="4.2" />
+      {part > 0 && (
+        <circle
+          cx="12"
+          cy="12"
+          r="9"
+          fill="none"
+          stroke="#0D9488"
+          strokeWidth="4.2"
+          strokeLinecap="round"
+          strokeDasharray={`${(part * 56.6).toFixed(1)} 56.6`}
+          transform="rotate(-90 12 12)"
+        />
+      )}
+    </svg>
   );
 }
 
-const MENU_ITEM_BASE =
-  "flex w-full items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-[13.5px] font-medium no-underline outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#0D9488]";
-const MENU_ITEM = `${MENU_ITEM_BASE} text-ink-body hover:bg-line-soft focus-visible:bg-line-soft`;
-const MENU_ITEM_DANGER = `${MENU_ITEM_BASE} text-red-600 hover:bg-red-50 focus-visible:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 dark:focus-visible:bg-red-500/10`;
+/**
+ * Daily goal, streak, energy. One fetch, shared with the rest of the page
+ * (`useProgressTree`), so the bar and the study path show the same numbers.
+ * Hidden below md, where the study page draws them itself.
+ */
+function Counters() {
+  const { data } = useProgressTree();
+  const [open, setOpen] = useState<"goal" | "energy" | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => setOpen(null), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    function onDown(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(null);
+    }
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!data) return null;
+  const { today, streak } = data;
+  const days = `${streak} ${streak === 1 ? "dag" : "dagen"}`;
+  const todo = today ? Math.max(0, today.xpGoal - today.xp) : 0;
+  const energy = today?.energy;
+  return (
+    <div ref={ref} className="relative flex flex-none items-center gap-[6px] max-md:hidden">
+      {today && (
+        <button
+          type="button"
+          className="bs-stat"
+          aria-expanded={open === "goal"}
+          aria-label={`Dagdoel: ${today.xp} van ${today.xpGoal} XP`}
+          title={`Dagdoel: ${today.xp} van ${today.xpGoal} XP`}
+          onClick={() => setOpen(open === "goal" ? null : "goal")}
+        >
+          <GoalRing value={today.xp} goal={today.xpGoal} />
+          <span className="bs-num">
+            {today.xp}
+            <span className="font-semibold text-ink-muted">/{today.xpGoal} XP</span>
+          </span>
+        </button>
+      )}
+      <Link
+        href="/profiel"
+        className="bs-stat no-underline"
+        aria-label={streak > 0 ? `Reeks van ${days}${data.freezeHolding ? ", bevroren met een vriesdag" : ""}` : "Nog geen reeks"}
+        title={streak > 0 ? `Reeks van ${days}` : "Nog geen reeks"}
+      >
+        {data.freezeHolding && streak > 0 ? (
+          <StreakFrost size={22} style={{ color: "var(--frost)" }} />
+        ) : (
+          <StreakFlame size={24} quiet={streak <= 0} className="text-ink-faint" />
+        )}
+        <span className="bs-num">{streak}</span>
+      </Link>
+      {energy && (
+        <button
+          type="button"
+          className="bs-stat"
+          aria-expanded={open === "energy"}
+          aria-label={energy.unlimited ? "Onbeperkte energie" : `Energie: ${energy.left} van ${energy.max}`}
+          onClick={() => setOpen(open === "energy" ? null : "energy")}
+        >
+          <PathArt name="bolt" size={20} ground={false} still />
+          <span className="bs-num">{energy.unlimited ? "\u221e" : energy.left}</span>
+        </button>
+      )}
+
+      {open === "goal" && today && (
+        <div className="bs-card bs-a-rise absolute right-0 top-[47px] z-50 flex w-[300px] flex-col gap-[10px] shadow-pop">
+          <div className="bs-row">
+            <PathArt name="bolt" size={48} ground={false} />
+            <div className="flex-1">
+              <div className="bs-h3">Verdien {today.xpGoal} XP</div>
+              <div className="bs-meta">{todo > 0 ? `Nog ${todo} XP voor je dagdoel` : "Je dagdoel is gehaald"}</div>
+            </div>
+          </div>
+          <div className="bs-bar">
+            <i style={{ width: `${Math.min(100, (today.xp / Math.max(1, today.xpGoal)) * 100)}%` }} />
+          </div>
+        </div>
+      )}
+      {open === "energy" && energy && (
+        <div className="bs-card bs-a-rise absolute right-0 top-[47px] z-50 flex w-[300px] flex-col gap-[10px] shadow-pop">
+          <div className="bs-h3">{energy.unlimited ? "Onbeperkte energie" : `${energy.left} van ${energy.max} energie`}</div>
+          <div className="bs-bar">
+            <i style={{ width: energy.unlimited ? "100%" : `${(energy.left / Math.max(1, energy.max)) * 100}%` }} />
+          </div>
+          {energy.unlimited ? (
+            <p className="bs-meta">Met Pro doe je zoveel lessen als je wilt.</p>
+          ) : (
+            <>
+              <p className="bs-meta">
+                Een nieuwe les kost energie. Morgen is je energie weer vol. Bijbellezen blijft altijd gratis.
+              </p>
+              <Link href="/abonnement" className={btn("p", "sm", true)}>
+                Onbeperkt met Pro
+              </Link>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MENU_ITEM = "bs-nav-row no-underline outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]";
 
 /**
  * The account circle opens a small menu instead of going straight to /profiel:
@@ -240,7 +324,7 @@ function AccountMenu() {
         aria-controls={open ? "account-menu" : undefined}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onButtonKey}
-        className="flex flex-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
+        className="ml-[6px] flex flex-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
       >
         <AccountAvatar size={38} />
       </button>
@@ -251,24 +335,24 @@ function AccountMenu() {
           role="menu"
           aria-labelledby="account-menu-button"
           onKeyDown={onMenuKey}
-          className="absolute right-0 top-[46px] z-50 w-[200px] max-w-[calc(100vw-32px)] rounded-[10px] border border-line bg-surface p-1.5 shadow-[0_8px_24px_-10px_rgba(17,24,39,.25)] dark:shadow-[0_8px_24px_-10px_rgba(0,0,0,.6)]"
+          className="bs-a-rise absolute right-0 top-[48px] z-50 w-[210px] max-w-[calc(100vw-32px)] rounded-card border border-line bg-surface p-2 shadow-pop"
         >
           <Link href="/profiel" role="menuitem" className={MENU_ITEM} onClick={() => setOpen(false)}>
-            <User size={16} strokeWidth={1.9} className="flex-none text-ink-muted" aria-hidden />
+            <User size={18} className="flex-none" aria-hidden />
             Profiel
           </Link>
           <Link href="/instellingen" role="menuitem" className={MENU_ITEM} onClick={() => setOpen(false)}>
-            <Settings size={16} strokeWidth={1.9} className="flex-none text-ink-muted" aria-hidden />
+            <Settings size={18} className="flex-none" aria-hidden />
             Instellingen
           </Link>
-          <div role="separator" className="my-1 border-t border-line" />
+          <div role="separator" className="my-1.5 border-t border-line" />
           <button
             type="button"
             role="menuitem"
-            className={MENU_ITEM_DANGER}
+            className={`${MENU_ITEM} w-full text-left`}
             onClick={() => signOut({ callbackUrl: "/" })}
           >
-            <LogOut size={16} strokeWidth={1.9} className="flex-none" aria-hidden />
+            <LogOut size={18} className="flex-none" aria-hidden />
             Uitloggen
           </button>
         </div>

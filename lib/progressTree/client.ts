@@ -25,6 +25,8 @@ export type GamificationSummary = {
   studiesCompleted: number;
   plansCompleted: number;
   plansActive: number;
+  /** Today's XP, the daily goal and the energy. Missing in a summary cached before December 2026. */
+  today?: { xp: number; xpGoal: number; energy: { left: number; max: number; unlimited: boolean } };
   /**
    * The tree block. The key keeps the old word because installed app builds
    * parse it by this name and the same word is the stored field on the user

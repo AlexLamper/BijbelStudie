@@ -79,17 +79,22 @@ export default {
         // the custom properties instead, because they are what flips in dark
         // mode: `.dark` in app/globals.css redefines them. Fills that carry
         // white type (teal, teal-dark, gold, danger, success) stay literals.
-        teal: { DEFAULT: "#0D9488", dark: "#0F766E", soft: "#CCFBF1", faint: "var(--teal-faint)", tint: "var(--teal-tint)", bright: "#5EEAD4" },
+        teal: { DEFAULT: "#0D9488", dark: "#0F766E", edge: "#0a766d", deep: "#0a4f49", soft: "var(--teal-soft)", faint: "var(--teal-faint)", tint: "var(--teal-tint)", bright: "#5EEAD4" },
         ink: { DEFAULT: "var(--ink)", body: "var(--ink-body)", muted: "var(--ink-muted)", faint: "var(--ink-faint)" },
         line: { DEFAULT: "var(--line)", strong: "var(--line-strong)", soft: "var(--line-soft)" },
         surface: "var(--surface)",
+        ground: "var(--ground)",
+        // Green as TYPE: links, the active tab, eyebrows. Fills stay `teal`.
+        link: "var(--accent-ink)",
         // Never white on gold: white on #CA9A16 is 2.6:1, `gold-ink` on it is
         // 5.0:1. Every gold surface takes `gold-ink`. `gold-badge` is the other
         // direction - gold ON white, 6.1:1.
         gold: { DEFAULT: "#CA9A16", ink: "#422E04", badge: "var(--gold-badge)" },
-        success: { DEFAULT: "#047857", fill: "#059669" },
-        warn: { DEFAULT: "#EA580C", wash: "var(--warn-wash)" },
-        danger: "#DC2626",
+        success: { DEFAULT: "var(--success)", fill: "#059669", wash: "var(--success-wash)" },
+        warn: { DEFAULT: "var(--warn)", wash: "var(--warn-wash)" },
+        flame: "#EA580C",
+        // `danger` is the fill under white type; `danger-ink` is the type itself.
+        danger: { DEFAULT: "#DC2626", ink: "var(--danger)", wash: "var(--danger-wash)" },
         scripture: "var(--scripture)",
         panel: { dark: "#152229" },
         bar: { empty: "var(--bar-empty)", read: "#9FD8CD", today: "#0F766E" },
@@ -141,14 +146,15 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
         card: "16px",
-        btn: "10px",
+        btn: "12px",
         panel: "14px"
       },
-      spacing: { sidebar: "196px", topbar: "64px" },
+      spacing: { sidebar: "208px", topbar: "64px" },
       boxShadow: {
         fab: "0 6px 16px rgba(13,148,136,.35)",
         badge: "0 1px 5px rgba(17,24,39,.22)",
         field: "0 1px 2px rgba(17,24,39,.04)",
+        pop: "var(--pop)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],

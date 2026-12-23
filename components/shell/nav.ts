@@ -10,12 +10,13 @@ import {
   Settings,
   MessageSquare,
   Shield,
+  Trophy,
 } from "lucide-react";
 
 /**
  * The app's navigation, once.
  *
- * Two things render it: the 196 px sidebar on the nine routes
+ * Two things render it: the 208 px sidebar on the nine routes
  * (components/shell/Sidebar.tsx) and the 64 px collapsed rail in the lesson
  * flow (components/shell/LessonRail.tsx). The handoff is explicit that the
  * collapsed rail is "de gewone zijbalk, ingeklapt" with the same items in the
@@ -45,6 +46,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[]; adminOnly?: boolean 
       // `bronnen`, because /bronnen/<werk> pages are indexed and the analytics
       // id is already in the dashboards. Same reasoning as `levensboom`.
       { title: "Bibliotheek", url: "/bronnen", icon: Library, trackId: "sidebar_bronnen", noTab: true },
+      { title: "Ranglijst", url: "/ranglijst", icon: Trophy, trackId: "sidebar_ranglijst", noTab: true },
       // The phone tab bar has room for five tabs and no more, so Vriendenkring
       // is sidebar-only there; the dashboard's "Bij je vrienden" block is the
       // way in on a phone.
@@ -62,7 +64,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[]; adminOnly?: boolean 
   {
     label: "Beheer",
     adminOnly: true,
-    items: [{ title: "Beheer", url: "/beheer", icon: Shield, badge: "admin" }],
+    items: [{ title: "Beheer", url: "/beheer", icon: Shield }],
   },
 ];
 

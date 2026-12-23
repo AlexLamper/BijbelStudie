@@ -71,7 +71,7 @@ export function StatCard({
   return (
     <Card className={`px-[17px] py-[15px] ${className}`}>
       <div className="flex items-center gap-2">
-        <span className="flex-1 text-[12px] text-ink-muted">{label}</span>
+        <span className="flex-1 text-[13px] text-ink-muted">{label}</span>
         {icon}
       </div>
       <div className="mt-[6px] flex flex-wrap items-baseline gap-x-2">
@@ -103,12 +103,7 @@ export function Chip({
   onClick?: () => void;
   href?: string;
 }) {
-  const cls = [
-    "inline-flex items-center rounded-full px-[15px] py-2 text-[13px] no-underline transition-colors",
-    active
-      ? "bg-teal font-semibold text-white"
-      : "border border-line bg-surface font-medium text-ink-body hover:border-line-strong",
-  ].join(" ");
+  const cls = `bs-chip no-underline transition-colors${active ? " bs-on" : ""}`;
   if (href) {
     return (
       <Link href={href} className={cls}>
@@ -134,26 +129,11 @@ export function Pill({
   tone?: "neutral" | "gold" | "warn";
   className?: string;
 }) {
-  /* The quiet half of the Pro pair. This chip stands in a row next to the
-     streak and member-since pills, so it keeps their exact metrics and earns
-     its status from colour alone - the loud gold plate (ProBadge,
-     --grad-pro-badge) appears once per screen, in the Abonnement card.
-     Champagne with a real gold edge rather than the near-white wash it was:
-     --pro-pill-ink holds 9.05:1 on the darkest stop, and the border finally
-     reads as a border at 2.0:1 on white instead of 1.4:1. */
+  /* Pro is green, never gold. The tone keeps its old name for its callers. */
   if (tone === "gold") {
     return (
       <span
-        className={`inline-flex items-center whitespace-nowrap rounded-full border px-3 py-[6px] text-[12.5px] font-bold ${className}`}
-        style={{
-          backgroundImage: "var(--grad-pro-pill)",
-          borderColor: "var(--pro-pill-border)",
-          color: "var(--pro-pill-ink)",
-          // A hair of light along the top edge, so the chip reads as a surface
-          // and not as a printed swatch. Cheaper than a shadow, which TOKENS.md
-          // reserves for the FAB, the streak badge and the search field.
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,.7)",
-        }}
+        className={`inline-flex items-center whitespace-nowrap rounded-full bg-teal-tint px-3 py-[6px] text-[12.5px] font-bold text-link ${className}`}
       >
         {label}
       </span>
@@ -182,12 +162,11 @@ export function Pill({
 export function ProgressBar({
   value,
   height = 6,
-  done = false,
   className = "",
 }: {
   /** 0-100. */
   value: number;
-  height?: 4 | 6 | 8 | 22;
+  height?: 4 | 6 | 8 | 12 | 22;
   done?: boolean;
   className?: string;
 }) {
@@ -202,11 +181,8 @@ export function ProgressBar({
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full"
-        style={{
-          width: `${pct}%`,
-          backgroundColor: done || pct >= 100 ? "var(--success-fill)" : "var(--teal)",
-        }}
+        className="h-full rounded-full bg-teal transition-[width] duration-500 ease-out motion-reduce:transition-none"
+        style={{ width: `${pct}%` }}
       />
     </div>
   );
@@ -228,12 +204,12 @@ export function SectionHeading({
   return (
     <div className={`flex items-baseline gap-3 ${className}`}>
       <h2 className="text-[16px] font-bold text-ink">{title}</h2>
-      {meta && <span className="text-[12.5px] text-ink-faint">{meta}</span>}
+      {meta && <span className="text-[13px] text-ink-muted">{meta}</span>}
       <div className="flex-1" />
       {action && (
         <Link
           href={action.href}
-          className="inline-flex items-center gap-1 text-[13px] font-semibold text-teal no-underline hover:text-teal-dark dark:text-teal-400 dark:hover:text-teal-300"
+          className="bs-link inline-flex items-center gap-1 no-underline"
         >
           {action.label}
           <ChevronRight size={14} />
@@ -279,7 +255,7 @@ export function ListRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[14.5px] font-semibold text-ink">{title}</div>
-        <div className="mt-[2px] truncate text-[12px] text-ink-faint">{meta}</div>
+        <div className="mt-[2px] truncate text-[13px] text-ink-muted">{meta}</div>
         {progress != null && (
           <ProgressBar value={progress} height={4} className="mt-[6px] max-w-[360px]" />
         )}
@@ -323,7 +299,7 @@ export function StudyCard({
       </div>
       <div className="px-[14px] py-3">
         <div className="line-clamp-2 text-[14px] font-bold leading-[1.35] text-ink">{title}</div>
-        <div className="mt-[5px] text-[11.5px] text-ink-faint">{meta}</div>
+        <div className="mt-[5px] text-[12px] text-ink-muted">{meta}</div>
         {progress != null && <ProgressBar value={progress} height={4} className="mt-[9px]" />}
       </div>
     </>

@@ -1,4 +1,5 @@
-import { addDayXp } from './learn/day';
+import { addDayXp, readDay } from './learn/day';
+import { xpGoalFor } from './learn/rules';
 import { recordTrialUsage } from './reverseTrial';
 import connectMongoDB from './mongodb';
 import User from '../models/User';
@@ -320,11 +321,11 @@ export async function readProgressSummary(userId: string, isPro: boolean) {
   await connectMongoDB();
 
   const user = await User.findById(userId).select(
-    `xp level badges image createdAt ${STREAK_FIELDS}`,
+    `xp level badges image createdAt dailyGoal ${STREAK_FIELDS}`,
   );
   if (!user) return null;
 
-  const [lessonsCompleted, oldPlansCompleted, oldPlansActive, studyIds, bibleYearsCompleted, bibleYearsActive] =
+  const [lessonsCompleted, oldPlansCompleted, oldPlansActive, studyIds, bibleYearsCompleted, bibleYearsActive, today] =
     await Promise.all([
       StudyProgress.countDocuments({ userId }),
       PlanEnrollment.countDocuments({ userId, status: 'completed' }),
@@ -332,6 +333,7 @@ export async function readProgressSummary(userId: string, isPro: boolean) {
       StudyProgress.distinct('studyId', { userId, source: 'curated' }),
       BibleYearEnrollment.countDocuments({ userId, status: 'completed' }).then(countedBibleYears),
       BibleYearEnrollment.countDocuments({ userId, status: 'active' }),
+      readDay(userId, isPro),
     ]);
   const plansCompleted = oldPlansCompleted + bibleYearsCompleted;
   const plansActive = oldPlansActive + bibleYearsActive;
@@ -377,5 +379,11 @@ export async function readProgressSummary(userId: string, isPro: boolean) {
     studiesCompleted,
     plansCompleted,
     plansActive,
+    // The counters in the web's top bar, the same numbers as on the path.
+    today: {
+      xp: today.xpToday,
+      xpGoal: xpGoalFor(user.dailyGoal?.minutes ?? 10),
+      energy: today.energy,
+    },
   };
 }

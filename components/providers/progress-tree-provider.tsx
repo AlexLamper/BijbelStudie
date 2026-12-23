@@ -27,7 +27,7 @@ const LevelUpDialog = dynamic(() => import('../LevelUpDialog'), { ssr: false });
 const CELEBRATE_ON = ['/dashboard', '/studies', '/profiel'];
 
 const CACHE_TTL_MS = 60_000;
-const CACHE_PREFIX = 'levensboom:v3:';
+const CACHE_PREFIX = 'levensboom:v4:';
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
 
@@ -223,6 +223,7 @@ export function ProgressTreeProvider({
       update((current) => ({
         ...current,
         ...after,
+        ...(current.today ? { today: { ...current.today, xp: current.today.xp + grant.awarded } } : {}),
         badges: Array.from(new Set([...current.badges, ...grant.newBadges])),
       }));
       if (grant.levelledUp) {

@@ -26,6 +26,8 @@ export function PathArt({
   awake = true,
   size = ART_SIZE,
   ground = true,
+  still = false,
+  className = '',
 }: {
   name: string;
   mirrored?: boolean;
@@ -33,6 +35,9 @@ export function PathArt({
   size?: number;
   /** The soft patch below the drawing. */
   ground?: boolean;
+  /** One frame, for a small mark in a row of text. */
+  still?: boolean;
+  className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -67,7 +72,7 @@ export function PathArt({
       const unwatchTheme = onThemeChange(draw);
       // A new device pixel ratio (zoom, another screen) comes with a resize.
       window.addEventListener('resize', draw);
-      const clock = awake
+      const clock = awake && !still
         ? calmClock(30, (now) => {
             t = now;
             draw();
@@ -88,13 +93,13 @@ export function PathArt({
       gone = true;
       cleanup();
     };
-  }, [name, mirrored, awake, size, ground]);
+  }, [name, mirrored, awake, size, ground, still]);
 
   return (
     <canvas
       ref={ref}
       aria-hidden="true"
-      className={`pointer-events-none block ${awake ? '' : 'opacity-50 dark:opacity-40'}`}
+      className={`pointer-events-none block flex-none ${awake ? '' : 'opacity-50 dark:opacity-40'} ${className}`}
       style={{ width: size, height: size }}
     />
   );

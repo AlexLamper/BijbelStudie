@@ -58,13 +58,13 @@ export function ConfirmDialog({
           role="alertdialog"
           aria-modal="true"
           onOpenAutoFocus={e => { e.preventDefault(); cancelRef.current?.focus() }}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-surface p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-[24px] bg-surface p-6 shadow-[0_20px_50px_rgba(17,24,39,.25)] duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
         >
-          <DialogPrimitive.Title className="text-[16px] font-semibold text-ink">
+          <DialogPrimitive.Title className="bs-h2 text-ink">
             {title}
           </DialogPrimitive.Title>
           {description ? (
-            <DialogPrimitive.Description className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
+            <DialogPrimitive.Description className="mt-2 text-[14.5px] leading-[1.5] text-ink-body">
               {description}
             </DialogPrimitive.Description>
           ) : (
@@ -79,7 +79,7 @@ export function ConfirmDialog({
               type="button"
               onClick={onCancel}
               disabled={pending}
-              className="inline-flex items-center justify-center rounded-btn border border-line px-4 py-2 text-[13.5px] font-semibold text-ink-body transition-colors hover:bg-line-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2 disabled:opacity-40 max-md:min-h-11"
+              className="bs-btn bs-btn-s"
             >
               {cancelLabel}
             </button>
@@ -88,11 +88,7 @@ export function ConfirmDialog({
               onClick={() => { void onConfirm() }}
               disabled={pending || confirmDisabled}
               aria-busy={pending}
-              className={[
-                "inline-flex items-center justify-center rounded-btn px-4 py-2 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 max-md:min-h-11",
-                destructive ? "bg-danger focus-visible:ring-danger" : "focus-visible:ring-[#0D9488]",
-              ].join(" ")}
-              style={destructive ? undefined : { backgroundColor: "#0D9488" }}
+              className={destructive ? "bs-btn bs-btn-bad" : "bs-btn bs-btn-p"}
             >
               {pending && pendingLabel ? pendingLabel : confirmLabel}
             </button>

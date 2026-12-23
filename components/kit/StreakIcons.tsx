@@ -1,30 +1,28 @@
 /**
- * The app's streak marks on the web, drawn with the same glyphs Flutter uses
- * in `StreakFlamePill` (features/dashboard/present/widgets/home_header_actions.dart)
- * and the streak sheet: Material Icons `local_fire_department` for a live run
- * and `ac_unit` for a run held by a freeze. Paths from
- * google/material-design-icons, 24px, filled with currentColor so callers
- * colour them with a text class (`text-warn`, `text-ink-muted`) or a style.
+ * The streak marks, the same drawing as in the app: a two-tone flame for a live
+ * run, a snowflake (Material `ac_unit`) for a run held by a freeze.
+ *
+ * The flame brings its own colours. `quiet` draws it in currentColor, for a
+ * reader without a run.
  */
 type IconProps = {
   size?: number
   className?: string
   style?: React.CSSProperties
+  quiet?: boolean
 }
 
-export function StreakFlame({ size = 15, className = "", style }: IconProps) {
+export function StreakFlame({ size = 24, className = "", style, quiet = false }: IconProps) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="currentColor"
-      className={`flex-none ${className}`}
-      style={style}
-      aria-hidden
-    >
-      <path d="M12 12.9l-2.13 2.09C9.31 15.55 9 16.28 9 17.06 9 18.68 10.35 20 12 20s3-1.32 3-2.94c0-.78-.31-1.52-.87-2.07L12 12.9z" />
-      <path d="M16 6l-.44.55C14.38 8.02 12 7.19 12 5.3V2s-8 4-8 11c0 2.92 1.56 5.47 3.89 6.86C7.33 19.07 7 18.1 7 17.06c0-1.32.52-2.56 1.47-3.5L12 10.1l3.53 3.47c.95.93 1.47 2.17 1.47 3.5 0 1.02-.31 1.96-.85 2.75 1.89-1.15 3.29-3.06 3.71-5.3C20.52 10.97 18.79 7.62 16 6z" />
+    <svg viewBox="0 0 24 24" width={size} height={size} className={`flex-none ${className}`} style={style} aria-hidden>
+      <path
+        d="M12.5 1.8c.6 3.9 5.9 6.3 5.9 12.1a6.4 6.4 0 0 1-12.8 0c0-2.6 1.3-4.6 2.7-6.1.3 1.4 1 2.2 1.8 2.6 0-3.5.6-6.3 2.4-8.6z"
+        fill={quiet ? "currentColor" : "#EA580C"}
+      />
+      <path
+        d="M12.2 11.3c.4 1.9 2.7 2.7 2.7 5.2a2.9 2.9 0 0 1-5.8 0c0-2.2 2.2-3.1 3.1-5.2z"
+        fill={quiet ? "var(--surface)" : "#F4C95D"}
+      />
     </svg>
   )
 }

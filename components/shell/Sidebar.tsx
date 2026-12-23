@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { MoreHorizontal, LogOut, X } from "lucide-react";
-import { useProgressTree } from "../../hooks/useProgressTree";
 import { useIsPro } from "../../hooks/useIsPro";
 import { NAV_GROUPS, isNavActive, type NavItem } from "./nav";
 import { useIsAdmin } from "./useIsAdmin";
@@ -14,7 +13,7 @@ import { useIsAdmin } from "./useIsAdmin";
 /**
  * The sidebar, identical on all nine routes.
  *
- * Spec: design_handoff_web/SHELL.md. 196 px wide plus a 1 px right border, a
+ * 208 px wide including a 1 px right border, a
  * 64 px brand row that lines up exactly with the top bar next to it, three
  * labelled groups, and a footer that is the account.
  *
@@ -32,25 +31,16 @@ function NavRow({ item, active, drawer = false }: { item: NavItem; active: boole
       data-track={item.trackId}
       aria-current={drawer && active ? "page" : undefined}
       className={[
-        "flex items-center gap-[11px] rounded-[9px] px-[11px] no-underline transition-colors",
-        // 44 px touch rows in the mobile drawer; the column keeps the design's 38.
-        drawer ? "h-11" : "h-[38px]",
-        active ? "bg-[var(--teal-wash)]" : "hover:bg-line-soft",
+        "bs-nav-row flex-none no-underline",
+        // 44 px touch rows in the mobile drawer; the column keeps the design's 40.
+        drawer ? "h-11" : "",
+        active ? "bs-on" : "",
       ].join(" ")}
     >
-      <Icon
-        size={18}
-        strokeWidth={1.8}
-        className={active ? "text-teal-dark dark:text-teal-400 flex-shrink-0" : "text-ink-muted flex-shrink-0"}
-      />
-      <span
-        className={[
-          "flex-1 text-[13.5px]",
-          active ? "font-semibold text-teal-dark dark:text-teal-400" : "font-medium text-ink-body",
-        ].join(" ")}
-      >
-        {item.title}
+      <span className="flex w-5 flex-none justify-center">
+        <Icon size={item.url === "/studies" ? 20 : 19} strokeWidth={2} />
       </span>
+      <span className="flex-1">{item.title}</span>
       {item.badge && (
         <span className="rounded-[4px] border border-line px-[5px] py-[2px] text-[10px] font-semibold uppercase tracking-[0.6px] text-ink-muted">
           {item.badge}
@@ -82,33 +72,33 @@ function AccountMenu() {
         aria-label="Accountmenu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-[22px] w-[22px] items-center justify-center rounded-[6px] hover:bg-line-soft"
+        className="bs-icon-btn h-8 w-8"
       >
-        <MoreHorizontal size={17} className="text-ink-faint" />
+        <MoreHorizontal size={18} />
       </button>
       {open && (
-        <div className="absolute bottom-[26px] right-0 z-50 w-[172px] overflow-hidden rounded-[10px] border border-line bg-surface py-1 shadow-[0_8px_24px_-10px_rgba(17,24,39,.25)] dark:shadow-[0_8px_24px_-10px_rgba(0,0,0,.6)]">
+        <div className="bs-a-rise absolute bottom-[38px] right-0 z-50 w-[184px] rounded-card border border-line bg-surface p-2 shadow-pop">
           <Link
             href="/profiel"
             onClick={() => setOpen(false)}
-            className="block px-3 py-2 text-[13px] font-medium text-ink-body no-underline hover:bg-line-soft"
+            className="bs-nav-row no-underline"
           >
             Profiel
           </Link>
           <Link
             href="/instellingen"
             onClick={() => setOpen(false)}
-            className="block px-3 py-2 text-[13px] font-medium text-ink-body no-underline hover:bg-line-soft"
+            className="bs-nav-row no-underline"
           >
             Instellingen
           </Link>
-          <div className="my-1 h-px bg-line" />
+          <div className="my-1.5 h-px bg-line" />
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] font-medium text-danger hover:bg-line-soft dark:text-red-400"
+            className="bs-nav-row w-full text-left"
           >
-            <LogOut size={14} />
+            <LogOut size={18} />
             Uitloggen
           </button>
         </div>
@@ -134,7 +124,6 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { data: progress } = useProgressTree();
   const isAdmin = useIsAdmin();
   const isPro = useIsPro();
   const drawer = variant === "drawer";
@@ -149,11 +138,11 @@ export default function Sidebar({
       }
     >
       <BrandIcon
-        size={30}
+        size={32}
         className="block"
         priority
       />
-      <span className="text-[15.5px] font-bold tracking-[-0.2px] text-ink">
+      <span className="text-[16px] font-bold tracking-[-0.2px] text-ink">
         Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
       </span>
     </Link>
@@ -185,12 +174,12 @@ export default function Sidebar({
       )}
 
       {/* Navigation */}
-      <nav className="flex min-h-0 flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain px-[10px] py-[12px]">
+      <nav className="flex min-h-0 flex-1 flex-col gap-[3px] overflow-y-auto overscroll-contain px-[10px] py-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {NAV_GROUPS.map((group) => {
           if (group.adminOnly && !isAdmin) return null;
           return (
             <Fragment key={group.label}>
-              <div className="px-[11px] pb-[7px] pt-[6px] text-[10px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
+              <div className="bs-eyebrow px-[11px] pb-[5px] pt-3 text-[10.5px] text-ink-faint">
                 {group.label}
               </div>
               {group.items.map((item) => (
@@ -212,7 +201,7 @@ export default function Sidebar({
           className={
             drawer
               ? "flex flex-none items-center gap-[8px] border-t border-line pb-[calc(11px+env(safe-area-inset-bottom))] pl-[21px] pr-[11px] pt-[11px]"
-              : "flex flex-none items-center gap-[8px] border-t border-line py-[11px] pl-[21px] pr-[11px]"
+              : "flex flex-none items-center gap-[8px] border-t border-line p-3 pl-[18px]"
           }
         >
           {/* No avatar here: the top bar already carries the account circle.
@@ -220,12 +209,11 @@ export default function Sidebar({
               + 11 px row padding), and the level lives in the line under the
               name. */}
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-semibold text-ink">
+            <div className="truncate text-[13.5px] font-bold text-ink">
               {session.user.name ?? "Gebruiker"}
             </div>
-            <div className="truncate text-[11px] text-ink-faint">
+            <div className="bs-small truncate">
               {isPro ? "Pro" : "Gratis account"}
-              {progress?.level != null ? ` · niveau ${progress.level}` : ""}
             </div>
           </div>
           {drawer ? (
@@ -251,12 +239,12 @@ export default function Sidebar({
               : "flex-none border-t border-line p-[11px]"
           }
         >
-          <p className="px-1 text-[11.5px] leading-snug text-ink-faint">
+          <p className="px-1 text-[12px] leading-snug text-ink-muted">
             Log in om te lezen en te studeren.
           </p>
           <Link
             href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}
-            className="mt-[9px] flex h-9 items-center justify-center rounded-btn bg-teal text-[13px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
+            className="bs-btn bs-btn-p bs-btn-sm bs-btn-full mt-[9px]"
           >
             Inloggen
           </Link>

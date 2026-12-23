@@ -194,11 +194,11 @@ export function MobileTabBar() {
                 aria-current={active ? "page" : undefined}
                 className={[
                   "flex h-full flex-col items-center justify-center gap-[3px] no-underline transition-colors",
-                  active ? "text-teal-dark dark:text-teal-400" : "text-ink-muted",
+                  active ? "text-teal" : "text-ink-muted",
                 ].join(" ")}
               >
-                <Icon size={21} strokeWidth={active ? 2.1 : 1.8} />
-                <span className={`max-w-full truncate px-1 text-[10.5px] leading-none ${active ? "font-semibold" : "font-medium"}`}>
+                <Icon size={22} strokeWidth={1.8} />
+                <span className={`max-w-full truncate px-1 text-[11px] leading-none ${active ? "font-bold" : "font-semibold"}`}>
                   {item.title}
                 </span>
               </Link>

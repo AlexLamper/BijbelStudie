@@ -34,8 +34,8 @@ export function Modal({ isOpen, onClose, title, children, className = "" }: Moda
       <DialogContent
         className={`max-w-2xl p-0 gap-0 overflow-hidden ${className}`}
       >
-        <DialogHeader className="px-6 pt-6 pb-3 border-b border-gray-100 dark:border-border">
-          <DialogTitle className="text-lg font-semibold text-gray-900 dark:text-foreground">
+        <DialogHeader className="px-6 pt-6 pb-3 border-b border-line">
+          <DialogTitle className="bs-h2 text-ink">
             {title}
           </DialogTitle>
         </DialogHeader>

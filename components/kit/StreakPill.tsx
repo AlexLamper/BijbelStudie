@@ -65,7 +65,7 @@ export default function StreakPill({
       {frost ? (
         <StreakFrost size={16} style={{ color: "var(--frost)" }} />
       ) : (
-        <StreakFlame size={16} className={dormant ? "text-ink-muted" : "text-warn"} />
+        <StreakFlame size={18} quiet={dormant} className={dormant ? "text-ink-muted" : ""} />
       )}
       <span className="tabular-nums">{days}</span>
       {withLabel && <span className="font-semibold text-ink-muted">{word} op rij</span>}

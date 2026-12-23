@@ -164,8 +164,8 @@ export default function CommandTrigger() {
     <div ref={wrapRef} className="relative flex-none max-md:hidden" onPointerEnter={preloadPalette}>
       {/* Het kruisje van Safari en Chrome is weggehaald, anders schuift het
           tussen de tekst en de ⌘K-hint. */}
-      <div className="search-field flex h-[38px] w-[260px] items-center gap-[9px] rounded-btn bg-line-soft px-3 transition-colors focus-within:bg-line">
-        <Search size={17} strokeWidth={1.9} className="flex-none text-ink-muted" aria-hidden />
+      <div className="search-field mr-2 flex h-[38px] w-[230px] items-center gap-[10px] rounded-[12px] border border-transparent bg-line-soft px-3 transition-colors focus-within:bg-surface">
+        <Search size={16} strokeWidth={2} className="flex-none text-ink-muted" aria-hidden />
         <input
           ref={inputRef}
           type="text"
@@ -190,13 +190,13 @@ export default function CommandTrigger() {
           }}
           onClick={() => setOpen(true)}
           onKeyDown={onInputKey}
-          placeholder="Zoek pagina, instelling of hulp"
-          className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-ink outline-none placeholder:text-ink-faint [&::-webkit-search-cancel-button]:hidden"
+          placeholder="Zoeken"
+          className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13.5px] text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
         />
         {shortcut && (
           <kbd
             aria-hidden
-            className="flex-none whitespace-nowrap rounded-[5px] border border-line bg-surface px-[5px] py-[2px] font-mono text-[10.5px] font-semibold text-ink-faint"
+            className="flex-none whitespace-nowrap rounded-[6px] border border-line bg-surface px-[6px] py-[2px] font-sans text-[11px] font-semibold leading-[1.4] text-ink-muted"
           >
             {shortcut}
           </kbd>

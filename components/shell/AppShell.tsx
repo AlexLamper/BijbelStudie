@@ -3,7 +3,7 @@ import TopBar from "./TopBar";
 import { MobileTabBar } from "./MobileNav";
 
 /**
- * The frame every signed-in route hangs in: the 196 px sidebar, the 64 px top
+ * The frame every signed-in route hangs in: the 208 px sidebar, the 64 px top
  * bar, and a scrolling body under it. Built once, imported everywhere, never
  * varied per page - drift in the chrome is the one thing this redesign is most
  * careful about (design_handoff_web/README.md).
@@ -56,7 +56,7 @@ export default function AppShell({
     // reserves padding for it. `--mobile-tabbar-h` is for a page's own `fixed`
     // bottom element. `100dvh` so the tab bar is not pushed under a mobile
     // browser's toolbar. At md and up every class here is what it was.
-    <div className="flex h-screen w-full min-w-0 bg-line-soft dark:bg-background max-md:h-[100dvh] max-md:[--mobile-tabbar-h:calc(56px+env(safe-area-inset-bottom))]">
+    <div className="bs flex h-screen w-full min-w-0 bg-ground max-md:h-[100dvh] max-md:[--mobile-tabbar-h:calc(56px+env(safe-area-inset-bottom))]">
       <Sidebar active={active} />
       <main className="flex min-w-0 flex-1 flex-col">
         <TopBar title={title} ownHeading={ownHeading} />
