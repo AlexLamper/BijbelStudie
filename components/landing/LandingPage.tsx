@@ -382,11 +382,11 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
         {/* Right side: the reader on a tablet with a drawing from the learning
             path in front of it. Under the copy below 1024px, beside it from
             there up, where it is laid out at a fixed 734px (626 for the tablet,
-            the rest for the drawing) and scaled down with a transform below
-            1440px so its columns keep their proportions. Its height is fixed,
+            the rest for the drawing) and scaled down with a transform, so its
+            columns keep their proportions; below 1024px `zoom` does that. Its height is fixed,
             so it never moves the copy. */}
-        <div className="w-full min-w-0 pt-1 lg:w-[543px] lg:flex-shrink-0 lg:pt-0 xl:w-[694px] min-[1440px]:w-[734px]">
-          <div className="mx-auto w-full max-w-[440px] md:max-w-[734px] lg:mx-0 lg:w-[734px] lg:max-w-none lg:origin-left lg:scale-[0.74] xl:scale-[0.945] min-[1440px]:scale-100">
+        <div className="w-full min-w-0 pt-1 lg:w-[484px] lg:flex-shrink-0 lg:pt-0 xl:w-[573px] min-[1440px]:w-[602px]">
+          <div className="mx-auto w-full max-w-[390px] [zoom:0.8] md:max-w-[734px] lg:mx-0 lg:w-[734px] lg:max-w-none lg:origin-left lg:scale-[0.66] lg:[zoom:1] xl:scale-[0.78] min-[1440px]:scale-[0.82]">
             <HeroDemo />
           </div>
         </div>

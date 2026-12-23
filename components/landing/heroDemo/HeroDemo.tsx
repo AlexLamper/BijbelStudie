@@ -11,7 +11,7 @@ const LEAVE_MS = 350;
 /* `hd-wrap` starts where the drawing starts, so only the last lines of the
    commentary get shorter. */
 const CSS = `
-.hd-wrap { width: 118px; height: 230px; shape-outside: inset(108px 0 0 0); }
+.hd-wrap { width: 134px; height: 210px; shape-outside: inset(76px 0 0 0); }
 @media (min-width: 768px) { .hd-wrap { width: 100px; height: 290px; shape-outside: inset(104px 0 0 0); } }
 @keyframes hd-text { from { opacity: 0; transform: translateY(8px); } }
 @keyframes hd-in { from { opacity: 0; transform: translate(-60px, 20px) scale(0.55); } }
@@ -114,7 +114,7 @@ export default function HeroDemo() {
           }}
         >
           <div className="rounded-[22px] bg-[#0d0f12] p-2 md:rounded-[29px] md:p-3.5">
-            <div className="h-[500px] overflow-hidden rounded-[14px] bg-surface md:h-[410px] md:rounded-[17px]">
+            <div className="h-[450px] overflow-hidden rounded-[14px] bg-surface md:h-[410px] md:rounded-[17px]">
               <ReaderScreen scene={HERO_SCENES[index]} moved={moved} />
             </div>
           </div>
