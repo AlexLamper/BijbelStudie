@@ -13,8 +13,11 @@ import { friendsClient } from "../../lib/friends/client"
  * type the code a friend gave you. The link is the referral link that already
  * exists (/api/v1/referral), so one code does both jobs and a reader never has
  * to know which is which.
+ *
+ * `wide` is for /vriendenkring, where from 1280 px the card has the room to put
+ * the fields beside the explanation.
  */
-export function InviteFriendsCard({ onJoined }: { onJoined?: () => void }) {
+export function InviteFriendsCard({ onJoined, wide = false }: { onJoined?: () => void; wide?: boolean }) {
   const [link, setLink] = useState<string | null>(null)
   const [shareText, setShareText] = useState<string>("")
   const [copied, setCopied] = useState(false)
@@ -65,7 +68,7 @@ export function InviteFriendsCard({ onJoined }: { onJoined?: () => void }) {
   }
 
   return (
-    <Card className="p-5">
+    <Card className={`p-5 ${wide ? "xl:grid xl:grid-cols-2 xl:items-center xl:gap-x-10 xl:p-7" : ""}`}>
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-btn bg-teal-tint text-teal-dark dark:text-teal-400">
           <Users size={20} />
@@ -78,8 +81,9 @@ export function InviteFriendsCard({ onJoined }: { onJoined?: () => void }) {
         </div>
       </div>
 
+      <div className="min-w-0">
       {link && (
-        <div className="mt-4 flex items-center gap-2">
+        <div className={`mt-4 ${wide ? "xl:mt-0" : ""} flex items-center gap-2`}>
           <input
             readOnly
             value={link}
@@ -122,6 +126,7 @@ export function InviteFriendsCard({ onJoined }: { onJoined?: () => void }) {
       <p className="mt-3 text-[12.5px] text-ink-faint">
         In de app kun je ook je contacten laten zoeken wie BijbelStudie al gebruikt.
       </p>
+      </div>
     </Card>
   )
 }

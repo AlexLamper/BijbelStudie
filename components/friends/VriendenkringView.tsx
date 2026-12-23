@@ -8,7 +8,7 @@ import { FeedTimeline } from "./FeedTimeline"
 import { FriendRequestRow } from "./FriendRequestRow"
 import { InviteCard } from "./InviteCard"
 import { InviteFriendsCard } from "./InviteFriendsCard"
-import { Heading, KringTab, LIST } from "./KringTab"
+import { Heading, KringTab, LIST, WITH_ASIDE } from "./KringTab"
 import { PeopleTab } from "./PeopleTab"
 import { SuggestionsCard } from "./SuggestionsCard"
 
@@ -17,7 +17,8 @@ import { SuggestionsCard } from "./SuggestionsCard"
  * you may know and the feed), Je vrienden and Ontdek.
  *
  * On a wide screen Overzicht puts the people to act on beside the feed; on a
- * phone they come first, as in the app.
+ * phone they come first, as in the app. From 1101 px every tab fills the
+ * width beside the sidebar.
  */
 const TABS = [
   { key: "overzicht", label: "Overzicht" },
@@ -96,7 +97,8 @@ export function VriendenkringView() {
   return (
     <div ref={scroller} className="flex-1 overflow-y-auto">
       <div className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div role="tablist" className="relative mx-auto flex h-12 max-w-[1080px] md:px-7">
+        <div className="md:px-7">
+        <div role="tablist" className="relative flex h-12 min-[1101px]:max-w-[540px]">
           {TABS.map((item) => (
             <button
               key={item.key}
@@ -111,15 +113,16 @@ export function VriendenkringView() {
               {item.label}
             </button>
           ))}
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] md:inset-x-7" aria-hidden="true">
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]" aria-hidden="true">
             <span className="block h-full w-1/3 bg-teal transition-transform duration-200 ease-out motion-reduce:transition-none" style={{ transform: `translateX(${index * 100}%)` }} />
           </span>
+        </div>
         </div>
       </div>
 
       {tab === "overzicht" ? (
-          <div className="mx-auto grid max-w-[1080px] gap-4 px-4 pb-10 pt-4 md:px-7 md:pt-6 min-[1101px]:grid-cols-[minmax(0,1fr)_380px] min-[1101px]:gap-7">
-            <aside className="flex min-w-0 flex-col gap-4 min-[1101px]:col-start-2 min-[1101px]:row-start-1">
+          <div className={`grid gap-4 px-4 pb-10 pt-4 md:px-7 md:pt-6 ${WITH_ASIDE} min-[1101px]:has-[>aside:empty]:grid-cols-1`}>
+            <aside className="flex min-w-0 flex-col gap-4 min-[1101px]:col-start-2 min-[1101px]:row-start-1 min-[1101px]:empty:hidden">
               {incoming.length > 0 ? (
                 <section>
                   <Heading title={`Verzoeken (${incoming.length})`} />
@@ -140,7 +143,7 @@ export function VriendenkringView() {
                 </div>
               ) : posts.length > 0 ? (
                 <>
-                  <FeedTimeline posts={posts} onChanged={load} />
+                  <FeedTimeline posts={posts} onChanged={load} spread />
                   {hasMore ? (
                     <button type="button" onClick={() => void more()} disabled={paging} className="press mt-3.5 h-11 w-full rounded-btn border border-line bg-surface text-[14px] font-semibold text-ink disabled:opacity-50">
                       {paging ? "Laden..." : "Meer laden"}
@@ -159,12 +162,12 @@ export function VriendenkringView() {
                   </p>
                 </Card>
               ) : (
-                <InviteFriendsCard onJoined={load} />
+                <InviteFriendsCard onJoined={load} wide />
               )}
             </div>
           </div>
       ) : (
-        <div className="mx-auto max-w-[720px] px-4 pb-10 pt-4 md:px-7 md:pt-6">
+        <div className="mx-auto max-w-[720px] px-4 pb-10 pt-4 md:px-7 md:pt-6 min-[1101px]:mx-0 min-[1101px]:max-w-none">
           {tab === "vrienden" ? (
             <KringTab friends={kring} requests={requests} loading={loading} onChanged={load} onDiscover={() => open("ontdek")} />
           ) : (

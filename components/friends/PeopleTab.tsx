@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { RefreshCw, SearchX } from "lucide-react"
 import { friendsClient } from "../../lib/friends/client"
 import type { PersonResult } from "../../lib/friends/types"
-import { Heading, LIST } from "./KringTab"
+import { InviteCard } from "./InviteCard"
+import { CARDS, Heading, WITH_ASIDE } from "./KringTab"
 import { PersonRow } from "./PersonRow"
 import { SearchField } from "./SearchField"
 
@@ -57,7 +58,8 @@ export function PeopleTab({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`grid min-[1101px]:items-start ${WITH_ASIDE}`}>
+    <div className="flex min-w-0 flex-col gap-5">
       <SearchField value={text} onChange={setText} placeholder="Zoek op naam" />
       <section>
         <Heading title={query ? "Resultaten" : "Ontdek mensen"} description={query ? undefined : "Mensen uit de kring van je vrienden en andere lezers."} />
@@ -83,7 +85,7 @@ export function PeopleTab({ onChanged }: { onChanged: () => void }) {
             </div>
           ) : (
             <>
-              <div className={LIST}>
+              <div className={CARDS}>
                 {people.map((person) => <PersonRow key={person.id} person={person} onChanged={onChanged} />)}
               </div>
               {cursor ? (
@@ -95,6 +97,9 @@ export function PeopleTab({ onChanged }: { onChanged: () => void }) {
           )}
         </div>
       </section>
+    </div>
+    {/* As on Overzicht: only where there is room beside the list. */}
+    <aside className="min-w-0 max-[1100px]:hidden"><InviteCard onJoined={onChanged} /></aside>
     </div>
   )
 }

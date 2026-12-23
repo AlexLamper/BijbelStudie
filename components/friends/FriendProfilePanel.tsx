@@ -15,6 +15,7 @@ import type { FriendProfileView, FriendSummary } from "../../lib/friends/types"
 import { BLOCK_CONFIRM_COPY, blockConfirmTitle } from "../settings/vriendenkringCopy"
 import { FriendAvatar } from "./FriendAvatar"
 import { FriendLink } from "./FriendLink"
+import { CARDS } from "./KringTab"
 import {
   PROFILE_COPY,
   friendCountLabel,
@@ -101,7 +102,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
 
   if (status === "failed") {
     return (
-      <div className="mx-auto w-full max-w-[720px]">
+      <div className="mx-auto w-full max-w-[720px] min-[1101px]:max-w-none">
         <Card className="p-6 text-center">
           <p className="text-[14px] text-ink-faint">{PROFILE_COPY.unavailable}</p>
         </Card>
@@ -111,7 +112,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
 
   if (status === "loading" || !view) {
     return (
-      <div className="mx-auto w-full max-w-[720px] space-y-3">
+      <div className="mx-auto w-full max-w-[720px] space-y-3 min-[1101px]:grid min-[1101px]:max-w-none min-[1101px]:grid-cols-[380px_minmax(0,1fr)] min-[1101px]:gap-7 min-[1101px]:space-y-0">
         <Skeleton className="h-28 w-full rounded-card" />
         <Skeleton className="h-28 w-full rounded-card" />
       </div>
@@ -125,11 +126,17 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
   const hiddenMutuals = moreMutualsLabel(view.mutualCount - view.mutuals.length)
   const publicHref = profileHref(person)
   const kringState = theirKringState(view.friends)
+  // From 1101 px the lists stand beside the card; without lists it takes the width.
+  const hasLists = Boolean(mutual) || kringState !== "hidden"
 
   return (
-    <div className="mx-auto w-full max-w-[720px] space-y-4">
+    <div
+      className={`mx-auto w-full max-w-[720px] space-y-4 min-[1101px]:max-w-none ${
+        hasLists ? "min-[1101px]:grid min-[1101px]:grid-cols-[380px_minmax(0,1fr)] min-[1101px]:items-start min-[1101px]:gap-7 min-[1101px]:space-y-0 min-[1700px]:grid-cols-[420px_minmax(0,1fr)]" : ""
+      }`}
+    >
       <Card className="p-5">
-        <div className="flex items-start gap-4">
+        <div className={`flex items-start gap-4 ${hasLists ? "min-[1101px]:flex-wrap" : ""}`}>
           <FriendAvatar name={person.name} image={person.image} size={56} />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[18px] font-bold text-ink">{name}</h1>
@@ -148,7 +155,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
             )}
             <p className="mt-0.5 truncate text-[12.5px] text-ink-faint">
               {friendCountLabel(view.friendCount)}
-              {since && <span className="ml-2">{since}</span>}
+              {since && <span className="ml-2 min-[1101px]:ml-0 min-[1101px]:block">{since}</span>}
             </p>
           </div>
 
@@ -183,7 +190,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
                 type="button"
                 onClick={() => void invite()}
                 disabled={busy}
-                className="press shrink-0 rounded-btn bg-teal-dark px-4 py-2 text-[13.5px] font-semibold text-white outline-none transition-colors hover:bg-[#115E59] focus-visible:ring-2 focus-visible:ring-[#0D9488] disabled:opacity-50"
+                className={`press shrink-0 rounded-btn bg-teal-dark px-4 py-2 text-[13.5px] font-semibold text-white outline-none transition-colors hover:bg-[#115E59] focus-visible:ring-2 focus-visible:ring-[#0D9488] disabled:opacity-50 ${hasLists ? "min-[1101px]:w-full" : ""}`}
               >
                 {busy ? PROFILE_COPY.befriending : PROFILE_COPY.befriend}
               </button>
@@ -208,16 +215,18 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
         )}
       </Card>
 
+      {hasLists && (
+      <div className="min-w-0 space-y-4 min-[1101px]:space-y-7">
       {mutual && (
         <section>
           <h2 className="text-[13px] font-semibold uppercase tracking-wide text-ink-faint">{mutual}</h2>
           <p className="mt-0.5 mb-2 text-[12.5px] text-ink-faint">{PROFILE_COPY.mutualsHint}</p>
           {view.mutuals.length > 0 && (
-            <Card className="divide-y divide-line">
+            <div className={`${CARDS} [--card-min:260px]`}>
               {view.mutuals.map((friend) => (
                 <PersonRow key={friend.userId} person={friend} />
               ))}
-            </Card>
+            </div>
           )}
           {hiddenMutuals && <p className="mt-2 text-[12.5px] text-ink-faint">{hiddenMutuals}</p>}
         </section>
@@ -231,17 +240,20 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
             {theirKringTitle(name)}
           </h2>
           {kringState === "list" ? (
-            <Card className="divide-y divide-line">
+            <div className={`${CARDS} [--card-min:260px]`}>
               {view.friends!.map((friend) => (
                 <PersonRow key={friend.userId} person={friend} />
               ))}
-            </Card>
+            </div>
           ) : (
             <Card className="p-5">
               <p className="text-[13px] text-ink-faint">{noOtherFriendsLabel(name)}</p>
             </Card>
           )}
         </section>
+      )}
+
+      </div>
       )}
 
       <ConfirmDialog

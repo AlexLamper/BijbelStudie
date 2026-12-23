@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Ban, ChevronLeft, Copy, Ellipsis, Flag, Heart, MessageSquare } from "lucide-react"
 import { friendsClient } from "../../lib/friends/client"
@@ -149,7 +149,7 @@ function Content({ post }: { post: FriendPost }) {
     if (!body && !reference) return null
     return (
       <div className="mt-2.5 rounded-[12px] border border-teal/20 bg-teal-tint px-4 py-3.5">
-        {body ? <p className="line-clamp-6 font-lora text-[16px] leading-[1.55] text-ink">{`\u201C${body}\u201D`}</p> : null}
+        {body ? <p className="line-clamp-6 max-w-[720px] font-lora text-[16px] leading-[1.55] text-ink">{`\u201C${body}\u201D`}</p> : null}
         {reference ? <p className="mt-2 text-[13px] font-semibold text-teal-dark dark:text-teal-400">{reference}</p> : null}
       </div>
     )
@@ -178,7 +178,7 @@ function Content({ post }: { post: FriendPost }) {
   if (!body) return null
   return (
     <div className="mt-1.5">
-      <p className={`whitespace-pre-line text-[15px] leading-[1.45] text-ink ${expanded ? "" : "line-clamp-6"}`}>{body}</p>
+      <p className={`max-w-[720px] whitespace-pre-line text-[15px] leading-[1.45] text-ink ${expanded ? "" : "line-clamp-6"}`}>{body}</p>
       {body.length > 320 ? (
         <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="mt-1 text-[13px] font-semibold text-teal-dark dark:text-teal-400">
           {expanded ? "Minder lezen" : "Meer lezen"}
@@ -304,18 +304,47 @@ function PostRow({ post, last, onChanged }: { post: FriendPost; last: boolean; o
   )
 }
 
-export function FeedTimeline({ posts, onChanged }: { posts: FriendPost[]; onChanged?: () => void }) {
+/** How many columns of days fit beside the side column on /vriendenkring. */
+function useDayColumns(spread: boolean): number {
+  const [columns, setColumns] = useState(1)
+  useEffect(() => {
+    if (!spread) return
+    const two = window.matchMedia("(min-width: 1700px)")
+    const three = window.matchMedia("(min-width: 2400px)")
+    const read = () => setColumns(three.matches ? 3 : two.matches ? 2 : 1)
+    read()
+    two.addEventListener("change", read)
+    three.addEventListener("change", read)
+    return () => {
+      two.removeEventListener("change", read)
+      three.removeEventListener("change", read)
+    }
+  }, [spread])
+  return columns
+}
+
+type Day = { day: Date; posts: FriendPost[] }
+
+/** `spread`: on a very wide screen the days stand side by side. */
+export function FeedTimeline({ posts, onChanged, spread = false }: { posts: FriendPost[]; onChanged?: () => void; spread?: boolean }) {
+  const wanted = useDayColumns(spread)
   // Posts arrive newest first; group them by local calendar day, in order.
-  const days: { day: Date; posts: FriendPost[] }[] = []
+  const days: Day[] = []
   for (const post of posts) {
     const day = midnight(new Date(post.createdAt))
     const current = days[days.length - 1]
     if (current && current.day.getTime() === day.getTime()) current.posts.push(post)
     else days.push({ day, posts: [post] })
   }
-  return (
-    <div className="flex flex-col gap-4">
-      {days.map(({ day, posts: rows }) => (
+  // Each day goes to the column with the fewest posts, so newest stays top left.
+  const columns: Day[][] = Array.from({ length: Math.max(1, Math.min(wanted, days.length)) }, () => [])
+  const size = (column: Day[]) => column.reduce((n, d) => n + d.posts.length, 0)
+  for (const day of days) {
+    columns.reduce((best, column) => (size(column) < size(best) ? column : best)).push(day)
+  }
+  const list = (column: Day[]) => (
+    <div className="flex min-w-0 flex-1 flex-col gap-4">
+      {column.map(({ day, posts: rows }) => (
         <section key={day.getTime()}>
           <div className="mb-2.5 flex items-baseline px-1">
             <h3 className="flex-1 text-[17px] font-bold text-ink">{dayTitle(day)}</h3>
@@ -331,4 +360,6 @@ export function FeedTimeline({ posts, onChanged }: { posts: FriendPost[]; onChan
       ))}
     </div>
   )
+  if (columns.length === 1) return list(columns[0])
+  return <div className="flex items-start gap-7">{columns.map((column, i) => <Fragment key={i}>{list(column)}</Fragment>)}</div>
 }

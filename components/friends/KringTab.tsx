@@ -22,6 +22,13 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 const first = (r: FriendRequestView) => r.user.name.trim().split(" ")[0] || "Iemand"
 export const LIST = "divide-y divide-line overflow-hidden rounded-card border border-line bg-surface"
 
+/** From 1101 px the same rows are loose cards in as many columns as fit; below that they are LIST. */
+export const CARDS =
+  "max-[1100px]:divide-y max-[1100px]:divide-line max-[1100px]:overflow-hidden max-[1100px]:rounded-card max-[1100px]:border max-[1100px]:border-line max-[1100px]:bg-surface min-[1101px]:grid min-[1101px]:grid-cols-[repeat(auto-fill,minmax(var(--card-min,340px),1fr))] min-[1101px]:gap-3 min-[1101px]:[&>*]:overflow-hidden min-[1101px]:[&>*]:rounded-card min-[1101px]:[&>*]:border min-[1101px]:[&>*]:border-line min-[1101px]:[&>*]:bg-surface"
+/** The wide content with a side column, the same on every tab. */
+export const WITH_ASIDE =
+  "min-[1101px]:grid-cols-[minmax(0,1fr)_380px] min-[1101px]:gap-7 min-[1700px]:grid-cols-[minmax(0,1fr)_420px]"
+
 export function Heading({ title, aside, description }: { title: string; aside?: React.ReactNode; description?: string }) {
   return (
     <div className="px-1">
@@ -108,13 +115,18 @@ export function KringTab({
   const seen = new Set([...kring, ...suggestions.map((p) => p.userId)])
   const others = readers.filter((p) => p.relation === "none" && !seen.has(p.id)).slice(0, 8 - suggestions.length)
 
+  const showMore = !needle && suggestions.length + others.length > 0
+  const hasMain = loading || incoming.length > 0 || friends.length > 0 || showMore
+
   async function unblock(userId: string) {
     const result = await friendsClient.unblock(userId)
     if (result.ok) setBlocked((rows) => rows.filter((row) => row.userId !== userId))
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={`grid gap-6 min-[1101px]:items-start ${hasMain ? WITH_ASIDE : ""}`}>
+      {hasMain ? (
+      <div className="flex min-w-0 flex-col gap-6">
       {incoming.length > 0 ? <RequestBanner incoming={incoming} onChanged={onChanged} /> : null}
 
       {loading ? <div className="skeleton-pulse h-[216px] rounded-card bg-line" /> : null}
@@ -130,7 +142,7 @@ export function KringTab({
                 <button type="button" onClick={() => setQuery("")} className="mt-1 h-10 rounded-btn border border-line px-4 text-[14px] font-semibold text-ink">Wis zoekopdracht</button>
               </div>
             ) : (
-              <ul className={`${LIST} mt-3`}>
+              <ul className={`${CARDS} mt-3`}>
                 {shown.map((friend) => {
                   const name = friend.name.trim() || "Een vriend"
                   const since = friend.friendsSince ? new Date(friend.friendsSince) : null
@@ -156,19 +168,23 @@ export function KringTab({
         </>
       ) : null}
 
-      {!needle && suggestions.length + others.length > 0 ? (
+      {showMore ? (
         <section>
           <Heading
             title={suggestions.length === 0 ? "Andere lezers" : "Mensen die je misschien kent"}
             aside={<button type="button" onClick={onDiscover} className="text-[14px] font-semibold text-teal-dark hover:underline dark:text-teal-400">Meer</button>}
           />
-          <div className={`${LIST} mt-3`}>
+          <div className={`${CARDS} mt-3`}>
             {suggestions.map((p) => <PersonRow key={p.userId} person={{ ...p, id: p.userId }} onChanged={onChanged} />)}
             {others.map((p) => <PersonRow key={p.id} person={p} onChanged={onChanged} />)}
           </div>
         </section>
       ) : null}
 
+      </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-col gap-6">
       {outgoing.length > 0 ? (
         <section>
           <Heading title="Verstuurd" />
@@ -178,7 +194,7 @@ export function KringTab({
         </section>
       ) : null}
 
-      <InviteFriendsCard onJoined={onChanged} />
+      <InviteFriendsCard onJoined={onChanged} wide={!hasMain} />
 
       {blocked.length > 0 ? (
         <section>
@@ -194,6 +210,7 @@ export function KringTab({
           </ul>
         </section>
       ) : null}
+      </div>
     </div>
   )
 }
