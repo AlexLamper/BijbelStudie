@@ -27,9 +27,9 @@ const MIN_WIDTH = 360;
 
 /** Scale per viewport width, the widest first. */
 const SCALES: [string, number][] = [
-  ['(min-width: 1680px)', 1.5],
-  ['(min-width: 1280px)', 1.35],
-  ['(min-width: 768px)', 1.2],
+  ['(min-width: 1680px)', 1.2],
+  ['(min-width: 1280px)', 1.1],
+  ['(min-width: 768px)', 1.05],
 ];
 
 function watchScale(onChange: () => void) {

@@ -108,15 +108,15 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
     <button type="button" onClick={onClick} aria-label={aria} className={`${CARD} ${CLICKABLE}`}>
       <span className="block text-[17px] font-bold leading-tight">Dagdoel</span>
       <span className="mt-3 flex items-center gap-3">
-        <BoltArt size={52} className="flex-none" />
+        <BoltArt size={44} className="flex-none" />
         <span className="min-w-0 flex-1">
           <span className={`block text-[15px] font-bold leading-tight ${reached ? 'text-teal-dark dark:text-teal-400' : 'text-ink'}`}>
             {goalLine}
           </span>
-          <span className="relative mt-1 flex h-[52px] items-center pr-6">
+          <span className="relative mt-1 flex h-11 items-center pr-5">
             {/* The label is drawn twice: ink on the track, white on the fill.
                 The fill is clipped, so each letter has the right contrast. */}
-            <span className="relative block h-6 w-full overflow-hidden rounded-full bg-line">
+            <span className="relative block h-[22px] w-full overflow-hidden rounded-full bg-line">
               <span className={`${text} text-ink`}>{label}</span>
               <span
                 className={`${text} bg-teal-dark text-white motion-safe:transition-[clip-path] motion-safe:duration-500`}
@@ -125,7 +125,7 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
                 {label}
               </span>
             </span>
-            <ChestArt open={reached} size={52} className="absolute right-0 top-0" />
+            <ChestArt open={reached} size={44} className="absolute right-0 top-0" />
           </span>
         </span>
       </span>
@@ -140,7 +140,7 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
 function Fact({ icon, tone, label, value }: { icon: React.ReactNode; tone: string; label: string; value: string }) {
   return (
     <span className="flex items-center gap-3">
-      <span className={`flex h-11 w-11 flex-none items-center justify-center rounded-[12px] ${tone}`}>{icon}</span>
+      <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-[12px] ${tone}`}>{icon}</span>
       <span className="min-w-0">
         <span className="block text-[12.5px] leading-tight text-ink-muted">{label}</span>
         <span className="mt-0.5 block text-[15px] font-bold leading-snug">{value}</span>
@@ -158,19 +158,19 @@ export function StudyFactsCard({ href, type, count, hours, done }: { href: strin
       </span>
       <span className="mt-3.5 flex flex-col gap-3">
         <Fact
-          icon={<BookOpen size={22} aria-hidden />}
+          icon={<BookOpen size={20} aria-hidden />}
           tone="bg-teal-500/15 text-teal-700 dark:text-teal-300"
           label="Soort"
           value={type}
         />
         <Fact
-          icon={<Route size={22} aria-hidden />}
+          icon={<Route size={20} aria-hidden />}
           tone="bg-violet-500/15 text-violet-700 dark:text-violet-300"
           label="Lessen"
           value={`${done} van ${count} klaar`}
         />
         <Fact
-          icon={<Clock size={22} aria-hidden />}
+          icon={<Clock size={20} aria-hidden />}
           tone="bg-sky-500/15 text-sky-700 dark:text-sky-300"
           label="Tijd"
           value={hours}
