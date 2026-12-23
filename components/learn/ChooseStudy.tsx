@@ -62,12 +62,15 @@ export default function ChooseStudy({
   suggestions: fitting,
   all: every,
   busy,
+  offer = null,
   onBegin,
   onBack,
 }: {
   suggestions: StudyCard[];
   all: StudyCard[];
   busy: boolean;
+  /** The book a link asked for: first in the list and already picked. */
+  offer?: string | null;
   onBegin: (studyId: string) => void;
   /** Back to the path, when one is already being followed. */
   onBack?: () => void;
@@ -76,8 +79,10 @@ export default function ChooseStudy({
   // A few books to start with lead the list, as in the app.
   const suggestions = useMemo(() => {
     const leading = LEADING_BOOKS.flatMap((id) => all.find((s) => s.id === id) ?? []);
-    return [...leading, ...fitting.filter((s) => !LEADING_BOOKS.includes(s.id))].slice(0, 6);
-  }, [all, fitting]);
+    const list = [...leading, ...fitting.filter((s) => !LEADING_BOOKS.includes(s.id))];
+    const asked = all.find((s) => s.id === offer);
+    return (asked ? [asked, ...list.filter((s) => s.id !== asked.id)] : list).slice(0, 6);
+  }, [all, fitting, offer]);
   const [picked, setPicked] = useState<string>(suggestions[0]?.id ?? '');
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
@@ -102,7 +107,7 @@ export default function ChooseStudy({
   const grid = (list: StudyCard[]) => (
     <div className="grid grid-cols-3 gap-[18px] max-lg:grid-cols-2 max-md:grid-cols-1 max-md:gap-2.5">
       {list.map((study) => (
-        <Card key={study.id} study={study} on={picked === study.id} fits={study.id === suggestions[0]?.id} onPick={() => setPicked(study.id)} />
+        <Card key={study.id} study={study} on={picked === study.id} fits={study.id === LEADING_BOOKS[0]} onPick={() => setPicked(study.id)} />
       ))}
     </div>
   );

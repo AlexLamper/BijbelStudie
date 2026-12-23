@@ -19,12 +19,12 @@ import { ChestIcon, CrownIcon } from './icons';
 import { Btn, Card, Eyebrow, Medallion, Tile } from './ui';
 import { localBibleLevel, type LearnNode, type LearnState, type StudyCard } from './types';
 
-const CHIP = 'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[16px] font-bold tabular-nums text-ink hover:bg-line-soft';
+const CHIP = 'inline-flex h-8 flex-none items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[14px] font-bold tabular-nums text-ink hover:bg-line-soft';
 
 function GoalRing({ value, goal }: { value: number; goal: number }) {
   const part = Math.min(1, goal ? value / goal : 0);
   return (
-    <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden>
+    <svg width="18" height="18" viewBox="0 0 36 36" aria-hidden>
       <circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" strokeWidth="4" />
       <circle cx="18" cy="18" r="15" fill="none" stroke="#0D9488" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${part * 94.2} 95`} transform="rotate(-90 18 18)" />
     </svg>
@@ -59,14 +59,16 @@ function Overlay({ children, onClose, label }: { children: React.ReactNode; onCl
 export default function PathScreen({
   initial,
   all,
+  offer = null,
 }: {
   initial: LearnState;
   all: StudyCard[];
-  /** No account: progress lives in this browser. */
+  /** A link named this book and it is not the one being followed: ask about it first. */
+  offer?: string | null;
 }) {
   const router = useRouter();
   const [state, setState] = useState(initial);
-  const [choosing, setChoosing] = useState(false);
+  const [choosing, setChoosing] = useState(Boolean(offer));
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<'reeks' | 'how' | 'energy' | 'chest' | 'guide' | null>(null);
   const [chest, setChest] = useState<LearnNode | null>(null);
@@ -99,10 +101,6 @@ export default function PathScreen({
       if (!res.ok) throw new Error();
       setState((await res.json()) as LearnState);
       setChoosing(false);
-      // The shell scrolls on a phone; the list left it at the button.
-      requestAnimationFrame(() => {
-        for (let el: HTMLElement | null = pane.current; el; el = el.parentElement) el.scrollTop = 0;
-      });
       setShowPath(false);
       router.refresh();
     } catch {
@@ -127,6 +125,7 @@ export default function PathScreen({
           suggestions={suggestions}
           all={all}
           busy={busy}
+          offer={offer}
           onBegin={(id) => void choose(id)}
           onBack={study ? () => setChoosing(false) : undefined}
         />
@@ -275,7 +274,7 @@ export default function PathScreen({
       </button>
       {/* From md the top bar already shows the streak. */}
       <button type="button" onClick={() => setSheet('reeks')} className={`${CHIP} md:hidden`} aria-label={`Leesreeks: ${state.streak}`}>
-        {state.reeks.freezeHolding ? <StreakFrost size={20} className="text-[#0284c7]" /> : <StreakFlame size={20} className={state.streak > 0 ? 'text-[#ea580c]' : 'text-ink-faint'} />}
+        {state.reeks.freezeHolding ? <StreakFrost size={15} className="text-[#0284c7]" /> : <StreakFlame size={15} className={state.streak > 0 ? 'text-[#ea580c]' : 'text-ink-faint'} />}
         {state.streak}
       </button>
       <button
@@ -284,7 +283,7 @@ export default function PathScreen({
         className={CHIP}
         aria-label={energy.unlimited ? 'Onbeperkte energie' : `Energie: ${energy.left} van ${energy.max}`}
       >
-        <Zap size={20} strokeWidth={2.4} className="text-teal" />
+        <Zap size={15} strokeWidth={2.4} className="text-teal" />
         {energy.unlimited ? '∞' : energy.left}
       </button>
     </>
@@ -300,7 +299,7 @@ export default function PathScreen({
     </div>
     {/* Down to the edge, so the path runs over the hills instead of stopping above it. */}
     <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-3.5 md:-mb-[26px]">
-      <div className="flex flex-none gap-2 lg:hidden">{counters}</div>
+      <div className="flex flex-none justify-end gap-2 lg:hidden">{counters}</div>
 
       <div className="flex min-h-0 flex-1 gap-[22px] max-lg:flex-col md:max-lg:overflow-y-auto">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3.5 max-lg:flex-none">
@@ -311,13 +310,13 @@ export default function PathScreen({
             onChoose={() => setChoosing(true)}
             onGuide={() => setSheet('guide')}
           />
-          <div ref={pane} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 max-lg:flex-none max-lg:overflow-visible">
+          <div ref={pane} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 max-lg:flex-none max-lg:overflow-visible lg:pb-[45vh]">
             <PathNodes nodes={state.nodes} currentId={state.currentId} busy={busy} onStart={start} />
           </div>
         </div>
 
         <aside className="flex w-[340px] flex-none flex-col gap-3.5 overflow-y-auto pb-[26px] max-lg:w-full xl:w-[380px]">
-          <div className="flex flex-none gap-2 max-lg:hidden">{counters}</div>
+          <div className="flex flex-none justify-end gap-2 max-lg:hidden">{counters}</div>
           {state.nextLesson ? (
             <ContinueCard
               number={nextNumber}
@@ -333,7 +332,7 @@ export default function PathScreen({
             />
           ) : null}
           <DailyGoalCard xpToday={state.xpToday} xpGoal={state.xpGoal} xpTotal={state.xp} onClick={() => setSheet('how')} />
-          <StudyFactsCard href={`/studies/${study.id}`} type={study.type} count={count} hours={hours} done={state.lessonsDone} />
+          <StudyFactsCard onClick={() => setSheet('guide')} type={study.type} count={count} hours={hours} done={state.lessonsDone} />
         </aside>
       </div>
       {overlays}

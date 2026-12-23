@@ -6,7 +6,6 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import * as Dialog from '@radix-ui/react-dialog';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Type, X } from 'lucide-react';
 import { Eyebrow } from '../learn/ui';
@@ -22,6 +21,7 @@ import Finish from './Finish';
 import Journey from './Journey';
 import { MapStep } from './MapView';
 import { Choice, Match, Order } from './Questions';
+import { StopLessonDialog } from './StopLessonDialog';
 import { answerFeel, play, SOUND_KEY, soundEnabled, tapFeel } from './sound';
 import { Info, Outline, Read, Reflect } from './Steps';
 import { PassageChip, ReaderContext, type Reader } from './Verses';
@@ -35,6 +35,8 @@ export interface LessonPlayerProps {
   steps: StepKey[];
   translation: string;
   translations: { id: string; name: string; language?: string }[];
+  /** Opened as one chapter on its own: where leaving goes, instead of the path. */
+  chapterExit?: string;
 }
 
 const isQuestion = (step: Step): step is Extract<Step, { t: 'mc' | 'order' | 'match' }> =>
@@ -50,12 +52,16 @@ export default function LessonPlayer({
   steps,
   translation,
   translations,
+  chapterExit,
 }: LessonPlayerProps) {
   const router = useRouter();
   const still = useReducedMotion();
   const { preferences, updatePreferences } = useReadingPreferences();
   const { applyXp } = useProgressTree();
-  const target = useMemo<Target>(() => ({ studyId, day }), [studyId, day]);
+  const target = useMemo<Target>(
+    () => ({ studyId, day, ...(chapterExit ? { entry: 'chapter' as const } : {}) }),
+    [studyId, day, chapterExit],
+  );
 
   const [queue, setQueue] = useState<Step[]>(lesson.steps);
   const [index, setIndex] = useState(0);
@@ -116,9 +122,9 @@ export default function LessonPlayer({
   );
 
   const leave = useCallback(() => {
-    router.push('/studies');
+    router.push(chapterExit ?? '/studies');
     router.refresh();
-  }, [router]);
+  }, [router, chapterExit]);
 
   function checked() {
     if (!check || !isQuestion(step)) return;
@@ -362,25 +368,7 @@ export default function LessonPlayer({
         </div>
       </div>
 
-      <Dialog.Root open={leaving} onOpenChange={setLeaving}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[110] bg-black/50" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[111] w-[min(calc(100vw-48px),360px)] -translate-x-1/2 -translate-y-1/2 rounded-[24px] bg-surface p-6 text-ink shadow-xl outline-none">
-            <Dialog.Title className="text-[20px] font-bold">Les stoppen?</Dialog.Title>
-            <Dialog.Description className="mt-2 text-[14px] leading-[1.55] text-ink-muted">
-              Je begint de volgende keer weer vooraan.
-            </Dialog.Description>
-            <div className="mt-5 flex justify-end gap-1">
-              <button type="button" onClick={leave} className={`rounded-[10px] px-3 py-2 text-[14px] font-bold text-teal-dark hover:bg-line-soft dark:text-teal-400 ${FOCUS}`}>
-                Stoppen
-              </button>
-              <Dialog.Close className={`rounded-[10px] px-3 py-2 text-[14px] font-bold text-teal-dark hover:bg-line-soft dark:text-teal-400 ${FOCUS}`}>
-                Verder leren
-              </Dialog.Close>
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <StopLessonDialog open={leaving} onOpenChange={setLeaving} onStop={leave} />
     </ReaderContext.Provider>
   );
 }

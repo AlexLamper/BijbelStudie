@@ -5,6 +5,8 @@ import type { StepKey } from '../../lib/studyFlow';
 export interface Target {
   studyId: string;
   day: number;
+  /** One chapter on its own: the resume cursor of a followed study stays put. */
+  entry?: 'chapter';
 }
 
 export interface Result {
@@ -14,11 +16,11 @@ export interface Result {
 }
 
 /** One lesson-state write. */
-export async function patchLesson({ studyId, day }: Target, body: Record<string, unknown>) {
+export async function patchLesson({ studyId, day, entry }: Target, body: Record<string, unknown>) {
   const res = await fetch('/api/v1/study-lesson-state', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ studyId, lessonDay: day, ...body }),
+    body: JSON.stringify({ studyId, lessonDay: day, ...(entry ? { entry } : {}), ...body }),
   });
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as { message?: string } | null;

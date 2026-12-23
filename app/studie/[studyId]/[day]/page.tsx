@@ -28,6 +28,8 @@ import { lessonAccess } from '../../../../lib/lessonAllowance';
 import EnergyEmpty from '../../../../components/learn/EnergyEmpty';
 import LessonPlayer from '../../../../components/leerpad/LessonPlayer';
 import { loadLesson } from '../../../../lib/leerpad/server';
+import { pathHref } from '../../../../lib/learn/pathHref';
+import { isBookStudy } from '../../../../lib/learn/books';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +38,7 @@ export const metadata = generatePageMetadata('study');
 
 interface PageProps {
   params: Promise<{ studyId: string; day: string }>;
-  searchParams: Promise<{ stap?: string; uitleg?: string }>;
+  searchParams: Promise<{ stap?: string }>;
 }
 
 /**
@@ -50,14 +52,16 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
   const session = await getServerSession(authOptions);
 
   const { studyId, day } = await params;
-  const { stap, uitleg } = await searchParams;
+  const { stap } = await searchParams;
 
   const lessonDay = Number(day);
   const study = findStudy(studyId);
   if (!study || !Number.isInteger(lessonDay)) redirect('/studies');
+  // The theme studies are not on the path; their Bible book is.
+  if (!isBookStudy(studyId)) redirect(pathHref(studyId));
 
   const lesson = findLesson(study, lessonDay);
-  if (!lesson) redirect(`/studies/${studyId}`);
+  if (!lesson) redirect(pathHref(studyId));
 
   if (!session?.user?.email) redirect('/inloggen');
 
@@ -69,10 +73,10 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
 
   const userId = String(user._id);
 
-  // Not enrolled yet: the detail page is where a study is configured and
-  // started, so send them there rather than silently enrolling them.
+  // Not enrolled yet: offer the book on the path rather than silently
+  // enrolling them.
   const enrollment = await getEnrollment(userId, studyId);
-  if (!enrollment) redirect(`/studies/${studyId}`);
+  if (!enrollment) redirect(pathHref(studyId));
 
   // A new lesson needs energy; one already begun or finished always opens
   // (lib/lessonAllowance).
@@ -120,9 +124,9 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
   // flow is not rendering.
   const steps = payload.steps;
 
-  // The interactive lesson, where there is one. `?stap=` and `?uitleg=1` ask for
-  // the classic flow.
-  const interactive = !stap && uitleg !== '1' ? await loadLesson(studyId, lessonDay) : null;
+  // The interactive lesson, always, where it has been written. The classic flow
+  // is only for the chapters that do not have one yet.
+  const interactive = await loadLesson(studyId, lessonDay);
   if (interactive) {
     return (
       <LessonPlayer

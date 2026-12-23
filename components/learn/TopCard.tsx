@@ -20,7 +20,8 @@ export default function TopCard({
   onGuide: () => void;
 }) {
   return (
-    <div className={`${BANNER} !flex`} style={BANNER_CLIP}>
+    // Below lg the whole page scrolls; there the banner stays in view above the path.
+    <div data-path-banner className={`${BANNER} !flex max-lg:!sticky max-lg:top-0 max-lg:z-10 max-md:top-[-20px]`} style={BANNER_CLIP}>
       <BannerPhoto image={image} />
       <button
         type="button"
@@ -28,7 +29,7 @@ export default function TopCard({
         aria-label={`${eyebrow}, ${title}. Ander bijbelboek kiezen`}
         className={`relative flex min-w-0 flex-1 items-center gap-3 rounded-l-[18px] px-4 py-4 text-left hover:bg-white/5 md:px-6 md:py-7 ${FOCUS}`}
       >
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-bold uppercase tracking-[0.08em] opacity-90 md:text-[13px]">{eyebrow}</span>
           <span className="mt-[3px] block truncate text-[18px] font-bold md:mt-1.5 md:text-[24px] md:leading-tight">{title}</span>
         </span>

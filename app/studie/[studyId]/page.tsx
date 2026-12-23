@@ -6,6 +6,8 @@ import connectMongoDB from '../../../lib/mongodb';
 import User from '../../../models/User';
 import { findStudy, getEnrollment } from '../../../lib/studyEnrollmentService';
 import { studyResumeHref } from '../../../lib/dashboardResume';
+import { pathHref } from '../../../lib/learn/pathHref';
+import { isBookStudy } from '../../../lib/learn/books';
 import { generatePageMetadata } from '../../../lib/pageMetadata';
 
 export const dynamic = 'force-dynamic';
@@ -25,9 +27,8 @@ interface PageProps {
  * app builds), and until this file existed every one of them was a 404.
  *
  *  - unknown study           -> /studies
- *  - signed in, not enrolled -> /studies/<id> (the detail page configures the
- *                               study; nothing is enrolled silently)
- *  - enrolled, finished      -> /studies/<id>
+ *  - not enrolled, finished,
+ *    or a theme study        -> the path, offering its Bible book
  *  - enrolled, running       -> /studie/<id>/<currentLessonDay>?stap=<step>,
  *                               the same href the dashboard's resume card and
  *                               the v1 `resume` object use (lib/dashboardResume)
@@ -40,7 +41,7 @@ export default async function StudyResumeRedirect({ params }: PageProps) {
   const study = findStudy(studyId);
   if (!study) redirect('/studies');
 
-  const detail = `/studies/${study.id}`;
+  const detail = pathHref(study.id);
 
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) redirect('/inloggen');
@@ -52,7 +53,7 @@ export default async function StudyResumeRedirect({ params }: PageProps) {
   if (!user) redirect(detail);
 
   const enrollment = await getEnrollment(String(user._id), study.id);
-  if (!enrollment || enrollment.status === 'completed' || enrollment.completedAt) redirect(detail);
+  if (!isBookStudy(study.id) || !enrollment || enrollment.status === 'completed' || enrollment.completedAt) redirect(detail);
 
   redirect(studyResumeHref(study, enrollment.currentLessonDay, enrollment.currentStep));
 }

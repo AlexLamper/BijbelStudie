@@ -26,6 +26,8 @@ import StudyFlowShell from '../../../../../components/study/flow/StudyFlowShell'
 import { generatePageMetadata } from '../../../../../lib/pageMetadata';
 import { lessonAccess } from '../../../../../lib/lessonAllowance';
 import EnergyEmpty from '../../../../../components/learn/EnergyEmpty';
+import LessonPlayer from '../../../../../components/leerpad/LessonPlayer';
+import { loadLesson } from '../../../../../lib/leerpad/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -116,26 +118,46 @@ export default async function ChapterStudyPage({ params, searchParams }: PagePro
 
   const translation = fromUrlVersion ?? settings?.translation ?? study.startVersion;
 
+  const exitHref = safeReturnPath(van) ?? readerChapterHref(target.book, target.chapter, translation);
+  const payload = buildLessonPayload({
+    study,
+    lesson,
+    translation,
+    translations: versions,
+    commentaryId: resolveCommentaryId({
+      enrollmentCommentary: settings?.commentary,
+      userPreference: user.preferences?.commentary ?? null,
+    }),
+    completedDays,
+    standalone: true,
+  });
+
+  // The interactive lesson where it has been written, as on the path.
+  const interactive = await loadLesson(study.id, lesson.day);
+  if (interactive) {
+    return (
+      <LessonPlayer
+        key={`${study.id}:${lesson.day}`}
+        lesson={interactive}
+        studyId={study.id}
+        day={lesson.day}
+        steps={payload.steps}
+        translation={fromUrlVersion ?? state?.viewTranslation ?? translation}
+        translations={payload.translations}
+        chapterExit={exitHref}
+      />
+    );
+  }
+
   return (
     <StudyFlowShell
-      lesson={buildLessonPayload({
-        study,
-        lesson,
-        translation,
-        translations: versions,
-        commentaryId: resolveCommentaryId({
-          enrollmentCommentary: settings?.commentary,
-          userPreference: user.preferences?.commentary ?? null,
-        }),
-        completedDays,
-        standalone: true,
-      })}
+      lesson={payload}
       initialState={buildLessonState(state, steps[0])}
       initialStep={initialStep}
       chapterMode={{
         context,
         enrolled: !!enrollment,
-        exitHref: safeReturnPath(van) ?? readerChapterHref(target.book, target.chapter, translation),
+        exitHref,
       }}
     />
   );

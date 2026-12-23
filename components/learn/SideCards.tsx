@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { BookOpen, ChevronRight, Clock, Route } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { PathArt } from './art/PathArt';
 import { Btn, Eyebrow } from './ui';
 import { CrownIcon } from './icons';
 
@@ -14,46 +14,12 @@ const CLICKABLE =
 
 const clampPct = (n: number) => (Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0);
 
-/** A filled lightning bolt: orange, with a lit left half. */
-function BoltArt({ size, className }: { size: number; className?: string }) {
+/** A drawing in the house style, held at its size while it loads. */
+function Art({ name, size, className = '' }: { name: string; size: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" className={className} aria-hidden>
-      <path d="M28.5 3.5 9 27.2h12.2L18 44.5l21-25.6H26.4z" fill="#EA580C" stroke="#C2410C" strokeWidth={3} strokeLinejoin="round" />
-      <path d="M28.5 3.5 9 27.2h12.2L26.4 18.9z" fill="#FB923C" />
-      <path d="M23.6 12.6 15.8 22" stroke="#FED7AA" strokeWidth={2.6} strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Wooden chest with teal bands. Shut until the goal is met, then the lid is up. */
-function ChestArt({ open, size, className }: { open: boolean; size: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 56 56" className={className} aria-hidden>
-      {open ? (
-        <>
-          {/* Lid tipped back, its inside showing */}
-          <path d="M8 25 11 10.5Q12 6 17 6h22q5 0 6 4.5L48 25z" fill="#92531F" stroke="#5B3214" strokeWidth={2.5} strokeLinejoin="round" />
-          <path d="M13.5 23 15.6 13q.5-2.5 3-2.5h18.8q2.5 0 3 2.5l2.1 10z" fill="#5B3214" />
-          <path d="M15 7.2h5L18.4 25h-6zM41 7.2h-5L37.6 25h6z" fill="#2DD4BF" />
-          {/* Light from inside */}
-          <path d="M10 30q18-17 36 0z" fill="#99F6E4" />
-          <path d="M17 30q11-10 22 0z" fill="#F0FDFA" />
-        </>
-      ) : (
-        <>
-          <path d="M6 28v-5Q6 11 18 11h20q12 0 12 12v5z" fill="#B4692B" stroke="#5B3214" strokeWidth={2.5} strokeLinejoin="round" />
-          <path d="M11 20q2-5 8-5h18q6 0 8 5" fill="none" stroke="#D08B4A" strokeWidth={2.5} strokeLinecap="round" />
-          <path d="M13 12.3q2.4-1.3 5-1.3h1.5v17H13zM43 12.3q-2.4-1.3-5-1.3h-1.5v17H43z" fill="#0D9488" />
-        </>
-      )}
-      {/* Box */}
-      <path d="M6 28h44v16q0 4-4 4H10q-4 0-4-4z" fill={open ? '#C67A38' : '#A35C22'} stroke="#5B3214" strokeWidth={2.5} strokeLinejoin="round" />
-      <path d="M9 38h38" stroke="#7A4318" strokeWidth={2} />
-      <path d="M13 29.2h6.5v17.6H13zM36.5 29.2H43v17.6h-6.5z" fill={open ? '#14B8A6' : '#0D9488'} />
-      {/* Lock */}
-      <rect x="23" y="25.5" width="10" height="11.5" rx="2.5" fill={open ? '#5EEAD4' : '#CBD5E1'} stroke="#5B3214" strokeWidth={2} />
-      <path d="M28 30v3" stroke="#5B3214" strokeWidth={2.4} strokeLinecap="round" />
-    </svg>
+    <span className={`block flex-none ${className}`} style={{ width: size, height: size }}>
+      <PathArt name={name} size={size} ground={false} />
+    </span>
   );
 }
 
@@ -77,7 +43,7 @@ export function ContinueCard({ number, count, pct, onContinue }: { number: numbe
         {/* The finish: the crown the path itself ends on */}
         <span
           className={`absolute right-0 top-0 flex h-9 w-9 items-center justify-center rounded-full border-2 ${
-            complete ? 'border-teal-dark bg-teal text-white' : 'border-line-strong bg-surface text-ink-muted'
+            complete ? 'border-[#DFAA38] bg-[#F4C95D] text-[#6B4218]' : 'border-line-strong bg-surface text-[#B07F1C] dark:text-[#F4C95D]'
           }`}
         >
           <CrownIcon size={18} />
@@ -102,45 +68,43 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
   const aria = hasGoal
     ? `Dagdoel: ${xpToday} van ${xpGoal} XP${reached ? ', gehaald' : ''}. ${xpTotal} XP in totaal. Bekijk hoe je vooruitgaat.`
     : `Dagdoel: ${xpToday} XP vandaag. ${xpTotal} XP in totaal. Bekijk hoe je vooruitgaat.`;
-  const text = 'absolute inset-0 flex items-center justify-center pr-5 text-[13px] font-bold tabular-nums';
 
   return (
     <button type="button" onClick={onClick} aria-label={aria} className={`${CARD} ${CLICKABLE}`}>
       <span className="block text-[17px] font-bold leading-tight">Dagdoel</span>
       <span className="mt-3 flex items-center gap-3">
-        <BoltArt size={52} className="flex-none" />
+        <Art name="bolt" size={52} />
         <span className="min-w-0 flex-1">
-          <span className={`block text-[15px] font-bold leading-tight ${reached ? 'text-teal-dark dark:text-teal-400' : 'text-ink'}`}>
+          <span className={`block text-[16px] font-bold leading-tight ${reached ? 'text-teal-dark dark:text-teal-400' : 'text-ink'}`}>
             {goalLine}
           </span>
-          <span className="relative mt-1 flex h-[52px] items-center pr-6">
-            {/* The label is drawn twice: ink on the track, white on the fill.
-                The fill is clipped, so each letter has the right contrast. */}
-            <span className="relative block h-6 w-full overflow-hidden rounded-full bg-line">
-              <span className={`${text} text-ink`}>{label}</span>
+          <span className="relative -mt-1 flex h-[46px] items-center pr-5">
+            {/* One label colour that reads on both the track and the fill, so no digit is cut in two. */}
+            <span className="relative block h-5 w-full overflow-hidden rounded-full bg-line">
               <span
-                className={`${text} bg-teal-dark text-white motion-safe:transition-[clip-path] motion-safe:duration-500`}
-                style={{ clipPath: `inset(0 ${100 - pct}% 0 0 round 12px)` }}
-              >
+                className="absolute inset-y-0 left-0 rounded-full bg-[#F4C95D] dark:bg-[#956C18] motion-safe:transition-[width] motion-safe:duration-500"
+                style={{ width: `${pct}%` }}
+              />
+              <span className="absolute inset-0 flex items-center justify-center pr-6 text-[13px] font-bold leading-none tabular-nums text-[#2E2A33] dark:text-white">
                 {label}
               </span>
             </span>
-            <ChestArt open={reached} size={52} className="absolute right-0 top-0" />
+            <Art name={reached ? 'chestOpen' : 'chestClosed'} size={46} className="absolute right-0 top-0" />
           </span>
         </span>
       </span>
       <span className="mt-2.5 flex items-center gap-1.5 border-t border-line pt-3 text-[14px] text-ink-muted">
-        <BoltArt size={16} className="flex-none" />
+        <Art name="bolt" size={20} />
         <span><b className="tabular-nums text-ink">{xpTotal}</b> XP in totaal</span>
       </span>
     </button>
   );
 }
 
-function Fact({ icon, tone, label, value }: { icon: React.ReactNode; tone: string; label: string; value: string }) {
+function Fact({ art, label, value }: { art: string; label: string; value: string }) {
   return (
-    <span className="flex items-center gap-3">
-      <span className={`flex h-11 w-11 flex-none items-center justify-center rounded-[12px] ${tone}`}>{icon}</span>
+    <span className="flex items-center gap-3.5">
+      <Art name={art} size={40} />
       <span className="min-w-0">
         <span className="block text-[12.5px] leading-tight text-ink-muted">{label}</span>
         <span className="mt-0.5 block text-[15px] font-bold leading-snug">{value}</span>
@@ -149,33 +113,23 @@ function Fact({ icon, tone, label, value }: { icon: React.ReactNode; tone: strin
   );
 }
 
-export function StudyFactsCard({ href, type, count, hours, done }: { href: string; type: string; count: number; hours: string; done: number }) {
+export function StudyFactsCard({ onClick, type, count, hours, done }: { onClick: () => void; type: string; count: number; hours: string; done: number }) {
   return (
-    <Link href={href} className={`${CARD} ${CLICKABLE}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Over deze studie. Soort: ${type}. Lessen: ${done} van ${count} klaar. Tijd: ${hours}.`}
+      className={`${CARD} ${CLICKABLE}`}
+    >
       <span className="flex items-center justify-between gap-3">
         <span className="text-[17px] font-bold leading-tight">Over deze studie</span>
         <ChevronRight size={20} className="flex-none text-ink-faint" aria-hidden />
       </span>
-      <span className="mt-3.5 flex flex-col gap-3">
-        <Fact
-          icon={<BookOpen size={22} aria-hidden />}
-          tone="bg-teal-500/15 text-teal-700 dark:text-teal-300"
-          label="Soort"
-          value={type}
-        />
-        <Fact
-          icon={<Route size={22} aria-hidden />}
-          tone="bg-violet-500/15 text-violet-700 dark:text-violet-300"
-          label="Lessen"
-          value={`${done} van ${count} klaar`}
-        />
-        <Fact
-          icon={<Clock size={22} aria-hidden />}
-          tone="bg-sky-500/15 text-sky-700 dark:text-sky-300"
-          label="Tijd"
-          value={hours}
-        />
+      <span className="mt-3.5 flex flex-col gap-3.5">
+        <Fact art="bookOpen" label="Soort" value={type} />
+        <Fact art="trail" label="Lessen" value={`${done} van ${count} klaar`} />
+        <Fact art="hourglass" label="Tijd" value={hours} />
       </span>
-    </Link>
+    </button>
   );
 }
