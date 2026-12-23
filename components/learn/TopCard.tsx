@@ -1,36 +1,49 @@
 'use client';
 
-import { BookOpen } from 'lucide-react';
+import { BookOpen, ChevronDown } from 'lucide-react';
 import { BANNER, BANNER_CLIP, BannerPhoto } from './BannerSurface';
 
-/** The low banner above the path; the book on the right opens the guide. */
+const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white';
+
+/** The banner above the path: it opens the choice of a book, the book on the right the guide. */
 export default function TopCard({
   eyebrow,
   title,
   image,
+  onChoose,
   onGuide,
 }: {
   eyebrow: string;
   title: string;
   image: string;
+  onChoose: () => void;
   onGuide: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onGuide}
-      aria-label={`${eyebrow}, ${title}. Over deze les`}
-      className={`${BANNER} !flex`}
-      style={BANNER_CLIP}
-    >
+    <div className={`${BANNER} !flex`} style={BANNER_CLIP}>
       <BannerPhoto image={image} />
-      <span className="relative min-w-0 flex-1 px-4 py-4">
-        <span className="block text-[11px] font-bold uppercase tracking-[0.08em] opacity-90">{eyebrow}</span>
-        <span className="mt-[3px] block truncate text-[18px] font-bold">{title}</span>
-      </span>
-      <span className="relative flex w-[58px] flex-none items-center justify-center border-l-2 border-[rgba(8,63,58,.5)]">
-        <BookOpen size={23} strokeWidth={2.2} />
-      </span>
-    </button>
+      <button
+        type="button"
+        onClick={onChoose}
+        aria-label={`${eyebrow}, ${title}. Ander bijbelboek kiezen`}
+        className={`relative flex min-w-0 flex-1 items-center gap-3 rounded-l-[18px] px-4 py-4 text-left hover:bg-white/5 md:px-6 md:py-7 ${FOCUS}`}
+      >
+        <span className="min-w-0">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.08em] opacity-90 md:text-[13px]">{eyebrow}</span>
+          <span className="mt-[3px] block truncate text-[18px] font-bold md:mt-1.5 md:text-[24px] md:leading-tight">{title}</span>
+        </span>
+        <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-white/20 md:h-8 md:w-8">
+          <ChevronDown size={18} strokeWidth={2.6} />
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={onGuide}
+        aria-label="Over deze les"
+        className={`relative flex w-[58px] flex-none items-center justify-center rounded-r-[18px] border-l-2 border-[rgba(8,63,58,.5)] hover:bg-white/10 md:w-[76px] ${FOCUS}`}
+      >
+        <BookOpen className="h-[23px] w-[23px] md:h-[30px] md:w-[30px]" strokeWidth={2.2} />
+      </button>
+    </div>
   );
 }
