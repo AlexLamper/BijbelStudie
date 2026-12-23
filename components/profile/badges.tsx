@@ -8,6 +8,7 @@ import {
   Camera,
   Check,
   CheckCircle,
+  ChevronRight,
   Crown,
   Flame,
   FlaskConical,
@@ -20,6 +21,7 @@ import {
   X,
 } from "lucide-react"
 import { ProgressBar } from "../kit/primitives"
+import { CARD } from "./ui"
 import { BADGE_META } from "../../lib/badgeCatalog"
 import type { LucideIcon } from "lucide-react"
 
@@ -100,47 +102,69 @@ interface UserBadgesProps {
   earned: string[]
 }
 
-/** How many badges there are to earn. The profile card counts against this. */
-export const BADGE_TOTAL = badges.length
+const BADGE_TOTAL = badges.length
 
 /**
- * The first few badges the reader has earned, as overlapping rings - the shape
- * the Badges card wears at rest (design_handoff_web/PAGES.md §6). The last ring
- * is the remainder as a number, so the row says "and this many more" without
- * growing.
- *
- * A span rather than a div: the card it sits in is a button, and a button holds
- * phrasing content only.
+ * "Beloningen" on the profile: the tally and the last few earned, overlapping
+ * like coins with the newest on top - the app's `_BadgesCard`. The whole card
+ * opens the dialog. "+n" counts earned badges that did not fit.
  */
-export function BadgeRings({ earned, show = 4 }: { earned: string[]; show?: number }) {
-  const mine = badges.filter(b => earned.includes(b.id))
-  const shown = mine.slice(0, show)
-  const rest = BADGE_TOTAL - shown.length
+export function RewardsCard({ earned, loading, onOpen }: { earned: string[]; loading: boolean; onOpen: () => void }) {
+  // `earned` is in the order the server granted them, oldest first.
+  const mine = earned.map(id => badges.find(b => b.id === id)).filter((b): b is BadgeInfo => b !== undefined)
+  const newest = mine.slice().reverse().slice(0, 4)
+  const overflow = mine.length - newest.length
+  const disc =
+    "relative -ml-[7px] flex h-9 w-9 flex-none items-center justify-center rounded-full border-2 shadow-[0_0_0_2.5px_var(--surface)] first:ml-0 lg:-ml-[10px] lg:h-[54px] lg:w-[54px] lg:border-[2.5px] lg:shadow-[0_0_0_3.5px_var(--surface)]"
 
   return (
-    <span className="ml-[9px] flex">
-      {shown.map(b => {
-        const Icon = b.icon
-        const label = BADGE_META[b.id]?.label ?? b.id
-        return (
-          <span
-            key={b.id}
-            title={label}
-            className="-ml-[9px] flex h-11 w-11 items-center justify-center rounded-full border-[2.5px] border-badgering shadow-[0_0_0_3px_var(--surface)]"
-            // The dark wash is translucent; layered on the surface so the ring
-            // underneath does not show through the overlap.
-            style={{ background: "linear-gradient(var(--badge-wash), var(--badge-wash)), var(--surface)" }}
-          >
-            <Icon size={19} strokeWidth={1.8} className="text-badgering" aria-hidden />
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      className={`${CARD} press block h-full w-full p-4 pr-[14px] text-left transition-colors hover:border-line-strong lg:px-6 lg:py-5`}
+    >
+      <span className="flex items-center gap-1">
+        <span className="flex-1 text-[16px] font-bold leading-[1.35] text-ink lg:text-[20px] lg:tracking-[-0.3px]">Beloningen</span>
+        {!loading && (
+          <span className="text-[13px] text-ink-muted tabular-nums lg:text-[15px]">
+            {mine.length} van {BADGE_TOTAL}
           </span>
-        )
-      })}
-      {rest > 0 && (
-        <span className="-ml-[9px] flex h-11 w-11 items-center justify-center rounded-full bg-line text-[12.5px] font-semibold text-ink-muted shadow-[0_0_0_3px_var(--surface)] tabular-nums">
-          +{rest}
-        </span>
-      )}
-    </span>
+        )}
+        <ChevronRight size={18} className="text-line-strong dark:text-ink-faint" aria-hidden />
+      </span>
+      <span className="mt-[14px] flex min-h-9 items-center lg:min-h-[54px]">
+        {loading ? (
+          <span className="skeleton-pulse block h-9 w-[152px] rounded-full bg-line" />
+        ) : newest.length === 0 ? (
+          <span className="text-[14px] leading-[1.55] text-ink-muted">
+            Je eerste beloning komt zodra je een les of studie afrondt.
+          </span>
+        ) : (
+          <>
+            {newest.map((b, i) => {
+              const Icon = b.icon
+              return (
+                <span
+                  key={b.id}
+                  title={BADGE_META[b.id]?.label ?? b.id}
+                  className={`${disc} border-teal text-teal-dark dark:border-teal-500 dark:text-teal-400`}
+                  // The dark tint is translucent, so it is layered on the surface.
+                  style={{ zIndex: 5 - i, background: "linear-gradient(var(--teal-faint), var(--teal-faint)), var(--surface)" }}
+                >
+                  <Icon className="h-4 w-4 lg:h-6 lg:w-6" aria-hidden />
+                </span>
+              )
+            })}
+            {overflow > 0 && (
+              <span className={`${disc} border-line-soft bg-line-soft text-[11.5px] font-semibold text-ink-muted tabular-nums lg:text-[15px]`}>
+                +{overflow}
+              </span>
+            )}
+          </>
+        )}
+      </span>
+    </button>
   )
 }
 
@@ -250,7 +274,7 @@ function Shelf({
       <div className="flex items-baseline gap-2">
         <h3 className="text-[14.5px] font-bold text-ink">{title}</h3>
         <span className="text-[12.5px] text-ink-faint tabular-nums">
-          {items.length === 1 ? "1 badge" : `${items.length} badges`}
+          {items.length === 1 ? "1 beloning" : `${items.length} beloningen`}
         </span>
       </div>
       {items.length === 0 ? (
@@ -283,13 +307,13 @@ export default function UserBadges({ earned }: UserBadgesProps) {
         title="Verdiend"
         items={mine}
         earned
-        empty="Nog geen badge verdiend. Elke dag die je leest en elke studie die je afrondt telt mee."
+        empty="Nog geen beloning verdiend. Elke dag die je leest en elke studie die je afrondt telt mee."
       />
       <Shelf
         title="Nog te verdienen"
         items={rest}
         earned={false}
-        empty="Alles verdiend. Nieuwe badges volgen."
+        empty="Alles verdiend. Nieuwe beloningen volgen."
       />
     </>
   )
@@ -298,8 +322,7 @@ export default function UserBadges({ earned }: UserBadgesProps) {
 /**
  * The whole cabinet, over the page.
  *
- * A portal into document.body rather than a panel in the rail: the rail card is
- * 326 px wide and the grid needs the width of the page. Closes on the backdrop,
+ * A portal into document.body: the grid needs the width of the page. Closes on the backdrop,
  * on the close button and on Escape; the close button takes focus when it opens
  * so the dialog is reachable without a mouse.
  */
@@ -352,8 +375,8 @@ export function BadgesDialog({
         className="flex max-h-[88vh] w-full flex-col rounded-t-card bg-surface sm:max-h-[85vh] sm:max-w-[660px] sm:rounded-card"
       >
         <header className="flex h-14 flex-none items-center gap-3 border-b border-line px-5">
-          <h2 id="badges-dialoog-titel" className="flex-1 text-[15px] font-bold text-ink">
-            Badges
+          <h2 id="badges-dialoog-titel" className="flex-1 text-[17px] font-bold text-ink">
+            Beloningen
           </h2>
           <span className="text-[12.5px] text-ink-muted tabular-nums">
             {count} van {BADGE_TOTAL} verdiend
@@ -363,7 +386,7 @@ export function BadgesDialog({
             type="button"
             onClick={onClose}
             aria-label="Sluiten"
-            className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-btn text-ink-muted transition-colors hover:bg-line-soft hover:text-ink-body"
+            className="-mr-2 inline-flex h-10 w-10 flex-none items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-line-soft hover:text-ink-body"
           >
             <X size={16} aria-hidden />
           </button>

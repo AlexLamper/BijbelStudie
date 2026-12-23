@@ -7,9 +7,8 @@
  *
  * Copy rules, as in lib/notificationCopy.ts and the push copy: Dutch, warm, no
  * guilt and no deadline, no exclamation marks, plain hyphens only. The mails
- * never mention the reader's level or the progress tree: the copy stays
- * about the Bible and the reader's own place in it. The third mail says it is
- * the last one.
+ * never mention the reader's level: the copy stays about the Bible and the
+ * reader's own place in it. The third mail says it is the last one.
  */
 
 import { button, escapeHtml, paragraph, render, type FooterLinks, type RenderedEmail } from './layout';
@@ -25,8 +24,6 @@ export type WinbackEmailInput = {
   stage: WinbackStage;
   firstName: string | null;
   resume: WinbackResume | null;
-  /** Null when the reader switched the tree off. Not used in the copy. */
-  tree: { thirsty: boolean } | null;
   /** Not used in the copy. */
   level: number;
   /** The run that ended while they were away, when it was worth naming (3+ days). */

@@ -21,7 +21,7 @@ import {
   friendsSinceLabel,
   moreMutualsLabel,
   noOtherFriendsLabel,
-  publicTreeLabel,
+  publicProfileLabel,
   removeConfirmTitle,
   theirKringTitle,
 } from "./profileCopy"
@@ -29,9 +29,9 @@ import {
 /**
  * /vriendenkring/<id> - one person, from `GET /api/v1/friends/:userId`.
  *
- * The better link target than `/gebruiker/<id>`: the tree page is opt-in and
+ * The better link target than `/gebruiker/<id>`: the public page is opt-in and
  * 404s for everyone who did not switch it on, while this one answers for
- * anyone the reader is allowed to look at. It links on to the tree when
+ * anyone the reader is allowed to look at. It links on to that page when
  * `publicProfile` says that page exists.
  *
  * What is shown is graded by the server, not here (lib/friends/service.ts):
@@ -123,7 +123,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
   const since = view.isFriend ? friendsSinceLabel(person.friendsSince) : null
   const mutual = mutualLabel({ mutualCount: view.mutualCount })
   const hiddenMutuals = moreMutualsLabel(view.mutualCount - view.mutuals.length)
-  const treeHref = profileHref(person)
+  const publicHref = profileHref(person)
   const kringState = theirKringState(view.friends)
 
   return (
@@ -196,14 +196,14 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
         )}
 
         {/* The one place `/gebruiker/<id>` is still worth linking: a deliberate
-            way on to the tree, shown only when its owner opted in. */}
-        {treeHref && (
+            way on to the public profile, shown only when its owner opted in. */}
+        {publicHref && (
           <Link
-            href={treeHref}
+            href={publicHref}
             prefetch={false}
             className="press mt-3 inline-block text-[13px] font-semibold text-teal no-underline hover:text-teal-dark focus-visible:ring-2 focus-visible:ring-[#0D9488] dark:text-teal-400 dark:hover:text-teal-300"
           >
-            {publicTreeLabel(name)}
+            {publicProfileLabel(name)}
           </Link>
         )}
       </Card>

@@ -4,9 +4,8 @@ import Link from "next/link";
 import { BrandIcon } from "../ui/BrandIcon";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
-import NavTreeAvatar from "../progressTree/NavTreeAvatar";
+import AccountAvatar from "../kit/AccountAvatar";
 import { useProgressTree } from "../../hooks/useProgressTree";
-import { ringColors } from "../../lib/progressTree/ring";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { NAV_GROUPS, isNavActive } from "./nav";
 import { useIsAdmin } from "./useIsAdmin";
@@ -17,7 +16,7 @@ import { useIsAdmin } from "./useIsAdmin";
  * The lesson is a focus mode, so the 196 px column becomes a 64 px strip of
  * icons: the app mark in a head that lines up with the lesson's own bar, the
  * same items in the same order with a hairline where the sidebar has a group
- * label, and the tree at the foot.
+ * label, and the account at the foot.
  *
  * The items come from components/shell/nav.ts, which the full sidebar reads
  * too, so the two can never fall out of order.
@@ -94,27 +93,11 @@ export default function LessonRail() {
         <div className="flex w-full flex-none justify-center border-t border-les-line py-[11px]">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Link href="/profiel/boom" aria-label="Je boom" className="relative block no-underline">
-                {/* NavTreeAvatar's own rim is clipped by this disc, so the
-                    gold studio ring is drawn on the disc itself. */}
-                <span
-                  className="block h-8 w-8 overflow-hidden rounded-full bg-sky"
-                  style={
-                    data?.levensboom?.avatar.ring === "goud"
-                      ? { boxShadow: `0 0 0 2px ${ringColors("goud").stroke}` }
-                      : undefined
-                  }
-                >
-                  <NavTreeAvatar size={32} showLevel={false} fallback={null} />
-                </span>
-                {data?.level != null && (
-                  <span className="absolute -bottom-[3px] -right-[4px] rounded-full border border-les-line bg-les-bg px-[5px] py-px text-[10px] font-bold leading-none text-les-level tabular-nums">
-                    {data.level}
-                  </span>
-                )}
+              <Link href="/profiel" aria-label="Profiel" className="block rounded-full no-underline">
+                <AccountAvatar size={36} />
               </Link>
             </TooltipTrigger>
-            <RailLabel>Je boom{data?.level != null ? ` · niveau ${data.level}` : ''}</RailLabel>
+            <RailLabel>Profiel{data?.level != null ? ` · niveau ${data.level}` : ''}</RailLabel>
           </Tooltip>
         </div>
       </nav>

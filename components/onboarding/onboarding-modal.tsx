@@ -5,7 +5,6 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { ArrowLeft, Check, CreditCard, LockOpen, XCircle } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useIsPro } from "../../hooks/useIsPro"
-import { useProgressTree } from "../../hooks/useProgressTree"
 import { toast } from "../../hooks/use-toast"
 import { track } from "../../lib/analytics"
 import { getBibleAttribution } from "../../lib/bible-attribution"
@@ -118,13 +117,7 @@ const STEP_REMINDER = 6
 const FINISH_ROUTE = "/lezen"
 
 /**
- * The tree is not a question here (nor in the app), but an account still gets
- * the same starting tree it always got: the eik, planted silently.
- */
-const DEFAULT_SPECIES = "eik" as const
-
-/**
- * The study style is not asked either. A finished or skipped flow keeps
+ * The study style is not asked. A finished or skipped flow keeps
  * writing the answer the old flow preselected, so the sidebar of a new account
  * keeps "Lezen" first - the same place a finished flow lands.
  */
@@ -267,7 +260,6 @@ export function OnboardingModal({
   const isPro = useIsPro()
   const pathname = usePathname()
   const { setStudyStyle } = useStudyStyle()
-  const { plant } = useProgressTree()
 
   const [reason, setReason] = useState<number | null>(null)
   const [change, setChange] = useState<number | null>(null)
@@ -364,7 +356,7 @@ export function OnboardingModal({
     return body
   }
 
-  // One finish at a time: a double tap must not plant twice or post twice.
+  // One finish at a time: a double tap must not post twice.
   const [busy, setBusy] = useState(false)
 
   const finish = async (complete: boolean) => {
@@ -387,7 +379,6 @@ export function OnboardingModal({
         })
         router.refresh()
       } catch {}
-      if (complete) await plant(DEFAULT_SPECIES)
       setOpen(false)
       if (complete) onComplete()
       else onClose()

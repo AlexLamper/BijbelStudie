@@ -15,9 +15,8 @@ import { DAILY_GOAL_OPTIONS, useDailyGoal } from "./useDailyGoal"
  * Instellingen; it is one stored value for web and app (lib/dailyGoal.ts).
  * When the goal is met the ring and its check turn `--success-fill` - the
  * same green the app paints (AppTheme.positive) - and a short line celebrates
- * it, once per day per browser. Not gold: gold is the Pro plate here and the
- * Pro avatar ring in the app, so a gold ring read as something bought rather
- * than something done.
+ * it, once per day per browser. Not gold: gold is the Pro plate, so a gold ring
+ * read as something bought rather than something done.
  */
 
 const CELEBRATED_KEY = "bs_goal_celebrated"
@@ -90,7 +89,7 @@ export default function DailyGoalCard({
           role="status"
           className="mt-3 animate-slide-up rounded-btn bg-teal-tint px-3 py-2 text-[13px] font-semibold text-teal-dark dark:text-teal-300"
         >
-          Dagdoel gehaald. +10 XP voor je boom.
+          Dagdoel gehaald. +10 XP.
         </p>
       )}
 
@@ -120,7 +119,7 @@ export default function DailyGoalCard({
         </div>
       )}
 
-      <Link href="/profiel/boom" className="mt-4 block border-t border-line-soft pt-[13px] no-underline">
+      <Link href="/profiel" className="mt-4 block border-t border-line-soft pt-[13px] no-underline">
         <div className="flex items-center gap-[10px]">
           <span className="text-[13.5px] font-semibold text-ink">Niveau {level}</span>
           <span className="ml-auto text-[12px] text-ink-faint tabular-nums">

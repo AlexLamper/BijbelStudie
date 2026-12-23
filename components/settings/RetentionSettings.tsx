@@ -32,7 +32,7 @@ function DailyGoalSetting() {
         <div className="min-w-0 flex-1">
           <h2 className="text-[16.5px] font-bold text-ink">Dagdoel</h2>
           <p className="mt-[3px] text-[12px] leading-relaxed text-ink-faint">
-            Hoeveel minuten je per dag wilt lezen. Haal je het, dan groeit je boom een stukje extra.
+            Hoeveel minuten je per dag wilt lezen. Haal je het, dan krijg je 10 XP extra.
           </p>
         </div>
         <div className={SEG_TRACK} role="group" aria-label="Dagdoel in minuten">

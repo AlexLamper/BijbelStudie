@@ -20,7 +20,7 @@ export const metadata: Metadata = generatePageMetadata("privacyPolicy");
 /** Prerendered: the text is the same for everyone. See app/bijbelstudie/[slug]/page.tsx. */
 export const dynamic = "force-static";
 
-const LAST_UPDATED = "2 december 2026";
+const LAST_UPDATED = "23 december 2026";
 const SUPPORT_EMAIL = "info@bijbelstudie.io";
 
 type Item = { title: string; body: string };
@@ -43,8 +43,8 @@ const DATA: Item[] = [
     body: "Notities, markeringen en bladwijzers; gelezen hoofdstukken, je laatst gelezen plek en leesgeschiedenis; voortgang in studies, lessen, quizzen en leesplannen.",
   },
   {
-    title: "Voortgang en je boom",
-    body: "Je reeks (streak), XP, niveau, badges en de keuzes voor je boom. Alleen als je zelf een openbaar profiel aanzet, zijn je voornaam, je boom, niveau en badges zichtbaar voor iedereen met de link.",
+    title: "Voortgang",
+    body: "Je reeks (streak), XP, niveau en badges, en eerder gemaakte keuzes voor je boom (een onderdeel dat niet meer bestaat). Alleen als je zelf een openbaar profiel aanzet, zijn je voornaam, niveau, badges en de maand waarin je lid werd zichtbaar voor iedereen met de link.",
   },
   {
     title: "Groepen (website)",
@@ -101,7 +101,7 @@ const DEVICE_ONLY = [
 const BASES: Item[] = [
   {
     title: "Uitvoering van de overeenkomst",
-    body: "Je account aanmaken en inloggen; je notities, markeringen, voortgang en je boom opslaan en tussen je apparaten synchroniseren; groepen; antwoorden van de AI-assistent; voorlezen; Pro-toegang leveren en je abonnement beheren; de e-mail om je wachtwoord te herstellen.",
+    body: "Je account aanmaken en inloggen; je notities, markeringen en voortgang opslaan en tussen je apparaten synchroniseren; groepen; antwoorden van de AI-assistent; voorlezen; Pro-toegang leveren en je abonnement beheren; de e-mail om je wachtwoord te herstellen.",
   },
   {
     title: "Gerechtvaardigd belang",
@@ -178,7 +178,7 @@ const RECIPIENTS: Recipient[] = [
 
 const RETENTION: Item[] = [
   {
-    title: "Account, profiel, instellingen, notities, markeringen, bladwijzers, leesgeschiedenis, voortgang, je boom en groepsberichten",
+    title: "Account, profiel, instellingen, notities, markeringen, bladwijzers, leesgeschiedenis, voortgang en groepsberichten",
     body: "Zolang je account bestaat. Verwijder je je account, dan wissen we ze direct.",
   },
   {
@@ -401,7 +401,7 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>Andere gebruikers</strong>: leden van je groepen, andere ingelogde lezers die je naam, profielfoto
             en aantal gemeenschappelijke vrienden zien zolang je vindbaar bent, en iedereen met de link als je een
-            openbaar ProgressTree-profiel aanzet.
+            openbaar profiel aanzet.
           </li>
           <li>
             <strong>Overheidsinstanties</strong>, alleen als de wet ons daartoe verplicht.

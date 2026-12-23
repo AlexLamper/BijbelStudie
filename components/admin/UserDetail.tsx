@@ -204,13 +204,13 @@ function UserDetail({ userId }: { userId: string }) {
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         <Field label="Abonnement" value={user.isAdmin ? "Admin" : user.isPro ? (user.isComped ? "Pro (gratis)" : "Pro") : "Gratis"} />
-        <Field label="Lid sinds" value={formatDate(user.createdAt)} />
+        <Field label="Account aangemaakt" value={formatDate(user.createdAt)} />
         <Field label="Laatst actief" value={lastActive ? relativeTime(lastActive) : "onbekend"} />
         <Field label="Reeks" value={`${user.streak} dagen`} />
         <Field label="Notities" value={String(user.noteCount)} />
         <Field label="Onboarding" value={user.onboardingCompleted ? "afgerond" : "niet afgerond"} />
         <Field
-          label="Aangemaakt op"
+          label="Aangemaakt via"
           value={user.signupPlatform && user.signupPlatform !== "unknown" ? PLATFORM_LABEL[user.signupPlatform] : "onbekend"}
         />
         <Field

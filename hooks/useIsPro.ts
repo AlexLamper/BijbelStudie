@@ -10,11 +10,9 @@ import { useSession } from 'next-auth/react';
  * an admin grant) - the same helper /api/v1/* uses for `auth.isPro`, and the
  * same flag the paywall and /abonnement act on.
  *
- * Do not derive Pro from anything else on the client. The studio ring
- * (`levensboom.avatar.ring === 'goud'`) is a cosmetic choice a Pro reader can
- * switch off, and `/api/user`'s `subscribed` is only the Stripe flag - both
- * disagreed with this one for some accounts, which is how the sidebar and the
- * top bar ended up drawing different avatars for the same person.
+ * Do not derive Pro from anything else on the client: `/api/user`'s
+ * `subscribed` is only the Stripe flag and disagrees with this one for some
+ * accounts.
  */
 export function useIsPro(): boolean {
   const { data } = useSession();

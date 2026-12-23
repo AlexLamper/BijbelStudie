@@ -14,7 +14,6 @@ export const GUEST_ONBOARDING_KEY = "bijbelstudie_guest_onboarding";
 export const GUEST_ONBOARDING_PENDING_KEY = "bijbelstudie_guest_onboarding_pending";
 
 export type GuestStudyStyle = "guided" | "self";
-export type GuestSpecies = "eik" | "olijf";
 
 export interface GuestOnboarding {
   /** Default bible translation, by manifest id. */
@@ -34,14 +33,12 @@ export interface GuestOnboarding {
   commentary?: string;
   intent?: string;
   studyStyle?: GuestStudyStyle;
-  species?: GuestSpecies;
   /** True when the visitor pressed "Overslaan" instead of finishing. */
   skipped?: boolean;
   answeredAt?: string;
 }
 
 const STUDY_STYLES: readonly string[] = ["guided", "self"];
-const SPECIES: readonly string[] = ["eik", "olijf"];
 const THEMES: readonly string[] = ["light", "dark", "system"];
 
 function readRaw(key: string): string | null {
@@ -90,9 +87,6 @@ export function readGuestOnboarding(): GuestOnboarding | null {
     if (typeof value.studyStyle === "string" && STUDY_STYLES.includes(value.studyStyle)) {
       answers.studyStyle = value.studyStyle as GuestStudyStyle;
     }
-    if (typeof value.species === "string" && SPECIES.includes(value.species)) {
-      answers.species = value.species as GuestSpecies;
-    }
     if (value.skipped === true) answers.skipped = true;
     if (typeof value.answeredAt === "string") answers.answeredAt = value.answeredAt;
     return answers;
@@ -116,9 +110,7 @@ export function hasGuestOnboarding(): boolean {
  * Goes through /api/v1/preferences - the same endpoint the flow itself and the
  * app write to - so `onboardingCompleted`, the translation, the reading
  * reminder and the study style are all set by the one path that already knows
- * how. The tree
- * is planted by the caller, through the levensboom provider, because planting
- * is an optimistic client update the provider owns.
+ * how.
  *
  * Never throws. A failed post keeps the record, so the next page load tries
  * again; the account simply sees the questions if it never succeeds.

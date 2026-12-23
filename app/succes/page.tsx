@@ -15,8 +15,8 @@ import { Card, Skeleton } from "../../components/kit/primitives"
  * The checkout return, in the app shell.
  *
  * Restyled, not rebuilt: the same single POST to /api/verify-subscription per
- * session id, the same `update()` of the session, the same ProgressTree refresh
- * for the new gold ring, the same `checkout_completed` event, the same
+ * session id, the same `update()` of the session, the same progress refresh
+ * for the new Pro badge, the same `checkout_completed` event, the same
  * redirect back to /abonnement when there is no session id or the verification
  * fails, and the same two destinations afterwards.
  *
@@ -40,10 +40,9 @@ export default function SuccessPage() {
   useEffect(() => {
     if (status !== "success") return
     // /api/verify-subscription has just written the account's first Pro grant
-    // and, with it, the gold ring (lib/progressTree/proRing.ts). The shared tree
-    // state was fetched before the payment and sits in a one-minute session
-    // cache, so refetch it: the navbar and the profile then show the ring now,
-    // not after a reload. Its own effect, deliberately not a dependency of the
+    // and, with it, a badge. The shared progress state was fetched before the
+    // payment and sits in a one-minute session cache, so refetch it: the
+    // profile then counts the badge now, not after a reload. Its own effect, deliberately not a dependency of the
     // verification below - that one must run exactly once per session id.
     void refreshProgressTree()
   }, [status, refreshProgressTree])

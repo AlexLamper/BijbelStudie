@@ -8,17 +8,15 @@ import {
   hasGuestOnboarding,
   migrateGuestOnboarding,
 } from "../../lib/guestOnboarding"
-import { useProgressTree } from "../../hooks/useProgressTree"
 import { useStudyStyle } from "../providers/study-style-provider"
 
 /**
  * Loaded on demand, never with the page.
  *
  * This wrapper is mounted by the ROOT layout, so a static import of the modal
- * put its entire graph - Radix's dialog, TreeCanvas and the progress-tree
- * generator behind it - into the client graph of every signed-in route, to
- * render a surface that only a brand-new account ever sees, once. The wrapper
- * already renders nothing until `contentLoaded`, so deferring the import
+ * put its entire graph, Radix's dialog included, into the client graph of every
+ * signed-in route, to render a surface that only a brand-new account ever
+ * sees, once. The wrapper already renders nothing until `contentLoaded`, so deferring the import
  * changes nothing about what appears on screen or when: the request for the
  * chunk starts at exactly the moment the modal would have started rendering.
  */
@@ -62,7 +60,6 @@ async function accountStillNeedsOnboarding(): Promise<boolean> {
 
 export function OnboardingWrapper({ shouldShow }: OnboardingWrapperProps) {
   const router = useRouter()
-  const { plant } = useProgressTree()
   const { setStudyStyle } = useStudyStyle()
 
   // Resolved once the guest handover below has had its say. Until then nothing
@@ -128,8 +125,6 @@ export function OnboardingWrapper({ shouldShow }: OnboardingWrapperProps) {
         // it: the sidebar reads the study style from context, not from the
         // server render.
         if (answers.studyStyle) setStudyStyle(answers.studyStyle)
-        if (answers.species) await plant(answers.species)
-        if (cancelled.current) return
         setResolved(true)
         router.refresh()
       })
@@ -140,7 +135,7 @@ export function OnboardingWrapper({ shouldShow }: OnboardingWrapperProps) {
     return () => {
       cancelled.current = true
     }
-  }, [shouldShow, plant, setStudyStyle, router])
+  }, [shouldShow, setStudyStyle, router])
 
   useEffect(() => {
     if (!resolved || !ask) return

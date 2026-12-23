@@ -11,7 +11,7 @@ import { VriendenkringView } from "../../components/friends/VriendenkringView"
  * `padded={false}` because this page is a two-column grid with its own
  * gutters (40 px, and nothing at the foot so the feed runs on), and it owns
  * its scroll container - the shell's uniform 28/26 padding would fight both.
- * The same arrangement /lezen and /profiel/boom use.
+ * The same arrangement /lezen uses.
  */
 export default function VriendenkringPage() {
   return (

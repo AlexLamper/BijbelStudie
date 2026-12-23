@@ -2,13 +2,10 @@
 
 import { useState } from "react"
 import { Check, Copy, Shield, UserMinus } from "lucide-react"
-import MiniTreeAvatar from "../../../components/progressTree/MiniTreeAvatar"
-import type { PublicProgressTreeCard } from "../../../lib/progressTree/publicCard"
+import { FriendAvatar } from "../../../components/friends/FriendAvatar"
 
 interface Member {
   _id: string; name: string; image?: string
-  /** The member's ProgressTree, from the group API. Null when switched off. */
-  levensboom?: PublicProgressTreeCard | null
 }
 interface GroupMember {
   userId: Member; role: string; joinedAt: string
@@ -16,11 +13,6 @@ interface GroupMember {
 interface Group {
   _id: string; name: string; description: string; isPublic: boolean
   inviteCode?: string; members: GroupMember[]
-}
-
-/** The member's tree at row size; initials only when there is no tree to show. */
-function Avatar({ name, size = 9, card }: { name: string; size?: number; card?: PublicProgressTreeCard | null }) {
-  return <MiniTreeAvatar card={card} name={name} size={size * 4} showLevel={size >= 9} />
 }
 
 function formatDate(iso: string) {
@@ -122,7 +114,7 @@ export default function LedenTab({
             const loadKey = m.userId._id
             return (
               <div key={m.userId._id} className="flex items-center gap-3 px-4 py-3 max-md:flex-wrap">
-                <Avatar name={m.userId.name} size={9} card={m.userId.levensboom} />
+                <FriendAvatar name={m.userId.name} image={m.userId.image} size={36} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold text-ink truncate">

@@ -3,13 +3,28 @@
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
-import { Check, Copy, Share2 } from "lucide-react"
-import { Card, Skeleton } from "../kit/primitives"
+import { Check, Copy, Share } from "lucide-react"
+import { Skeleton } from "../kit/primitives"
+import { CARD, PRIMARY_BUTTON, SectionTitle, TEAL_TEXT } from "./ui"
 import { useIsPro } from "../../hooks/useIsPro"
 import type { ReferralOverview } from "../../lib/referral"
 
 function formatDay(iso: string): string {
   return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })
+}
+
+/** The invite text with "een week Pro" in teal, as the app sets it. */
+function HighlightWeek({ text }: { text: string }) {
+  const phrase = "een week Pro"
+  const at = text.indexOf(phrase)
+  if (at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <b className={`whitespace-nowrap font-bold ${TEAL_TEXT}`}>{phrase}</b>
+      {text.slice(at + phrase.length)}
+    </>
+  )
 }
 
 /**
@@ -103,102 +118,104 @@ export default function InviteCard() {
 
   if (failed) return null
 
+  // Pro members (paying, trial, comp) give the week; it is no sales pitch to them.
+  // The server decides (`copyVariant`); the client's own Pro check is only the
+  // fallback for a response from before that field existed.
+  const pitch = !overview
+    ? ""
+    : overview.youEarn
+      ? "Maakt een vriend via jouw link een account, dan krijgen jullie allebei een week Pro."
+      : (overview.copyVariant ?? (isPro ? "gift" : "offer")) === "gift"
+        ? "Geef een vriend een week Pro cadeau. Maakt die via jouw link een account, dan gaat de week meteen in."
+        : "Maakt een vriend via jouw link een account, dan krijgt die meteen een week Pro."
+
   return (
-    <Card className="flex-none p-[15px]">
-      <div className="text-[14.5px] font-bold text-ink">Nodig een vriend uit</div>
-      <div className="mt-3 h-px bg-line" />
+    <section aria-label="Nodig een vriend uit">
+      <SectionTitle>Nodig een vriend uit</SectionTitle>
+      <div className={`${CARD} !rounded-[18px] p-4 lg:p-6`}>
+        {!overview ? (
+          <Skeleton className="h-[172px] w-full rounded-[12px]" />
+        ) : (
+          <>
+            <p className="text-[14.5px] leading-[1.5] text-ink-body lg:text-[16px]">
+              <HighlightWeek text={pitch} />
+            </p>
 
-      {!overview ? (
-        <Skeleton className="mt-[13px] h-24 w-full" />
-      ) : (
-        <>
-          <p className="mt-[13px] text-[13px] leading-relaxed text-ink-body">
-            {/* Pro members (paying, trial, comp) give the week; it is no sales pitch to them.
-                The server decides (`copyVariant`); the client's own Pro check is only the
-                fallback for a response from before that field existed. */}
-            {overview.youEarn
-              ? "Maakt een vriend via jouw link een account, dan krijgen jullie allebei een week Pro."
-              : (overview.copyVariant ?? (isPro ? "gift" : "offer")) === "gift"
-                ? "Geef een vriend een week Pro cadeau. Maakt die via jouw link een account, dan gaat de week meteen in."
-                : "Maakt een vriend via jouw link een account, dan krijgt die meteen een week Pro."}
-          </p>
-
-          <div className="mt-3 truncate rounded-btn border border-line bg-line-soft px-3 py-2 text-[12.5px] text-ink-muted" title={overview.url}>
-            {overview.url.replace(/^https:\/\//, "")}
-          </div>
-
-          <div className="mt-[10px] flex gap-2">
-            {canShare && (
-              <button
-                type="button"
-                onClick={share}
-                data-track="referral_share"
-                className="press inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-btn text-[13px] font-semibold text-white"
-                style={{ backgroundColor: "#0D9488" }}
-              >
-                <Share2 size={15} aria-hidden /> Delen
-              </button>
-            )}
+            {/* Without a share sheet (most desktop browsers) the button copies. */}
             <button
               type="button"
-              onClick={copyLink}
-              data-track="referral_copy"
-              className={`press inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-btn text-[13px] font-semibold ${
-                canShare ? "border border-line text-ink hover:bg-line-soft" : "text-white"
-              }`}
-              style={canShare ? undefined : { backgroundColor: "#0D9488" }}
+              onClick={canShare ? share : copyLink}
+              data-track={canShare ? "referral_share" : "referral_copy"}
+              className={`${PRIMARY_BUTTON} mt-3 lg:mt-4`}
             >
-              {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-              {copied ? "Gekopieerd" : "Link kopiëren"}
+              <Share size={17} aria-hidden /> Deel je link
             </button>
-          </div>
 
-          {(overview.joined > 0 || (overview.youEarn && overview.proUntil)) && (
-            <div className="mt-[13px] space-y-1 text-[12.5px] text-ink-muted">
-              {overview.joined > 0 && (
-                <p>
-                  {overview.joined} {overview.joined === 1 ? "vriend" : "vrienden"} via jouw link
-                </p>
-              )}
-              {overview.youEarn && overview.proUntil && <p>Je hebt Pro tot {formatDay(overview.proUntil)}.</p>}
+            <div className="mt-3 flex items-center rounded-[8px] border border-line bg-line-soft pl-3">
+              <span className="min-w-0 flex-1 truncate text-[12px] text-ink-muted lg:text-[13px]" title={overview.url}>
+                {overview.url.replace(/^https:\/\//, "")}
+              </span>
+              <span role="status" className={`flex-none pl-2 text-[12px] font-semibold ${TEAL_TEXT}`}>
+                {copied ? "Gekopieerd" : ""}
+              </span>
+              <button
+                type="button"
+                onClick={copyLink}
+                data-track="referral_copy"
+                aria-label="Kopieer link"
+                title="Kopieer link"
+                className={`flex h-11 w-11 flex-none items-center justify-center rounded-[8px] ${TEAL_TEXT}`}
+              >
+                {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
+              </button>
             </div>
-          )}
 
-          {overview.claim.eligible && (
-            <details className="mt-[13px] border-t border-line-soft pt-[10px]">
-              <summary className="cursor-pointer text-[12.5px] font-semibold text-teal">
-                Heb je zelf een uitnodigingscode?
-              </summary>
-              <div className="mt-2 flex gap-2">
-                <input
-                  value={codeInput}
-                  onChange={(event) => setCodeInput(event.target.value)}
-                  placeholder="ABCD 2345"
-                  aria-label="Uitnodigingscode"
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  className="h-9 min-w-0 flex-1 rounded-btn border border-line bg-surface px-3 text-[13px] uppercase tracking-wider text-ink outline-none focus-visible:ring-2 focus-visible:ring-teal"
-                />
-                <button
-                  type="button"
-                  onClick={claim}
-                  disabled={claiming || codeInput.trim().length === 0}
-                  data-track="referral_claim_profile"
-                  className="press h-9 rounded-btn px-3 text-[13px] font-semibold text-white disabled:opacity-60"
-                  style={{ backgroundColor: "#0D9488" }}
-                >
-                  {claiming ? "Bezig…" : "Gebruiken"}
-                </button>
+            {(overview.joined > 0 || (overview.youEarn && overview.proUntil)) && (
+              <div className="mt-3 space-y-1 text-[12px] text-ink-muted lg:text-[13px]">
+                {overview.joined > 0 && (
+                  <p>
+                    {overview.joined} {overview.joined === 1 ? "vriend" : "vrienden"} via jouw link
+                  </p>
+                )}
+                {overview.youEarn && overview.proUntil && <p>Je hebt Pro tot {formatDay(overview.proUntil)}.</p>}
               </div>
-              {claimMessage && (
-                <p className={`mt-2 text-[12.5px] ${claimMessage.ok ? "text-teal" : "text-ink-muted"}`} role="status">
-                  {claimMessage.text}
-                </p>
-              )}
-            </details>
-          )}
-        </>
-      )}
-    </Card>
+            )}
+
+            {overview.claim.eligible && (
+              <div className="mt-[14px] border-t border-line pt-3">
+                <label htmlFor="uitnodigingscode" className="text-[14px] font-semibold text-ink">
+                  Heb je zelf een uitnodigingscode?
+                </label>
+                <div className="mt-2 flex gap-[10px]">
+                  <input
+                    id="uitnodigingscode"
+                    value={codeInput}
+                    onChange={(event) => setCodeInput(event.target.value)}
+                    placeholder="ABCD 2345"
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    className="h-11 min-w-0 flex-1 rounded-[12px] border border-line bg-surface px-3 text-[14px] uppercase tracking-wider text-ink"
+                  />
+                  <button
+                    type="button"
+                    onClick={claim}
+                    disabled={claiming || codeInput.trim().length === 0}
+                    data-track="referral_claim_profile"
+                    className="press h-11 flex-none rounded-[12px] bg-teal px-4 text-[14px] font-semibold text-white transition-colors hover:bg-teal-dark disabled:opacity-60"
+                  >
+                    {claiming ? "Bezig..." : "Gebruiken"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {claimMessage && (
+              <p className={`mt-2 text-[12.5px] ${claimMessage.ok ? TEAL_TEXT : "text-ink-muted"}`} role="status">
+                {claimMessage.text}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   )
 }

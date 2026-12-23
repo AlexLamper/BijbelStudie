@@ -604,7 +604,7 @@ const DEMO_LESSON: DemoLesson = {
  * The product, doing what it does. This replaced two static mockups
  * (grondtekst, commentaar) and a three-step "hoe het werkt": one lesson that
  * plays itself shows the same things - the Greek, the commentary, the note,
- * the quiz, the XP on the tree - in the order a reader meets them.
+ * the quiz, the XP and the streak - in the order a reader meets them.
  */
 function StudyFlowSection() {
   return (

@@ -166,7 +166,6 @@ type LeanUser = WinbackCandidate & {
   lostStreak?: number | null;
   lostStreakAt?: Date | null;
   dailyGoal?: { minutes?: number | null } | null;
-  levensboom?: { disabled?: boolean | null } | null;
 };
 
 function firstNameOf(name: string | null | undefined, email: string | null | undefined): string | null {
@@ -186,7 +185,6 @@ function trackedLink(stage: number, path: string): string {
 type ComposeDeps = {
   renderWinbackEmail: typeof import('./emailTemplates/winback').renderWinbackEmail;
   levelForXp: typeof import('./gamification').levelForXp;
-  readTreeHealth: typeof import('./progressTree/health').readTreeHealth;
   loadScheduleContext: typeof import('./notificationSchedule').loadScheduleContext;
   DEFAULT_DAILY_GOAL: typeof import('./dailyGoal').DEFAULT_DAILY_GOAL;
   isDailyGoalMinutes: typeof import('./dailyGoal').isDailyGoalMinutes;
@@ -194,7 +192,7 @@ type ComposeDeps = {
 
 /**
  * The mail itself, for one reader at one stage: where they left off, their
- * tree, level, a recently lost streak, the verse. Shared by the cron and the
+ * level, a recently lost streak, the verse. Shared by the cron and the
  * admin preview, so the preview is exactly what readers get.
  */
 async function composeWinbackMail(
@@ -228,7 +226,6 @@ async function composeWinbackMail(
     // A mail without "where you left off" is still a fine mail.
   }
 
-  const health = deps.readTreeHealth(user.lastStreakDate ? new Date(user.lastStreakDate) : null, now);
   const goalMinutes = deps.isDailyGoalMinutes(user.dailyGoal?.minutes) ? (user.dailyGoal!.minutes as number) : deps.DEFAULT_DAILY_GOAL;
   const lostRecently =
     user.lostStreak && user.lostStreakAt && now.getTime() - new Date(user.lostStreakAt).getTime() < 21 * 86_400_000
@@ -239,7 +236,6 @@ async function composeWinbackMail(
     stage,
     firstName: firstNameOf(user.name, user.email),
     resume,
-    tree: user.levensboom?.disabled ? null : { thirsty: health.wilting },
     level: deps.levelForXp(user.xp ?? 0),
     lostStreak: lostRecently,
     goalMinutes,
@@ -266,7 +262,6 @@ export async function runWinback(options: WinbackRunOptions = {}): Promise<Winba
     { sendEmail },
     { renderWinbackEmail },
     { levelForXp },
-    { readTreeHealth },
     { loadScheduleContext },
     { fetchDayTextForDate },
     { recordServerEvent },
@@ -278,7 +273,6 @@ export async function runWinback(options: WinbackRunOptions = {}): Promise<Winba
     import('./channels/email'),
     import('./emailTemplates/winback'),
     import('./gamification'),
-    import('./progressTree/health'),
     import('./notificationSchedule'),
     import('./mobileDayText'),
     import('./serverAnalytics'),
@@ -292,7 +286,7 @@ export async function runWinback(options: WinbackRunOptions = {}): Promise<Winba
 
   const users = await User.find(candidateFilter(now))
     .select(
-      'name email emailPrefs winback platformsSeenAt lastStreakDate createdAt xp lostStreak lostStreakAt dailyGoal.minutes levensboom.disabled',
+      'name email emailPrefs winback platformsSeenAt lastStreakDate createdAt xp lostStreak lostStreakAt dailyGoal.minutes',
     )
     .limit(limit * 4)
     .lean<LeanUser[]>();
@@ -347,7 +341,6 @@ export async function runWinback(options: WinbackRunOptions = {}): Promise<Winba
     const mail = await composeWinbackMail(user, decision.stage, now, verse, { typeUrl, allUrl }, {
       renderWinbackEmail,
       levelForXp,
-      readTreeHealth,
       loadScheduleContext,
       DEFAULT_DAILY_GOAL,
       isDailyGoalMinutes,
@@ -412,7 +405,6 @@ export async function sendWinbackPreview(
     { sendEmail },
     { renderWinbackEmail },
     { levelForXp },
-    { readTreeHealth },
     { loadScheduleContext },
     { fetchDayTextForDate },
     { DEFAULT_DAILY_GOAL, isDailyGoalMinutes },
@@ -423,7 +415,6 @@ export async function sendWinbackPreview(
     import('./channels/email'),
     import('./emailTemplates/winback'),
     import('./gamification'),
-    import('./progressTree/health'),
     import('./notificationSchedule'),
     import('./mobileDayText'),
     import('./dailyGoal'),
@@ -432,7 +423,7 @@ export async function sendWinbackPreview(
 
   const user = await User.findOne({ email })
     .select(
-      'name email emailPrefs winback platformsSeenAt lastStreakDate createdAt xp lostStreak lostStreakAt dailyGoal.minutes levensboom.disabled',
+      'name email emailPrefs winback platformsSeenAt lastStreakDate createdAt xp lostStreak lostStreakAt dailyGoal.minutes',
     )
     .lean<LeanUser & { _id: unknown }>();
   if (!user || typeof user.email !== 'string') return { status: 'skipped', error: 'account not found' };
@@ -449,7 +440,6 @@ export async function sendWinbackPreview(
   const mail = await composeWinbackMail(user, stage, now, verse, { typeUrl, allUrl }, {
     renderWinbackEmail,
     levelForXp,
-    readTreeHealth,
     loadScheduleContext,
     DEFAULT_DAILY_GOAL,
     isDailyGoalMinutes,

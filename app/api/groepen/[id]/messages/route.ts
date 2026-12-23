@@ -6,24 +6,9 @@ import StudyGroup from "../../../../../models/StudyGroup"
 import GroupMessage from "../../../../../models/GroupMessage"
 import User from "../../../../../models/User"
 import mongoose from "mongoose"
-import { PUBLIC_CARD_FIELDS, publicProgressTreeCard, type PublicCardSource } from "../../../../../lib/progressTree/publicCard"
 import { tooMany } from '../../../../../lib/writeGuard';
 import { LIMITS } from '../../../../../lib/limits';
 import { TEXT_LIMITS, clampText } from '../../../../../lib/textLimits';
-
-/**
- * The author as the group sees them: name, image and the ProgressTree card.
- * The raw fields the card is derived from (xp, streak, Pro) never leave.
- */
-function publicAuthor(user: unknown) {
-  if (!user || typeof user !== "object" || !("_id" in user)) return user ?? null
-  const doc = user as PublicCardSource & { name?: string; image?: string }
-  return { _id: doc._id, name: doc.name, image: doc.image, levensboom: publicProgressTreeCard(doc) }
-}
-
-const PUBLIC_CARD_PROJECTION = Object.fromEntries(
-  ["name", "image", ...PUBLIC_CARD_FIELDS.split(" ")].map((field) => [field, 1]),
-)
 
 async function getAuth(email: string) {
   const user = await User.findOne({ email }).lean() as unknown as { _id: mongoose.Types.ObjectId } | null
@@ -101,7 +86,7 @@ export async function GET(
           from: "users",
           localField: "userId",
           foreignField: "_id",
-          pipeline: [{ $project: PUBLIC_CARD_PROJECTION }],
+          pipeline: [{ $project: { name: 1, image: 1 } }],
           as: "_user",
         },
       },
@@ -112,7 +97,7 @@ export async function GET(
   ])
 
   return NextResponse.json({
-    messages: (messages as Array<{ userId?: unknown }>).map((m) => ({ ...m, userId: publicAuthor(m.userId) })),
+    messages: (messages as Array<{ userId?: unknown }>).map((m) => ({ ...m, userId: m.userId ?? null })),
     pagination: { page, totalPages: Math.ceil(totalCount / limit), totalCount },
   })
 }
@@ -167,12 +152,12 @@ export async function POST(
     parentId: parentId ?? null,
   })
 
-  const populated = (await GroupMessage.findById(msg._id)
-    .populate("userId", `name image ${PUBLIC_CARD_FIELDS}`)
-    .lean()) as { userId?: unknown } | null
+  const populated = await GroupMessage.findById(msg._id)
+    .populate("userId", "name image")
+    .lean()
 
   return NextResponse.json(
-    { message: { ...populated, userId: publicAuthor(populated?.userId), replyCount: 0 } },
+    { message: { ...populated, replyCount: 0 } },
     { status: 201 },
   )
 }

@@ -80,8 +80,8 @@ export function noOtherFriendsLabel(name: string): string {
 }
 
 /** The way on to `/gebruiker/<id>`, shown only when that page exists. */
-export function publicTreeLabel(name: string): string {
-  return `Bekijk de boom van ${name}`;
+export function publicProfileLabel(name: string): string {
+  return `Bekijk het profiel van ${name}`;
 }
 
 /** The confirm title, the same sentence a kring row asks. */

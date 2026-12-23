@@ -16,7 +16,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog"
 
 const DELETED = [
   "Je profiel: naam, e-mailadres en profielfoto",
-  "Je voortgang: gelezen hoofdstukken, reeksen, XP, badges en je boom",
+  "Je voortgang: gelezen hoofdstukken, reeksen, XP, niveau en badges",
   "Je notities, markeringen en bladwijzers",
   "Je voortgang in studies en leesplannen",
   "Je berichten in groepen; je verlaat alle groepen en leesplannen",

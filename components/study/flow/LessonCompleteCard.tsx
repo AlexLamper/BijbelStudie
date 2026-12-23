@@ -8,7 +8,7 @@ import type { LearnState } from '../../learn/types';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowRight, Award, Check, NotebookPen, Trophy } from 'lucide-react';
 import { badgeDescription, badgeLabel } from '../../../lib/badgeCatalog';
-import LessonTreeMoment from '../../progressTree/LessonTreeMoment';
+import { useProgressTree } from '../../../hooks/useProgressTree';
 import { INK, INK_FAINT, INK_MUTED, SURFACE } from './lesson-layout';
 import PromptCard from '../../feedback/PromptCard';
 import LessonThumbs from '../../feedback/LessonThumbs';
@@ -126,6 +126,37 @@ function Stat({
       <p className={`mt-1.5 text-[11px] leading-snug truncate ${INK_FAINT}`}>
         {label}
       </p>
+    </div>
+  );
+}
+
+/** The round tick both end screens open with. */
+function CheckDisc() {
+  return (
+    <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-teal text-white shadow-[0_0_0_12px_#ccfbf1] dark:shadow-[0_0_0_12px_rgba(45,212,191,0.18)]">
+      <Check size={48} strokeWidth={3} />
+    </span>
+  );
+}
+
+/** The level and how far into it, this lesson's XP included. */
+function LevelBar() {
+  const { data } = useProgressTree();
+  if (!data) return null;
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className={`text-[14px] font-bold ${INK}`}>Niveau {data.level}</span>
+        <span className={`text-[13px] tabular-nums ${INK_MUTED}`}>
+          {data.xpIntoLevel} / {data.xpForNextLevel} XP
+        </span>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-les-line" aria-hidden>
+        <div
+          className="h-full rounded-full bg-teal transition-[width] duration-700"
+          style={{ width: `${data.progressPercentage}%` }}
+        />
+      </div>
     </div>
   );
 }
@@ -327,9 +358,7 @@ function SignedInCompletion({
     <div className={`h-full overflow-y-auto flex flex-col ${AMBER_SCOPE}`}>
       <div className="mx-auto my-auto w-full max-w-[860px] px-5 py-8">
         <header className="text-center">
-          <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-teal text-white shadow-[0_0_0_12px_#ccfbf1] dark:shadow-[0_0_0_12px_rgba(45,212,191,0.18)]">
-            <Check size={48} strokeWidth={3} />
-          </span>
+          <CheckDisc />
           <p className="mt-8 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
             {finished ? 'Studie afgerond' : `Les ${lessonDay} van ${lessonsTotal} afgerond`}
           </p>
@@ -459,8 +488,8 @@ function ChapterCompletion({
     <div className={`h-full overflow-y-auto flex flex-col justify-center ${AMBER_SCOPE}`}>
       <div className="mx-auto w-full max-w-[470px] px-5 py-6">
         <header className="text-center">
-          <LessonTreeMoment xpAwarded={summary.xpAwarded} levelledUp={summary.levelledUp} fallback={null} />
-          <p className="mt-4 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
+          <CheckDisc />
+          <p className="mt-8 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
             Hoofdstuk bestudeerd
           </p>
           <h1 className={`mt-1 text-[26px] font-bold leading-tight tracking-[-0.4px] text-balance ${INK}`}>
@@ -500,6 +529,8 @@ function ChapterCompletion({
           )}
           <Stat value={`${minutes} min`} label="Leestijd" />
         </div>
+
+        <LevelBar />
 
         <div className="mt-4 flex justify-center">
           <LessonThumbs studyId={studyId} lessonDay={lessonDay} />

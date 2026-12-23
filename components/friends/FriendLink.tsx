@@ -5,14 +5,14 @@ import { kringProfileHref, type PublicProfileFlag } from "../../lib/friends/clie
  * A person's avatar and name, as a link to their profile.
  *
  * It points at `/vriendenkring/<id>`, not at `/gebruiker/<id>`. The public
- * tree page is opt-in and answers a hard 404 for anyone who did not switch
+ * profile page is opt-in and answers a hard 404 for anyone who did not switch
  * "Openbaar profiel" on - on purpose, so it never confirms that an account
  * exists - which made a kring full of names that each might 404 the wrong
  * link. The in-app profile is built on `GET /api/v1/friends/:userId`, which
  * answers for anyone the reader may look at, so every row can be a link.
  *
  * `PublicProfileFlag` stays on the person type: the profile page itself links
- * on to `/gebruiker/<id>` when that flag says the tree is public, and callers
+ * on to `/gebruiker/<id>` when that flag says that page is public, and callers
  * pass whole `FriendSummary` rows through here either way.
  */
 export function FriendLink({

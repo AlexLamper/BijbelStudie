@@ -155,7 +155,6 @@
      as gold can go while --gold-ink still clears 4.5:1 on it (4.75:1). */
   --grad-pro-pill:linear-gradient(180deg,#FCF3D8,#F4E2AC);
   --grad-pro-badge:linear-gradient(180deg,#F7E6B6 0%,#E0B54A 8%,#F1D88F 40%,#C69512 100%);
-  --grad-tree-scene:linear-gradient(#243A4A 0%,#3C5A60 42%,#5E7A63 74%,#2F4A3A 100%);
 
 
   --bar-empty:#E5E7EB;
@@ -582,31 +581,6 @@ html.is-stuck .nav-shadow {
 
 @media (prefers-reduced-motion: no-preference) {
   .skeleton-pulse { animation: skeleton-pulse 1.6s ease-in-out infinite; }
-}
-
-/* ─── The scene's travelling layers ─────────────────────────────
-   Two classes for the two layers that move over a fixed, full-bleed scene, fed
-   by the custom properties components/scene/useSceneDepth.ts publishes on the
-   page root. `.scene-sky` is the screen of copy set straight into the
-   landscape; `.scene-horizon` is whatever breaks the fold under it, trailing
-   the sky at a third of the distance - which is what reads as depth rather
-   than as one block moving.
-
-   Classes rather than inline styles so reduced motion is answered in CSS: this
-   block opts IN to motion, so a reader who asked for less gets no transform,
-   no opacity change and no `will-change` at all, and a page never needs to
-   branch on a hook to arrange that. */
-@media (prefers-reduced-motion: no-preference) {
-  .scene-sky {
-    transform: translate3d(0, calc(var(--lift, 0) * -56px), 0);
-    opacity: var(--fade, 1);
-    will-change: transform, opacity;
-  }
-
-  .scene-horizon {
-    transform: translate3d(0, calc(var(--lift, 0) * -18px), 0);
-    will-change: transform;
-  }
 }
 
 /* ─── /beoordelingen: two rows that scroll by themselves ─────── */

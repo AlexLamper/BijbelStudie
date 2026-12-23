@@ -8,7 +8,7 @@ import { ArrowLeft, Loader2 } from "lucide-react"
 import { BrandIcon } from "../ui/BrandIcon"
 
 /**
- * The frame /inloggen and /registreren share: the form on the app's own surface
+ * The frame the sign-in, sign-up and password screens share: the form on the app's own surface
  * (so it follows light/dark like every other screen) and, from `lg` up, a day
  * text photo filling the other half.
  */
@@ -122,10 +122,12 @@ function PhotoPanel() {
 export default function AuthShell({
   children,
   agreeAction,
+  back = { href: "/", label: "Terug" },
 }: {
   children: React.ReactNode
-  /** Completes "Door ... ga je akkoord", e.g. "in te loggen". */
-  agreeAction: string
+  /** Completes "Door ... ga je akkoord", e.g. "in te loggen". No terms line without it. */
+  agreeAction?: string
+  back?: { href: string; label: string }
 }) {
   const termsLink = `rounded font-semibold text-ink-body no-underline underline-offset-4 hover:underline ${FOCUS}`
   return (
@@ -134,11 +136,11 @@ export default function AuthShell({
     <div className="flex h-screen overflow-hidden bg-surface text-ink">
       <div className="relative flex-1 overflow-y-auto lg:w-1/2">
         <Link
-          href="/"
+          href={back.href}
           className={`absolute left-6 top-6 inline-flex items-center gap-1.5 rounded text-sm text-ink-muted no-underline transition-colors hover:text-ink ${FOCUS}`}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
-          Terug
+          {back.label}
         </Link>
 
         <div className="flex min-h-full flex-col items-center px-6 pb-6 pt-16">
@@ -151,12 +153,14 @@ export default function AuthShell({
             </div>
             {children}
           </div>
-          <p className="mt-6 text-center text-xs text-ink-muted">
-            Door {agreeAction} ga je akkoord met onze{" "}
-            <Link href="/algemene-voorwaarden" className={termsLink}>servicevoorwaarden</Link>
-            {" "}en{" "}
-            <Link href="/privacybeleid" className={termsLink}>privacybeleid</Link>.
-          </p>
+          {agreeAction && (
+            <p className="mt-6 text-center text-xs text-ink-muted">
+              Door {agreeAction} ga je akkoord met onze{" "}
+              <Link href="/algemene-voorwaarden" className={termsLink}>servicevoorwaarden</Link>
+              {" "}en{" "}
+              <Link href="/privacybeleid" className={termsLink}>privacybeleid</Link>.
+            </p>
+          )}
         </div>
       </div>
 

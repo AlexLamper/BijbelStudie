@@ -8,7 +8,7 @@ import { robotsFor } from "../../../lib/pageMetadata"
  * /vriendenkring/<userId> - one person's profile, inside the app shell.
  *
  * This is where a kring row, a feed byline, a shared friend and a suggestion
- * all lead. It is not /gebruiker/<id>: that page is the public tree, is opt-in
+ * all lead. It is not /gebruiker/<id>: that page is the public profile, is opt-in
  * and 404s for anyone who did not switch it on, so it cannot carry the links a
  * kring needs. This one is built on `GET /api/v1/friends/:userId`, which
  * answers for anyone the reader is allowed to look at.

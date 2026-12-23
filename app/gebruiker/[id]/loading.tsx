@@ -6,7 +6,7 @@ import { Skeleton } from "../../../components/kit/primitives"
  * shell - a visitor may have no account - so this repeats its ground, its top
  * bar and its column rather than borrowing AppShell.
  */
-export default function PubliekeBoomLoading() {
+export default function PubliekProfielLoading() {
   return (
     <div className="min-h-screen bg-line-soft dark:bg-background">
       <header className="border-b border-line bg-surface">
@@ -18,16 +18,12 @@ export default function PubliekeBoomLoading() {
       </header>
       <div
         role="status"
-        aria-label="Boom laden"
+        aria-label="Profiel laden"
         className="mx-auto flex w-full max-w-[600px] flex-col gap-[13px] px-5 pb-16 pt-5"
       >
-        <Skeleton className="h-[520px] rounded-card" />
-        <div className="grid grid-cols-1 gap-[13px] sm:grid-cols-3">
-          {[0, 1, 2].map(i => (
-            <Skeleton key={i} className="h-[84px] rounded-card" />
-          ))}
-        </div>
-        <Skeleton className="h-[230px] rounded-card" />
+        <Skeleton className="h-[250px] rounded-card" />
+        <Skeleton className="h-[130px] rounded-card" />
+        <Skeleton className="h-[200px] rounded-card" />
       </div>
     </div>
   )

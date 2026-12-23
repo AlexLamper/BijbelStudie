@@ -2,11 +2,16 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { BrandIcon } from "../../components/ui/BrandIcon";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Eye, EyeOff, ArrowLeft } from "lucide-react";
-import AuthTreeBackdrop from "../../components/auth/AuthTreeBackdrop";
-import { EYEBROW, PANEL_DEEP, SCENE_BG, TEAL_ON_DARK } from "../../components/scene/tokens";
+import { Loader2, Eye, EyeOff } from "lucide-react";
+import AuthShell, {
+  ACCENT_LINK,
+  ERROR_BOX,
+  FIELD,
+  LABEL,
+  PRIMARY_BUTTON,
+  REVEAL_BUTTON,
+} from "../../components/auth/AuthShell";
 
 /**
  * Dutch only.
@@ -38,46 +43,13 @@ const COPY = {
   },
 };
 
-/** Literal colours only: this page is a landscape at night - see tokens.ts. */
-const FIELD =
-  "w-full rounded-lg border border-white/20 bg-black/30 px-3.5 py-2.5 pr-10 text-sm text-white outline-none transition-colors placeholder:text-white/40 hover:bg-black/40 focus-visible:ring-2 focus-visible:ring-white";
-const LABEL = "mb-1.5 block text-sm font-medium text-white/85";
-const QUIET_LINK =
-  "rounded font-medium text-white no-underline underline-offset-4 outline-none transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-white";
-const EYE_BUTTON =
-  "absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-white/50 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white";
-
-/** The night, the logo and the panel every state of this page sits in. */
+/** The frame every state of this page sits in. */
 function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: SCENE_BG }}>
-      {/* The same night as /inloggen. It sits behind everything and nothing
-          waits on it, and below `sm` it is not asked for at all - the panel
-          covers it there, so a phone never pays for the canvas chunk. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 hidden sm:block">
-        <AuthTreeBackdrop />
-      </div>
-
-      <div className="relative z-10 min-h-screen px-5 py-16 sm:px-8">
-        <Link
-          href="/api/auth/signin"
-          className="inline-flex items-center gap-1.5 rounded text-sm text-white/70 no-underline outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          {COPY.backButton}
-        </Link>
-
-        <div className="mx-auto mt-14 w-full max-w-md sm:mt-20">
-          <div className="mb-6 flex items-center gap-2.5">
-            <BrandIcon alt="BijbelStudie" size={28} priority />
-            <span className="text-lg font-bold text-white">
-              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
-            </span>
-          </div>
-          <div className={`p-7 ${PANEL_DEEP}`}>{children}</div>
-        </div>
-      </div>
-    </div>
+    <AuthShell back={{ href: "/inloggen", label: COPY.backButton }}>
+      <h1 className="text-[26px] font-bold tracking-[-0.5px] text-ink">{COPY.title}</h1>
+      {children}
+    </AuthShell>
   );
 }
 
@@ -177,9 +149,7 @@ function ResetPasswordForm() {
   if (success) {
     return (
       <AuthFrame>
-        <p className={EYEBROW} style={{ color: TEAL_ON_DARK }}>Account</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">{COPY.title}</h1>
-        <div role="status" className="mt-5 rounded-lg border border-white/20 bg-black/40 px-4 py-3 text-sm text-white">
+        <div role="status" className="mt-5 rounded-btn border border-line bg-teal-faint px-4 py-3 text-sm text-ink">
           {COPY.resetSuccessful}
         </div>
       </AuthFrame>
@@ -188,19 +158,17 @@ function ResetPasswordForm() {
 
   return (
     <AuthFrame>
-      <p className={EYEBROW} style={{ color: TEAL_ON_DARK }}>Account</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">{COPY.title}</h1>
-      <p className="mt-2 text-sm leading-relaxed text-white/70">{COPY.subtitle}</p>
+      <p className="mb-[26px] mt-1.5 text-sm text-ink-muted">{COPY.subtitle}</p>
 
       {/* Error Message */}
       {error && (
-        <div role="alert" className="mt-5 rounded-lg border border-red-400/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">
+        <div role="alert" className={`mb-4 ${ERROR_BOX}`}>
           {error}
         </div>
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         {/* Password Field */}
         <div>
           <label htmlFor="password" className={LABEL}>
@@ -215,19 +183,19 @@ function ResetPasswordForm() {
               required
               value={formData.password}
               onChange={handleInputChange}
-              className={FIELD}
+              className={`${FIELD} pr-10`}
               placeholder="Minimaal 8 tekens"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
-              className={EYE_BUTTON}
+              className={REVEAL_BUTTON}
             >
               {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-white/60">{COPY.passwordRequirements}</p>
+          <p className="mt-1.5 text-xs text-ink-muted">{COPY.passwordRequirements}</p>
         </div>
 
         {/* Confirm Password Field */}
@@ -244,14 +212,14 @@ function ResetPasswordForm() {
               required
               value={formData.confirmPassword}
               onChange={handleInputChange}
-              className={FIELD}
+              className={`${FIELD} pr-10`}
               placeholder="Herhaal wachtwoord"
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               aria-label={showConfirmPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
-              className={EYE_BUTTON}
+              className={REVEAL_BUTTON}
             >
               {showConfirmPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
             </button>
@@ -261,7 +229,7 @@ function ResetPasswordForm() {
         <button
           type="submit"
           disabled={isLoading || !token}
-          className="press flex w-full items-center justify-center gap-2 rounded-lg bg-white py-2.5 text-sm font-semibold text-gray-900 shadow-lg shadow-black/30 outline-none transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-[#0D9488] disabled:cursor-not-allowed disabled:opacity-60"
+          className={`${PRIMARY_BUTTON} mt-1`}
         >
           {isLoading ? (
             <>
@@ -275,9 +243,9 @@ function ResetPasswordForm() {
       </form>
 
       {/* Back to Sign In */}
-      <p className="mt-6 text-center text-sm text-white/70">
+      <p className="mt-6 text-center text-sm text-ink-muted">
         {COPY.rememberPassword}{" "}
-        <Link href="/api/auth/signin" className={QUIET_LINK}>
+        <Link href="/inloggen" className={ACCENT_LINK}>
           {COPY.signIn}
         </Link>
       </p>
@@ -289,7 +257,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen" style={{ backgroundColor: SCENE_BG }} role="status" aria-label="Laden" />
+        <div className="min-h-screen bg-surface" role="status" aria-label="Laden" />
       }
     >
       <ResetPasswordForm />

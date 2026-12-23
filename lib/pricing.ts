@@ -118,7 +118,6 @@ export function annualDiscountPercent(): number {
  *  - kruisverwijzingen: lib/proContent.ts (`gateCrossRefs`, `FREE_CROSS_REFS`)
  *  - voorlezen: app/api/tts refuses the cloud voices without Pro
  *  - streak protection: lib/streak.ts spends a freeze only for a Pro reader
- *  - tree items: lib/progressTree/catalog.ts, the `pro` unlocks
  * Two claims were removed earlier for failing that test ("Historische context
  * en kaarten" is free for everyone, and the AI is capped, so never
  * "onbeperkt"), and "Prioriteit bij ondersteuning" was removed because nothing
@@ -133,12 +132,11 @@ export const PRO_FEATURES = [
   "Zoveel studiegroepen leiden als je wilt",
   "Voorlezen met natuurlijke stemmen",
   "Streakbescherming als je een dag mist",
-  "Extra bomen, landschappen en de gouden ring",
   "Onbeperkte energie om te oefenen",
 ];
 
 /**
- * The same ten entitlements in the same order, worded for /abonnement's
+ * The same nine entitlements in the same order, worded for /abonnement's
  * two-column list, where a line has room for about thirty characters. Not a
  * second list of claims: every entry is the PRO_FEATURES line at the same
  * index with the comparison dropped, so the rule above covers it too
@@ -153,7 +151,6 @@ export const PRO_FEATURES_SHORT = [
   "Onbeperkt groepen leiden",
   "Voorlezen met natuurlijke stemmen",
   "Streakbescherming",
-  "Extra bomen en landschappen",
   "Onbeperkte energie",
 ];
 

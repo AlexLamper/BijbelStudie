@@ -14,8 +14,7 @@ export const metadata: Metadata = {
  *
  * /groepen and /groepen/[id] sit in the shared app shell
  * (components/shell/AppShell.tsx), the same sidebar-and-top-bar frame as
- * /dashboard, /notities and /abonnement, rather than the immersive scene
- * backdrop they used to draw. A layout in the App Router can only ADD chrome,
+ * /dashboard, /notities and /abonnement. A layout in the App Router can only ADD chrome,
  * never replace what a parent rendered, so AppShell is drawn by each page
  * itself (it takes the page's title) - the same shape as
  * app/notities/layout.tsx and app/dashboard/layout.tsx.

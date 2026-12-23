@@ -134,12 +134,10 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { data: tree } = useProgressTree();
+  const { data: progress } = useProgressTree();
   const isAdmin = useIsAdmin();
   const isPro = useIsPro();
   const drawer = variant === "drawer";
-
-  const showTreeSub = pathname === "/profiel" || pathname === "/profiel/boom";
 
   const brand = (
     <Link
@@ -196,25 +194,12 @@ export default function Sidebar({
                 {group.label}
               </div>
               {group.items.map((item) => (
-                <Fragment key={item.url}>
-                  <NavRow item={item} active={isNavActive(pathname, item.url, active)} drawer={drawer} />
-                  {/* The tree only appears where it belongs: under Profiel, and
-                      only while the reader is on one of those two screens. */}
-                  {item.url === "/profiel" && showTreeSub && (
-                    <Link
-                      href="/profiel/boom"
-                      className={[
-                        "flex items-center rounded-[8px] pl-[40px] pr-[11px] text-[12.5px] no-underline transition-colors",
-                        drawer ? "h-10" : "h-[32px]",
-                        pathname === "/profiel/boom"
-                          ? "bg-[var(--teal-wash-2)] font-semibold text-teal-dark dark:text-teal-400"
-                          : "font-medium text-ink-body hover:bg-line-soft",
-                      ].join(" ")}
-                    >
-                      Je boom
-                    </Link>
-                  )}
-                </Fragment>
+                <NavRow
+                  key={item.url}
+                  item={item}
+                  active={isNavActive(pathname, item.url, active)}
+                  drawer={drawer}
+                />
               ))}
             </Fragment>
           );
@@ -240,7 +225,7 @@ export default function Sidebar({
             </div>
             <div className="truncate text-[11px] text-ink-faint">
               {isPro ? "Pro" : "Gratis account"}
-              {tree?.level != null ? ` · niveau ${tree.level}` : ""}
+              {progress?.level != null ? ` · niveau ${progress.level}` : ""}
             </div>
           </div>
           {drawer ? (

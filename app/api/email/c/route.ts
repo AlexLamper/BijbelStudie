@@ -6,6 +6,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** Paths a mail button may land on. Anything else goes to the dashboard. */
+// profiel/boom only redirects to /profiel now; mails already sent link to it.
 const ALLOWED = /^\/(dashboard|lezen|studie\/[A-Za-z0-9._~%-]+\/\d+|profiel\/boom|instellingen)(\?[A-Za-z0-9=&%._~-]*)?$/;
 
 /**

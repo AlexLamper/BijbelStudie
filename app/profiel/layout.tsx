@@ -10,14 +10,7 @@ export const metadata: Metadata = generatePageMetadata("profile");
 /**
  * Providers only - no chrome.
  *
- * /profiel and /profiel/boom are immersive scene pages now: one fixed
- * full-bleed landscape with the page travelling over it. The depth engine in
- * components/scene/useSceneDepth.ts measures `window.scrollY`, so the DOCUMENT
- * has to be what scrolls - the old `h-screen overflow-hidden` wrapper with an
- * inner `overflow-y-auto` pinned the scene in place. The header and the sidebar
- * are gone for the same reason: a layout can only ADD chrome, and the shell
- * draws its own navbar (`<Header variant="scene" />`) and its own floating rail
- * instead of a sidebar column. Same shape as app/dashboard/layout.tsx.
+ * /profiel draws its own AppShell; this layout only gates and passes the session.
  */
 export default async function ProfileLayout({
   children,

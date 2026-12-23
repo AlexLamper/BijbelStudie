@@ -214,8 +214,8 @@ export default function StudyFlowShell({
    * Null on all but a small fraction of completions.
    */
   const [feedbackPrompt, setFeedbackPrompt] = useState<SerialisedPrompt | null>(null);
-  // The ProgressTree applies the grant at once, so the navbar and the tree on
-  // the completion card move without waiting for a refetch.
+  // Applies the grant at once, so the level on the completion card moves
+  // without waiting for a refetch.
   const { applyXp } = useProgressTree();
   const [finishing, setFinishing] = useState(false);
 

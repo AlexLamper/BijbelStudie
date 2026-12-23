@@ -1,51 +1,35 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { getSession } from 'next-auth/react';
-import { describeLevel, fracOf, type GamificationSummary, type GrantResult } from '../../lib/progressTree/client';
-import { phaseForStep } from '../../lib/progressTree/stages';
-import { growthInfo } from '../../lib/progressTree/growth';
-import type { AvatarChoice } from '../../lib/progressTree/catalog';
+import { describeLevel, type GamificationSummary, type GrantResult } from '../../lib/progressTree/client';
 import type { ProgressTreePayload } from '../../lib/progressTree/summary';
 
 /**
- * The tree's state on the web, once per page load, for every surface.
+ * XP, level, reeks and badges on the web, once per page load, for every surface.
  *
- * The navbar, the profile circle, the studio and the lesson card all draw the
- * same account; before this each of them fetched `/api/v1/gamification` on
- * mount. One fetch here, a short session cache so client navigations do not
- * refetch, and the same endpoint the app uses - so the two clients cannot
- * disagree about level, XP or what the reader picked.
+ * One fetch here, a short session cache so client navigations do not refetch,
+ * and the same endpoint the app uses - so the two clients cannot disagree. The
+ * names (`ProgressTree`, `levensboom`) are the ones the stored data and
+ * installed apps use; nothing draws a tree any more.
  *
  * Local XP events are applied optimistically through [applyXp]: the action
- * endpoints already return the `GrantResult`, so the bar can move and leaves
- * can unfurl without a second round trip; a level-up triggers a refresh, since
- * it may have unlocked something only the server can confirm.
- *
- * Growth v2 (PROGRESS_TREE_GROWTH_PLAN.md §6.1): `levensboom.growth` is where the
- * tree stands. The floor in it only ever comes from the server; an XP grant
- * recomputes position, step and phase from that floor with the same
- * `growthInfo` the server uses, so the two cannot drift. The position before
- * the grant is kept as [lastGrowth] for the lesson card's growth moment.
+ * endpoints already return the `GrantResult`, so the level bar can move without
+ * a second round trip. A level-up triggers a refresh and shows LevelUpDialog on
+ * the first calm page.
  */
 
+const LevelUpDialog = dynamic(() => import('../LevelUpDialog'), { ssr: false });
+
+/** Where a level-up may interrupt: never during a lesson, reading or a payment. */
+const CELEBRATE_ON = ['/dashboard', '/studies', '/profiel'];
+
 const CACHE_TTL_MS = 60_000;
-// v3: the payload gained `growth`; a session still holding a v2 entry must not
-// hand a component a tree without it.
 const CACHE_PREFIX = 'levensboom:v3:';
 
-/** A tree position the renderer can tween between: level plus the share of it done. */
-export type TreePosition = { level: number; frac: number };
-
-export type SaveResult = { ok: true } | { ok: false; error: string; label?: string };
-
-/** Display preferences a surface may patch; `timeOfDay` is the payload's own union, not a loose string. */
-export type ProgressTreePrefsPatch = {
-  reducedMotion?: boolean;
-  disabled?: boolean;
-  timeOfDay?: ProgressTreePayload['timeOfDay'];
-};
+export type SaveResult = { ok: true } | { ok: false; error: string };
 
 export type ProgressTreeContextValue = {
   enabled: boolean;
@@ -53,22 +37,9 @@ export type ProgressTreeContextValue = {
   loading: boolean;
   /** Set when an XP event has just crossed a level and nothing has shown it yet. */
   celebrate: number | null;
-  /**
-   * The last XP grant this page applied, as a move from the position before it
-   * to the one after (plan §9.2). Null until a grant lands; `id` tells two
-   * grants apart.
-   */
-  lastGrowth: { id: number; from: TreePosition; to: TreePosition } | null;
   refresh: () => Promise<void>;
   applyXp: (grant: GrantResult | null | undefined) => void;
   dismissCelebration: () => Promise<void>;
-  setPrefs: (prefs: ProgressTreePrefsPatch) => Promise<void>;
-  /** The studio's write. Optimistic; rolls back and reports the rule on a 403. */
-  setAvatar: (patch: Partial<AvatarChoice>) => Promise<SaveResult>;
-  /** Onboarding's "Planten": species plus the planted marker. */
-  plant: (species: AvatarChoice['species']) => Promise<SaveResult>;
-  markIntroSeen: () => Promise<void>;
-  markItemsSeen: (keys: string[]) => Promise<void>;
   setPublicProfile: (value: boolean) => Promise<SaveResult>;
 };
 
@@ -77,15 +48,9 @@ const IDLE: ProgressTreeContextValue = {
   data: null,
   loading: false,
   celebrate: null,
-  lastGrowth: null,
   refresh: async () => {},
   applyXp: () => {},
   dismissCelebration: async () => {},
-  setPrefs: async () => {},
-  setAvatar: async () => ({ ok: false, error: 'DISABLED' }),
-  plant: async () => ({ ok: false, error: 'DISABLED' }),
-  markIntroSeen: async () => {},
-  markItemsSeen: async () => {},
   setPublicProfile: async () => ({ ok: false, error: 'DISABLED' }),
 };
 
@@ -113,7 +78,7 @@ function writeCache(key: string, data: GamificationSummary | null) {
 }
 
 async function patchProgressTree(body: Record<string, unknown>): Promise<
-  { ok: true; levensboom: ProgressTreePayload } | { ok: false; error: string; label?: string }
+  { ok: true; levensboom: ProgressTreePayload } | { ok: false; error: string }
 > {
   try {
     const response = await fetch('/api/v1/levensboom', {
@@ -124,14 +89,26 @@ async function patchProgressTree(body: Record<string, unknown>): Promise<
     const json = (await response.json().catch(() => ({}))) as {
       levensboom?: ProgressTreePayload;
       error?: string;
-      label?: string;
     };
     if (!response.ok || !json.levensboom) {
-      return { ok: false, error: json.error ?? `HTTP_${response.status}`, label: json.label };
+      return { ok: false, error: json.error ?? `HTTP_${response.status}` };
     }
     return { ok: true, levensboom: json.levensboom };
   } catch {
     return { ok: false, error: 'NETWORK' };
+  }
+}
+
+async function showAgain(): Promise<boolean> {
+  try {
+    const response = await fetch('/api/v1/gamification/seen', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ disabled: false }),
+    });
+    return response.ok;
+  } catch {
+    return false;
   }
 }
 
@@ -142,7 +119,7 @@ export function ProgressTreeProvider({
 }: {
   /** False when nobody is signed in: the provider then does nothing at all. */
   enabled: boolean;
-  /** Something stable per account (the email), so a shared tab never shows another account's cached tree. */
+  /** Something stable per account (the email), so a shared tab never shows another account's cached progress. */
   userKey?: string | null;
   children: React.ReactNode;
 }) {
@@ -157,7 +134,7 @@ export function ProgressTreeProvider({
 
   // The root layout's session read is empty on force-static pages, and the root
   // layout is not re-rendered on client navigation - so a visit that starts on
-  // one of those pages would keep the tree switched off everywhere after it.
+  // one of those pages would keep progress switched off everywhere after it.
   // Ask the client session once, on the first navigation away from that page.
   const pathname = usePathname();
   const firstPath = useRef(pathname);
@@ -180,8 +157,6 @@ export function ProgressTreeProvider({
   const [data, setData] = useState<GamificationSummary | null>(null);
   const [loading, setLoading] = useState(enabled);
   const [celebrate, setCelebrate] = useState<number | null>(null);
-  const [lastGrowth, setLastGrowth] = useState<ProgressTreeContextValue['lastGrowth']>(null);
-  const growthSeq = useRef(0);
   const inflight = useRef<Promise<void> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -197,11 +172,11 @@ export function ProgressTreeProvider({
         writeCache(cacheKey, next);
         // A level-up earned on the phone is celebrated once here too - the
         // marker is on the account, not on the device.
-        if (next.levensboom && !next.levensboom.disabled && next.level > next.levensboom.lastSeenLevel) {
+        if (next.levensboom && next.level > next.levensboom.lastSeenLevel) {
           setCelebrate(next.level);
         }
       } catch {
-        /* keep whatever is on screen; a failed refresh must never blank the tree */
+        /* keep whatever is on screen; a failed refresh must never blank the page */
       } finally {
         if (mounted.current) setLoading(false);
         inflight.current = null;
@@ -221,7 +196,7 @@ export function ProgressTreeProvider({
     if (cached) {
       setData(cached);
       setLoading(false);
-      if (cached.levensboom && !cached.levensboom.disabled && cached.level > cached.levensboom.lastSeenLevel) {
+      if (cached.levensboom && cached.level > cached.levensboom.lastSeenLevel) {
         setCelebrate(cached.level);
       }
       return;
@@ -244,38 +219,15 @@ export function ProgressTreeProvider({
   const applyXp = useCallback(
     (grant: GrantResult | null | undefined) => {
       if (!grant || grant.awarded <= 0) return;
-      // Both ends come from the grant itself, not from what is on screen: the
-      // XP before it is simply `xp - awarded`, and that holds even when a cached
-      // state was a minute behind.
-      const before = describeLevel(Math.max(0, grant.xp - grant.awarded));
       const after = describeLevel(grant.xp);
-      growthSeq.current += 1;
-      setLastGrowth({
-        id: growthSeq.current,
-        from: { level: before.level, frac: fracOf(before) },
-        to: { level: after.level, frac: fracOf(after) },
-      });
-      update((current) => {
-        const growth = growthInfo(after.level, fracOf(after), current.levensboom.growth?.floor ?? null);
-        return {
-          ...current,
-          ...after,
-          badges: Array.from(new Set([...current.badges, ...grant.newBadges])),
-          levensboom: {
-            ...current.levensboom,
-            // Earning XP means the reader is here today, so the tree perks up.
-            health: 1,
-            wilting: false,
-            daysSinceActive: 0,
-            growth,
-            stage: phaseForStep(growth.step),
-          },
-        };
-      });
+      update((current) => ({
+        ...current,
+        ...after,
+        badges: Array.from(new Set([...current.badges, ...grant.newBadges])),
+      }));
       if (grant.levelledUp) {
         setCelebrate(grant.level);
-        // The new level may have unlocked an item; only the server knows the
-        // full list, and it is cheap to ask.
+        // A level can come with a badge only the server knows about.
         void refresh();
       }
     },
@@ -299,85 +251,28 @@ export function ProgressTreeProvider({
     update((current) => ({ ...current, levensboom: { ...current.levensboom, lastSeenLevel: level } }));
   }, [celebrate, update]);
 
-  const setPrefs = useCallback(
-    async (prefs: ProgressTreePrefsPatch) => {
-      update((current) => ({ ...current, levensboom: { ...current.levensboom, ...prefs } }));
-      try {
-        await fetch('/api/v1/gamification/seen', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(prefs),
-        });
-      } catch {
-        /* the toggle is cosmetic; a failed write is retried by the next toggle */
-      }
-    },
-    [update],
-  );
-
-  const applyPatch = useCallback(
-    async (body: Record<string, unknown>, optimistic?: (tree: ProgressTreePayload) => ProgressTreePayload): Promise<SaveResult> => {
-      let previous: ProgressTreePayload | null = null;
-      if (optimistic) {
-        update((current) => {
-          previous = current.levensboom;
-          return { ...current, levensboom: optimistic(current.levensboom) };
-        });
-      }
-      const result = await patchProgressTree(body);
+  const setPublicProfile = useCallback(
+    async (value: boolean): Promise<SaveResult> => {
+      const previous = data?.levensboom;
+      if (!previous) return { ok: false, error: 'NOT_LOADED' };
+      update((current) => ({
+        ...current,
+        levensboom: { ...current.levensboom, publicProfile: value, disabled: value ? false : current.levensboom.disabled },
+      }));
+      // The old "Boom tonen" switch also hid the public page and has no control
+      // here any more, so turning the page on clears it.
+      const cleared = !value || !previous.disabled || (await showAgain());
+      const result = cleared
+        ? await patchProgressTree({ publicProfile: value })
+        : ({ ok: false, error: 'NETWORK' } as const);
       if (result.ok === true) {
         if (mounted.current) update((current) => ({ ...current, levensboom: result.levensboom }));
         return { ok: true };
       }
-      if (mounted.current && previous) {
-        const rollback = previous;
-        update((current) => ({ ...current, levensboom: rollback }));
-      }
-      return { ok: false, error: result.error, label: result.label };
+      if (mounted.current) update((current) => ({ ...current, levensboom: previous }));
+      return { ok: false, error: result.error };
     },
-    [update],
-  );
-
-  const setAvatar = useCallback(
-    (patch: Partial<AvatarChoice>) =>
-      applyPatch(patch, (tree) => ({
-        ...tree,
-        chosen: { ...tree.chosen, ...patch },
-        avatar: { ...tree.avatar, ...patch },
-      })),
-    [applyPatch],
-  );
-
-  const plant = useCallback(
-    (species: AvatarChoice['species']) =>
-      applyPatch({ species, planted: true, introSeen: true }, (tree) => ({
-        ...tree,
-        chosen: { ...tree.chosen, species },
-        avatar: { ...tree.avatar, species },
-        planted: true,
-        introSeen: true,
-      })),
-    [applyPatch],
-  );
-
-  const markIntroSeen = useCallback(async () => {
-    await applyPatch({ introSeen: true }, (tree) => ({ ...tree, introSeen: true }));
-  }, [applyPatch]);
-
-  const markItemsSeen = useCallback(
-    async (keys: string[]) => {
-      if (keys.length === 0) return;
-      await applyPatch({ seenItems: keys }, (tree) => ({
-        ...tree,
-        seenItems: Array.from(new Set([...tree.seenItems, ...keys])),
-      }));
-    },
-    [applyPatch],
-  );
-
-  const setPublicProfile = useCallback(
-    (value: boolean) => applyPatch({ publicProfile: value }, (tree) => ({ ...tree, publicProfile: value })),
-    [applyPatch],
+    [data?.levensboom, update],
   );
 
   const value = useMemo<ProgressTreeContextValue>(
@@ -386,21 +281,24 @@ export function ProgressTreeProvider({
       data,
       loading,
       celebrate,
-      lastGrowth,
       refresh,
       applyXp,
       dismissCelebration,
-      setPrefs,
-      setAvatar,
-      plant,
-      markIntroSeen,
-      markItemsSeen,
       setPublicProfile,
     }),
-    [enabled, data, loading, celebrate, lastGrowth, refresh, applyXp, dismissCelebration, setPrefs, setAvatar, plant, markIntroSeen, markItemsSeen, setPublicProfile],
+    [enabled, data, loading, celebrate, refresh, applyXp, dismissCelebration, setPublicProfile],
   );
 
-  return <ProgressTreeContext.Provider value={value}>{children}</ProgressTreeContext.Provider>;
+  const calm = CELEBRATE_ON.some((path) => pathname === path);
+
+  return (
+    <ProgressTreeContext.Provider value={value}>
+      {children}
+      {celebrate !== null && data && calm && (
+        <LevelUpDialog level={celebrate} xp={data.xp} onClose={() => void dismissCelebration()} />
+      )}
+    </ProgressTreeContext.Provider>
+  );
 }
 
 export function useProgressTreeContext(): ProgressTreeContextValue {

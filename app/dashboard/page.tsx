@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { ChartNoAxesColumn, Snowflake } from "lucide-react"
 import { useDashboardData } from "../../hooks/useDashboardData"
+import { useProgressTree } from "../../hooks/useProgressTree"
 import type { DashboardResume } from "../../lib/resumeTypes"
 import ResumeCard, { ResumeCardSkeleton } from "../../components/dashboard/ResumeCard"
 import BillingNotices from "../../components/pricing/BillingNotices"
@@ -11,7 +12,6 @@ import DailyVerseCard from "../../components/dashboard/DailyVerseCard"
 import DashboardFeedbackSlot from "../../components/feedback/DashboardFeedbackSlot"
 import StoreReviewPopup from "../../components/feedback/StoreReviewPopup"
 import { FriendsDashboardSection } from "../../components/friends/FriendsDashboardSection"
-import { useTreeSummary } from "../../components/dashboard/ProgressTree"
 import DailyGoalCard from "../../components/dailyGoal/DailyGoalCard"
 import AppShell from "../../components/shell/AppShell"
 import StreakPill from "../../components/kit/StreakPill"
@@ -27,9 +27,8 @@ import {
  * column is the one thing to carry on with (ResumeCard), the verse and the
  * friends block; the rail is today's goal, the week and the 66 books.
  *
- * Every number on this screen comes from the hooks that were already here -
- * `useDashboardData` and `useTreeSummary` are untouched. The one addition is
- * `useDashboardResume` below: the server-built `DashboardResume`, so "Verder
+ * The numbers come from `useDashboardData`, with the shared level state as the
+ * stand-in until it answers. The one addition is `useDashboardResume` below: the server-built `DashboardResume`, so "Verder
  * waar je was" names the running lesson or the last chapter.
  */
 
@@ -64,11 +63,13 @@ function useDashboardResume() {
 
 export default function DashboardPage() {
   const d = useDashboardData()
-  const tree = useTreeSummary()
+  // Fetched once by the root layout, so it is usually there before `d.level`.
+  const { data: progress } = useProgressTree()
   const { resume, loading: resumeLoading } = useDashboardResume()
 
-  const level = d.level?.level ?? tree.level
-  const remainingXp = d.level ? Math.max(0, d.level.xpForNextLevel - d.level.xpIntoLevel) : tree.remainingXp
+  const xp = d.level ?? progress
+  const level = xp?.level ?? 1
+  const remainingXp = xp ? Math.max(0, xp.xpForNextLevel - xp.xpIntoLevel) : 0
 
   const todayIndex = Math.max(0, d.weekDays.findIndex(day => day.isToday))
 

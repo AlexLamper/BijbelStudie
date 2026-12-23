@@ -3,22 +3,16 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import MiniTreeAvatar from "../../../components/progressTree/MiniTreeAvatar"
-import type { PublicProgressTreeCard } from "../../../lib/progressTree/publicCard"
+import { FriendAvatar } from "../../../components/friends/FriendAvatar"
 
 interface SharedNote {
   _id: string
-  userId: { _id: string; name: string; image?: string; levensboom?: PublicProgressTreeCard | null }
+  userId: { _id: string; name: string; image?: string }
   verseReference: string
   noteText: string
   book?: string
   chapter?: number
   createdAt: string
-}
-
-/** The author's tree at row size; initials only when there is no tree to show. */
-function Avatar({ name, size = 8, card }: { name: string; size?: number; card?: PublicProgressTreeCard | null }) {
-  return <MiniTreeAvatar card={card} name={name} size={size * 4} />
 }
 
 function formatDate(iso: string) {
@@ -78,7 +72,7 @@ export default function NotitiesTab({ groupId }: { groupId: string }) {
             <div key={note._id}
               className="bg-surface border border-line rounded-card p-4">
               <div className="flex items-start gap-3">
-                <Avatar name={note.userId.name} size={8} card={note.userId.levensboom} />
+                <FriendAvatar name={note.userId.name} image={note.userId.image} size={32} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="text-sm font-semibold text-ink max-md:min-w-0 max-md:truncate">

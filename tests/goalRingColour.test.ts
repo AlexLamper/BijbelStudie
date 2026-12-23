@@ -9,8 +9,7 @@ import { describe, expect, it } from "vitest";
  * met goal looked like something bought. Done is `--success-fill` now, the
  * same green the app paints (AppTheme.positive, #059669).
  *
- * The progressTree components keep their gold on purpose - that one IS Pro -
- * so this looks only at the day-goal pair.
+ * This looks only at the day-goal pair.
  */
 const ROOT = path.join(__dirname, "..");
 const FILES = ["components/dailyGoal/GoalRing.tsx", "components/dailyGoal/DailyGoalCard.tsx"];

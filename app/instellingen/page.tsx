@@ -11,7 +11,7 @@ import { CLOUD_VOICES } from "../../lib/cloudVoices"
 import { useIsPro } from "../../hooks/useIsPro"
 import { openProOffer } from "../../lib/proOffer"
 import SubscriptionSection from "../../components/settings/SubscriptionSection"
-import ProgressTreeSection from "../../components/settings/ProgressTreeSection"
+import PublicProfileSection from "../../components/settings/PublicProfileSection"
 import VriendenkringSection from "../../components/settings/VriendenkringSection"
 import { VRIENDENKRING_SECTION } from "../../components/settings/vriendenkringCopy"
 import PasswordSection from "../../components/settings/PasswordSection"
@@ -115,13 +115,13 @@ type Section = "lezen" | "meldingen" | "vriendenkring" | "account" | "abonnement
  * into Leesweergave as its first card - one control did not earn its own
  * button. Privacy has no settings of its own
  * on the web - the one privacy control that exists is "Openbaar profiel", which
- * belongs to the tree and therefore sits under Account with it, and the policy
+ * belongs to the account and therefore sits under Account, and the policy
  * itself is a page, which is under Over with the other documents. Say the word
  * and it can become a seventh button that repeats those two.
  *
  * Vriendenkring is its own button rather than a card under Account: it is what
  * other people can see of you and find you by, which is a different question
- * from your password and your tree, and it is the one section somebody opens
+ * from your password, and it is the one section somebody opens
  * on purpose after a verzoek arrives.
  */
 const SECTIONS: { id: Section; label: string }[] = [
@@ -562,8 +562,8 @@ export default function SettingsPage() {
             )}
 
             {section === "account" && (
-              <SectionCard title="Voortgang" subtitle="Je boom op je profiel, en wie hem mag zien">
-                <ProgressTreeSection />
+              <SectionCard title="Privacy" subtitle="Of anderen je profielpagina kunnen openen">
+                <PublicProfileSection />
               </SectionCard>
             )}
 

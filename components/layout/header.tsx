@@ -11,7 +11,6 @@ import UserPhoto from "../kit/UserPhoto"
 import { SubscriptionBadge } from "../subscription-badge"
 import Link from "next/link"
 import { BrandIcon } from "../ui/BrandIcon"
-import NavTreeAvatar from "../progressTree/NavTreeAvatar"
 import { MobileMenuButton } from "../shell/MobileNav"
 
 /**
@@ -289,16 +288,6 @@ export function Header({ title, variant = "default" }: HeaderProps) {
                 >
                   <User className="h-4 w-4 mr-2 text-muted-foreground" />
                   Profiel
-                </Button>
-                <Button
-                  variant="ghost"
-                  className={MENU_ITEM}
-                  onClick={() => { router.push("/profiel/boom"); setIsProfileOpen(false) }}
-                >
-                  <span className="mr-2 inline-flex h-4 w-4 items-center justify-center">
-                    <NavTreeAvatar size={16} showLevel={false} fallback={<User className="h-4 w-4 text-muted-foreground" />} />
-                  </span>
-                  Mijn voortgang
                 </Button>
                 <Button
                   variant="ghost"

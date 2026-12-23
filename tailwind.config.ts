@@ -135,7 +135,6 @@ export default {
         // as metal lit from above where a diagonal one reads as a smudge.
         "pro-pill": "linear-gradient(180deg,#FCF3D8,#F4E2AC)",
         "pro-badge": "linear-gradient(180deg,#F7E6B6 0%,#E0B54A 8%,#F1D88F 40%,#C69512 100%)",
-        "tree-scene": "linear-gradient(#243A4A 0%,#3C5A60 42%,#5E7A63 74%,#2F4A3A 100%)",
       },
       borderRadius: {
         lg: "var(--radius)",

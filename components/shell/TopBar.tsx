@@ -112,7 +112,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
 /**
  * The streak pill in the bar, beside the bell.
  *
- * Its own component so the top bar reads the tree state only where it is used,
+ * Its own component so the top bar reads the progress state only where it is used,
  * and so a signed-in reader without a streak costs nothing but a null render.
  *
  * It is the same `StreakPill` the dashboard draws, in its compact form (flame

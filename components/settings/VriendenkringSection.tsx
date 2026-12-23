@@ -22,7 +22,7 @@ import {
  * findability, the three things that may be published, the blocked list, and
  * throwing away the contact fingerprints.
  *
- * Built on ProgressTreeSection's row shape and toggle so the switches line up
+ * Built on PublicProfileSection's row shape and toggle so the switches line up
  * with every other control on the page - the panel is the page's panel, not
  * its own thing. All copy lives in ./vriendenkringCopy so the privacy promise
  * can be read (and tested) as one block.
@@ -32,7 +32,7 @@ import {
  * so a toggle never shows a state the server does not hold.
  */
 
-/** The design's toggle. Copied from ProgressTreeSection - same panel, same control. */
+/** The design's toggle. Copied from PublicProfileSection - same panel, same control. */
 const TOGGLE =
   'h-[27px] w-[46px] border-0 px-[3px] data-[state=checked]:bg-teal data-[state=unchecked]:bg-line-strong focus-visible:ring-teal focus-visible:ring-offset-0 [&>span]:h-[21px] [&>span]:w-[21px] [&>span]:bg-white [&>span]:shadow-none [&>span[data-state=checked]]:translate-x-[19px]';
 

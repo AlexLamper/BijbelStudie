@@ -1,22 +1,24 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useSession, getSession, signOut } from "next-auth/react"
+import { useSession, getSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { Award, BookOpenCheck, Check, Flame, GraduationCap, Loader2, LogOut, Pencil, Snowflake, X, type LucideIcon } from "lucide-react"
-import { BadgesDialog, BadgeRings, BADGE_TOTAL } from "../../components/profile/badges"
+import { BadgesDialog, RewardsCard } from "../../components/profile/badges"
 import ActivityFeed, { type ActivityFilter } from "../../components/profile/ActivityFeed"
 import AppShell from "../../components/shell/AppShell"
-import Tabs from "../../components/kit/Tabs"
-import { Card, Pill, ProgressBar, Skeleton, StatCard } from "../../components/kit/primitives"
+import { Card, Skeleton } from "../../components/kit/primitives"
 import { useProgressTree } from "../../hooks/useProgressTree"
 import { useIsPro } from "../../hooks/useIsPro"
 import { INTENT_EVENT, PROFIEL_ACTIES, consumeIntent, readIntent } from "../../lib/commands/deepLink"
-import AvatarEditor from "../../components/profile/AvatarEditor"
-import TreeAvatar from "../../components/kit/TreeAvatar"
-import { FreeMembershipPanel, ProMembershipPanel, type BillingInfo } from "../../components/profile/MembershipPanel"
+import AccountCard from "../../components/profile/AccountCard"
+import LibraryCard from "../../components/profile/LibraryCard"
+import ProfileHeader, { ProfileBio, type SaveStatus } from "../../components/profile/ProfileHeader"
+import ProfileMenu from "../../components/profile/ProfileMenu"
+import ProfileStats from "../../components/profile/ProfileStats"
+import { SectionTitle } from "../../components/profile/ui"
+import { FreeMembershipPanel, ProMembershipPanel, proChipWord, type BillingInfo } from "../../components/profile/MembershipPanel"
 import InviteCard from "../../components/profile/InviteCard"
+import { computeBibleProgress } from "../../lib/bibleProgress"
 import { FREEZE_EVERY_DAYS, streakView } from "../../lib/streak"
 
 interface UserData {
@@ -38,19 +40,18 @@ interface UserData {
   createdAt?: string
 }
 
-type Status = "idle" | "saving" | "success" | "error"
-
 /**
- * /profiel (design_handoff_web/PAGES.md §6).
+ * /profiel, drawn as the app's Profiel tab on a wide canvas.
  *
- * Work column: who this is, four figures, and the activity card. Rail: Je boom,
- * Badges, the membership panel and Account; it stacks under the work below lg.
+ * The header, three figures, then one grid that is a single column on a phone:
+ * Beloningen, Bibliotheek, the invite, Activiteit, membership and account. From
+ * lg the activity takes the wide column and the rest stands beside it.
  *
  * Reads and writes: GET /api/user, PUT /api/user/update for the name and the
  * bio, and `updateSession()` after a rename so the sidebar does not keep the old
- * one. The level, the streak and the badge count come from `useProgressTree`.
- * One read-only extra for Pro accounts: GET /api/subscription/billing-state for
- * the plan and renewal date in the membership panel.
+ * one. The level and the lesson counts come from `useProgressTree`, the Bible
+ * books and the days in the app from GET /api/v1/dashboard, as in the app. For
+ * Pro accounts GET /api/subscription/billing-state gives the plan.
  *
  * Pro comes from `useIsPro` (the session's resolved entitlement), the same
  * source as the top bar and the sidebar - `/api/user`'s `subscribed` is only the
@@ -68,13 +69,14 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState<"name" | "bio" | null>(null)
   const [draftName, setDraftName] = useState("")
   const [draftBio, setDraftBio] = useState("")
-  const [nameStatus, setNameStatus] = useState<Status>("idle")
-  const [bioStatus, setBioStatus] = useState<Status>("idle")
+  const [nameStatus, setNameStatus] = useState<SaveStatus>("idle")
+  const [bioStatus, setBioStatus] = useState<SaveStatus>("idle")
   const [activityTab, setActivityTab] = useState<ActivityFilter>("all")
   const [badgesOpen, setBadgesOpen] = useState(false)
 
   const isPro = useIsPro()
   const [billing, setBilling] = useState<BillingInfo | null>(null)
+  const [reading, setReading] = useState<{ books: number; days: number | null } | null>(null)
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -121,6 +123,23 @@ export default function ProfilePage() {
     window.addEventListener(INTENT_EVENT, applyIntent)
     return () => window.removeEventListener(INTENT_EVENT, applyIntent)
   }, [profileReady])
+
+  // The two reading figures. Without an answer the tiles show a dash.
+  useEffect(() => {
+    if (!mounted) return
+    let cancelled = false
+    fetch("/api/v1/dashboard")
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (cancelled || !data) return
+        setReading({
+          books: computeBibleProgress(data.readChapters).totals.booksStarted,
+          days: typeof data.activeDaysThisYear === "number" ? data.activeDaysThisYear : null,
+        })
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [mounted])
 
   // Plan and renewal date for the membership panel - read-only, real Pro only.
   useEffect(() => {
@@ -212,7 +231,6 @@ export default function ProfilePage() {
     ? new Date(user.createdAt).toLocaleDateString("nl-NL", { month: "long", year: "numeric" })
     : null
   const earnedBadges = user?.badges || []
-  const badgeCount = earnedBadges.length
   // The one streak every surface shows (lib/streak `streakView`) - the same
   // function behind /api/v1/dashboard, the app's Start and its Profiel. Not
   // `user.streak`: that still holds a run that ended days ago. The freeze bank
@@ -221,338 +239,105 @@ export default function ProfilePage() {
   const streak = view ? view.streak : progressTree?.streak ?? 0
   const freezes = view ? view.freezes : 0
   const freezeHolding = view ? view.freezeHolding : false
-  const level = progressTree?.level ?? 1
-  const stageName = progressTree?.levensboom?.stage?.name ?? null
-  const remainingXp = progressTree ? Math.max(0, progressTree.xpForNextLevel - progressTree.xpIntoLevel) : 0
-  const dayWord = (n: number) => (n === 1 ? "dag" : "dagen")
   const isAdmin = isPro && !!user?.isAdmin
 
   return (
     <AppShell title="Profiel">
-      <div className="flex flex-col gap-4">
-        <div className="flex min-h-full flex-col gap-5 lg:flex-row">
-          {/* ── The work ─────────────────────────────────────────────── */}
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <Card className="flex flex-none flex-col items-start gap-5 p-5 sm:flex-row">
-              <AvatarEditor />
+      <div className="mx-auto w-full max-w-[1320px] pb-6 max-md:-mt-2">
+        <ProfileMenu />
 
-              <div className="min-w-0 w-full flex-1">
-                {waiting ? (
-                  <Skeleton className="h-8 w-64 max-w-full" />
-                ) : editing === "name" ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      value={draftName}
-                      onChange={e => setDraftName(e.target.value)}
-                      onKeyDown={e => { if (e.key === "Enter") saveName(); if (e.key === "Escape") cancelEdit() }}
-                      autoFocus
-                      aria-label="Je naam"
-                      className="h-10 min-w-0 flex-1 rounded-btn border border-line px-3 text-[20px] font-bold text-ink outline-none focus-visible:border-teal"
-                    />
-                    <button
-                      type="button"
-                      onClick={saveName}
-                      aria-label="Naam opslaan"
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-btn bg-teal text-white transition-opacity hover:opacity-90"
-                    >
-                      {nameStatus === "saving" ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={cancelEdit}
-                      aria-label="Annuleren"
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-btn border border-line text-ink-muted transition-colors hover:bg-line-soft"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-[10px]">
-                    <h2 className="truncate text-[22px] font-bold tracking-[-0.5px] text-ink sm:text-[26px]">{user?.name}</h2>
-                    <button
-                      type="button"
-                      onClick={() => setEditing("name")}
-                      aria-label="Naam bewerken"
-                      className="flex-none rounded-[6px] p-1 text-ink-muted max-md:p-2 transition-colors hover:bg-line-soft hover:text-ink-body"
-                    >
-                      <Pencil size={17} />
-                    </button>
-                    {nameStatus === "error" && (
-                      <span className="text-[12px] font-semibold text-danger">Opslaan mislukt</span>
-                    )}
-                  </div>
-                )}
+        {error && (
+          <Card className="mt-3 p-5">
+            <p role="alert" className="text-[14px] text-danger dark:text-red-400">{error}</p>
+          </Card>
+        )}
 
-                <p className="mt-[5px] truncate text-[13.5px] text-ink-muted">{user?.email}</p>
+        <div className="mt-[10px] lg:mt-2">
+          <ProfileHeader
+            loading={waiting}
+            name={user?.name ?? ""}
+            isPro={isPro}
+            proWord={proChipWord(billing, isAdmin)}
+            streak={streak}
+            freezes={freezes}
+            freezeHolding={freezeHolding}
+            editing={editing === "name"}
+            draft={draftName}
+            status={nameStatus}
+            onDraft={setDraftName}
+            onEdit={() => setEditing("name")}
+            onSave={saveName}
+            onCancel={cancelEdit}
+          >
+            <ProfileBio
+              bio={user?.bio ?? ""}
+              editing={editing === "bio"}
+              draft={draftBio}
+              status={bioStatus}
+              onDraft={setDraftBio}
+              onEdit={() => setEditing("bio")}
+              onSave={saveBio}
+              onCancel={cancelEdit}
+            />
+          </ProfileHeader>
+        </div>
 
-                {editing === "bio" ? (
-                  <div className="mt-3 flex items-start gap-2">
-                    <textarea
-                      value={draftBio}
-                      onChange={e => setDraftBio(e.target.value)}
-                      rows={2}
-                      autoFocus
-                      aria-label="Over jou"
-                      className="min-w-0 flex-1 resize-none rounded-btn border border-line px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:border-teal"
-                    />
-                    <button
-                      type="button"
-                      onClick={saveBio}
-                      aria-label="Bio opslaan"
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-btn bg-teal text-white transition-opacity hover:opacity-90"
-                    >
-                      {bioStatus === "saving" ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={cancelEdit}
-                      aria-label="Annuleren"
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-btn border border-line text-ink-muted transition-colors hover:bg-line-soft"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                ) : (
-                  <p className="mt-2 text-[13px] leading-[1.6] text-ink-body">
-                    {user?.bio || <span className="text-ink-faint">Nog geen korte beschrijving.</span>}{" "}
-                    <button
-                      type="button"
-                      onClick={() => setEditing("bio")}
-                      className="font-semibold text-teal hover:text-teal-dark dark:hover:text-teal-bright"
-                    >
-                      {user?.bio ? "Bewerken" : "Toevoegen"}
-                    </button>
-                  </p>
-                )}
+        <div className="mt-[22px] lg:mt-9">
+          <ProfileStats
+            books={reading?.books ?? null}
+            days={reading?.days ?? null}
+            streak={waiting ? null : streak}
+          />
+        </div>
 
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {isPro && (
-                    <span
-                      className="inline-flex items-center whitespace-nowrap rounded-full bg-slate-900 px-3 py-[6px] text-[12.5px] font-semibold text-white dark:bg-teal-500/15 dark:text-ink"
-                      style={{ boxShadow: "inset 0 0 0 1px rgba(45,212,191,.35)" }}
-                    >
-                      <span className="mr-[6px] text-[10.5px] uppercase tracking-[0.14em] text-teal-200">Pro</span>
-                      {isAdmin ? "Beheerder" : "Lid"}
-                    </span>
-                  )}
-                  {/* The flame is what makes the number a streak rather than a
-                      count of something unnamed; the app marks it the same way. */}
-                  {streak > 0 && (
-                    <Pill
-                      tone="warn"
-                      label={
-                        <span className="inline-flex items-center gap-[5px]">
-                          <Flame size={13} strokeWidth={2.2} aria-hidden />
-                          {`${streak} ${dayWord(streak)} op rij`}
-                        </span>
-                      }
-                    />
-                  )}
-                  {/* Standing on a freeze rather than on today's reading: said
-                      out loud, in its own cold colour, next to the flame. */}
-                  {freezeHolding && (
-                    <Pill
-                      label={
-                        <span
-                          className="inline-flex items-center gap-[5px]"
-                          style={{ color: "var(--frost)" }}
-                        >
-                          <Snowflake size={13} strokeWidth={2.2} aria-hidden />
-                          Bevroren met een vriesdag
-                        </span>
-                      }
-                    />
-                  )}
-                  {memberSince && <Pill label={`Lid sinds ${memberSince}`} />}
-                </div>
-              </div>
-            </Card>
-
-            <div className="grid flex-none grid-cols-2 gap-[13px] sm:grid-cols-4">
-              {/* The one stat whose number needs a unit: "2" alone reads as a
-                  score. Flame tone for the same reason. */}
-              <StatCard
-                label="Leesreeks"
-                value={
-                  waiting ? (
-                    "-"
-                  ) : (
-                    <>
-                      {streak}
-                      <span className="ml-[5px] text-[13px] font-semibold text-ink-muted">
-                        {dayWord(streak)} op rij
-                      </span>
-                    </>
-                  )
-                }
-                icon={<StatIcon icon={Flame} tone="flame" />}
-              />
-              <StatCard label="Badges" value={waiting ? "-" : `${badgeCount}/${BADGE_TOTAL}`} icon={<StatIcon icon={Award} />} />
-              <StatCard label="Lessen afgerond" value={progressTree ? progressTree.lessonsCompleted : "-"} icon={<StatIcon icon={BookOpenCheck} />} />
-              <StatCard label="Studies afgerond" value={progressTree ? progressTree.studiesCompleted : "-"} icon={<StatIcon icon={GraduationCap} />} />
-            </div>
-
-            <Card className="flex min-h-[320px] flex-1 flex-col overflow-hidden lg:min-h-0">
-              <div className="flex h-[46px] flex-none items-stretch overflow-x-auto border-b border-line px-[18px]">
-                <Tabs
-                  items={[
-                    { value: "all", label: "Alle activiteit" },
-                    { value: "highlights", label: "Markeringen" },
-                    { value: "notes", label: "Notities" },
-                  ]}
-                  value={activityTab}
-                  onChange={value => setActivityTab(value as ActivityFilter)}
-                />
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <ActivityFeed filter={activityTab} name={user?.name} />
-              </div>
-            </Card>
-
-            {error && (
-              <Card className="flex-none p-5">
-                <p className="text-[13.5px] text-danger">{error}</p>
-              </Card>
-            )}
+        {/* The last row takes the slack, so the cards beside a long feed stay
+            together at the top. */}
+        <div className="mt-[22px] grid grid-cols-1 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-5 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="min-w-0">
+            <RewardsCard earned={earnedBadges} loading={waiting} onOpen={() => setBadgesOpen(true)} />
           </div>
-
-          {/* ── The rail ─────────────────────────────────────────────── */}
-          <aside className="flex w-full flex-none flex-col gap-[13px] lg:w-[326px]">
-            <Card className="flex-none p-[15px]">
-              <div className="text-[14.5px] font-bold text-ink">Je boom</div>
-              <div className="mt-3 h-px bg-line" />
-              <div className="mt-[13px] flex justify-center">
-                {/* The disc is a second way into the studio, next to "Naar je boom". The
-                    focus ring is a box-shadow on a rounded-full link, so it follows the
-                    circle instead of drawing a square outline. */}
-                <Link
-                  href="/profiel/boom"
-                  aria-label="Open je boom"
-                  className="flex cursor-pointer rounded-full outline-none transition-transform duration-150 hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-surface motion-reduce:transition-none motion-reduce:hover:scale-100"
-                >
-                  <TreeAvatar size={112} ring={4} level={level} levelStyle="dot" />
-                </Link>
-              </div>
-              <div className="mt-[14px] text-center text-[14.5px] font-bold text-ink">
-                {stageName ? `${stageName} · niveau ${level}` : `Niveau ${level}`}
-              </div>
-              <div className="mt-[3px] text-center text-[12.5px] text-ink-faint">nog {remainingXp} XP</div>
-              <div className="mt-[13px] text-center">
-                <Link href="/profiel/boom" className="text-[13px] font-semibold text-teal no-underline hover:text-teal-dark dark:hover:text-teal-bright">
-                  Naar je boom →
-                </Link>
-              </div>
-            </Card>
-
-            <button
-              type="button"
-              onClick={() => setBadgesOpen(true)}
-              aria-haspopup="dialog"
-              className="flex-none rounded-card border border-line bg-surface p-[15px] text-left transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
-            >
-              <span className="flex items-baseline gap-2">
-                <span className="flex-1 text-[14.5px] font-bold text-ink">Badges</span>
-                <span className="text-[21px] font-bold text-ink tabular-nums">{badgeCount}</span>
-                <span className="text-[12.5px] text-ink-faint">van {BADGE_TOTAL}</span>
-              </span>
-              <span className="mt-3 block h-px bg-line" />
-              <span className="mt-[15px] block">
-                <BadgeRings earned={earnedBadges} />
-              </span>
-              <span className="mt-[15px] flex items-center">
-                <span className="flex-1 text-[12.5px] text-ink-body">
-                  {badgeCount === 0 ? "Nog geen badge verdiend" : `${BADGE_TOTAL - badgeCount} nog te verdienen`}
-                </span>
-                <span className="text-[12.5px] font-semibold text-teal">Alle badges →</span>
-              </span>
-            </button>
-
-            {/* Lidmaatschap - replaces the Abonnement card. */}
-            {waiting ? (
-              <Card className="flex-none p-[15px]">
-                <Skeleton className="h-24 w-full" />
-              </Card>
-            ) : isPro ? (
-              <ProMembershipPanel
-                memberSince={memberSince}
-                billing={billing}
-                isAdmin={isAdmin}
-              />
-            ) : (
-              <FreeMembershipPanel memberSince={memberSince} />
-            )}
-
+          <div className="mt-3 min-w-0 lg:mt-0">
+            <LibraryCard />
+          </div>
+          <div className="mt-[22px] min-w-0 empty:hidden lg:col-start-2 lg:mt-9">
             <InviteCard />
-
-            <Card className="flex-none p-[15px]">
-              <div className="text-[14.5px] font-bold text-ink">Account</div>
-              <div className="mt-3 h-px bg-line" />
-              <div className="mt-[6px]">
-                <InfoLine label="Lid sinds" value={memberSince ?? "-"} />
-                <InfoLine label="Dagelijkse reeks" value={waiting ? "-" : `${streak} ${dayWord(streak)}`} />
-                <InfoLine
-                  label="Vriesdagen"
-                  value={
-                    waiting
-                      ? "-"
-                      : `${freezes} - een per ${FREEZE_EVERY_DAYS} dagen op rij`
-                  }
-                />
-                <InfoLine label="Badges verdiend" value={waiting ? "-" : `${badgeCount}`} last />
-              </div>
-              {progressTree && (
-                <div className="mt-3">
-                  <ProgressBar value={progressTree.progressPercentage} height={4} />
-                  <p className="mt-2 text-[11.5px] text-ink-faint tabular-nums">
-                    {progressTree.xpIntoLevel} / {progressTree.xpForNextLevel} XP tot niveau {level + 1}
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-[13px] h-px bg-line" />
-              <button
-                type="button"
-                onClick={() => signOut({ callbackUrl: "/" })}
-                className="mt-[10px] flex h-9 w-full items-center justify-center gap-2 rounded-btn text-[13px] font-semibold text-danger transition-colors hover:bg-line-soft"
-              >
-                <LogOut size={15} aria-hidden /> Uitloggen
-              </button>
-            </Card>
-          </aside>
+          </div>
+          <section aria-label="Activiteit" className="mt-[22px] min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-9">
+            <SectionTitle>Activiteit</SectionTitle>
+            <ActivityFeed filter={activityTab} onFilter={setActivityTab} name={user?.name} />
+          </section>
+          <div className="mt-[22px] flex min-w-0 flex-col gap-[22px] lg:col-start-2 lg:mt-9 lg:gap-9">
+            {waiting ? (
+              <Skeleton className="h-[190px] w-full !rounded-card" />
+            ) : isPro ? (
+              <ProMembershipPanel billing={billing} isAdmin={isAdmin} />
+            ) : (
+              <FreeMembershipPanel />
+            )}
+            <AccountCard
+              rows={[
+                { label: "E-mailadres", value: user?.email ?? "-" },
+                { label: "Lid sinds", value: memberSince ?? "-" },
+                { label: "Lessen afgerond", value: progressTree ? String(progressTree.lessonsCompleted) : "-" },
+                { label: "Studies afgerond", value: progressTree ? String(progressTree.studiesCompleted) : "-" },
+                { label: "Vriesdagen", value: waiting ? "-" : `${freezes} (een per ${FREEZE_EVERY_DAYS} dagen op rij)` },
+              ]}
+              level={
+                progressTree
+                  ? {
+                      level: progressTree.level,
+                      percent: progressTree.progressPercentage,
+                      xpInto: progressTree.xpIntoLevel,
+                      xpFor: progressTree.xpForNextLevel,
+                    }
+                  : null
+              }
+            />
+          </div>
         </div>
       </div>
 
       <BadgesDialog open={badgesOpen} onClose={() => setBadgesOpen(false)} earned={earnedBadges} />
     </AppShell>
-  )
-}
-
-/** Small teal-tinted square that names the data type of a stat card. */
-/**
- * The stat's glyph. Teal for every stat but the streak, which takes the one
- * orange the palette has (`--warn`, the colour of the streak badges further
- * down this page) - a teal flame says nothing, an orange one says fire.
- */
-function StatIcon({ icon: Icon, tone = "teal" }: { icon: LucideIcon; tone?: "teal" | "flame" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`-my-1 flex h-6 w-6 flex-none items-center justify-center rounded-[8px] ${
-        tone === "flame"
-          ? "bg-warn-wash text-warn"
-          : "bg-[#0D9488]/[0.08] text-[#0D9488] dark:bg-[#0D9488]/[0.18] dark:text-teal-300"
-      }`}
-    >
-      <Icon size={15} strokeWidth={1.9} />
-    </span>
-  )
-}
-
-function InfoLine({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
-  return (
-    <div className={`flex items-center py-2 ${last ? "" : "border-b border-line-soft"}`}>
-      <span className="flex-1 text-[13px] text-ink-muted">{label}</span>
-      <span className="text-[13px] font-bold text-ink">{value}</span>
-    </div>
   )
 }

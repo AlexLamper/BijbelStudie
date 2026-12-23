@@ -8,9 +8,8 @@ import { MobileTabBar } from "./MobileNav";
  * varied per page - drift in the chrome is the one thing this redesign is most
  * careful about (design_handoff_web/README.md).
  *
- * `padded={false}` is for the two routes that fill the body edge to edge:
- * /lezen (two panes that touch the screen edge, no radius, no card border) and
- * /profiel/boom (the scene plus its 446 px panel).
+ * `padded={false}` is for a route that fills the body edge to edge, such as
+ * /lezen (two panes that touch the screen edge, no radius, no card border).
  *
  * A server component on purpose: only the sidebar and the bar need the client,
  * so a page that is otherwise server-rendered stays that way.

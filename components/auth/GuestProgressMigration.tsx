@@ -61,7 +61,7 @@ export default function GuestProgressMigration() {
               : `Je ${result.completed} afgeronde lessen zijn aan je account toegevoegd.`
             : 'Waar je was gebleven is aan je account toegevoegd.',
         );
-        // The dashboard, the study list and the tree all read server data that
+        // The dashboard, the study list and the level all read server data that
         // just changed underneath them.
         router.refresh();
       })

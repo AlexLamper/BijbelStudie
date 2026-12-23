@@ -301,7 +301,7 @@ function DoneFrame({ lesson }: { lesson: DemoLesson }) {
  * A laptop-shaped frame walks through the five steps of one real lesson (les 1
  * van "De opstanding van Jezus"), the way /studie does it: the same header,
  * the same step rail, the same footer, and then the reward screen with the XP
- * landing on the reader's levensboom. It advances every few seconds, pauses
+ * and the streak. It advances every few seconds, pauses
  * under the pointer or a finger, and hands over the moment someone presses
  * Vorige, Volgende or a step in the list beside it. Nothing here is a
  * screenshot: it is the lesson's own text, laid out in DOM.

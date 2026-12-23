@@ -1,10 +1,15 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import NavTreeAvatar from "../progressTree/NavTreeAvatar";
 import UserPhoto from "./UserPhoto";
 import { useIsPro } from "../../hooks/useIsPro";
-import { ringColors } from "../../lib/progressTree/ring";
+
+/** The Pro ring: a teal-to-emerald sweep, its soft glow and the hairline on the disc. */
+const PRO_FRAME = {
+  gradient: "conic-gradient(from 210deg, #0D9488, #10B981 30%, #5EEAD4 50%, #10B981 70%, #0D9488)",
+  glow: "rgba(13,148,136,.16)",
+  inner: "rgba(13,148,136,.28)",
+};
 
 /**
  * Ring and corner-mark metrics per avatar size, so a 36 px sidebar avatar and a
@@ -71,14 +76,14 @@ function ProMark({ size }: { size: number }) {
 }
 
 /**
- * The frame every account avatar shares: the disc (photo or tree), a gap in the surface
+ * The frame every account avatar shares: the disc, a gap in the surface
  * colour, and the ring. Pro draws a thin teal-to-emerald ring with a barely
  * visible teal glow and a second hairline on the disc itself; a free account
- * draws one hairline in `line`, at the same inset, so the tree is the same size
+ * draws one hairline in `line`, at the same inset, so the photo is the same size
  * either way.
  *
  * `pro` is passed in rather than read here so callers that already know it do
- * not need a session or the tree state.
+ * not need a session.
  */
 export function AvatarFrame({
   size,
@@ -86,26 +91,19 @@ export function AvatarFrame({
   mark = false,
   className = "",
   face,
-  children,
 }: {
   size: number;
   pro: boolean;
   /** Draw the PRO mark in the bottom-right corner (only when `pro`). */
   mark?: boolean;
   className?: string;
-  /** What fills the disc, given its diameter. The tree when left out. */
-  face?: (inner: number) => React.ReactNode;
-  /** Extra corner content, e.g. a level marker. */
-  children?: React.ReactNode;
+  /** What fills the disc, given its diameter. */
+  face: (inner: number) => React.ReactNode;
 }) {
   const { stroke, gap, glow } = metrics(size);
   const inset = stroke + gap;
   const inner = Math.max(1, Math.round(size - inset * 2));
 
-  // Always the brand green, also for an account that picked the gold studio
-  // ring: the owner wants one colour around the profile picture everywhere.
-  const ringed = pro;
-  const frame = ringColors("teal").frame;
 
   return (
     <span
@@ -117,10 +115,10 @@ export function AvatarFrame({
         aria-hidden
         className="absolute inset-0 rounded-full"
         style={
-          ringed
+          pro
             ? {
-                backgroundImage: frame.gradient,
-                boxShadow: `0 0 ${glow}px ${frame.glow}`,
+                backgroundImage: PRO_FRAME.gradient,
+                boxShadow: `0 0 ${glow}px ${PRO_FRAME.glow}`,
               }
             : { backgroundColor: "var(--line, #E5E7EB)" }
         }
@@ -128,14 +126,14 @@ export function AvatarFrame({
       <span
         aria-hidden
         className="absolute rounded-full"
-        style={{ inset: ringed ? stroke : 1, backgroundColor: "var(--surface, #fff)" }}
+        style={{ inset: pro ? stroke : 1, backgroundColor: "var(--surface, #fff)" }}
       />
-      {/* The disc. NavTreeAvatar's own studio rim is clipped by it. */}
+      {/* The disc. */}
       <span
         className="absolute overflow-hidden rounded-full bg-sky"
         style={{ top: inset, left: inset, width: inner, height: inner }}
       >
-        {face ? face(inner) : <NavTreeAvatar size={inner} showLevel={false} fallback={null} />}
+        {face(inner)}
       </span>
       <span
         aria-hidden
@@ -145,11 +143,10 @@ export function AvatarFrame({
           left: inset,
           width: inner,
           height: inner,
-          boxShadow: ringed ? `inset 0 0 0 1px ${frame.inner}` : "inset 0 0 0 1px rgba(15,23,42,.06)",
+          boxShadow: pro ? `inset 0 0 0 1px ${PRO_FRAME.inner}` : "inset 0 0 0 1px rgba(15,23,42,.06)",
         }}
       />
       {pro && mark && <ProMark size={size} />}
-      {children}
     </span>
   );
 }

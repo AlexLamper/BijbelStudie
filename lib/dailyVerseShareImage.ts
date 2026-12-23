@@ -5,7 +5,7 @@
  * it out at 360 x 640 and captures at 3x; every measure below is the app's
  * value times three.
  *
- * The reader's background edge to edge (cover-cropped), a dark wash for
+ * The day's photo edge to edge (cover-cropped), a dark wash for
  * legibility, the verse centred in a serif at the largest size that fits,
  * the reference with its version under it, the licence notice where the
  * translation needs one, and the app icon with "bijbelstudie.io" at the foot.
@@ -36,13 +36,8 @@ const GAP_NOTICE = 30;
 const SHADOW = { color: 'rgba(0,0,0,0.4)', blur: 12, y: 3 };
 
 export type ShareImageInput = {
-  /** The background, already loaded: the day's photo or the tree's canvas. */
-  background: CanvasImageSource | null;
-  /** Its intrinsic size, for the cover crop. */
-  backgroundWidth: number;
-  backgroundHeight: number;
-  /** A light wash of its own over the photo, as the card lays over it. */
-  photoWash: boolean;
+  /** The day's photo, already loaded, or null when it failed. */
+  background: HTMLImageElement | null;
   text: string;
   /** Reference and version, e.g. "Johannes 3:16 SV". */
   label: string;
@@ -131,7 +126,9 @@ function clampLines(ctx: CanvasRenderingContext2D, lines: string[], max: number,
   return kept;
 }
 
-function drawCover(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number) {
+function drawCover(ctx: CanvasRenderingContext2D, source: HTMLImageElement) {
+  const sw = source.naturalWidth;
+  const sh = source.naturalHeight;
   if (sw <= 0 || sh <= 0) return;
   const scale = Math.max(SHARE_WIDTH / sw, SHARE_HEIGHT / sh);
   const w = sw * scale;
@@ -162,9 +159,8 @@ export async function renderDailyVerseShareImage(input: ShareImageInput): Promis
   ctx.fillStyle = '#3B4A52';
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   if (input.background) {
-    drawCover(ctx, input.background, input.backgroundWidth, input.backgroundHeight);
-  }
-  if (input.photoWash) {
+    drawCover(ctx, input.background);
+    // The same light wash the card lays over the photo.
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   }

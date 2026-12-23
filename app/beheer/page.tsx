@@ -9,7 +9,7 @@ import TrialsCard from "../../components/admin/TrialsCard"
 import { ADMIN_BUTTON, ADMIN_FIELD, ADMIN_PRIMARY, isRecentlyActive, relativeTime } from "../../components/admin/adminSurface"
 import OnboardingPreviewButton from "../../components/admin/OnboardingPreviewButton"
 import AppShell from "../../components/shell/AppShell"
-import { UserDetailDialog } from "../../components/admin/UserDetail"
+import { UserDetailDialog, formatDate as formatDateTime } from "../../components/admin/UserDetail"
 import { Card, Skeleton, StatCard } from "../../components/kit/primitives"
 
 /**
@@ -133,10 +133,6 @@ function formatPeriod(period: string | null | undefined): string | null {
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })
-}
-
-function monthYear(d: string): string {
-  return new Date(d).toLocaleDateString("nl-NL", { month: "short", year: "numeric" })
 }
 
 interface FetchResult {
@@ -303,7 +299,7 @@ export default function AdminDashboardPage() {
     })
   }, [recent, userQuery, planFilter])
 
-  const GRID = "grid grid-cols-[1.9fr_1fr_.9fr_.8fr_.9fr] gap-[14px]"
+  const GRID = "grid grid-cols-[1.9fr_.8fr_1.2fr_.8fr_.9fr] gap-[14px]"
 
   return (
     <AppShell title="Beheer">
@@ -447,7 +443,7 @@ export default function AdminDashboardPage() {
           <div className="overflow-x-auto">
           <div className="min-w-[680px]">
           <div className={`${GRID} px-5 pb-[10px]`}>
-            {["Gebruiker", "Abonnement", "Lid sinds", "Laatst actief", "Voortgang"].map(h => (
+            {["Gebruiker", "Abonnement", "Account aangemaakt", "Laatst actief", "Voortgang"].map(h => (
               <div key={h} className="text-[10.5px] font-semibold uppercase tracking-[0.8px] text-ink-faint">
                 {h}
               </div>
@@ -492,7 +488,7 @@ export default function AdminDashboardPage() {
                       </span>
                     )}
                   </div>
-                  <div className="text-[12.5px] text-ink-muted">{monthYear(u.createdAt)}</div>
+                  <div className="text-[12.5px] text-ink-muted">{formatDateTime(u.createdAt)}</div>
                   <div className="flex items-center gap-[6px]">
                     <span
                       className="h-[7px] w-[7px] flex-none rounded-full"
@@ -681,7 +677,7 @@ function exportUsers(rows: RecentUser[]) {
         (u.name || "").replace(/;/g, ","),
         u.email,
         (u.isPro ?? (u.subscribed || u.isAdmin)) ? "Pro" : "Gratis",
-        new Date(u.createdAt).toLocaleDateString("nl-NL"),
+        formatDateTime(u.createdAt),
         String(u.streak ?? 0),
         u.signupPlatform && u.signupPlatform !== "unknown" ? u.signupPlatform : "onbekend",
       ].join(";"),

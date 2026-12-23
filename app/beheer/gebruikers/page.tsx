@@ -388,7 +388,7 @@ export default function AdminUsersPage() {
                           </div>
                         )}
                         <p className="mt-2 text-[11.5px] text-ink-muted tabular-nums">
-                          {`${u.noteCount} notities · ${u.highlightCount ?? 0} markeringen · ${u.streak} dagen reeks · lid sinds ${formatDate(u.createdAt)}`}
+                          {`${u.noteCount} notities · ${u.highlightCount ?? 0} markeringen · ${u.streak} dagen reeks · account aangemaakt ${formatDate(u.createdAt)}`}
                         </p>
                         <div className="mt-1">
                           <LastActive iso={u.lastActiveAt ?? u.lastStreakDate} />
@@ -413,7 +413,7 @@ export default function AdminUsersPage() {
                         <th scope="col" className="px-3 py-[10px] font-semibold">Platform</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Notities + mark.</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Reeks</th>
-                        <th scope="col" className="px-3 py-[10px] font-semibold">Lid sinds</th>
+                        <th scope="col" className="px-3 py-[10px] font-semibold">Account aangemaakt</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Laatst actief</th>
                         <th scope="col" className="w-px px-5 py-[10px]">
                           <span className="sr-only">Acties</span>

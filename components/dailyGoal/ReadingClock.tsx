@@ -56,7 +56,7 @@ export default function ReadingClock() {
         if (data?.justReached && data.goal) {
           toast({
             title: "Dagdoel gehaald",
-            description: `${data.goal.minutes} minuten gelezen vandaag. +10 XP voor je boom.`,
+            description: `${data.goal.minutes} minuten gelezen vandaag. +10 XP.`,
           })
         }
       } catch {

@@ -70,9 +70,6 @@ export const NAV_GROUPS: { label: string; items: NavItem[]; adminOnly?: boolean 
 export function isNavActive(pathname: string | null, url: string, forced?: string) {
   if (forced) return url === forced;
   if (!pathname) return false;
-  // /profiel must not light up while the reader is on /profiel/boom - that
-  // subroute has its own row underneath.
-  if (url === "/profiel") return pathname === "/profiel";
   return pathname === url || pathname.startsWith(url + "/");
 }
 

@@ -34,7 +34,6 @@ export type IconKey =
   | "group"
   | "library"
   | "user"
-  | "tree"
   | "settings"
   | "subscription"
   | "feedback"

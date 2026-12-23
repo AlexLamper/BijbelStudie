@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { Send, Reply, Trash2, ChevronDown, BookOpen, X } from "lucide-react"
-import MiniTreeAvatar from "../../../components/progressTree/MiniTreeAvatar"
-import type { PublicProgressTreeCard } from "../../../lib/progressTree/publicCard"
+import { FriendAvatar } from "../../../components/friends/FriendAvatar"
 
 type MsgType = "bericht" | "gebedsverzoek" | "aankondiging"
 
@@ -19,16 +18,11 @@ interface Message {
   replyCount: number
   parentId: string | null
   deletedAt: string | null
-  userId: { _id: string; name: string; image?: string; levensboom?: PublicProgressTreeCard | null } | null
+  userId: { _id: string; name: string; image?: string } | null
   createdAt: string
 }
 
 const EMOJI_PICKER = ["🙏", "❤️", "🔥", "👍", "😢", "🤔", "✨", "🙌"]
-
-/** The author's tree at row size; initials only when there is no tree to show. */
-function Avatar({ name, size = 8, card }: { name: string; size?: number; card?: PublicProgressTreeCard | null }) {
-  return <MiniTreeAvatar card={card} name={name || "?"} size={size * 4} />
-}
 
 function relativeTime(iso: string) {
   const diff = Date.now() - new Date(iso).getTime()
@@ -148,7 +142,7 @@ function ReplyThread({
     <div className="ml-10 max-md:ml-4 mt-2 space-y-2 border-l-2 border-line pl-3">
       {replies.map(r => (
         <div key={r._id} className="flex items-start gap-2">
-          {r.userId ? <Avatar name={r.userId.name} size={6} card={r.userId.levensboom} /> : <div className="w-6 h-6 rounded-full bg-line" />}
+          {r.userId ? <FriendAvatar name={r.userId.name} image={r.userId.image} size={24} /> : <div className="w-6 h-6 rounded-full bg-line" />}
           <div className="flex-1 min-w-0">
             {r.deletedAt ? (
               <p className="text-xs text-ink-faint italic">Dit bericht is verwijderd.</p>
@@ -200,7 +194,7 @@ function MessageCard({
       ) : (
         <>
           <div className="flex items-start gap-3">
-            {msg.userId ? <Avatar name={msg.userId.name} size={8} card={msg.userId.levensboom} /> : <div className="w-8 h-8 rounded-full bg-line" />}
+            {msg.userId ? <FriendAvatar name={msg.userId.name} image={msg.userId.image} size={32} /> : <div className="w-8 h-8 rounded-full bg-line" />}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
                 <span className="text-sm font-semibold text-ink">{msg.userId?.name}</span>

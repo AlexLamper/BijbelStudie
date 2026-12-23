@@ -9,16 +9,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
-import AccountAvatar from "../kit/AccountAvatar"
+import UserPhoto from "../kit/UserPhoto"
 import { AVATAR_ACCEPT, deleteAvatar, uploadAvatar } from "../../lib/avatarClient"
 
-const SIZE = 96
-
 /**
- * The profile header's avatar with a camera badge, like the app's
- * `ProfileAvatarEditor`: without a photo a click opens the file picker, with
- * one it offers replace or remove. The badge sits bottom-left, because the
- * streak and the PRO mark own the right-hand corners.
+ * The profile header's large round photo with the teal camera button over its
+ * bottom-right corner, like the app's `ProfileAvatarEditor`: without a photo a
+ * click opens the file picker, with one it offers replace or remove.
  */
 export default function AvatarEditor() {
   const { data: session, update } = useSession()
@@ -47,34 +44,36 @@ export default function AvatarEditor() {
       disabled={busy || !session?.user}
       onClick={hasPhoto ? undefined : () => input.current?.click()}
       aria-label={hasPhoto ? "Profielfoto wijzigen" : "Profielfoto toevoegen"}
-      className="relative flex cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-default"
+      className="relative flex h-24 w-24 cursor-pointer rounded-full disabled:cursor-default sm:h-32 sm:w-32 lg:h-[168px] lg:w-[168px]"
     >
-      <AccountAvatar size={SIZE} />
+      <UserPhoto
+        name={session?.user?.name}
+        image={session?.user?.image}
+        size={168}
+        className="!h-full !w-full !text-[40px] lg:!text-[68px]"
+      />
       {busy && (
-        <span className="absolute inset-[6px] flex items-center justify-center rounded-full bg-black/35">
-          <Loader2 size={26} className="animate-spin text-white" aria-hidden />
+        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35">
+          <Loader2 size={28} className="animate-spin text-white" aria-hidden />
         </span>
       )}
-      <span
-        className="absolute -bottom-[2px] -left-[2px] flex h-[30px] w-[30px] items-center justify-center rounded-full bg-teal text-white"
-        style={{ border: "2px solid var(--surface)" }}
-      >
-        <Camera size={15} aria-hidden />
+      <span className="absolute -bottom-[2px] -right-[2px] flex h-[31px] w-[31px] items-center justify-center rounded-full border-2 border-line-soft bg-teal-dark text-white dark:border-background sm:h-10 sm:w-10 lg:bottom-0 lg:right-0 lg:h-[52px] lg:w-[52px] lg:border-[3px]">
+        <Camera className="h-4 w-4 sm:h-5 sm:w-5 lg:h-6 lg:w-6" aria-hidden />
       </span>
     </button>
   )
 
   return (
-    <div className="flex w-[96px] flex-none flex-col gap-2">
+    <div className="flex w-24 flex-none flex-col gap-2 sm:w-32 lg:w-[168px]">
       {hasPhoto ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem onSelect={() => input.current?.click()}>
-              <Camera size={16} className="mr-2" aria-hidden /> Nieuwe foto
+          <DropdownMenuContent align="end" className="rounded-[12px] border-line bg-surface">
+            <DropdownMenuItem className="min-h-10 cursor-pointer" onSelect={() => input.current?.click()}>
+              <Camera size={16} aria-hidden /> Nieuwe foto
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => run(deleteAvatar)} className="text-danger focus:text-danger">
-              <Trash2 size={16} className="mr-2" aria-hidden /> Foto verwijderen
+            <DropdownMenuItem onSelect={() => run(deleteAvatar)} className="min-h-10 cursor-pointer text-danger focus:text-danger dark:text-red-400 dark:focus:text-red-400">
+              <Trash2 size={16} aria-hidden /> Foto verwijderen
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -94,7 +93,7 @@ export default function AvatarEditor() {
         }}
       />
       {error && (
-        <p role="alert" className="text-[11.5px] font-semibold leading-[1.4] text-danger">
+        <p role="alert" className="text-[12px] font-semibold leading-[1.4] text-danger dark:text-red-400">
           {error}
         </p>
       )}

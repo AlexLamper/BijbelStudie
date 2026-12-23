@@ -21,7 +21,7 @@ roads or animals, and at most four photos by one photographer.
 | 003.jpg | [MuHa Space](https://www.pexels.com/@muhaspace) | https://www.pexels.com/photo/serene-blue-sky-with-gentle-clouds-33383932/ |
 | 004.jpg | [iDqrks](https://www.pexels.com/@brent) | https://www.pexels.com/photo/serene-beach-landscape-with-dunes-and-sea-view-33306222/ |
 | 005.jpg | [Connor Scott McManus](https://www.pexels.com/@connorscottmcmanus) | https://www.pexels.com/photo/silhouette-of-mountains-15008544/ |
-| 006.jpg | [Oleksandr Brovko](https://www.pexels.com/@oleksandr-brovko-246989204) | https://www.pexels.com/photo/black-and-white-photo-of-barren-trees-14464006/ |
+| 006.jpg | [Joshua Woroniecki](https://www.pexels.com/@joshuaworoniecki) | https://www.pexels.com/photo/sunrise-at-moraine-lake-in-the-canadian-rocky-mountains-summer-tourist-destination-16964092/ |
 | 007.jpg | [Deann DaSilva](https://www.pexels.com/@deann-dasilva-1997359) | https://www.pexels.com/photo/green-grass-on-white-sand-near-blue-sea-under-blue-sky-6441066/ |
 | 008.jpg | [Elina Volkova](https://www.pexels.com/@miami302) | https://www.pexels.com/photo/frozen-lake-and-a-forest-covered-in-winter-snow-19405179/ |
 | 009.jpg | [Natalia Sevruk](https://www.pexels.com/@natalia-sevruk-636238602) | https://www.pexels.com/photo/lush-meadow-with-tall-grasses-in-focus-38478448/ |
