@@ -21,7 +21,7 @@ export default function TopCard({
 }) {
   return (
     // Below lg the whole page scrolls; there the banner stays in view above the path.
-    <div data-path-banner className={`${BANNER} !flex max-lg:!sticky max-lg:top-0 max-lg:z-10 max-md:top-[-20px] md:h-[116px]`} style={BANNER_CLIP}>
+    <div data-path-banner className={`${BANNER} !flex max-lg:!sticky max-lg:top-[-26px] max-lg:z-10 max-md:top-[-20px] md:h-[116px]`} style={BANNER_CLIP}>
       <BannerPhoto image={image} />
       <button
         type="button"

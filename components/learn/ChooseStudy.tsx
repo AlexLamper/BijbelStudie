@@ -179,7 +179,9 @@ export default function ChooseStudy({
         </section>
       ) : null}
 
-      <div className="sticky top-0 z-10 -mx-7 flex flex-wrap items-center gap-3.5 bg-ground px-7 py-2.5 max-md:-mx-4 max-md:gap-2.5 max-md:px-4">
+      {/* The offsets are the scroller's own top padding: without them the bar stops
+          below it and the books show above the bar. */}
+      <div className="sticky top-[-26px] z-10 -mx-7 flex flex-wrap items-center gap-3.5 bg-ground px-7 py-2.5 max-md:top-[-20px] max-md:-mx-4 max-md:gap-2.5 max-md:px-4">
         <label className="bs-field !w-auto flex-[0_1_380px] max-md:flex-[1_0_100%]">
           <Search size={18} className="flex-none text-ink-muted" aria-hidden />
           <input
