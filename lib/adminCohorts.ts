@@ -1,3 +1,4 @@
+import { NOT_STORE_ROBOT } from "./storeRobots";
 import User from "../models/User";
 import { LEGACY_MONTHLY_CENTS, PLANS } from "./pricing";
 
@@ -172,7 +173,7 @@ export function buildCohorts(users: RawUser[], now: Date, weeks: number): Cohort
 /** Loads the last `weeks` signup weeks and computes their conversion. */
 export async function cohortConversion(now: Date = new Date(), weeks = 16): Promise<CohortSummary> {
   const since = new Date(weekStartUtc(now).getTime() - (weeks - 1) * 7 * DAY_MS);
-  const users = await User.find({ createdAt: { $gte: since } })
+  const users = await User.find({ ...NOT_STORE_ROBOT, createdAt: { $gte: since } })
     .select(
       "createdAt signupPlatform firstPaidAt subscriptionStartedAt proTrialUsedAt storeTrialStartedAt " +
         "subscriptionInterval storePremiumInterval stripeSubscriptionId",

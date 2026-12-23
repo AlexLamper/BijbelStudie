@@ -12,6 +12,7 @@ import { normaliseEmail } from "./userLookup";
 import { MAX_COMP_MONTHS, compedProExpiry } from "./compedPro";
 import { JOURNEY_FIELDS, billingJourney } from "./billingJourney";
 import { isSegment, segmentFilter } from "./adminSegments";
+import { isStoreRobot } from "./storeRobots";
 
 /**
  * The user list behind /beheer/gebruikers and /api/v1/admin/users.
@@ -62,11 +63,18 @@ export async function adminUsersPayload(params: {
     .lean();
 
   const ids = users.map((u) => u._id);
-  const noteCounts = await Note.aggregate<{ _id: unknown; count: number }>([
+  // Highlights are free and unlimited, so they are counted apart from notes.
+  const noteCounts = await Note.aggregate<{ _id: unknown; notes: number; highlights: number }>([
     { $match: { userId: { $in: ids } } },
-    { $group: { _id: "$userId", count: { $sum: 1 } } },
+    {
+      $group: {
+        _id: "$userId",
+        notes: { $sum: { $cond: [{ $eq: ["$type", "highlight"] }, 0, 1] } },
+        highlights: { $sum: { $cond: [{ $eq: ["$type", "highlight"] }, 1, 0] } },
+      },
+    },
   ]);
-  const noteMap = new Map(noteCounts.map((n) => [String(n._id), n.count]));
+  const noteMap = new Map(noteCounts.map((n) => [String(n._id), n]));
 
   const now = new Date();
 
@@ -141,7 +149,9 @@ export async function adminUsersPayload(params: {
         })?.toISOString() ?? null,
       hasStripe: !!u.stripeCustomerId,
       onboardingCompleted: !!u.preferences?.onboardingCompleted,
-      noteCount: noteMap.get(String(u._id)) || 0,
+      noteCount: noteMap.get(String(u._id))?.notes ?? 0,
+      highlightCount: noteMap.get(String(u._id))?.highlights ?? 0,
+      isStoreRobot: isStoreRobot(u as { email?: string; signupPlatform?: string }),
       // Null on accounts made before this was recorded - "unknown", not "web".
       signupPlatform: u.signupPlatform ?? null,
       // Last use per client; a missing key means never seen there.

@@ -1,3 +1,4 @@
+import { clientTags } from './noteXp';
 import mongoose from 'mongoose';
 import Note from '../models/Note';
 import Bookmark from '../models/Bookmark';
@@ -324,13 +325,17 @@ export async function upsertRecord(
     if (existing && isStale(existing.updatedAt, clientUpdatedAt)) {
       return { record: serialiseNote(existing.toObject(), kind), skipped: 'stale', created: false };
     }
-    if (!existing && kind === 'note' && options.canCreateNote && !(await options.canCreateNote())) {
+    // Turning a highlight into a note is a new note too: without this,
+    // "highlight, then add text" walks around the free limit.
+    const becomesNote = !existing || existing.type === 'highlight';
+    if (becomesNote && kind === 'note' && options.canCreateNote && !(await options.canCreateNote())) {
       return { record: null, skipped: 'limit', created: false };
     }
     const fields = noteFieldsFrom(data, kind);
     // A website "both" note shows up in the app's notes list; editing its text
     // there must not silently drop the highlight half.
     if (existing?.type === 'both' && kind === 'note') fields.type = 'both';
+    fields.tags = clientTags(fields.tags, existing?.tags);
     const doc = existing
       ? await Note.findOneAndUpdate(
           { _id: existing._id, userId: user },

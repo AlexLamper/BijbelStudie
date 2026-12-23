@@ -4,7 +4,7 @@ import { authOptions } from "../../../lib/authOptions";
 import connectMongoDB from "../../../lib/mongodb";
 import Note from "../../../models/Note";
 import User from "../../../models/User";
-import { grantNoteXp, canCreateAnotherNote, limitedNotesFilter, noteLimitMessage, recordNoteUsage } from "../../../lib/noteXp";
+import { grantNoteXp, canCreateAnotherNote, limitedNotesFilter, noteLimitMessage, clientTags, recordNoteUsage } from "../../../lib/noteXp";
 import { accountLimits } from "../../../lib/reverseTrialRules";
 import { resolveIsPro } from "../../../lib/mobilePremium";
 import { isAdminEmail } from "../../../lib/adminEmails";
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
       translation: translation || "ASV",
       noteText,
       highlightColor: highlightColor || "yellow",
-      tags: tags || [],
+      tags: clientTags(tags || []),
       isPrivate: isPrivate !== undefined ? isPrivate : true,
       type: type || "note",
       language: language || "en",

@@ -25,6 +25,7 @@
  * day in the late afternoon.
  */
 
+import { NOT_STORE_ROBOT } from './storeRobots';
 import { dayKey } from './streak';
 
 export const WINBACK_STAGES = [3, 7, 14] as const;
@@ -126,6 +127,8 @@ export function candidateFilter(now: Date): Record<string, unknown> {
   return {
     'emailPrefs.all': { $ne: false },
     'emailPrefs.winback': { $ne: false },
+    // Never mail Google's test robots.
+    ...NOT_STORE_ROBOT,
     // Something inside the window...
     $or: fields.map((f) => ({ [f]: { $gte: lo, $lte: hi } })),
     // ...and nothing newer than it.

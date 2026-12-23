@@ -6,6 +6,7 @@ import StudyGroup from "../models/StudyGroup";
 import BiblePlan from "../models/BiblePlan";
 import { LEGACY_MONTHLY_CENTS, PLANS } from "./pricing";
 import { cohortConversion } from "./adminCohorts";
+import { NOT_STORE_ROBOT } from "./storeRobots";
 import {
   COMPED_ACCESS_FILTER,
   PAYING_STRIPE_FILTER,
@@ -197,24 +198,24 @@ async function buildStats(): Promise<AdminPayload> {
     trials,
     cancelledTrials,
   ] = await Promise.all([
-    q("Totaal gebruikers", () => User.countDocuments()),
+    q("Totaal gebruikers", () => User.countDocuments(NOT_STORE_ROBOT)),
     q("Stripe-abonnees", () => User.countDocuments(PAYING_STRIPE_FILTER)),
     // Paying only: a store free trial is access, not a subscriber yet.
     q("Store-abonnees", () => User.countDocuments({ storePremium: true, storeTrial: { $ne: true } })),
     q("Pro-toegang", () => User.countDocuments(effectivePro)),
     q("Gratis Pro-toegang", () => User.countDocuments(COMPED_ACCESS_FILTER)),
     q("Beheerders", () => User.countDocuments({ isAdmin: true })),
-    q("Nieuw (24 uur)", () => User.countDocuments({ createdAt: { $gte: start24h } })),
-    q("Nieuw (7 dagen)", () => User.countDocuments({ createdAt: { $gte: start7d } })),
-    q("Nieuw (30 dagen)", () => User.countDocuments({ createdAt: { $gte: start30d } })),
-    q("Notities", () => Note.countDocuments()),
-    q("Notities (7 dagen)", () => Note.countDocuments({ createdAt: { $gte: start7d } })),
+    q("Nieuw (24 uur)", () => User.countDocuments({ ...NOT_STORE_ROBOT, createdAt: { $gte: start24h } })),
+    q("Nieuw (7 dagen)", () => User.countDocuments({ ...NOT_STORE_ROBOT, createdAt: { $gte: start7d } })),
+    q("Nieuw (30 dagen)", () => User.countDocuments({ ...NOT_STORE_ROBOT, createdAt: { $gte: start30d } })),
+    q("Notities", () => Note.countDocuments({ type: { $ne: "highlight" } })),
+    q("Notities (7 dagen)", () => Note.countDocuments({ type: { $ne: "highlight" }, createdAt: { $gte: start7d } })),
     q("Leessessies", () => ReadingSession.countDocuments()),
     q("Leessessies (7 dagen)", () => ReadingSession.countDocuments({ createdAt: { $gte: start7d } })),
     q("Studiegroepen", () => StudyGroup.countDocuments()),
     q("Leesplannen", () => BiblePlan.countDocuments()),
     q("Actieve streaks", () =>
-      User.countDocuments({ streak: { $gte: 1 }, lastStreakDate: { $gte: start7d } })),
+      User.countDocuments({ ...NOT_STORE_ROBOT, streak: { $gte: 1 }, lastStreakDate: { $gte: start7d } })),
     q("Maandabonnees", () =>
       User.countDocuments({ ...PAYING_STRIPE_FILTER, subscriptionInterval: "monthly" })),
     q("Jaarabonnees", () =>
@@ -262,6 +263,7 @@ async function buildStats(): Promise<AdminPayload> {
     // field (null) with the rare client that did not say.
     q("Aanmeldingen per platform", () =>
       User.aggregate<{ _id: string; total: number; last30d: number }>([
+        { $match: NOT_STORE_ROBOT },
         {
           $group: {
             _id: { $ifNull: ["$signupPlatform", "unknown"] },
@@ -275,6 +277,7 @@ async function buildStats(): Promise<AdminPayload> {
     // active total - `multi` says how much overlap there is.
     q("Gebruik per platform", () =>
       User.aggregate<{ ios: number; android: number; web: number; any: number; multi: number }>([
+        { $match: NOT_STORE_ROBOT },
         {
           $project: {
             ios: { $cond: [{ $gte: ["$platformsSeenAt.ios", start30d] }, 1, 0] },

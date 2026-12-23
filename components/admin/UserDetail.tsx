@@ -47,6 +47,8 @@ export interface AdminUser {
   hasStripe: boolean
   onboardingCompleted: boolean
   noteCount: number
+  highlightCount?: number;
+  isStoreRobot?: boolean;
   /** Null on accounts made before this was recorded. */
   signupPlatform: ClientPlatform | "unknown" | null
   /** Last use per client; null = never seen there. */

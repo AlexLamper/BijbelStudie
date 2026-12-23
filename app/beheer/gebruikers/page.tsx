@@ -374,6 +374,7 @@ export default function AdminUsersPage() {
                         <div className="mt-2">
                           <StatusFlags user={u} />
                         </div>
+                        {u.isStoreRobot && <p className="mt-1 text-[11.5px] font-semibold text-ink-muted">Google-testrobot</p>}
                         <div className="mt-2">
                           <BillingSummary user={u} />
                           <BillingToggle
@@ -387,7 +388,7 @@ export default function AdminUsersPage() {
                           </div>
                         )}
                         <p className="mt-2 text-[11.5px] text-ink-muted tabular-nums">
-                          {`${u.noteCount} notities · ${u.streak} dagen reeks · lid sinds ${formatDate(u.createdAt)}`}
+                          {`${u.noteCount} notities · ${u.highlightCount ?? 0} markeringen · ${u.streak} dagen reeks · lid sinds ${formatDate(u.createdAt)}`}
                         </p>
                         <div className="mt-1">
                           <LastActive iso={u.lastActiveAt ?? u.lastStreakDate} />
@@ -410,7 +411,7 @@ export default function AdminUsersPage() {
                         <th scope="col" className="px-3 py-[10px] font-semibold">Status</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Betaling</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Platform</th>
-                        <th scope="col" className="px-3 py-[10px] font-semibold">Notities</th>
+                        <th scope="col" className="px-3 py-[10px] font-semibold">Notities + mark.</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Reeks</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Lid sinds</th>
                         <th scope="col" className="px-3 py-[10px] font-semibold">Laatst actief</th>
@@ -432,6 +433,7 @@ export default function AdminUsersPage() {
                               <div className="min-w-0">
                                 <button type="button" onClick={() => setDetailId(u._id)} className="block max-w-full truncate text-left text-[13px] font-semibold text-ink hover:underline">{u.name || "Naamloos"}</button>
                                 <p className="mt-[2px] truncate text-[11.5px] text-ink-faint">{u.email}</p>
+                                {u.isStoreRobot && <p className="mt-[2px] text-[11.5px] font-semibold text-ink-muted">Google-testrobot</p>}
                               </div>
                             </div>
                           </td>
@@ -448,7 +450,7 @@ export default function AdminUsersPage() {
                           <td className="px-3 py-3">
                             <Platforms user={u} />
                           </td>
-                          <td className="px-3 py-3 text-[12.5px] tabular-nums text-ink-body">{u.noteCount}</td>
+                          <td className="px-3 py-3 text-[12.5px] tabular-nums text-ink-body">{u.noteCount}<span className="text-ink-faint"> + {u.highlightCount ?? 0}</span></td>
                           <td className="px-3 py-3 text-[12.5px] tabular-nums text-ink-body">{u.streak}</td>
                           <td className="whitespace-nowrap px-3 py-3 text-[12.5px] tabular-nums text-ink-muted">{formatDate(u.createdAt)}</td>
                           <td className="whitespace-nowrap px-3 py-3">

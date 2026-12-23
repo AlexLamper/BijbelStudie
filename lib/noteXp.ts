@@ -65,6 +65,17 @@ export function limitedNotesFilter(userId: unknown): Record<string, unknown> {
   };
 }
 
+/**
+ * The tags a client may store. "studie" marks the note a finished lesson writes
+ * and keeps it out of the free limit, so only the server can add it
+ * (lib/studyCompletion.ts); a client may keep it where it already is.
+ */
+export function clientTags<T>(tags: T, existing?: ArrayLike<unknown> | null): T {
+  if (!Array.isArray(tags)) return tags;
+  if (Array.from(existing ?? []).includes('studie')) return tags;
+  return tags.filter((tag) => tag !== 'studie') as T;
+}
+
 /** Shown when a free account reaches the limit, on the website and in the app. */
 export const NOTE_LIMIT_MESSAGE =
   `Je hebt je ${FREE_NOTE_LIMIT} gratis notities gebruikt. Met Pro schrijf je onbeperkt notities. ` +

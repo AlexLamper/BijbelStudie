@@ -4,7 +4,7 @@ import { authOptions } from "../../../../lib/authOptions";
 import connectMongoDB from "../../../../lib/mongodb";
 import Note from "../../../../models/Note";
 import User from "../../../../models/User";
-import { canCreateAnotherNote, limitedNotesFilter, noteLimitMessage } from "../../../../lib/noteXp";
+import { canCreateAnotherNote, limitedNotesFilter, noteLimitMessage, clientTags } from "../../../../lib/noteXp";
 import { accountLimits } from "../../../../lib/reverseTrialRules";
 import { resolveIsPro } from "../../../../lib/mobilePremium";
 import { isAdminEmail } from "../../../../lib/adminEmails";
@@ -108,6 +108,10 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       }
     }
 
+    const current = Array.isArray(tags)
+      ? await Note.findOne({ _id: resolvedParams.id, userId: user._id }).select("tags").lean<{ tags?: string[] }>()
+      : null;
+
     const updatedNote = await Note.findOneAndUpdate(
       { _id: resolvedParams.id, userId: user._id },
       {
@@ -120,7 +124,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
           translation,
           noteText,
           highlightColor,
-          tags,
+          tags: clientTags(tags, current?.tags),
           isPrivate,
           type
         }

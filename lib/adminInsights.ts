@@ -3,6 +3,7 @@ import User from "../models/User";
 import Note from "../models/Note";
 import ReadingSession from "../models/ReadingSession";
 import AnalyticsEvent from "../models/AnalyticsEvent";
+import { NOT_STORE_ROBOT } from "./storeRobots";
 import StudyEnrollment from "../models/StudyEnrollment.js";
 import StudyProgress from "../models/StudyProgress.js";
 import StudyLessonState from "../models/StudyLessonState.js";
@@ -117,11 +118,11 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
     activeStudents,
   ] = await Promise.all([
     User.aggregate<BucketDoc>([
-      { $match: { createdAt: { $gte: startDate } } },
+      { $match: { ...NOT_STORE_ROBOT, createdAt: { $gte: startDate } } },
       { $group: { _id: bucketOn("createdAt"), count: { $sum: 1 } } },
     ]),
     Note.aggregate<BucketDoc>([
-      { $match: { createdAt: { $gte: startDate } } },
+      { $match: { type: { $ne: "highlight" }, createdAt: { $gte: startDate } } },
       { $group: { _id: bucketOn("createdAt"), count: { $sum: 1 } } },
     ]),
     ReadingSession.aggregate<BucketDoc>([
