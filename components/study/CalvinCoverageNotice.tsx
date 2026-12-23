@@ -28,23 +28,23 @@ export default function CalvinCoverageNotice({
     <div
       role="status"
       data-calvin-notice={notice.kind}
-      className="rounded-xl border border-line bg-sunken px-5 py-4"
+      className="bs-card"
     >
-      <p className="text-[12px] font-semibold uppercase tracking-[1.2px] text-ink-muted">
+      <p className="bs-h3 text-ink">
         {notice.title}
       </p>
-      <p className="mt-2 text-[14.5px] leading-[1.7] text-ink-body">{notice.message}</p>
+      <p className="bs-body mt-1.5">{notice.message}</p>
 
       {options.length > 0 && (
         <div className="mt-4">
-          <p className="text-[12.5px] text-ink-muted">Kies een ander commentaar:</p>
+          <p className="bs-meta">Kies een ander commentaar:</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {options.map((alt) => (
               <button
                 key={alt.id}
                 type="button"
                 onClick={() => onSwitch?.(alt.id)}
-                className="h-8 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium text-ink-body transition-colors hover:border-[#0D9488] hover:text-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]/40"
+                className="bs-chip"
               >
                 {alt.name}
               </button>

@@ -22,11 +22,13 @@ export interface VerseAnnotation {
   notes: number;
   /** The colour to tint the verse with, or null when it is not highlighted. */
   highlight: HighlightColor | null;
+  /** The notes and highlights that colour this verse, newest first. */
+  marks?: NoteRow[];
 }
 
 export type AnnotationMap = Map<number, VerseAnnotation>;
 
-interface NoteRow {
+export interface NoteRow {
   _id?: string;
   chapter?: number;
   verse?: number | null;
@@ -34,6 +36,12 @@ interface NoteRow {
   noteText?: string;
   highlightColor?: string;
   type?: string;
+  verseReference?: string;
+  book?: string;
+  verseText?: string;
+  translation?: string;
+  tags?: string[];
+  isPrivate?: boolean;
 }
 
 const COLORS: HighlightColor[] = ['yellow', 'blue', 'green', 'pink', 'purple', 'orange'];
@@ -89,8 +97,12 @@ export function useVerseAnnotations(book: string | null | undefined, chapter: nu
         for (let verse = start; verse <= end; verse++) {
           const current = map.get(verse) ?? { notes: 0, highlight: null };
           if (hasText && row.type !== 'highlight') current.notes += 1;
-          // Last one wins, which matches "the most recently saved colour".
-          if (isHighlight && color) current.highlight = color;
+          // /api/notes answers newest first, so the first colour is the most
+          // recently saved one.
+          if (isHighlight && color) {
+            current.highlight ??= color;
+            current.marks = [...(current.marks ?? []), row];
+          }
           map.set(verse, current);
         }
       }
@@ -105,5 +117,84 @@ export function useVerseAnnotations(book: string | null | undefined, chapter: nu
     void load();
   }, [load]);
 
-  return { annotations, reload: load };
+  /**
+   * One tap on a colour: a highlight without words, which is free and never
+   * counted. A verse that already has a colour keeps its row and changes it.
+   * Returns false when the server refused.
+   */
+  const highlight = useCallback(async (
+    verse: { number: number; text: string; reference: string; translation: string },
+    color: HighlightColor | null,
+  ): Promise<boolean> => {
+    if (!book || !chapter) return false;
+    const marks = annotations.get(verse.number)?.marks ?? [];
+    const json = { 'Content-Type': 'application/json' };
+    /** The PUT route replaces every field, so the whole row goes back. */
+    const put = (row: NoteRow, change: Partial<NoteRow>) =>
+      fetch(`/api/notes/${row._id}`, {
+        method: 'PUT',
+        headers: json,
+        body: JSON.stringify({
+          verseReference: row.verseReference,
+          book: row.book,
+          chapter: row.chapter,
+          verse: row.verse,
+          verseText: row.verseText,
+          translation: row.translation,
+          noteText: row.noteText,
+          highlightColor: row.highlightColor,
+          tags: row.tags ?? [],
+          isPrivate: row.isPrivate,
+          type: row.type,
+          ...change,
+        }),
+      });
+
+    // On screen first; the reload below puts it right if the server says no.
+    setAnnotations(current => {
+      const next = new Map(current);
+      next.set(verse.number, { ...(next.get(verse.number) ?? { notes: 0 }), highlight: color });
+      return next;
+    });
+    let ok = true;
+    try {
+      if (color === null) {
+        for (const row of marks) {
+          // A colour with words under it keeps the words.
+          const written = row.type === 'both' || !!row.noteText?.trim();
+          const res = written
+            ? await put(row, { type: 'note' })
+            : await fetch(`/api/notes/${row._id}`, { method: 'DELETE' });
+          ok = ok && res.ok;
+        }
+      } else if (marks[0]) {
+        ok = (await put(marks[0], { highlightColor: color })).ok;
+      } else {
+        ok = (await fetch('/api/notes', {
+          method: 'POST',
+          headers: json,
+          body: JSON.stringify({
+            verseReference: verse.reference,
+            book,
+            chapter,
+            verse: verse.number,
+            verseText: verse.text,
+            translation: verse.translation,
+            noteText: '',
+            highlightColor: color,
+            tags: [],
+            isPrivate: true,
+            type: 'highlight',
+            language: 'nl',
+          }),
+        })).ok;
+      }
+    } catch {
+      ok = false;
+    }
+    await load();
+    return ok;
+  }, [annotations, book, chapter, load]);
+
+  return { annotations, reload: load, highlight };
 }

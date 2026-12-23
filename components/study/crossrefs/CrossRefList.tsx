@@ -14,7 +14,9 @@ import { copyGuardProps, isCopyRestricted } from '../../../lib/bibleCopyPolicy';
 import type { CrossRefTarget } from '../../../hooks/useCrossRefs';
 import { useIsPro } from '../../../hooks/useIsPro';
 import { useVersePreviews } from '../../../hooks/useVersePreviews';
+import { btn } from '../../kit/Btn';
 import { useCrossRefCopy } from './copy';
+import s from '../reader.module.css';
 
 /**
  * Where a cross-reference list is being shown. Mirrors the analytics enum in
@@ -48,9 +50,6 @@ const DEFAULT_VISIBLE = 5;
 const MAX_RANGE_VERSES = 5;
 /** Characters of preview in a collapsed row. */
 const SNIPPET_CHARS = 160;
-
-/** `text-[#0D9488] dark:text-[#2DD4BF]`, exactly as `VerseMarkers.tsx` sets it. */
-const LINK = 'text-[#0D9488] dark:text-[#2DD4BF]';
 
 function testament(bookIndex: number | null | undefined): 'ot' | 'nt' | null {
   if (!bookIndex || bookIndex < 1 || bookIndex > 66) return null;
@@ -218,12 +217,12 @@ export default function CrossRefList({
   };
 
   if (refs.length === 0) {
-    return <p className="py-2 text-[12.5px] text-ink-muted">{c('empty')}</p>;
+    return <p className="bs-meta py-2">{c('empty')}</p>;
   }
 
   return (
     <div className={className}>
-      <ul className="m-0 list-none p-0">
+      <ul className={cn(s.refs, 'm-0 list-none p-0')}>
         {visible.map((target, index) => {
           const key = rowKey(target, index);
           const open = expanded.has(key);
@@ -249,51 +248,51 @@ export default function CrossRefList({
             : { state: 'missing' as const, verses: [], truncated: false, text: null };
 
           return (
-            <li key={key} className="border-b border-line-soft last:border-b-0">
+            <li key={key}>
               <button
                 type="button"
                 onClick={() => toggleRow(target, key)}
                 aria-expanded={open}
                 aria-label={open ? c('collapse_row', { ref: target.label }) : c('expand_row', { ref: target.label })}
-                className="flex w-full items-start gap-2 py-[7px] text-left outline-none transition-colors hover:bg-[var(--teal-wash)]"
+                className={s.ref}
               >
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block text-[12.5px] font-semibold', LINK)}>
+                  <span className="block text-[13px] font-bold leading-[1.45] text-[var(--accent-ink)]">
                     {target.label}
                   </span>
                   {!open && (
                     <span
                       {...guard}
                       className={cn(
-                        'mt-[2px] block text-[12.5px] leading-[1.55] text-ink-muted',
+                        'bs-meta mt-0.5 block leading-[1.55]',
                         guard.className,
                       )}
                     >
                       {snippet.state === 'ready' && snippet.text}
                       {snippet.state === 'missing' && c('missing_verse')}
                       {(snippet.state === 'loading' || snippet.state === 'idle') && (
-                        <span className="inline-block h-[10px] w-3/4 animate-pulse rounded bg-line-soft align-middle" />
+                        <span className={s.sk} style={{ height: 10, width: '75%', marginTop: 5, marginBottom: 5 }} />
                       )}
                     </span>
                   )}
                 </span>
                 {open ? (
-                  <ChevronDown size={14} className="mt-[3px] flex-none text-ink-faint" aria-hidden />
+                  <ChevronDown size={16} className="mt-0.5 flex-none text-ink-faint" aria-hidden />
                 ) : (
-                  <ChevronRight size={14} className="mt-[3px] flex-none text-ink-faint" aria-hidden />
+                  <ChevronRight size={16} className="mt-0.5 flex-none text-ink-faint" aria-hidden />
                 )}
               </button>
 
               {open && (
-                <div className="pb-[10px] pt-[2px]">
+                <div className={cn(s.in, 'pb-2.5 pt-0.5')}>
                   {passage.state === 'ready' && (
                     <div
                       {...guard}
-                      className={cn('text-[13px] leading-[1.7] text-ink-body', guard.className)}
+                      className={guard.className}
                     >
                       {passage.verses.map((verse) => (
-                        <p key={verse.n} className="mb-1 last:mb-0">
-                          <sup className="mr-[5px] align-super font-sans text-[10.5px] font-semibold text-ink-faint">
+                        <p key={verse.n} className="bs-verse mb-1 text-[14.5px] leading-[1.65]">
+                          <sup className="mr-[5px] font-sans text-[11px] font-semibold text-ink-faint">
                             {verse.n}
                           </sup>
                           {verse.text}
@@ -301,16 +300,16 @@ export default function CrossRefList({
                       ))}
                       {/* A range longer than five verses stops here rather than
                           turning the panel into a second chapter. */}
-                      {passage.truncated && <p className="text-ink-faint">…</p>}
+                      {passage.truncated && <p className="text-ink-faint">...</p>}
                     </div>
                   )}
                   {passage.state === 'missing' && (
-                    <p className="text-[12.5px] text-ink-muted">{c('missing_verse')}</p>
+                    <p className="bs-meta">{c('missing_verse')}</p>
                   )}
                   {(passage.state === 'loading' || passage.state === 'idle') && (
                     <div className="space-y-1.5 py-1" aria-hidden>
-                      <span className="block h-[10px] w-full animate-pulse rounded bg-line-soft" />
-                      <span className="block h-[10px] w-2/3 animate-pulse rounded bg-line-soft" />
+                      <span className={s.sk} style={{ height: 10 }} />
+                      <span className={s.sk} style={{ height: 10, width: '66%' }} />
                     </div>
                   )}
 
@@ -320,13 +319,10 @@ export default function CrossRefList({
                         href={target.href}
                         rel="nofollow"
                         onClick={(event) => navigate(event, target)}
-                        className={cn(
-                          'inline-flex items-center gap-1 rounded-btn border border-line bg-surface px-2.5 py-1 text-[12px] font-semibold no-underline transition-colors hover:bg-line-soft',
-                          LINK,
-                        )}
+                        className={btn('s', 'sm')}
                       >
                         {c('go_to_text')}
-                        <ArrowRight size={13} aria-hidden />
+                        <ArrowRight size={15} strokeWidth={2.4} aria-hidden />
                       </a>
                     </div>
                   )}
@@ -341,7 +337,7 @@ export default function CrossRefList({
         <button
           type="button"
           onClick={() => setShowAll((value) => !value)}
-          className="mt-1 text-[12px] font-semibold text-ink-muted underline-offset-2 outline-none transition-colors hover:text-ink-body hover:underline"
+          className={s.more}
         >
           {showAll ? c('show_less') : c('show_all', { n: shown.length })}
         </button>
@@ -370,9 +366,7 @@ export default function CrossRefList({
 
 /**
  * The row under a free reader's first FREE_CROSS_REFS references: how many more
- * there are, over two placeholder rows. The placeholders are grey bars, never
- * real labels or text - nothing withheld is in the DOM. The lock identifies
- * the row as a locked control, which is the only reason it is drawn.
+ * there are. Nothing withheld is in the DOM.
  */
 function LockedCrossRefs({
   lockedCount,
@@ -391,20 +385,10 @@ function LockedCrossRefs({
       type="button"
       onClick={onOpen}
       aria-label={c('locked_aria', { n: lockedCount, total })}
-      className="mt-1 block w-full rounded-card border border-line-soft text-left outline-none transition-colors hover:bg-[var(--teal-wash)] focus-visible:ring-2 focus-visible:ring-[#0D9488]"
+      className={cn(s.more, s.morePro)}
     >
-      <span aria-hidden className="block select-none space-y-2 px-3 pt-2.5">
-        {Array.from({ length: Math.min(2, lockedCount) }, (_, row) => (
-          <span key={row} className="block blur-[1.5px]">
-            <span className={cn('block h-[10px] rounded bg-line-soft', row === 0 ? 'w-1/4' : 'w-1/3')} />
-            <span className="mt-1 block h-[9px] w-full rounded bg-line-soft" />
-          </span>
-        ))}
-      </span>
-      <span className={cn('flex items-center gap-1.5 px-3 pb-2.5 pt-2 text-[12.5px] font-semibold', LINK)}>
-        <Lock size={13} aria-hidden className="flex-none" />
-        {label}
-      </span>
+      <Lock size={13} strokeWidth={2.4} aria-hidden className="flex-none" />
+      {label}
     </button>
   );
 }

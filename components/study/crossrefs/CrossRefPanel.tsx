@@ -12,6 +12,7 @@ import CrossRefList, {
   type CrossRefSurface,
 } from './CrossRefList';
 import { useCrossRefCopy } from './copy';
+import s from '../reader.module.css';
 
 /**
  * The references for one verse, opened INLINE UNDER THAT VERSE.
@@ -80,31 +81,28 @@ export default function CrossRefPanel({
         onClose();
       }}
       className={cn(
-        'mb-1 mt-2 rounded-card border border-line bg-surface px-3 py-2.5 font-sans',
+        s.in,
+        'mb-1.5 mt-2 rounded-[14px] border border-line bg-surface px-3.5 pb-2.5 pt-2 font-sans',
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h3 className="text-[12px] font-bold uppercase tracking-[1.1px] text-ink-muted">
-            {c('panel_title', { ref: sourceLabel })}
-          </h3>
-          {refs.length > 0 && (
-            <span className="text-[11px] text-ink-faint">{c('sort_hint')}</span>
-          )}
+      <div className="bs-row gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h3 className="bs-h3 text-ink">{c('panel_title', { ref: sourceLabel })}</h3>
+          {refs.length > 0 && <span className="bs-small">{c('sort_hint')}</span>}
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Kruisverwijzingen sluiten"
-          className="rounded-md p-1 text-ink-faint transition-colors hover:bg-[var(--teal-wash)] hover:text-ink"
+          className="bs-icon-btn -mr-2 h-8 w-8 flex-none"
         >
-          <X className="h-3.5 w-3.5" aria-hidden />
+          <X size={17} aria-hidden />
         </button>
       </div>
 
       {numberingMayDiffer && (
-        <p className="mt-1.5 text-[11.5px] leading-snug text-ink-muted">
+        <p className="bs-small mt-1">
           {c('numbering_fallback')}
         </p>
       )}
@@ -113,20 +111,19 @@ export default function CrossRefPanel({
         <div className="space-y-2 py-2" role="status" aria-label={c('loading')}>
           {[0, 1, 2].map((row) => (
             <div key={row} className="space-y-1">
-              <span className="block h-[11px] w-1/3 animate-pulse rounded bg-line-soft" />
-              <span className="block h-[10px] w-full animate-pulse rounded bg-line-soft" />
+              <span className={s.sk} style={{ height: 11, width: '33%' }} />
+              <span className={s.sk} style={{ height: 11 }} />
             </div>
           ))}
         </div>
       )}
 
       {!loading && error && (
-        <p className="py-2 text-[12.5px] text-ink-muted">{c('error')}</p>
+        <p className="bs-meta py-2">{c('error')}</p>
       )}
 
       {!loading && !error && (
         <CrossRefList
-          className="mt-1"
           refs={refs}
           version={version}
           surface={surface}

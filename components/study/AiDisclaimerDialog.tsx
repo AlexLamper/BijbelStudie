@@ -2,8 +2,9 @@
 
 import { useSyncExternalStore } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Info } from 'lucide-react';
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from '../ui/dialog';
+import { btn } from '../kit/Btn';
+import { PathArt } from '../learn/art/PathArt';
 
 /**
  * The warning a reader has to click away before the AI-assistent can be used.
@@ -57,21 +58,15 @@ export default function AiDisclaimerDialog({ open }: { open: boolean }) {
         <DialogPrimitive.Content
           onEscapeKeyDown={(event) => event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}
-          className="fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-lg border border-line bg-surface p-6 text-center shadow-lg"
+          className="bs-modal fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 text-center outline-none"
         >
-          <Info size={24} aria-hidden className="mx-auto mb-3 text-teal" />
-          <DialogTitle className="text-base font-semibold text-ink">Let op: AI kan fouten maken</DialogTitle>
-          <DialogDescription className="mt-2 text-sm leading-relaxed text-ink-muted">
+          <PathArt name="lamp" size={84} ground={false} className="mx-auto mb-2" />
+          <DialogTitle className="bs-h2 text-ink">Let op: AI kan fouten maken</DialogTitle>
+          <DialogDescription className="bs-body mb-[18px] mt-2">
             Gebruik de AI-assistent nooit als bron van theologische informatie. Ga daarvoor altijd naar de
             Bijbel zelf en toets elk antwoord daaraan.
           </DialogDescription>
-          <button
-            type="button"
-            onClick={accept}
-            className="mt-5 w-full rounded-md bg-[#0D9488] px-4 py-2.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-[#0f766e] focus-visible:ring-2 focus-visible:ring-[#0D9488]/40"
-          >
-            Ik begrijp het
-          </button>
+          <button type="button" onClick={accept} className={btn('p', 'md', true)}>Ik begrijp het</button>
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>

@@ -23,8 +23,7 @@ import { cn } from '../../../lib/utils';
  * truncate either string.
  *
  * Same treatment as the chapter licence line at the foot of `ChapterViewer`:
- * 11 px on the muted token, which measures 8.6:1 - a required notice has to be
- * readable, so it is not the faint token.
+ * the muted token, not the faint one - a required notice has to be readable.
  */
 export default function CrossRefAttribution({
   version,
@@ -44,7 +43,7 @@ export default function CrossRefAttribution({
   return (
     <div
       className={cn(
-        'mt-3 border-t border-line-soft pt-2 text-[11px] leading-snug text-ink-muted',
+        'bs-small mt-3 border-t border-line-soft pt-2',
         className,
       )}
     >

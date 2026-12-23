@@ -1,9 +1,11 @@
-﻿"use client"
+"use client"
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MapPin, ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from '../../app/i18n/client'
+import { cn } from '../../lib/utils'
+import s from './reader.module.css'
 
 interface GeoImage {
   id: string;
@@ -64,6 +66,8 @@ function thumbSrc(img: GeoImage, width: number): string {
   return `/_next/image?url=${encodeURIComponent(source)}&w=${width}&q=75`;
 }
 
+const STRIP = 'mb-4 flex flex-wrap gap-2 border-b border-line pb-4';
+
 /** Shared lightbox - rendered via createPortal in both strip and grid variants */
 function LightboxContent({
   images, index, onClose, onPrev, onNext, onSelect,
@@ -77,215 +81,100 @@ function LightboxContent({
 }) {
   const selected = images[index]
   const hasMultiple = images.length > 1
-  const navBtnStyle: React.CSSProperties = {
-    width: 38, height: 38, borderRadius: '50%',
-    border: 'none', cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(6px)',
-    transition: 'background-color 0.15s, transform 0.15s',
-  }
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  // The picture opens over the page: the focus goes with it and comes back.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    return () => before?.focus?.()
+  }, [])
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      style={{
-        position: 'fixed', inset: 0, zIndex: 9999,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 20, backgroundColor: 'rgba(0,0,0,0.72)',
-        backdropFilter: 'blur(4px)',
-      }}
-      onClick={onClose}
-    >
+    <div className="bs-scrim fixed z-[9999] p-5" onClick={onClose}>
       <div
-        className="bg-white dark:bg-card"
-        style={{
-          borderRadius: 20,
-          boxShadow: '0 32px 64px rgba(0,0,0,0.35)',
-          width: '100%', maxWidth: 560, overflow: 'hidden',
-          position: 'relative',
-        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={selected.placeName}
+        className="bs-modal max-h-full w-full max-w-[640px] overflow-y-auto p-5"
         onClick={e => e.stopPropagation()}
       >
-        {/* Cover image */}
-        <div className="bg-[#E5E7EB] dark:bg-secondary" style={{ position: 'relative', aspectRatio: '16/9', overflow: 'hidden' }}>
+        <div className="bs-row mb-3">
+          <h2 className="bs-h2 min-w-0 flex-1 text-ink">{selected.placeName}</h2>
+          {hasMultiple && <span className="bs-small bs-num flex-none">{index + 1} van {images.length}</span>}
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Sluiten" className="bs-icon-btn flex-none">
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+
+        <div className="relative h-[340px] overflow-hidden rounded-[14px] bg-line-soft max-md:h-[240px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={selected.id + '-' + index}
-            /* 1080px into a 560px modal: sharp on a retina screen, without
+            /* 1080px into a 600px modal: sharp on a retina screen, without
                decoding the 5000px original the way this used to. */
             src={thumbSrc(selected, 1080)}
             alt={selected.placeName}
             loading="eager"
             decoding="async"
-            style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+            className="block h-full w-full object-cover"
             onError={e => { (e.currentTarget as HTMLImageElement).src = imgSrc(selected); }}
           />
-          <div style={{
-            position: 'absolute', inset: 0,
-            background: 'linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, transparent 35%)',
-            pointerEvents: 'none',
-          }} />
-
-          {/* Prev / Next navigation */}
           {hasMultiple && (
-            <>
-              <button
-                onClick={onPrev}
-                aria-label="Vorige afbeelding"
-                style={{
-                  ...navBtnStyle,
-                  position: 'absolute', top: '50%', left: 12, transform: 'translateY(-50%)',
-                }}
-                onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(0,0,0,0.7)'}
-                onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(0,0,0,0.5)'}
-              >
-                <ChevronLeft size={18} color="#fff" />
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-3">
+              <button type="button" onClick={onPrev} aria-label="Vorige afbeelding" className="bs-icon-btn pointer-events-auto bg-surface">
+                <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
               </button>
-              <button
-                onClick={onNext}
-                aria-label="Volgende afbeelding"
-                style={{
-                  ...navBtnStyle,
-                  position: 'absolute', top: '50%', right: 12, transform: 'translateY(-50%)',
-                }}
-                onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(0,0,0,0.7)'}
-                onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(0,0,0,0.5)'}
-              >
-                <ChevronRight size={18} color="#fff" />
+              <button type="button" onClick={onNext} aria-label="Volgende afbeelding" className="bs-icon-btn pointer-events-auto bg-surface">
+                <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
               </button>
-              {/* Counter */}
-              <div style={{
-                position: 'absolute', top: 12, left: 12,
-                padding: '4px 10px', borderRadius: 999,
-                backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(6px)',
-                color: '#fff', fontSize: 11, fontWeight: 600, letterSpacing: '0.04em',
-              }}>
-                {index + 1} / {images.length}
-              </div>
-            </>
-          )}
-
-          <button
-            onClick={onClose}
-            aria-label="Sluiten"
-            style={{
-              position: 'absolute', top: 12, right: 12,
-              width: 34, height: 34, borderRadius: '50%',
-              border: 'none', cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              backgroundColor: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(6px)',
-              transition: 'background-color 0.15s',
-            }}
-            onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(0,0,0,0.65)'}
-            onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(0,0,0,0.45)'}
-          >
-            <X size={15} color="#fff" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div style={{ padding: '20px 24px 24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <div style={{ width: 3, height: 28, borderRadius: 2, backgroundColor: '#0D9488', flexShrink: 0 }} />
-            <div>
-              <p className="text-[#111827] dark:text-foreground" style={{ fontSize: 18, fontWeight: 700, margin: 0, lineHeight: 1.2 }}>
-                {selected.placeName}
-              </p>
-              {selected.modernId && (
-                <p className="text-[#9CA3AF] dark:text-muted-foreground" style={{ fontSize: 11, margin: '2px 0 0' }}>{selected.modernId}</p>
-              )}
-            </div>
-          </div>
-
-          {selected.verses.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 14 }}>
-              {selected.verses.map(v => (
-                <span key={v} className="text-[#0D9488] dark:text-teal-400" style={{
-                  fontSize: 11, fontWeight: 500, padding: '3px 9px', borderRadius: 999,
-                  backgroundColor: 'rgba(13,148,136,0.07)',
-                  border: '1px solid rgba(13,148,136,0.18)',
-                }}>{v}</span>
-              ))}
-            </div>
-          )}
-
-          {selected.description && (
-            <p className="text-[#4B5563] dark:text-neutral-300" style={{ fontSize: 14, lineHeight: 1.7, margin: '0 0 16px' }}>
-              {selected.description}
-            </p>
-          )}
-
-          <div className="border-t border-[#F3F4F6] dark:border-border" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            paddingTop: 14, gap: 8, flexWrap: 'wrap',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              {selected.license && (
-                <span className="bg-[#F3F4F6] text-[#6B7280] dark:bg-secondary dark:text-muted-foreground" style={{
-                  fontSize: 10, fontWeight: 600, letterSpacing: '0.04em',
-                  padding: '2px 7px', borderRadius: 5,
-                  textTransform: 'uppercase',
-                }}>{selected.license}</span>
-              )}
-              {selected.credit && (
-                <span className="text-[#9CA3AF] dark:text-muted-foreground" style={{ fontSize: 12 }}>© {selected.credit}</span>
-              )}
-            </div>
-            {selected.creditUrl && (
-              <a
-                href={selected.creditUrl} target="_blank" rel="noopener noreferrer"
-                className="text-[#0D9488] dark:text-teal-400"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 500, textDecoration: 'none' }}
-                onMouseEnter={e => (e.currentTarget as HTMLElement).style.textDecoration = 'underline'}
-                onMouseLeave={e => (e.currentTarget as HTMLElement).style.textDecoration = 'none'}
-              >
-                Bekijk bron <ExternalLink size={11} />
-              </a>
-            )}
-          </div>
-
-          {/* Thumbnail strip for quick jumping */}
-          {hasMultiple && (
-            <div className="border-t border-[#F3F4F6] dark:border-border" style={{
-              display: 'flex', gap: 6, overflowX: 'auto',
-              paddingTop: 14, marginTop: 16,
-            }}>
-              {images.map((img, i) => (
-                <button
-                  key={`${img.id}-${i}`}
-                  onClick={() => onSelect(i)}
-                  aria-label={`Toon ${img.placeName}`}
-                  className="bg-[#F3F4F6] dark:bg-secondary"
-                  style={{
-                    flexShrink: 0, width: 56, height: 42,
-                    borderRadius: 6, overflow: 'hidden', padding: 0,
-                    border: i === index ? '2px solid #0D9488' : '2px solid transparent',
-                    cursor: 'pointer',
-                    transition: 'transform 0.12s, border-color 0.12s',
-                  }}
-                  onMouseEnter={e => {
-                    if (i !== index) (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
-                  }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={thumbSrc(img, 128)}
-                    alt={img.placeName}
-                    width={56}
-                    height={42}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    onError={e => { (e.currentTarget as HTMLImageElement).src = imgSrc(img); }}
-                  />
-                </button>
-              ))}
             </div>
           )}
         </div>
+
+        {selected.verses.length > 0 && (
+          <p className="bs-body mt-3">Genoemd in: <b className="text-ink">{selected.verses.join(', ')}</b></p>
+        )}
+        {selected.description && <p className="bs-body mt-2">{selected.description}</p>}
+
+        <div className="bs-small mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {(selected.credit || selected.license) && (
+            <span>Credit: {[selected.credit, selected.license].filter(Boolean).join(', ')}</span>
+          )}
+          {selected.creditUrl && (
+            <a href={selected.creditUrl} target="_blank" rel="noopener noreferrer" className="bs-link inline-flex items-center gap-1 text-[12.5px]">
+              Bekijk bron <ExternalLink size={12} aria-hidden />
+            </a>
+          )}
+        </div>
+
+        {/* Thumbnail strip for quick jumping */}
+        {hasMultiple && (
+          <div className="mt-4 flex gap-1.5 overflow-x-auto border-t border-line pt-3.5">
+            {images.map((img, i) => (
+              <button
+                key={`${img.id}-${i}`}
+                type="button"
+                onClick={() => onSelect(i)}
+                aria-label={`Toon ${img.placeName}`}
+                aria-current={i === index}
+                className={cn('h-[42px] w-14 flex-none overflow-hidden rounded-[8px] border-2 bg-line-soft', i === index ? 'border-teal' : 'border-transparent hover:border-line-strong')}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={thumbSrc(img, 128)}
+                  alt=""
+                  width={56}
+                  height={42}
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-full w-full object-cover"
+                  onError={e => { (e.currentTarget as HTMLImageElement).src = imgSrc(img); }}
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -363,17 +252,13 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
     }
     if (variant === 'strip') {
       return (
-        <div className="border-b border-gray-100 dark:border-border bg-gray-50 dark:bg-card flex-none">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '10px 16px 10px' }}>
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="border border-gray-100 dark:border-border" style={{ width: 88, borderRadius: 8, overflow: 'hidden', flexShrink: 0 }}>
-                <div className="animate-pulse bg-gray-100 dark:bg-secondary" style={{ height: 60 }} />
-                <div style={{ padding: '4px 6px 6px' }}>
-                  <div className="animate-pulse bg-gray-100 dark:bg-secondary rounded" style={{ height: 8, width: '70%' }} />
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className={STRIP}>
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className={s.pic}>
+              <span className={s.sk} style={{ height: 58, borderRadius: 0 }} />
+              <div className="px-2 pb-1.5 pt-[5px]"><span className={s.sk} style={{ height: 10, margin: '4px 0', width: '70%' }} /></div>
+            </div>
+          ))}
         </div>
       );
     }
@@ -407,13 +292,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
       );
     }
     if (variant === 'strip') {
-      return (
-        <div className="border-b border-gray-100 dark:border-border bg-gray-50 dark:bg-card flex-none">
-          <p className="text-[11px] text-gray-400 dark:text-muted-foreground italic px-4 py-2.5">
-            Geen locatieafbeeldingen gevonden voor dit hoofdstuk.
-          </p>
-        </div>
-      );
+      return <p className={cn('bs-small', STRIP)}>Geen locatieafbeeldingen gevonden voor dit hoofdstuk.</p>;
     }
     return null;
   }
@@ -477,53 +356,23 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
   if (variant === 'strip') {
     return (
       <>
-        <div className="border-b border-gray-100 dark:border-border bg-gray-50 dark:bg-card flex-none">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '10px 16px 10px' }}>
-            {images.map((image, index) => (
-              <button
-                key={`${image.id}-${index}`}
-                onClick={() => setActiveIndex(index)}
-                className="border border-gray-200 dark:border-border bg-white dark:bg-secondary text-left"
-                style={{
-                  width: 88, flexShrink: 0,
-                  borderRadius: 8, overflow: 'hidden',
-                  cursor: 'pointer', padding: 0,
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-                  transition: 'box-shadow 0.15s, transform 0.15s',
-                }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLElement).style.boxShadow = '0 3px 8px rgba(0,0,0,0.12)';
-                  (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLElement).style.boxShadow = '0 1px 3px rgba(0,0,0,0.06)';
-                  (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
-                }}
-              >
-                <div className="bg-gray-100 dark:bg-secondary/60" style={{ height: 60, overflow: 'hidden' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={thumbSrc(image, 256)}
-                    alt={image.placeName}
-                    width={88}
-                    height={60}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    onError={e => { (e.currentTarget as HTMLImageElement).src = imgSrc(image); }}
-                  />
-                </div>
-                <div style={{ padding: '4px 6px 5px' }}>
-                  <p className="text-gray-900 dark:text-foreground" style={{
-                    fontSize: 10, fontWeight: 600, margin: 0,
-                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                  }}>
-                    {image.placeName}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
+        <div className={cn(STRIP, s.in)}>
+          {images.map((image, index) => (
+            <button key={`${image.id}-${index}`} type="button" onClick={() => setActiveIndex(index)} aria-label={image.placeName} className={s.pic}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={thumbSrc(image, 256)}
+                alt=""
+                width={88}
+                height={58}
+                loading="lazy"
+                decoding="async"
+                className="block h-[58px] w-full bg-line-soft object-cover"
+                onError={e => { (e.currentTarget as HTMLImageElement).src = imgSrc(image); }}
+              />
+              <span className="bs-trunc block px-2 pb-1.5 pt-[5px] text-[12px] font-semibold text-ink">{image.placeName}</span>
+            </button>
+          ))}
         </div>
 
         {activeIndex !== null && mounted && createPortal(

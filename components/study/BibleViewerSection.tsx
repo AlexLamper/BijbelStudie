@@ -1,25 +1,21 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, GraduationCap, MoreVertical, NotebookPen, Pause, Play, Square, Volume2 } from 'lucide-react';
-import ChapterViewer from './ChapterViewer';
+import { ChevronDown, ChevronLeft, ChevronRight, GraduationCap, NotebookPen, Pause, Type, Volume2 } from 'lucide-react';
+import ChapterViewer, { type SpokenChapter } from './ChapterViewer';
 import BibleSelector from './BibleSelector';
+import { VersionList } from './VersionPicker';
 import EmptyState from './EmptyState';
-import SpeakButton, { type SpeakButtonHandle, type SpeakStatus } from './SpeakButton';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu';
-import { SpokenTextScope } from './SpokenText';
-import { ReadingPreferencesMenu } from './ReadingPreferencesMenu';
+import { ReaderSpeechBar, useReaderSpeech } from './ReaderSpeech';
+import { ReadingPreferencesPanel } from './ReadingPreferencesMenu';
 import { ReadingPreferences } from '../../hooks/useReadingPreferences';
 import { useVerseAnnotations } from '../../hooks/useVerseAnnotations';
-import { FadeBottom } from '../kit/primitives';
 import { chapterStudyHref } from '../../lib/chapterStudyRef';
+import { cn } from '../../lib/utils';
+import { btn } from '../kit/Btn';
 import type { CrossRefNavigateTarget } from './crossrefs/CrossRefList';
+import s from './reader.module.css';
 
 interface BibleViewerSectionProps {
   selectedBook: string;
@@ -55,15 +51,15 @@ interface BibleViewerSectionProps {
    * owns the one-level back stack and this pane only finds it a place to sit.
    */
   headerChip?: React.ReactNode;
+  /** The note mark behind a verse opens "Mijn notities" beside the text. */
+  onOpenNotes?: () => void;
 }
 
-/** A 36 px square control in the toolbar: white, hairline border, radius 9. */
-const TOOL_BTN =
-  'flex h-9 w-9 flex-none items-center justify-center rounded-[9px] border border-line bg-surface text-ink-body transition-colors hover:bg-line-soft disabled:cursor-not-allowed disabled:opacity-40 max-md:h-10 max-md:w-10';
+/** Which of the toolbar's panels is open. One at a time. */
+type Panel = 'prefs' | 'book' | 'chapter' | 'version';
 
-/** One row in the "Meer opties" menu: 40 px tall, so it is a real tap target. */
-const MENU_ITEM =
-  'min-h-10 cursor-pointer gap-2.5 rounded-lg px-3 text-[13.5px] font-medium text-ink-body no-underline dark:text-foreground [&_svg]:text-teal dark:[&_svg]:text-teal-400';
+/** On a phone a panel takes the width of the text; from md it hangs under its button. */
+const POP = 'bs-a-rise z-[3] top-[58px] max-md:top-[calc(100%+6px)] max-md:left-3 max-md:right-3 max-md:w-auto max-md:max-w-none outline-none';
 
 export default function BibleViewerSection({
   selectedBook,
@@ -89,6 +85,7 @@ export default function BibleViewerSection({
   focusVerse,
   onCrossRefNavigate,
   headerChip,
+  onOpenNotes,
 }: BibleViewerSectionProps) {
   /**
    * What the reader has already marked in THIS chapter.
@@ -101,7 +98,7 @@ export default function BibleViewerSection({
    * highlights on the open chapter, derived from what /api/notes already
    * returns. Nothing new is stored.
    */
-  const { annotations, reload: reloadAnnotations } = useVerseAnnotations(selectedBook, selectedChapter);
+  const { annotations, reload: reloadAnnotations, highlight } = useVerseAnnotations(selectedBook, selectedChapter);
 
   const marks = useMemo(() => {
     let notes = 0;
@@ -115,22 +112,55 @@ export default function BibleViewerSection({
 
   /**
    * The chapter's text, published upward by the viewer that fetched it, so the
-   * toolbar's read-aloud button has something to hand the voice. The whole
-   * pane is one `SpokenTextScope`, so that button and the verses below it
-   * share one store and the read-along highlight still lands on the right word.
+   * toolbar's read-aloud button has something to hand the voice. The voice and
+   * its bar live in ReaderSpeech.
    */
-  const [chapterText, setChapterText] = useState('');
+  const [chapterText, setChapterText] = useState<SpokenChapter | null>(null);
+  const speech = useReaderSpeech();
+  const speaking = speech?.kind === 'chapter' || speech?.kind === 'verse';
+  const playing = speaking && speech?.status === 'playing';
+  const speakLabel = playing ? 'Pauzeer voorlezen' : speaking ? 'Hervat voorlezen' : 'Lees hoofdstuk voor';
+  const speak = () => {
+    if (!speech) return;
+    if (speaking) return speech.toggle();
+    speech.read({
+      kind: 'chapter',
+      title: `${selectedBook} ${selectedChapter}`,
+      text: chapterText?.text ?? '',
+      verses: chapterText?.verses ?? [],
+      total: chapterText?.verses.at(-1)?.n,
+    });
+  };
 
-  /**
-   * Read-aloud lives in the "Meer opties" menu now, but the voice itself still
-   * belongs to one SpeakButton in the toolbar: the menu drives it through this
-   * handle and words its row from `speakStatus`. While the voice is busy that
-   * button shows beside the menu, so pause/resume stays one tap away.
-   */
-  const speakRef = useRef<SpeakButtonHandle>(null);
-  const [speakStatus, setSpeakStatus] = useState<SpeakStatus>('idle');
-  const speakActive = speakStatus === 'playing' || speakStatus === 'paused';
-  const canSpeak = speakStatus !== 'unsupported';
+  // Turning the page ends the reading of the one before it.
+  const stopSpeech = speech?.stop;
+  const page = `${selectedBook} ${selectedChapter} ${selectedVersion}`;
+  const pageRef = useRef(page);
+  useEffect(() => {
+    if (pageRef.current === page) return;
+    pageRef.current = page;
+    stopSpeech?.();
+  }, [page, stopSpeech]);
+
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const triggers = useRef<Partial<Record<Panel, HTMLButtonElement | null>>>({});
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggle = (next: Panel) => setPanel(current => (current === next ? null : next));
+  const closePanel = (returnFocus = false) => {
+    if (returnFocus && panel) triggers.current[panel]?.focus();
+    setPanel(null);
+  };
+  useEffect(() => {
+    if (panel) panelRef.current?.focus({ preventScroll: true });
+  }, [panel]);
+  /** What the four buttons with a panel share. */
+  const trigger = (name: Panel) => ({
+    type: 'button' as const,
+    ref: (el: HTMLButtonElement | null) => { triggers.current[name] = el; },
+    onClick: () => toggle(name),
+    'aria-expanded': panel === name,
+    'aria-haspopup': 'dialog' as const,
+  });
 
   /**
    * "Bestudeer dit hoofdstuk": the open chapter as a single-chapter study
@@ -145,189 +175,184 @@ export default function BibleViewerSection({
   }, [selectedBook, selectedChapter, selectedVersion]);
 
   return (
-    <SpokenTextScope>
-      <section className="flex h-full min-w-0 flex-col bg-surface">
-        {/* Toolbar - 56 px, in the design's order: reading preferences, a rule,
-            then the chapter controls, and read-aloud alone on the right.
-
-            Below md that single row is 600-odd px of fixed-width boxes, so it
-            wraps into two with `order`: translation, type and read-aloud on
-            top; previous, book, chapter and next underneath. The DOM order -
-            and with it the md+ row - is untouched. */}
-        <div
-          className="flex h-14 flex-none items-center gap-[9px] border-b border-line px-4 max-md:h-auto max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:px-3 max-md:py-2"
+    <section aria-label="Bijbeltekst" className="flex h-full min-w-0 flex-col bg-surface">
+      {/* The toolbar. Below md the one row becomes two, with `order`: book,
+          chapter and the arrows on top, translation and the rest underneath.
+          The DOM order, and with it the tab order, is untouched. */}
+      <div
+        className="relative z-[15] flex h-16 flex-none items-center gap-2 border-b border-line bg-surface px-4 pt-[3px] max-md:h-auto max-md:flex-wrap max-md:gap-y-1.5 max-md:px-3 max-md:py-2"
+        onKeyDown={event => {
+          if (event.key !== 'Escape' || !panel) return;
+          event.stopPropagation();
+          closePanel(true);
+        }}
+      >
+        <button {...trigger('prefs')} aria-label="Leesvoorkeuren" title="Leesvoorkeuren" className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-7'))}>
+          <Type size={17} aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={onPreviousChapter}
+          disabled={selectedChapter <= 1}
+          title={t('previous_chapter')}
+          aria-label={t('previous_chapter')}
+          className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-1'))}
         >
-          <ReadingPreferencesMenu
-            preferences={preferences}
-            onUpdate={onUpdatePreferences}
-            triggerClassName="max-md:order-2"
-          />
-
-          <div className="mx-[2px] h-[22px] w-px flex-none bg-line max-md:hidden" />
-
+          <ChevronLeft size={18} strokeWidth={2.4} aria-hidden />
+        </button>
+        <button
+          {...trigger('book')}
+          disabled={books.length === 0}
+          title="Bijbelboek"
+          className={btn('s', 'sm', false, cn(s.sel, 'flex-[0_1_146px] max-md:order-2 max-md:flex-1'))}
+        >
+          <span className="bs-trunc">{selectedBook || 'Laden...'}</span>
+          <ChevronDown size={15} strokeWidth={2.4} className="flex-none" aria-hidden />
+        </button>
+        <button
+          {...trigger('chapter')}
+          disabled={chapters.length === 0 && !loadingChapters}
+          title="Hoofdstuk"
+          aria-label={`Hoofdstuk ${selectedChapter}`}
+          className={btn('s', 'sm', false, cn(s.sel, 'flex-[0_0_66px] max-md:order-3'))}
+        >
+          <span className="bs-num">{selectedChapter}</span>
+          <ChevronDown size={15} strokeWidth={2.4} className="flex-none" aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={onNextChapter}
+          disabled={selectedChapter >= maxChapter}
+          title={t('next_chapter')}
+          aria-label={t('next_chapter')}
+          className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-4'))}
+        >
+          <ChevronRight size={18} strokeWidth={2.4} aria-hidden />
+        </button>
+        <span className="hidden basis-full max-md:order-5 max-md:block" />
+        <button
+          {...trigger('version')}
+          disabled={loadingVersions || versions.length === 0}
+          title="Bijbelvertaling"
+          className={btn('s', 'sm', false, cn(s.sel, 'flex-[0_1_176px] max-md:order-6 max-md:flex-1'))}
+        >
+          <span className="bs-trunc">{versions.find(v => v.id === selectedVersion)?.name ?? 'Laden...'}</span>
+          <ChevronDown size={15} strokeWidth={2.4} className="flex-none" aria-hidden />
+        </button>
+        <span className="flex-1 max-md:hidden" />
+        {speech && speech.status !== 'unsupported' && (
           <button
-            onClick={onPreviousChapter}
-            disabled={selectedChapter <= 1}
-            title={t('previous_chapter')}
-            aria-label={t('previous_chapter')}
-            className={`${TOOL_BTN} max-md:order-5`}
+            type="button"
+            onClick={speak}
+            disabled={!chapterText || (speaking && speech.status === 'loading')}
+            aria-label={speakLabel}
+            title={speakLabel}
+            className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-8'))}
           >
-            <ChevronLeft size={17} strokeWidth={2} />
+            {playing ? <Pause size={17} fill="currentColor" aria-hidden /> : <Volume2 size={18} aria-hidden />}
           </button>
-
-          <BibleSelector
-            versions={versions}
-            books={books}
-            chapters={chapters}
-            selectedVersion={selectedVersion}
-            selectedBook={selectedBook}
-            selectedChapter={selectedChapter}
-            onVersionChange={onVersionChange}
-            onBookChange={onBookChange}
-            onChapterChange={onChapterChange}
-            loadingVersions={loadingVersions}
-            loadingBooks={loadingBooks}
-            loadingChapters={loadingChapters}
-            t={t}
-          />
-
-          <button
-            onClick={onNextChapter}
-            disabled={selectedChapter >= maxChapter}
-            title={t('next_chapter')}
-            aria-label={t('next_chapter')}
-            className={`${TOOL_BTN} max-md:order-8`}
+        )}
+        {studyHref && (
+          <Link
+            href={studyHref}
+            data-track="chapter_study_reader_toolbar"
+            aria-label="Bestudeer dit hoofdstuk"
+            title="Bestudeer dit hoofdstuk"
+            className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-9'))}
           >
-            <ChevronRight size={17} strokeWidth={2} />
-          </button>
+            <GraduationCap size={19} aria-hidden />
+          </Link>
+        )}
 
-          {/* The spacer; below md, the line break between the two rows. */}
-          <div className="flex-1 max-md:order-4 max-md:h-2 max-md:basis-full" />
+        {panel && (
+          <button type="button" tabIndex={-1} aria-label="Sluiten" onClick={() => closePanel()} className="fixed inset-0 z-[1] cursor-default" />
+        )}
+        {panel === 'prefs' && (
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label="Leesvoorkeuren" className={cn(s.pop, POP, 'left-4 w-[312px] px-4 pb-4 pt-3.5')}>
+            <ReadingPreferencesPanel preferences={preferences} onUpdate={onUpdatePreferences} />
+          </div>
+        )}
+        {(panel === 'book' || panel === 'chapter') && (
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label="Kies een boek en hoofdstuk" className={cn(s.pop, POP, 'left-[60px] w-[500px] max-w-[calc(100%-76px)] px-4 pb-4 pt-3.5')}>
+            <BibleSelector
+              step={panel}
+              onStep={setPanel}
+              books={books}
+              chapters={chapters}
+              selectedBook={selectedBook}
+              selectedChapter={selectedChapter}
+              loading={loadingChapters}
+              onBookChange={onBookChange}
+              onChapterChange={onChapterChange}
+              onDone={() => closePanel(true)}
+            />
+          </div>
+        )}
+        {panel === 'version' && (
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label="Vertalingen" className={cn(s.pop, POP, 'right-4 w-[400px] max-w-[calc(100%-32px)] px-2 pb-2.5 pt-3')}>
+            <VersionList
+              versions={versions}
+              current={selectedVersion}
+              onPick={id => { onVersionChange(id); closePanel(true); }}
+              onClose={() => closePanel(true)}
+              title={<h2 className="bs-h3 text-ink">Vertalingen</h2>}
+              listClassName="max-h-[min(456px,calc(100dvh-240px))]"
+            />
+          </div>
+        )}
+      </div>
 
-          {/* The read-aloud control while the voice is busy (loading, playing,
-              paused, failed); nothing while idle. It also carries the
-              sign-in dialog and the error toast, so it is always mounted. */}
-          <SpeakButton
-            compact
-            showSettings={false}
-            hideWhenIdle
-            controlRef={speakRef}
-            onStatusChange={setSpeakStatus}
-            getText={() => chapterText}
-            label="Lees hoofdstuk voor"
-            className="h-9 w-9 flex-none rounded-lg text-teal dark:text-teal-400 hover:bg-line-soft max-md:order-3 max-md:h-10 max-md:w-10"
-            icon={<Volume2 size={17} strokeWidth={1.9} />}
-          />
-
-          {/* Voorlezen and "Bestudeer dit hoofdstuk" behind one kebab: the
-              toolbar is already five controls wide. */}
-          {(canSpeak || studyHref) && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  title="Meer opties"
-                  aria-label="Meer opties"
-                  className="flex h-9 w-9 flex-none items-center justify-center rounded-lg text-ink-body transition-colors hover:bg-line-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] data-[state=open]:bg-line-soft dark:text-foreground max-md:order-3 max-md:h-10 max-md:w-10"
-                >
-                  <MoreVertical size={18} strokeWidth={1.9} aria-hidden />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[220px] rounded-xl p-1.5 dark:border-border">
-                {canSpeak && (
-                  <DropdownMenuItem
-                    className={MENU_ITEM}
-                    disabled={speakStatus === 'loading'}
-                    onSelect={() => speakRef.current?.toggle()}
-                  >
-                    {speakStatus === 'playing' ? (
-                      <><Pause aria-hidden /> Pauzeer voorlezen</>
-                    ) : speakStatus === 'paused' ? (
-                      <><Play aria-hidden /> Hervat voorlezen</>
-                    ) : (
-                      <><Volume2 aria-hidden /> Lees hoofdstuk voor</>
-                    )}
-                  </DropdownMenuItem>
-                )}
-                {canSpeak && speakActive && (
-                  <DropdownMenuItem className={MENU_ITEM} onSelect={() => speakRef.current?.stop()}>
-                    <Square aria-hidden /> Stop voorlezen
-                  </DropdownMenuItem>
-                )}
-                {studyHref && (
-                  <DropdownMenuItem asChild className={MENU_ITEM}>
-                    <Link href={studyHref} data-track="chapter_study_reader_toolbar">
-                      <GraduationCap aria-hidden /> Bestudeer dit hoofdstuk
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+      {/* The chapter line. It sits ABOVE the scroller, so it stays put while
+          the passage moves under it. */}
+      {selectedBook && selectedChapter ? (
+        <div className="flex min-h-[50px] flex-none items-center gap-2.5 px-[30px] pb-1 pt-3 max-md:px-4">
+          <h1 className="bs-h2 whitespace-nowrap text-ink">{selectedBook} {selectedChapter}</h1>
+          {headerChip}
+          <span className="flex-1" />
+          {(marks.notes > 0 || marks.highlights > 0) && (
+            <div className="bs-small bs-num flex flex-none items-center gap-1.5 font-semibold">
+              <NotebookPen size={15} className="text-teal" aria-hidden />
+              <span className="text-[var(--accent-ink)]"><span className="sr-only">Notities: </span>{marks.notes}</span>
+              <span className="h-[3px] w-[3px] rounded-full bg-line-strong" aria-hidden />
+              <span>{marks.highlights} {marks.highlights === 1 ? 'markering' : 'markeringen'}</span>
+            </div>
           )}
         </div>
+      ) : null}
 
-        {/* The chapter line. It sits ABOVE the scroller, so it stays put while
-            the passage moves under it. */}
-        {selectedBook && selectedChapter ? (
-          <div className="flex flex-none items-center gap-2 px-[30px] pt-[14px] max-md:px-4">
-            <div className="flex-none text-[12px] font-bold uppercase tracking-[1.3px] text-ink-muted">
-              {selectedBook} {selectedChapter}
-            </div>
-            {headerChip}
-            <div className="flex-1" />
-            {(marks.notes > 0 || marks.highlights > 0) && (
-              <div className="flex items-center gap-[6px]">
-                <NotebookPen size={15} strokeWidth={1.8} className="text-teal dark:text-teal-400" />
-                {/* teal-dark, not teal: #0D9488 as 12 px type on white is 3.1:1. */}
-                <span className="text-[12px] font-semibold text-teal-dark dark:text-teal-400 tabular-nums">{marks.notes}</span>
-                <span className="h-[3px] w-[3px] rounded-full bg-line-strong" />
-                <span className="text-[12px] font-medium text-ink-muted tabular-nums">
-                  {marks.highlights} {marks.highlights === 1 ? 'markering' : 'markeringen'}
-                </span>
-              </div>
-            )}
-          </div>
-        ) : null}
-
-        {/* The passage. Absolute scroller inside a relative box, so the fade at
-            its foot lies over real text rather than pushing it up. */}
-        <div className="relative min-h-0 flex-1">
-          <div className="absolute inset-0 overflow-y-auto px-[30px] pb-32 pt-[14px] max-md:px-4">
-            {selectedBook && selectedChapter && selectedVersion ? (
-              <ChapterViewer
-                version={selectedVersion}
-                book={selectedBook}
-                chapter={selectedChapter}
-                maxChapter={maxChapter}
-                preferences={preferences}
-                highlightRange={highlightRange}
-                annotations={annotations}
-                onAnnotationsChanged={reloadAnnotations}
-                onChapterText={setChapterText}
-                studyHref={studyHref}
-                books={books}
-                focusVerse={focusVerse}
-                onCrossRefNavigate={onCrossRefNavigate}
-              />
-            ) : (
-              <EmptyState
-                selectedBook={selectedBook}
-                selectedChapter={selectedChapter}
-                selectedVersion={selectedVersion}
-                loadingBooks={loadingBooks}
-                loadingChapters={loadingChapters}
-                loadingVersions={loadingVersions}
-                versions={versions.map(v => v.name)}
-                books={books}
-                t={t}
-              />
-            )}
-          </div>
-          <FadeBottom />
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div data-reader-scroll className={cn(s.scroll, 'px-[30px] pb-[72px] pt-2 max-md:px-4')}>
+          {selectedBook && selectedChapter && selectedVersion ? (
+            <ChapterViewer
+              version={selectedVersion}
+              book={selectedBook}
+              chapter={selectedChapter}
+              maxChapter={maxChapter}
+              preferences={preferences}
+              highlightRange={highlightRange}
+              annotations={annotations}
+              onAnnotationsChanged={reloadAnnotations}
+              onHighlight={highlight}
+              onChapterText={setChapterText}
+              onOpenNotes={onOpenNotes}
+              studyHref={studyHref}
+              books={books}
+              focusVerse={focusVerse}
+              onCrossRefNavigate={onCrossRefNavigate}
+            />
+          ) : (
+            <EmptyState
+              selectedBook={selectedBook}
+              selectedVersion={selectedVersion}
+              loading={loadingVersions || loadingBooks || loadingChapters}
+            />
+          )}
         </div>
+        <div className={s.fade} />
+      </div>
 
-        {bottomBar}
-      </section>
-    </SpokenTextScope>
+      <ReaderSpeechBar />
+      {bottomBar}
+    </section>
   );
 }

@@ -1,18 +1,23 @@
-﻿'use client';
+'use client';
 
-import React, { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { AlertCircle, ChevronDown, Lock, Volume2 } from 'lucide-react';
-import { SkeletonBlock, SkeletonText } from '../ui/skeletons';
-import { Card, CardContent } from '../ui/card';
+import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Check, ChevronDown, Pause, Volume2 } from 'lucide-react';
 import { useTranslation } from '../../app/i18n/client';
 import { ReadingPreferences } from '../../hooks/useReadingPreferences';
-import { getPreferenceClasses, getPreferenceStyles } from '../../lib/preferenceClasses';
+import { useIsPro } from '../../hooks/useIsPro';
+import { isAlwaysFreeCommentary } from '../../lib/proContent';
+import { cn } from '../../lib/utils';
+import { btn } from '../kit/Btn';
+import { PathArt } from '../learn/art/PathArt';
 import SpeakButton from './SpeakButton';
+import { useReaderSpeech } from './ReaderSpeech';
 import { SpokenTextScope, useSpokenLocalRange } from './SpokenText';
+import { studyTextClass, studyTextStyle } from './studyText';
 import UpgradePrompt from "../pricing/UpgradePrompt";
 import { personalLimitReason } from "../../lib/entitlements";
 import CalvinCoverageNotice from './CalvinCoverageNotice';
 import { calvinCoverageNotice, isCalvinSource } from '../../lib/calvinCoverage';
+import s from './reader.module.css';
 
 function stripHtml(html: string): string {
   return html
@@ -139,7 +144,7 @@ const bookNameMap: Record<string, string> = {
 // ── Dachsel formatter ─────────────────────────────────────────────
 // Handles ***Bible text 1) ref...*** blocks + numbered footnotes
 function formatDachselText(raw: string): string {
-  const P  = 'style="margin-top:0.85em;line-height:1.8"';
+  const P  = 'style="margin:0 0 12px"';
   const blocks = raw.split(/\n{2,}/);
 
   type Footnote = { num: string; lines: string[] };
@@ -161,8 +166,8 @@ function formatDachselText(raw: string): string {
       const inner = verseMatch[1]
         .replace(/^\d+\.\s*/, '')          // strip leading "1. "
         .replace(/(?<=[\s,])(\d{1,2})\)(?=[\s,])/g,
-          '<sup style="color:var(--les-mark,#0D9488);font-weight:600;margin-left:1px">$1</sup>');
-      verseHtml = `<blockquote style="border-left:3px solid #0D9488;padding:0.6em 1em;margin:0.75em 0;background:rgba(13,148,136,0.05);border-radius:0 6px 6px 0;font-style:italic;line-height:1.75">${inner}</blockquote>`;
+          '<sup style="color:var(--accent-ink);font-weight:700;margin-left:1px">$1</sup>');
+      verseHtml = `<blockquote style="padding:12px 16px;margin:0 0 12px;background:var(--surface-sunken);border-radius:12px">${inner}</blockquote>`;
       continue;
     }
 
@@ -187,14 +192,14 @@ function formatDachselText(raw: string): string {
   if (footnotes.length > 0) {
     const fnItems = footnotes.map(fn => {
       const text = fn.lines
-        .map((l, i) => i === 0 ? l : `<p ${P} style="margin-top:0.5em;line-height:1.75">${l}</p>`)
+        .map((l, i) => i === 0 ? l : `<p style="margin:8px 0 0">${l}</p>`)
         .join('');
       return `<div style="margin-top:0.6em;padding-left:1.5em;position:relative">
-        <sup style="position:absolute;left:0;top:0.2em;color:var(--les-mark,#0D9488);font-weight:700">${fn.num}</sup>
-        <p style="margin:0;line-height:1.75">${text}</p>
+        <sup style="position:absolute;left:0;top:0.2em;color:var(--accent-ink);font-weight:700">${fn.num}</sup>
+        <p style="margin:0">${text}</p>
       </div>`;
     }).join('');
-    html += `<div style="margin-top:1.5em;padding-top:1em;border-top:1px solid rgba(107,114,128,0.2);font-size:0.88em;color:inherit;opacity:0.85">${fnItems}</div>`;
+    html += `<div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:0.9em;color:var(--ink-muted)">${fnItems}</div>`;
   }
 
   return html;
@@ -211,20 +216,20 @@ function formatHtmlCommentary(raw: string): string {
     // Internal MyBible links (#bBOOK.CH.V) → styled span (not navigable)
     .replace(
       /<a\s[^>]*href="#b[^"]*"[^>]*>(.*?)<\/a>/gi,
-      '<span style="color:var(--les-mark,#0D9488);font-style:italic;font-weight:500">$1</span>'
+      '<span style="color:var(--accent-ink);font-weight:600">$1</span>'
     )
     // h3 headings: add spacing + weight
     .replace(
       /<h3>/gi,
-      '<h3 style="font-size:1.05rem;font-weight:700;margin-top:1.75rem;margin-bottom:0.4rem;line-height:1.4">'
+      '<h3 style="font-size:1em;font-weight:700;color:var(--ink);margin:4px 0 6px">'
     )
     // h4 subheadings
     .replace(
       /<h4>/gi,
-      '<h4 style="font-size:0.95rem;font-weight:600;margin-top:1.25rem;margin-bottom:0.3rem;line-height:1.4">'
+      '<h4 style="font-size:1em;font-weight:600;color:var(--ink);margin:4px 0 6px">'
     )
     // Paragraphs: proper spacing + line height
-    .replace(/<p>/gi, '<p style="margin-top:0.85em;line-height:1.8">')
+    .replace(/<p>/gi, '<p style="margin:0 0 12px">')
     // Bold text
     .replace(/<b>/gi, '<strong>')
     .replace(/<\/b>/gi, '</strong>');
@@ -242,21 +247,21 @@ function formatPlainText(raw: string): string {
 
     // Roman numeral section heading: I., II., III., IV. etc.
     if (/^(I{1,3}|IV|VI{0,3}|IX|X{1,3})\.\s/.test(line))
-      return `<p style="font-weight:700;font-size:0.95rem;margin-top:1.6em;margin-bottom:0.15em;line-height:1.5;border-left:3px solid #0D9488;padding-left:0.75em">${line}</p>`;
+      return `<p style="font-weight:700;color:var(--ink);margin:4px 0 6px">${line}</p>`;
     // Numbered point: 1., 2., 3.
     if (/^\d+\.\s/.test(line))
-      return `<p style="padding-left:1.5em;margin-top:0.8em;line-height:1.8">${line}</p>`;
+      return `<p style="padding-left:1.5em;margin:0 0 12px">${line}</p>`;
     // Capital-letter point: A., B., C.
     if (/^[A-Z]\.\s/.test(line))
-      return `<p style="padding-left:1.5em;margin-top:0.8em;line-height:1.8">${line}</p>`;
+      return `<p style="padding-left:1.5em;margin:0 0 12px">${line}</p>`;
     // Lowercase sub-point: a., b., c.
     if (/^[a-z]\.\s/.test(line))
-      return `<p style="padding-left:2.75em;margin-top:0.5em;line-height:1.8">${line}</p>`;
+      return `<p style="padding-left:2.75em;margin:0 0 12px">${line}</p>`;
     // Parenthetical: (1)
     if (/^\(\d+\)[.)\s]/.test(line))
-      return `<p style="padding-left:3.75em;margin-top:0.5em;line-height:1.8">${line}</p>`;
+      return `<p style="padding-left:3.75em;margin:0 0 12px">${line}</p>`;
 
-    return `<p style="margin-top:0.85em;line-height:1.8">${line}</p>`;
+    return `<p style="margin:0 0 12px">${line}</p>`;
   }).filter(Boolean).join('');
 }
 
@@ -288,7 +293,6 @@ function CommentaryEntry({
   prefClasses: string;
   prefStyles: CSSProperties;
 }) {
-  const isHtml = /<[a-zA-Z][^>]*>/.test(text);
   // Character for character what `buildCommentaryText` puts in the spoken
   // string, which is the only reason this entry can find itself in there.
   const spoken = useMemo(() => stripHtml(text), [text]);
@@ -296,25 +300,100 @@ function CommentaryEntry({
   const beingRead = useSpokenLocalRange(spoken) !== null;
 
   return (
+    <article className="mt-6 border-t border-line pt-5 first:mt-0 first:border-0 first:pt-0">
+      <div className={cn('rounded-sm motion-safe:transition-shadow', beingRead && 'bg-teal-faint shadow-[0_0_0_8px_var(--teal-faint)]')}>
+        <h3 className="bs-h2 mb-2 text-ink">{label}</h3>
+        <div
+          className={cn('max-w-none [&>:last-child]:!mb-0', prefClasses)}
+          style={prefStyles}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </div>
+    </article>
+  );
+}
+
+/** Which commentary, grouped by language; the ones that need Pro say so. */
+function SourcePicker({
+  sources,
+  value,
+  label,
+  onPick,
+}: {
+  sources: [string, CommentarySource[]][];
+  value: string;
+  label: string;
+  onPick: (id: string) => void;
+}) {
+  const isPro = useIsPro();
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  useEffect(() => {
+    if (open) (list.current?.querySelector<HTMLElement>('[aria-selected="true"]') ?? list.current)?.focus();
+  }, [open]);
+
+  return (
     <div
-      className="-ml-3 mb-[18px] rounded-md border-b border-line pb-[18px] pl-3 pr-2 last:mb-0 last:border-0 motion-safe:transition-colors dark:border-border"
-      style={
-        beingRead
-          ? { backgroundColor: 'var(--teal-wash-2)', boxShadow: 'inset 3px 0 0 0 var(--teal)' }
-          : undefined
-      }
+      className="min-w-0 flex-[0_1_232px]"
+      onKeyDown={event => {
+        if (!open) return;
+        // The arrows walk the list here; outside it they turn the page.
+        event.stopPropagation();
+        if (event.key === 'Escape') return close();
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        event.preventDefault();
+        const options = Array.from(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? []);
+        const at = options.indexOf(document.activeElement as HTMLElement);
+        options[(at + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length]?.focus();
+      }}
     >
-      {/* One heading shape for both kinds of entry: "Inleiding" and "Vers 4"
-          are the same rank in the design (Inter 700, 15.5-17 px), so the pill
-          the HTML branch used to wear is gone. */}
-      <h3 className={`mb-[9px] font-bold text-ink dark:text-foreground ${isHtml ? 'text-[15.5px]' : 'text-[17px]'}`}>
-        {label}
-      </h3>
-      <div
-        className={`max-w-none text-[14.5px] leading-[1.75] text-ink-body dark:text-foreground ${prefClasses}`}
-        style={prefStyles}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        disabled={sources.length === 0}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`Commentaarbron: ${label}`}
+        className={btn('s', 'sm', true, s.sel)}
+      >
+        <span className="bs-trunc">{label}</span>
+        <ChevronDown size={15} strokeWidth={2.4} className="flex-none" aria-hidden />
+      </button>
+      {open && (
+        <>
+          <button type="button" tabIndex={-1} aria-label="Sluiten" onClick={() => setOpen(false)} className="fixed inset-0 z-[1] cursor-default" />
+          <div ref={list} role="listbox" tabIndex={-1} aria-label="Commentaarbron" className={cn(s.pop, 'bs-a-rise right-5 top-[52px] z-[2] max-h-[min(420px,60vh)] w-[300px] max-w-[calc(100%-40px)] overflow-y-auto p-2 outline-none')}>
+            {sources.map(([language, items]) => (
+              <div key={language} role="group" aria-label={language}>
+                <div className="bs-small px-[11px] pb-1.5 pt-1 font-semibold">{language}</div>
+                {items.map(item => {
+                  const on = item.id === value;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={on}
+                      onClick={() => { onPick(item.id); close(); }}
+                      className={cn('bs-nav-row w-full text-left', on && 'bs-on')}
+                    >
+                      <span className="bs-trunc min-w-0 flex-1">{item.name}</span>
+                      {!isPro && !isAlwaysFreeCommentary(item.id) && <span className="bs-tag bs-pro h-[19px] px-1.5 text-[11px]">Pro</span>}
+                      {on && <Check size={17} strokeWidth={2.8} className="flex-none" aria-hidden />}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -327,8 +406,9 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
   height,
   preferences,
 }) => {
-  const prefClasses = getPreferenceClasses(preferences);
-  const prefStyles  = getPreferenceStyles(preferences);
+  const prefClasses = studyTextClass(preferences);
+  const prefStyles  = studyTextStyle(preferences);
+  const speech = useReaderSpeech();
   const [commentary, setCommentary] = useState<CommentaryData | null>(null);
   // Whether the server withheld part of this chapter. Decided there, not here:
   // the client can no longer tell a short chapter from a truncated one, because
@@ -436,11 +516,8 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
         setCommentary(verses);
         setLocked(Boolean(data.locked));
       } catch (err: unknown) {
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError('Unknown error while fetching commentary.');
-        }
+        console.error('Commentary fetch error:', err);
+        setError('Het commentaar kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.');
       } finally {
         setLoading(false);
       }
@@ -460,13 +537,18 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
         .replace(/\bKing\s+Comments\b/gi, 'KingComments');
   };
 
-  const isLocked = () => false;
-
   const languageNames: Record<string, string> = {
     en: 'English',
     nl: 'Nederlands',
     de: 'Deutsch',
     af: 'Afrikaans',
+  };
+
+  const pickSource = (id: string) => {
+    if (id === selectedSource) return;
+    if (speech?.kind === 'commentary') speech.stop();
+    setSelectedSource(id);
+    onSourceChange?.(id);
   };
 
   // Group sources by language
@@ -487,187 +569,131 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
       return a.localeCompare(b);
   });
 
+  const sourceLabel = availableSources.find(item => item.id === selectedSource)?.name ?? formatSourceLabel(selectedSource);
+  const readable = !!commentary && Object.keys(commentary).length > 0 && !calvinNotice;
+  const reading = speech?.kind === 'commentary';
+  const playing = reading && speech?.status === 'playing';
+  const speakLabel = playing ? 'Pauzeer voorlezen' : reading ? 'Hervat voorlezen' : 'Commentaar voorlezen';
+  const message = 'flex flex-col items-center gap-3 px-5 py-12 text-center';
+
   return (
     // The button that reads the commentary sits in this header and the entries
-    // it reads are further down the same card, so the scope goes around both.
+    // it reads are further down, so the scope goes around both. In the reader
+    // the page's own scope is already there and this one steps aside.
     <SpokenTextScope>
-      <Card className={`rounded-none border-0 bg-transparent shadow-none ${height ? 'flex h-full flex-col' : ''}`}>
-        {/* Source row - a caps label on the left, then read-aloud as a 32 px
-            icon button and the source itself as a 186 px select
-            (design_handoff_web/PAGES.md §3). */}
-        {/* Below md the 186 px select gives way and takes what the label and
-            the speak button leave, so the row stops running past the edge. */}
-        <div className="flex flex-none items-center gap-[10px] border-b border-line-soft px-5 py-[11px] dark:border-border max-md:px-4 max-md:py-2">
-          <span className="flex-1 max-md:flex-none text-[12px] font-semibold uppercase tracking-[1.2px] text-ink-muted dark:text-muted-foreground">
-            Commentaarbron
-          </span>
-          {commentary && Object.keys(commentary).length > 0 && !calvinNotice && (
+      <div className={height ? 'flex h-full min-h-0 flex-col' : undefined}>
+        <div className={cn(s.head, 'relative z-[11] max-md:px-4')}>
+          <h2 className="bs-h3 flex-1 text-ink">Commentaarbron</h2>
+          {readable && (speech ? speech.status !== 'unsupported' && (
+            <button
+              type="button"
+              onClick={() => reading
+                ? speech.toggle()
+                : speech.read({ kind: 'commentary', title: sourceLabel, text: buildCommentaryText(commentary) })}
+              disabled={reading && speech.status === 'loading'}
+              aria-label={speakLabel}
+              title={speakLabel}
+              className={btn('s', 'sm', false, s.icon)}
+            >
+              {playing ? <Pause size={17} fill="currentColor" aria-hidden /> : <Volume2 size={18} aria-hidden />}
+            </button>
+          ) : (
             <SpeakButton
               compact
               showSettings={false}
               getText={() => buildCommentaryText(commentary)}
               label="Lees commentaar voor"
-              className="h-8 w-8 flex-none rounded-lg text-teal hover:bg-line-soft max-md:ml-auto max-md:h-10 max-md:w-10"
-              icon={<Volume2 size={17} strokeWidth={1.9} />}
+              className={btn('s', 'sm', false, s.icon)}
+              icon={<Volume2 size={18} />}
             />
-          )}
-          <div className="relative flex h-9 w-[186px] flex-none items-center rounded-[9px] max-md:h-10 max-md:w-auto max-md:min-w-0 max-md:flex-1 border border-line bg-white dark:border-border dark:bg-secondary">
-            <select
-              value={selectedSource}
-              onChange={(e) => {
-                const newSource = e.target.value;
-                setSelectedSource(newSource);
-                if (onSourceChange) {
-                  onSourceChange(newSource);
-                }
-              }}
-              aria-label="Commentaarbron"
-              className="h-full w-full cursor-pointer appearance-none truncate rounded-[9px] bg-transparent pl-[11px] pr-7 text-[13px] font-medium text-ink-body outline-none dark:text-foreground dark:[color-scheme:dark] max-md:text-[16px]"
-            >
-              {availableSources.length > 0 ? (
-                sortedLanguages.map(lang => (
-                  <optgroup key={lang} label={languageNames[lang] || lang.toUpperCase()}>
-                    {groupedSources[lang].map(src => (
-                      <option key={src.id} value={src.id}>
-                        {src.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))
-              ) : (
-                <option value={selectedSource}>{formatSourceLabel(selectedSource)}</option>
-              )}
-            </select>
-            <ChevronDown
-              size={15}
-              strokeWidth={2}
-              className="pointer-events-none absolute right-[9px] text-ink-muted dark:text-muted-foreground"
-            />
-          </div>
+          ))}
+          <SourcePicker
+            sources={sortedLanguages.map(lang => [languageNames[lang] || lang.toUpperCase(), groupedSources[lang]])}
+            value={selectedSource}
+            label={sourceLabel}
+            onPick={pickSource}
+          />
         </div>
 
-        {/* Content Area */}
-        <CardContent className={`overflow-y-auto px-5 pb-28 pt-[18px] max-md:px-4 ${height ? 'min-h-0 flex-1' : 'max-h-[600px] lg:max-h-[calc(100vh-300px)]'}`}>
-          {isLocked() ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
-              <div className="bg-amber-100 dark:bg-amber-900/20 p-4 rounded-full">
-                <Lock className="h-8 w-8 text-amber-600 dark:text-amber-500" />
-              </div>
-              <div className="max-w-md space-y-2">
-                <h3 className="font-merriweather font-bold text-xl text-gray-900 dark:text-gray-100">
-                  Pro-commentaar
-                </h3>
-                <p className="text-muted-foreground text-sm">
-                  Matthew Henry, Johannes Calvijn, Karl August Dachsel en de kanttekeningen van de Statenvertaling horen bij Pro. KingComments blijft voor iedereen gratis.
-                </p>
-              </div>
+        <div className={cn(height ? s.scroll : 'max-h-[600px] overflow-y-auto lg:max-h-[calc(100vh-300px)]', 'px-5 pb-[90px] pt-[18px] max-md:px-4')}>
+          {loading ? (
+            <div role="status" aria-label="Commentaar laden">
+              {[60, 85, 70, 90].map(width => (
+                <div key={width} className="mb-[26px]">
+                  <span className={s.sk} style={{ height: 16, width: 120 }} />
+                  <span className={s.sk} style={{ height: 12, marginTop: 12 }} />
+                  <span className={s.sk} style={{ height: 12, marginTop: 8 }} />
+                  <span className={s.sk} style={{ height: 14, marginTop: 9, width: `${width}%` }} />
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div className={cn(s.in, message)}>
+              <PathArt name="lamp" size={96} />
+              <p className="bs-body max-w-[320px]">{error}</p>
+            </div>
+          ) : calvinNotice ? (
+            <CalvinCoverageNotice
+              notice={calvinNotice}
+              alternatives={availableSources
+                .filter((item) => !isCalvinSource(item.id))
+                .sort((a, b) => Number(a.language !== 'nl') - Number(b.language !== 'nl'))}
+              onSwitch={pickSource}
+            />
+          ) : personalLocked ? (
+            <div className={message}>
+              <p className="bs-body max-w-[380px]">{personalLimitReason('study')}</p>
               <UpgradePrompt
                 surface="commentary"
-                title="Pro-commentaar"
-                body="Matthew Henry, Calvijn, Dachsel en de kanttekeningen zijn onderdeel van Pro. KingComments leest u gratis, volledig."
-                cta="Commentaren ontgrendelen"
+                title="Elk hoofdstuk, elk commentaar"
+                body="Met Pro lees je Matthew Henry, Calvijn, Dachsel, de kanttekeningen en de grondtekst bij elk hoofdstuk volledig. KingComments blijft gratis."
+                cta="Verder lezen met Pro"
                 compact
               />
             </div>
-          ) : loading ? (
-              <div className="py-6 space-y-8" role="status" aria-label="Commentaar laden">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="space-y-3">
-                      <SkeletonBlock className="h-4 w-32" />
-                      <SkeletonText lines={4} />
-                    </div>
-                  ))}
+          ) : notFound || !commentary ? (
+            <div className={cn(s.in, message)}>
+              <PathArt name="lamp" size={96} />
+              <p className="bs-body max-w-[320px]">{t('no_commentary_for_chapter', { source: sourceLabel })}</p>
+            </div>
+          ) : (
+            <div className={s.in}>
+              {/* The server decides what a free reader gets and sends no more
+                  than that; the mask only lets the text end softly. */}
+              <div
+                style={locked ? {
+                  maxHeight: 1100,
+                  overflow: 'hidden',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
+                  maskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
+                } : undefined}
+              >
+                {Object.entries(commentary).map(([key, text]) => (
+                  <CommentaryEntry
+                    key={key}
+                    label={key === 'intro' || key === '0' ? 'Inleiding' : `Vers ${key}`}
+                    text={text}
+                    prefClasses={prefClasses}
+                    prefStyles={prefStyles}
+                  />
+                ))}
               </div>
-          ) : error ? (
-              <div className="py-12 text-center">
-                  <AlertCircle className="h-8 w-8 text-red-500 mx-auto mb-4" />
-                  <p className="font-merriweather text-red-600 font-semibold mb-2 text-base dark:text-red-400">
-                      Error loading commentary
-                  </p>
-                  <p className="font-inter text-gray-700 dark:text-muted-foreground text-sm">{error}</p>
-              </div>
-          ) : calvinNotice ? (
-              <div className="py-2">
-                <CalvinCoverageNotice
-                  notice={calvinNotice}
-                  alternatives={availableSources
-                    .filter((s) => !isCalvinSource(s.id))
-                    .sort((a, b) => Number(a.language !== 'nl') - Number(b.language !== 'nl'))}
-                  onSwitch={(newSource) => {
-                    setSelectedSource(newSource);
-                    if (onSourceChange) onSourceChange(newSource);
-                  }}
-                />
-              </div>
-          ) : personalLocked ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center space-y-4">
-                <div className="bg-amber-100 dark:bg-amber-900/20 p-4 rounded-full">
-                  <Lock className="h-8 w-8 text-amber-600 dark:text-amber-500" />
+              {locked && (
+                <div className="mt-[18px]">
+                  <UpgradePrompt
+                    surface="commentary"
+                    title="Lees het volledige commentaar"
+                    body="Je leest nu het begin. Met Pro lees je elk commentaar bij elk hoofdstuk volledig."
+                    cta="Verder lezen met Pro"
+                  />
                 </div>
-                <p className="max-w-md text-muted-foreground text-sm">{personalLimitReason('study')}</p>
-                <UpgradePrompt
-                  surface="commentary"
-                  title="Elk hoofdstuk, elk commentaar"
-                  body="Met Pro lees je Matthew Henry, Calvijn, Dachsel, de kanttekeningen en de grondtekst bij elk hoofdstuk volledig. KingComments blijft gratis."
-                  cta="Verder lezen met Pro"
-                  compact
-                />
-              </div>
-          ) : notFound ? (
-              <div className="py-12 text-center text-gray-500 dark:text-muted-foreground text-sm">
-                  <p className="font-inter">{t('no_commentary_for_chapter', { source: formatSourceLabel(selectedSource) })}</p>
-              </div>
-          ) : !commentary ? (
-              <div className="py-12 text-center text-gray-500 dark:text-muted-foreground text-sm">
-                  <p className="font-inter">Geen commentaar beschikbaar voor dit hoofdstuk.</p>
-              </div>
-          ) : (() => {
-              const allEntries = Object.entries(commentary);
-              // The server decides. It applies the same rules this component used
-              // to apply itself - KingComments always free, short chapters never
-              // paywalled - but it applies them before sending the text rather
-              // than after, so the mask below is now cosmetic rather than the
-              // only thing standing between a visitor and the full chapter.
-              const showPaywall = locked;
-              return (
-                <div className="content-in">
-                  <div
-                    style={showPaywall ? {
-                      maxHeight: 1100,
-                      overflow: 'hidden',
-                      WebkitMaskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
-                      maskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
-                    } : undefined}
-                  >
-                    {allEntries.map(([key, text]) => (
-                      <CommentaryEntry
-                        key={key}
-                        label={key === 'intro' || key === '0' ? 'Inleiding' : `Vers ${key}`}
-                        text={text}
-                        prefClasses={prefClasses}
-                        prefStyles={prefStyles}
-                      />
-                    ))}
-                  </div>
-                  {showPaywall && (
-                    <div className="mt-6">
-                      <UpgradePrompt
-                        surface="commentary"
-                        title="Lees het volledige commentaar"
-                        body="Je leest nu het begin. Met Pro lees je elk commentaar bij elk hoofdstuk volledig."
-                        cta="Verder lezen met Pro"
-                      />
-                    </div>
-                  )}
-                </div>
-              );
-            })()
-          }
-        </CardContent>
-      </Card>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </SpokenTextScope>
   );
 };
 
 export default CommentaryComponent;
-

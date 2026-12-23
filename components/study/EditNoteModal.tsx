@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import React, { useState, useEffect } from "react";
-import { Save, X, Palette, Lock, Users } from "lucide-react";
+import { X, Palette, Lock, Users } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
@@ -205,50 +205,30 @@ export function EditNoteModal({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title={`${t("edit_note_title")} - ${note.verseReference}`}
+      title={t("edit_note_title")}
     >
       <div className="space-y-6">
-        {/* Bible Verse Preview.
-            The rule was indigo, which belongs to no part of this product; it is
-            the brand teal now. Everything else in this dialog deliberately
-            stays on theme tokens - see the note above the component. */}
-        <div className="bg-gray-50 dark:bg-muted p-4 rounded-r-lg border-l-4" style={{ borderLeftColor: "#0D9488" }}>
-          <p className="italic text-gray-700 dark:text-foreground text-sm leading-relaxed">
-            &ldquo;{note.verseText}&rdquo;
-          </p>
-          <p className="text-xs text-gray-500 dark:text-muted-foreground mt-2">
-            - {note.verseReference} ({note.translation})
-          </p>
+        {/* The verse the note belongs to. */}
+        <div className="rounded-[12px] px-4 py-3" style={{ background: "var(--surface-sunken)" }}>
+          <div className="bs-link">{note.verseReference} ({note.translation})</div>
+          <p className="bs-verse mt-1 text-[14.5px] leading-[1.6]">{note.verseText}</p>
         </div>
 
         {/* Note Type Selection */}
         <div>
           <label className="block text-sm font-medium mb-2">{t("note_type_label")}</label>
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant={noteType === "note" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setNoteType("note")}
-            >
-              {t("type_note")}
-            </Button>
-            <Button
-              type="button"
-              variant={noteType === "highlight" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setNoteType("highlight")}
-            >
-              {t("type_highlight")}
-            </Button>
-            <Button
-              type="button"
-              variant={noteType === "both" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setNoteType("both")}
-            >
-              {t("type_both")}
-            </Button>
+            {(["note", "highlight", "both"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={noteType === value}
+                onClick={() => setNoteType(value)}
+                className={noteType === value ? "bs-chip bs-on" : "bs-chip"}
+              >
+                {t(`type_${value}`)}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -287,7 +267,7 @@ export function EditNoteModal({
               onChange={(e) => setNoteText(e.target.value)}
               placeholder={t("note_thoughts_placeholder")}
               rows={6}
-              className="resize-none min-h-[9rem] leading-relaxed text-[15px] md:text-[15px]"
+              className="bs-field h-auto min-h-[9rem] resize-none leading-relaxed text-[15px] md:text-[15px]"
             />
           </div>
         )}
@@ -401,26 +381,18 @@ export function EditNoteModal({
         )}
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3 justify-end pt-4 border-t border-gray-200 dark:border-border">
-          <Button
-            onClick={handleClose}
-            variant="outline"
-            disabled={isSaving}
-          >
+        <div className="flex flex-wrap gap-3 justify-end">
+          <button type="button" onClick={handleClose} disabled={isSaving} className="bs-btn bs-btn-s">
             {t("cancel")}
-          </Button>
-          <Button
+          </button>
+          <button
+            type="button"
             onClick={handleSave}
             disabled={isSaving || (wantsText && !noteText.trim())}
-            className="gap-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg"
+            className={wantsText && !noteText.trim() ? "bs-btn bs-btn-off" : "bs-btn bs-btn-p"}
           >
-            {isSaving ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
             {isSaving ? t("saving") : t("save_note")}
-          </Button>
+          </button>
         </div>
       </div>
     </Modal>

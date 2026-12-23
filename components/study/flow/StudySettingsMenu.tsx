@@ -2,27 +2,19 @@
 
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Maximize2, Minimize2, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, Maximize2, Volume2 } from 'lucide-react';
 
-import { FOCUS_RING, INK, INK_FAINT, PANEL_SOLID, RULE, scrim } from './lesson-layout';
+import type { ReadingPreferences } from '../../../hooks/useReadingPreferences';
+import VersionPicker from '../VersionPicker';
 
 /** The caps label over a group of controls in this menu. */
-const EYEBROW = 'text-[10px] font-semibold uppercase tracking-[1.2px] text-les-faint';
-import type { ReadingPreferences } from '../../../hooks/useReadingPreferences';
+const EYEBROW = 'bs-eyebrow mb-1.5 block text-ink-muted';
 
-/** Group headings for the translation picker, Dutch first. */
-const LANGUAGE_LABELS: Record<string, string> = {
-  nl: 'Nederlands',
-  en: 'English',
-  de: 'Deutsch',
-  af: 'Afrikaans',
-};
-
-const FONT_SIZES: { value: ReadingPreferences['fontSize']; label: string }[] = [
-  { value: 'sm', label: 'A' },
-  { value: 'base', label: 'A' },
-  { value: 'lg', label: 'A' },
-  { value: 'xl', label: 'A' },
+const FONT_SIZES: { value: ReadingPreferences['fontSize']; label: string; name: string; size: number }[] = [
+  { value: 'sm', label: 'A', name: 'Klein', size: 12 },
+  { value: 'base', label: 'A', name: 'Normaal', size: 14 },
+  { value: 'lg', label: 'A', name: 'Groot', size: 16 },
+  { value: 'xl', label: 'A', name: 'Extra groot', size: 18 },
 ];
 
 const FONT_FAMILIES: { value: ReadingPreferences['fontFamily']; label: string }[] = [
@@ -42,88 +34,59 @@ function Segmented<T extends string>({
   value,
   options,
   onChange,
-  sizes,
 }: {
   label: string;
   value: T;
-  options: { value: T; label: string }[];
+  /** `name` says what a bare "A" means, `size` draws it at that size. */
+  options: { value: T; label: string; name?: string; size?: number }[];
   onChange: (value: T) => void;
-  /** Render the option labels at increasing sizes - for the font-size row. */
-  sizes?: string[];
 }) {
   return (
     <div>
-      <p className={`mb-1.5 ${EYEBROW}`}>{label}</p>
-      <div className="flex gap-1 rounded-lg bg-les-input p-1">
-        {options.map((option, index) => {
-          const active = option.value === value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => onChange(option.value)}
-              aria-pressed={active}
-              className={[
-                'flex-1 h-8 rounded-md font-semibold transition-colors max-md:h-10',
-                FOCUS_RING,
-                sizes ? sizes[index] : 'text-[12px]',
-                active ? 'bg-les-bg text-les-accent shadow-sm' : `${INK_FAINT} hover:text-les-ink`,
-              ].join(' ')}
-            >
-              {option.label}
-            </button>
-          );
-        })}
+      <p className={EYEBROW}>{label}</p>
+      <div className="bs-seg flex">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => onChange(option.value)}
+            aria-pressed={option.value === value}
+            aria-label={option.name}
+            className={`flex-1 whitespace-nowrap px-2 ${option.value === value ? 'bs-on' : ''}`}
+            style={option.size ? { fontSize: option.size } : undefined}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
     </div>
   );
 }
 
-/** A labelled on/off row. */
+/** A labelled on/off row; the whole row is the switch. */
 function Toggle({
   label,
   hint,
   on,
   onToggle,
-  onIcon,
-  offIcon,
+  icon,
 }: {
   label: string;
   hint?: string;
   on: boolean;
   onToggle: () => void;
-  onIcon: React.ReactNode;
-  offIcon: React.ReactNode;
+  icon: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-pressed={on}
-      className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-les-card ${FOCUS_RING}`}
-    >
-      <span
-        className="h-8 w-8 flex-none rounded-lg flex items-center justify-center"
-        style={{ backgroundColor: on ? 'rgba(45,212,191,0.14)' : 'rgba(255,255,255,0.10)' }}
-      >
-        <span className={on ? 'text-les-accent' : INK_FAINT}>
-          {on ? onIcon : offIcon}
-        </span>
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className="bs-row w-full py-[9px] text-left">
+      <span aria-hidden className="flex w-5 flex-none justify-center font-bold text-ink-muted">
+        {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block text-[13px] font-medium ${INK}`}>{label}</span>
-        {hint && <span className={`block text-[11px] ${INK_FAINT}`}>{hint}</span>}
+        <span className="block font-semibold leading-[1.3]">{label}</span>
+        {hint && <span className="bs-small">{hint}</span>}
       </span>
-      <span
-        aria-hidden
-        className="flex-none h-5 w-9 rounded-full p-0.5 transition-colors"
-        style={{ backgroundColor: on ? 'var(--teal)' : 'var(--les-line)' }}
-      >
-        <span
-          className="block h-4 w-4 rounded-full bg-white transition-transform"
-          style={{ transform: on ? 'translateX(16px)' : 'none' }}
-        />
-      </span>
+      <span aria-hidden className={`bs-switch ${on ? 'bs-on' : ''}`} />
     </button>
   );
 }
@@ -180,16 +143,6 @@ export default function StudySettingsMenu({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onOpenChange]);
 
-  const groups = new Map<string, { id: string; name: string }[]>();
-  for (const option of versions) {
-    const key = option.language ?? 'overig';
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(option);
-  }
-  const languages = [...groups.keys()].sort((a, b) =>
-    a === 'nl' ? -1 : b === 'nl' ? 1 : a.localeCompare(b),
-  );
-
   return (
     <AnimatePresence>
       {open && (
@@ -202,7 +155,7 @@ export default function StudySettingsMenu({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            style={{ backgroundColor: scrim(0.35) }}
+            style={{ backgroundColor: 'rgba(0,0,0,.35)' }}
           />
           <motion.div
             role="dialog"
@@ -211,43 +164,17 @@ export default function StudySettingsMenu({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute z-50 top-full mt-1.5 right-3 sm:right-5 w-[min(92vw,300px)] max-h-[min(70vh,520px)] max-md:right-2 max-md:max-h-[calc(100dvh-80px)] overflow-y-auto ${PANEL_SOLID} shadow-[0_40px_80px_-32px_rgba(0,0,0,0.85)] p-3 space-y-3.5`}
+            className="absolute right-2.5 top-[58px] z-[41] flex max-h-[calc(100dvh-80px)] w-[min(calc(100vw-20px),312px)] flex-col gap-3.5 overflow-y-auto rounded-[18px] border border-line bg-surface p-4 text-[14.5px] leading-[1.5] text-ink shadow-[var(--pop)]"
           >
             <div>
-              <label
-                htmlFor="session-translation"
-                className={`mb-1.5 block ${EYEBROW}`}
-              >
-                Vertaling
-              </label>
-              <select
-                id="session-translation"
-                value={version}
-                onChange={(event) => onVersionChange(event.target.value)}
-                data-track="study_settings_version"
-                className={`h-9 w-full cursor-pointer rounded-lg border border-les-card-line bg-les-bg px-2.5 text-[13px] text-les-ink max-md:h-10 max-md:text-[16px] ${FOCUS_RING}`}
-              >
-                {languages.map((language) => (
-                  <optgroup
-                    key={language}
-                    label={LANGUAGE_LABELS[language] ?? 'Overige vertalingen'}
-                    className="bg-white text-[#0f172a] dark:bg-[#212121] dark:text-[#E5E5E5]"
-                  >
-                    {groups.get(language)!.map((option) => (
-                      <option
-                        key={option.id}
-                        value={option.id}
-                        className="bg-white text-[#0f172a] dark:bg-[#212121] dark:text-[#E5E5E5]"
-                      >
-                        {option.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-              <p className={`mt-1 text-[11px] ${INK_FAINT}`}>
-                Alleen voor deze les. Je studie-instelling verandert niet.
-              </p>
+              <p className={EYEBROW}>Vertaling</p>
+              <VersionPicker versions={versions} current={version} onPick={onVersionChange}>
+                <button type="button" aria-label="Vertaling kiezen" data-track="study_settings_version" className="bs-field px-3 text-left">
+                  <span className="bs-trunc min-w-0 flex-1 font-semibold">{versions.find((v) => v.id === version)?.name ?? 'Vertaling'}</span>
+                  <ChevronDown size={18} className="flex-none text-ink-muted" aria-hidden />
+                </button>
+              </VersionPicker>
+              <p className="bs-small mt-1.5">Alleen voor deze les. Je studie-instelling verandert niet.</p>
             </div>
 
             <Segmented
@@ -255,7 +182,6 @@ export default function StudySettingsMenu({
               value={preferences.fontSize}
               options={FONT_SIZES}
               onChange={(fontSize) => onUpdatePreferences({ fontSize })}
-              sizes={['text-[11px]', 'text-[13px]', 'text-[15px]', 'text-[17px]']}
             />
 
             <Segmented
@@ -272,30 +198,27 @@ export default function StudySettingsMenu({
               onChange={(lineHeight) => onUpdatePreferences({ lineHeight })}
             />
 
-            <div className={`border-t ${RULE} pt-2 -mx-1`}>
+            <div className="bs-rows -mb-2 border-t border-line">
               <Toggle
                 label="Versnummers"
                 on={preferences.showVerseNumbers}
                 onToggle={() =>
                   onUpdatePreferences({ showVerseNumbers: !preferences.showVerseNumbers })
                 }
-                onIcon={<span className="text-[11px] font-bold">1</span>}
-                offIcon={<span className="text-[11px] font-bold">1</span>}
+                icon="1"
               />
               <Toggle
                 label="Geluid"
                 hint="Bij het wisselen van stap"
                 on={soundOn}
                 onToggle={onToggleSound}
-                onIcon={<Volume2 size={15} />}
-                offIcon={<VolumeX size={15} />}
+                icon={<Volume2 size={20} />}
               />
               <Toggle
                 label="Volledig scherm"
                 on={fullscreen}
                 onToggle={onToggleFullscreen}
-                onIcon={<Minimize2 size={15} />}
-                offIcon={<Maximize2 size={15} />}
+                icon={<Maximize2 size={19} />}
               />
             </div>
           </motion.div>

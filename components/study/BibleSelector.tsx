@@ -1,145 +1,117 @@
-import React from 'react';
-import { ChevronDown } from 'lucide-react';
-import VersionPicker from './VersionPicker';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { normalizeBookName, BIBLE_BOOKS_ORDER } from '../../lib/book-mapping';
+import { cn } from '../../lib/utils';
+import s from './reader.module.css';
 
-type Props = {
-  versions: { id: string; name: string; language?: string }[];
-  books: string[];
-  chapters: number[];
-  selectedVersion: string | null;
-  selectedBook: string;
-  selectedChapter: number;
-  onVersionChange: (v: string) => void;
-  onBookChange: (b: string) => void;
-  onChapterChange: (c: number) => void;
-  loadingVersions: boolean;
-  loadingBooks: boolean;
-  loadingChapters: boolean;
-  t: (key: string) => string;
-};
+const isNew = (book: string) => BIBLE_BOOKS_ORDER.indexOf(normalizeBookName(book)) >= 39;
 
 /**
- * One control of the reader's toolbar: a native `<select>` with its own arrow
- * hidden and the design's chevron drawn beside it, so the three read as one row
- * of 36 px boxes (design_handoff_web/PAGES.md §3) while keeping the native
- * dropdown - which is what makes a 66-item book list usable and accessible.
+ * "Bijbelboek" and then the chapter: the two steps behind the book button and
+ * the chapter button of the reader's toolbar.
  */
-function SelectBox({
-  className,
-  bold = false,
-  value,
-  onChange,
-  disabled,
-  title,
-  children,
-}: {
-  /** The box's width - a literal Tailwind class, plus any below-md layout. */
-  className: string;
-  bold?: boolean;
-  value: string | number;
-  onChange: (value: string) => void;
-  disabled?: boolean;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      className={`relative flex h-9 flex-none items-center rounded-[9px] border border-line bg-surface dark:border-border dark:bg-secondary max-md:h-10 ${className} ${
-        disabled ? 'opacity-50' : ''
-      }`}
-    >
-      <select
-        value={value}
-        onChange={event => onChange(event.target.value)}
-        disabled={disabled}
-        title={title}
-        aria-label={title}
-        className={`h-full w-full cursor-pointer appearance-none truncate rounded-[9px] bg-transparent pl-[11px] pr-7 text-[13px] text-ink-body outline-none dark:text-foreground dark:[color-scheme:dark] max-md:text-[16px] ${
-          bold ? 'font-semibold' : 'font-medium'
-        }`}
-      >
-        {children}
-      </select>
-      <ChevronDown
-        size={15}
-        strokeWidth={2}
-        className="pointer-events-none absolute right-[9px] text-ink-muted dark:text-muted-foreground"
-      />
-    </div>
-  );
-}
-
 export default function BibleSelector({
-  versions,
+  step,
+  onStep,
   books,
   chapters,
-  selectedVersion,
   selectedBook,
   selectedChapter,
-  onVersionChange,
+  loading,
   onBookChange,
   onChapterChange,
-  loadingVersions,
-  loadingBooks,
-  loadingChapters,
-}: Props) {
-  const ot = books.filter(b => BIBLE_BOOKS_ORDER.indexOf(normalizeBookName(b)) < 39);
-  const nt = books.filter(b => BIBLE_BOOKS_ORDER.indexOf(normalizeBookName(b)) >= 39);
+  onDone,
+}: {
+  step: 'book' | 'chapter';
+  onStep: (step: 'book' | 'chapter') => void;
+  books: string[];
+  chapters: number[];
+  selectedBook: string;
+  selectedChapter: number;
+  /** The chapters of a book that was just picked are still on their way. */
+  loading: boolean;
+  onBookChange: (book: string) => void;
+  onChapterChange: (chapter: number) => void;
+  /** A chapter was picked. */
+  onDone: () => void;
+}) {
+  const [testament, setTestament] = useState<0 | 1>(() => (isNew(selectedBook) ? 1 : 0));
+  const list = books.filter(book => isNew(book) === (testament === 1));
+  const chosen = useRef<HTMLButtonElement>(null);
+
+  // A long book opens with its own chapter in sight.
+  useEffect(() => {
+    if (step === 'chapter' && !loading) chosen.current?.scrollIntoView({ block: 'nearest' });
+  }, [step, loading]);
+
+  if (step === 'book') {
+    return (
+      <>
+        <div className="bs-row mb-3 flex-wrap gap-y-2">
+          <h2 className="bs-h3 flex-1 text-ink">Bijbelboek</h2>
+          <div className={cn('bs-seg max-md:w-full', s.seg)} role="group" aria-label="Testament">
+            {(['Oude Testament', 'Nieuwe Testament'] as const).map((label, index) => (
+              <button key={label} type="button" aria-pressed={testament === index} onClick={() => setTestament(index as 0 | 1)} className={testament === index ? 'bs-on' : undefined}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div
+          key={testament}
+          className={cn(
+            s.in,
+            'grid max-h-[min(520px,calc(100dvh-240px))] grid-flow-col grid-cols-3 gap-x-2 gap-y-0.5 overflow-y-auto [grid-template-rows:repeat(var(--r3),34px)] [scrollbar-width:thin] max-md:grid-cols-2 max-md:[grid-template-rows:repeat(var(--r2),40px)]',
+          )}
+          style={{ '--r3': Math.max(1, Math.ceil(list.length / 3)), '--r2': Math.max(1, Math.ceil(list.length / 2)) } as React.CSSProperties}
+        >
+          {list.map(book => (
+            <button
+              key={book}
+              type="button"
+              aria-pressed={book === selectedBook}
+              onClick={() => {
+                if (book !== selectedBook) onBookChange(book);
+                onStep('chapter');
+              }}
+              className={cn(s.book, book === selectedBook && s.bookOn)}
+            >
+              {book}
+            </button>
+          ))}
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
-      {/* Below md the toolbar wraps into two rows (see BibleViewerSection):
-          the translation fills the first, book and chapter the second. The
-          `order` values place each box in that arrangement. */}
-      <VersionPicker versions={versions} current={selectedVersion} onPick={onVersionChange}>
-        <button
-          type="button"
-          disabled={loadingVersions || versions.length === 0}
-          title="Bijbelvertaling"
-          className="flex h-9 w-[176px] flex-none items-center gap-1.5 rounded-[9px] border border-line bg-surface pl-[11px] pr-[9px] text-left text-[13px] font-medium text-ink-body outline-none focus-visible:ring-2 focus-visible:ring-teal disabled:opacity-50 dark:border-border dark:bg-secondary dark:text-foreground max-md:order-1 max-md:h-10 max-md:w-auto max-md:min-w-0 max-md:flex-1 max-md:text-[16px]"
-        >
-          <span className="min-w-0 flex-1 truncate">{versions.find(v => v.id === selectedVersion)?.name ?? 'Laden...'}</span>
-          <ChevronDown size={15} strokeWidth={2} className="flex-none text-ink-muted dark:text-muted-foreground" />
+      <div className="bs-row mb-3">
+        <button type="button" onClick={() => onStep('book')} aria-label="Terug naar de bijbelboeken" className="bs-icon-btn -ml-1.5 h-8 w-8">
+          <ArrowLeft size={18} aria-hidden />
         </button>
-      </VersionPicker>
-
-      <SelectBox
-        className="w-[140px] max-md:order-6 max-md:w-auto max-md:min-w-0 max-md:flex-1"
-        bold
-        value={selectedBook}
-        onChange={onBookChange}
-        disabled={loadingBooks || books.length === 0}
-        title="Bijbelboek"
-      >
-        {(loadingBooks || books.length === 0) && (
-          <option value="" disabled>{loadingBooks ? '...' : 'Geen boeken'}</option>
-        )}
-        {ot.length > 0 && (
-          <optgroup label="Oude Testament">
-            {ot.map(b => <option key={b} value={b}>{b}</option>)}
-          </optgroup>
-        )}
-        {nt.length > 0 && (
-          <optgroup label="Nieuwe Testament" style={{ marginTop: '10px' }}>
-            {nt.map(b => <option key={b} value={b}>{b}</option>)}
-          </optgroup>
-        )}
-      </SelectBox>
-
-      <SelectBox
-        className="w-[62px] max-md:order-7 max-md:w-[72px]"
-        bold
-        value={selectedChapter}
-        onChange={value => onChapterChange(Number(value))}
-        disabled={loadingChapters || chapters.length === 0}
-        title="Hoofdstuk"
-      >
-        {(loadingChapters || chapters.length === 0) && (
-          <option value={0} disabled>{loadingChapters ? '...' : '-'}</option>
-        )}
-        {chapters.map(c => <option key={c} value={c}>{c}</option>)}
-      </SelectBox>
+        <h2 className="bs-h3 flex-1 text-ink">{selectedBook}</h2>
+      </div>
+      <div className={cn(s.in, 'grid max-h-[min(420px,calc(100dvh-240px))] grid-cols-8 gap-x-[7px] gap-y-2 overflow-y-auto px-px pb-[3px] pt-px [scrollbar-width:thin] max-md:grid-cols-6')}>
+        {loading
+          ? Array.from({ length: 16 }, (_, i) => <span key={i} className={cn(s.sk, 'h-10 rounded-[10px]')} />)
+          : chapters.map(chapter => (
+              <button
+                key={chapter}
+                ref={chapter === selectedChapter ? chosen : undefined}
+                type="button"
+                aria-label={`Hoofdstuk ${chapter}`}
+                aria-current={chapter === selectedChapter ? 'true' : undefined}
+                onClick={() => {
+                  if (chapter !== selectedChapter) onChapterChange(chapter);
+                  onDone();
+                }}
+                className={cn(s.chapter, 'bs-num', chapter === selectedChapter && s.chapterOn)}
+              >
+                {chapter}
+              </button>
+            ))}
+      </div>
     </>
   );
 }

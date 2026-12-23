@@ -1,0 +1,101 @@
+/* De lezer (/lezen): wat het ontwerp WebLezen bovenop de gedeelde bs-klassen
+   nodig heeft. Kleuren komen uit de tokens in app/globals.css. */
+
+.icon { width: 36px; padding: 0; flex: none }
+.sel { padding: 0 10px 0 12px; gap: 6px; min-width: 0; justify-content: space-between }
+.icon[aria-expanded='true'],
+.sel[aria-expanded='true'] { border-color: var(--teal); color: var(--accent-ink) }
+
+/* Tabs van de kant "Studie": allemaal op een rij, en smaller als het moet. */
+.tabs { display: flex; height: 64px; container-type: inline-size; border-bottom: 1px solid var(--line); flex: none; overflow-x: auto; scrollbar-width: none }
+.tabs::-webkit-scrollbar { display: none }
+.tab { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 6px 0; font-size: 13px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; border-bottom: 3px solid transparent; flex: 1 0 auto; outline: none; transition: color .15s, border-color .15s }
+@container (max-width: 585px) {
+  .tab { gap: 4px; padding: 3px 3px 0; font-size: 12px; letter-spacing: -.1px }
+}
+.tab:hover { color: var(--ink) }
+.tab:focus-visible { box-shadow: inset 0 0 0 2px var(--teal) }
+.tabOn,
+.tabOn:hover { color: var(--accent-ink); border-bottom-color: var(--teal); font-weight: 700 }
+
+.head { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 9px 20px; border-bottom: 1px solid var(--line); flex: none }
+.scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent }
+
+/* Een vers. De markering ligt als zachte kleur achter de woorden. */
+.verse { position: relative; padding: 3px 0; margin: 0 0 6px }
+.words { cursor: pointer; transition: background .15s }
+.free:hover,
+.here { --h: var(--teal-tint) }
+.lesson { --h: var(--highlight) }
+.num { font: 600 12px var(--font-inter), Inter, sans-serif; letter-spacing: 0; color: var(--ink-faint); min-width: 22px; padding-right: 6px; vertical-align: 5px; text-align: left }
+.num:hover { color: var(--accent-ink) }
+.num:focus-visible,
+.words:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px }
+
+.dot { width: 28px; height: 28px; background: var(--s); transition: transform .12s }
+.dot:hover { transform: scale(1.1) }
+.dotOn { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--teal) }
+
+.pop { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--pop) }
+
+/* Boek en hoofdstuk kiezen. */
+.book { height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--ink-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left }
+.book:hover { background: var(--line-soft) }
+.bookOn,
+.bookOn:hover { background: var(--teal-tint); color: var(--accent-ink); font-weight: 700 }
+.chapter { height: 40px; text-align: center; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; font-size: 14.5px; color: var(--ink); box-shadow: 0 2px 0 var(--line); transition: transform .08s, box-shadow .08s }
+.chapter:hover { background: var(--line-soft) }
+.chapter:active { transform: translateY(2px); box-shadow: none }
+.chapterOn,
+.chapterOn:hover { background: var(--teal); border-color: var(--teal); color: #fff; box-shadow: 0 2px 0 var(--teal-edge) }
+.book:focus-visible,
+.chapter:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px }
+
+/* Kruisverwijzingen. */
+.refs > * + * { border-top: 1px solid var(--line-soft) }
+:global(.dark) .refs > * + * { border-top-color: var(--line) }
+.ref { display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; margin: 0 -8px; border-radius: 8px; width: calc(100% + 16px); text-align: left; transition: background .15s }
+.ref:hover { background: var(--teal-faint) }
+.more { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 3px 0; font-size: 12px; font-weight: 600; color: var(--ink-muted) }
+.more:hover { color: var(--ink); text-decoration: underline }
+.morePro,
+.morePro:hover { color: var(--accent-ink); font-weight: 700 }
+.group { border-top: 1px solid var(--line); padding-top: 10px; margin-bottom: 12px }
+.group:first-child { border-top: 0; padding-top: 0 }
+.groupVerse { color: var(--ink-muted); letter-spacing: .1em; text-align: left }
+.groupVerse:hover { color: var(--accent-ink); text-decoration: underline }
+
+.in { animation: in .22s cubic-bezier(.16, 1, .3, 1) }
+@keyframes in { from { opacity: 0; transform: translateY(4px) } }
+
+.sk { display: block; border-radius: 6px; background: var(--line); animation: sk 1.4s ease-in-out infinite }
+@keyframes sk { 50% { opacity: .45 } }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr }
+.seg > * { padding: 0 8px; font-size: 13px; white-space: nowrap }
+
+.pic { width: 88px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; text-align: left; transition: transform .15s, border-color .15s }
+.pic:hover { transform: translateY(-1px); border-color: var(--line-strong) }
+
+.fab { display: grid; place-items: center; width: 52px; height: 47px; border-radius: 99px; background: var(--teal); color: #fff; box-shadow: 0 5px 0 var(--teal-edge), 0 10px 22px rgba(13, 148, 136, .28); transition: transform .08s, box-shadow .08s }
+.fab:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--teal-edge) }
+
+.fade { position: absolute; left: 0; right: 10px; bottom: 0; height: 56px; pointer-events: none; background: linear-gradient(transparent, var(--surface) 90%) }
+
+.fadeDeep { right: 0; height: 72px; background: linear-gradient(transparent, var(--surface) 78%) }
+
+.speak { width: 44px; height: 40px; box-shadow: 0 4px 0 var(--teal-edge); margin-bottom: 4px }
+.speak:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal-edge) }
+
+@media (prefers-reduced-motion: reduce) {
+  .in, .sk { animation: none }
+  .dot, .fab, .pic, .chapter, .words, .ref, .tab, .speak { transition: none }
+}
+
+@media (max-width: 767px) {
+  .icon { width: 40px; height: 40px }
+  .sel { height: 40px }
+  .book { height: 40px }
+  .tabs { height: 52px; container-type: normal }
+  .tab { flex: none; padding: 3px 11px 0; font-size: 13px }
+}

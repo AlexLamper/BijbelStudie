@@ -8,6 +8,8 @@ import { toBookIndex } from '../../../lib/readChaptersCanon';
 import CrossRefAttribution from './CrossRefAttribution';
 import CrossRefList, { type CrossRefNavigateTarget } from './CrossRefList';
 import { useCrossRefCopy } from './copy';
+import { cn } from '../../../lib/utils';
+import s from '../reader.module.css';
 
 /**
  * The whole chapter's cross-references, grouped per verse, in the materials
@@ -103,59 +105,57 @@ export default function CrossRefsTab({
 
   return (
     <div className="flex h-full min-w-0 flex-col">
-      {/* The same header bar the commentary and grondtekst tabs draw. */}
-      <div className="flex flex-none items-center gap-[10px] border-b border-line-soft px-5 py-[11px] dark:border-border max-md:px-4 max-md:py-2">
-        <span className="flex-1 text-[12px] font-semibold uppercase tracking-[1.2px] text-ink-muted dark:text-muted-foreground">
-          {c('panel_title', { ref: `${book} ${chapter}` })}
-        </span>
+      <div className={cn(s.head, 'max-md:px-4')}>
+        <h2 className="bs-h3 flex-1 text-ink">{c('panel_title', { ref: `${book} ${chapter}` })}</h2>
       </div>
 
-      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto px-5 pb-28 pt-[14px] max-md:px-4">
-        <p className="mb-2 text-[13px] leading-relaxed text-ink-muted dark:text-muted-foreground">
+      <div ref={scrollerRef} className={cn(s.scroll, 'px-5 pb-[90px] pt-3.5 max-md:px-4')}>
+        <p className="bs-meta mb-2 leading-[1.6]">
           {c('tab_intro')}
         </p>
 
         {numberingMayDiffer && (
-          <p className="mb-2 text-[12px] leading-snug text-ink-muted">{c('numbering_fallback')}</p>
+          <p className="bs-small mb-2">{c('numbering_fallback')}</p>
         )}
 
         {loading && (
           <div className="space-y-4 py-2" role="status" aria-label={c('loading')}>
             {[0, 1, 2, 3].map((row) => (
               <div key={row} className="space-y-1.5">
-                <span className="block h-[11px] w-16 animate-pulse rounded bg-line-soft" />
-                <span className="block h-[10px] w-full animate-pulse rounded bg-line-soft" />
-                <span className="block h-[10px] w-4/5 animate-pulse rounded bg-line-soft" />
+                <span className={s.sk} style={{ height: 11, width: 64 }} />
+                <span className={s.sk} style={{ height: 10 }} />
+                <span className={s.sk} style={{ height: 10, width: '80%' }} />
               </div>
             ))}
           </div>
         )}
 
-        {!loading && error && <p className="text-[13px] text-ink-muted">{c('error')}</p>}
+        {!loading && error && <p className="bs-body">{c('error')}</p>}
 
         {!loading && !error && verses.length === 0 && (
-          <p className="text-[13px] text-ink-muted">{c('chapter_empty')}</p>
+          <p className="bs-body">{c('chapter_empty')}</p>
         )}
 
         {!loading && !error && verses.length > 0 && (
-          <div className="content-in">
+          <div className={s.in}>
             {verses.map((group) => (
               <section
                 key={group.verse}
                 data-crossref-verse={group.verse}
-                className="mb-3 border-t border-line-soft pt-2 first:border-t-0 first:pt-0"
+                className={s.group}
               >
                 {onFocusVerse ? (
                   <button
                     type="button"
                     onClick={() => onFocusVerse(group.verse)}
                     title={c('jump_to_verse', { n: group.verse })}
-                    className="text-[11px] font-bold uppercase tracking-[1.2px] text-ink-muted underline-offset-2 outline-none transition-colors hover:text-[#0D9488] hover:underline dark:hover:text-[#2DD4BF]"
+                    aria-label={c('jump_to_verse', { n: group.verse })}
+                    className={cn('bs-eyebrow', s.groupVerse)}
                   >
                     {c('verse_heading', { n: group.verse })}
                   </button>
                 ) : (
-                  <span className="text-[11px] font-bold uppercase tracking-[1.2px] text-ink-muted">
+                  <span className={cn('bs-eyebrow', s.groupVerse)}>
                     {c('verse_heading', { n: group.verse })}
                   </span>
                 )}
@@ -182,7 +182,7 @@ export default function CrossRefsTab({
               </section>
             ))}
 
-            <CrossRefAttribution version={version} form="long" className="mt-5" />
+            <CrossRefAttribution version={version} form="long" className="mt-5 border-line" />
           </div>
         )}
       </div>

@@ -8,7 +8,7 @@ import { useReadingPreferences } from '../../hooks/useReadingPreferences';
 import BibleViewerSection from '../../components/study/BibleViewerSection';
 import StudyMaterialsSection from '../../components/study/StudyMaterialsSection';
 import AiAssistantWidget from '../../components/study/AiAssistantWidget';
-import { ArrowLeft, BookOpen, CheckCircle, ChevronLeft, ChevronRight, X, Trophy, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { toast } from '../../hooks/use-toast';
 import { normaliseDashes } from '../../lib/textFormat';
 import { trackNow } from '../../lib/analytics';
@@ -19,6 +19,10 @@ import AppShell from '../../components/shell/AppShell';
 import ResizableSplit from '../../components/ui/resizable-split';
 import { testamentPair, type CrossRefNavigateTarget } from '../../components/study/crossrefs/CrossRefList';
 import { useCrossRefCopy } from '../../components/study/crossrefs/copy';
+import { ReaderSpeechProvider } from '../../components/study/ReaderSpeech';
+import { SpokenTextScope } from '../../components/study/SpokenText';
+import { btn } from '../../components/kit/Btn';
+import { PathArt } from '../../components/learn/art/PathArt';
 
 const COMPLETED_KEY = 'bijbelstudie_completed_studies';
 
@@ -90,33 +94,21 @@ async function recordLesson(studyId: string, studyTitle: string, lesson: Lesson)
 
 /* ── Completion overlay ──────────────────────────────────────── */
 function CompletionOverlay({ study, onClose }: { study: ActiveStudy; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-6"
-      style={{ backgroundColor: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(6px)' }}
-    >
-      {/* The page is a white one again, so the card is white and the glyph is
-          the brand fill rather than its on-dark value. */}
-      <div className="w-full max-w-sm rounded-card border border-line bg-surface p-8 text-center shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-teal-faint">
-          <Trophy size={38} className="text-teal" />
-        </div>
-        <h2 className="mb-2 text-2xl font-bold text-ink">Studie voltooid!</h2>
-        <p className="mb-1 text-sm text-ink-muted">
-          Je hebt alle <span className="font-semibold text-ink">{study.lessons.length} lessen</span> afgerond van
+    <div className="bs-scrim fixed z-[60] p-5">
+      <div role="dialog" aria-modal="true" aria-label="Studie voltooid" className="bs-modal flex w-full max-w-[400px] flex-col items-center text-center">
+        <PathArt name="chestOpen" size={104} ground={false} />
+        <h2 className="bs-h1 mt-3 text-ink">Studie voltooid!</h2>
+        <p className="bs-body mt-2">
+          Je hebt alle {study.lessons.length} lessen afgerond van <b className="text-ink">{study.studyTitle}</b>.
         </p>
-        <p className="mb-6 mt-1 text-base font-bold text-teal dark:text-teal-400">
-          &ldquo;{study.studyTitle}&rdquo;
-        </p>
-        <div className="mb-7 flex items-center justify-center gap-2">
-          {study.lessons.map((_, i) => (
-            <span key={i} className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-teal" />
-          ))}
-        </div>
-        <button
-          onClick={onClose}
-          className="w-full rounded-btn bg-teal py-3 text-sm font-semibold text-white outline-none transition-opacity hover:opacity-90"
-        >
+        <button type="button" autoFocus onClick={onClose} className={btn('p', 'lg', true, 'mt-5')}>
           Sluiten
         </button>
       </div>
@@ -156,63 +148,41 @@ function MiniStudyBar({
     : (isDone ? 'Volgende les' : 'Markeer & verder');
 
   return (
-    <div className="flex-shrink-0 border-t border-line bg-teal-faint">
-      {/* Row 1: meta + dismiss */}
-      <div className="flex items-center gap-1.5 px-3 pb-1 pt-2">
-        <span className="inline-flex items-center gap-1 rounded bg-[var(--teal-wash)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-teal-dark dark:text-teal-400">
-          <BookOpen size={9} /> Studie
-        </span>
-        <span className="truncate text-[11px] font-semibold text-ink" title={study.studyTitle}>
-          {study.studyTitle}
-        </span>
-        <span className="ml-auto flex-shrink-0 text-[10px] text-ink-muted tabular-nums">
-          {lessonIdx + 1}<span className="opacity-60">/{total}</span>
-        </span>
-        <button
-          onClick={onDismiss}
-          className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-ink-faint transition-colors hover:bg-line hover:text-ink-body max-md:-my-2 max-md:h-9 max-md:w-9"
-          title="Studiebalk verbergen"
-          aria-label="Studiebalk verbergen"
-        >
-          <X size={11} className="max-md:h-4 max-md:w-4" />
-        </button>
-      </div>
-
-      {/* Row 2: current lesson line */}
-      <div className="px-3 pb-1.5">
-        <p className="truncate text-[11px] leading-tight text-ink-body" title={lesson?.title || ''}>
-          <span className="font-medium">{lesson?.title}</span>
-          {lesson?.verseRange && (
-            <span className="ml-1.5 text-ink-muted">· {lesson.book} {lesson.chapter}:{lesson.verseRange}</span>
-          )}
-        </p>
-        <div className="mt-1 h-1 overflow-hidden rounded-full bg-line" title={`${progressPct}% voltooid`}>
-          <div className="h-full rounded-full bg-teal transition-all" style={{ width: `${progressPct}%` }} />
+    <div role="region" aria-label="Studie" className="flex flex-none items-center gap-3 border-t border-line bg-surface px-5 py-3 max-md:flex-wrap max-md:gap-y-2.5 max-md:px-3">
+      <div className="min-w-0 flex-1 max-md:basis-[calc(100%-52px)]">
+        <div className="mb-[7px] flex items-baseline gap-2">
+          <span className="bs-trunc min-w-0 font-bold text-ink" title={study.studyTitle}>{study.studyTitle}</span>
+          <span className="bs-small bs-trunc min-w-0 flex-1" title={lesson?.title || ''}>
+            {lesson?.title}
+            {lesson?.verseRange && ` · ${lesson.book} ${lesson.chapter}:${lesson.verseRange}`}
+          </span>
+          <span className="bs-small bs-num flex-none">Les {lessonIdx + 1} van {total}</span>
         </div>
+        <div className="bs-bar bs-sm" title={`${progressPct}% voltooid`}><i style={{ width: `${progressPct}%` }} /></div>
       </div>
-
-      {/* Row 3: actions - prev (ghost) + primary (filled) */}
-      <div className="flex items-center justify-end gap-1.5 px-2 pb-2 max-md:gap-2 max-md:px-3">
-        <button
-          onClick={() => onGoto(lessonIdx - 1)}
-          disabled={lessonIdx === 0}
-          className="flex h-7 items-center gap-0.5 rounded-md px-2 text-[10.5px] font-medium text-ink-body transition-colors hover:bg-line disabled:cursor-not-allowed disabled:opacity-30 max-md:h-10 max-md:px-3 max-md:text-[13px]"
-          title="Vorige les"
-          aria-label="Vorige les"
-        >
-          <ChevronLeft size={12} /> Vorige
-        </button>
-
-        <button
-          onClick={handlePrimary}
-          className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-teal px-3 text-[11px] font-semibold text-white outline-none transition-opacity hover:opacity-90 max-md:h-10 max-md:px-4 max-md:text-[13px]"
-          title={primaryLabel}
-        >
-          {isLast && isDone ? <Trophy size={12} /> : <CheckCircle size={12} />}
-          {primaryLabel}
-          {!isLast && <ChevronRight size={12} />}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="bs-icon-btn h-9 w-9 flex-none md:order-last"
+        title="Studiebalk verbergen"
+        aria-label="Studiebalk verbergen"
+      >
+        <X size={18} aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => onGoto(lessonIdx - 1)}
+        disabled={lessonIdx === 0}
+        className={btn('s', 'sm', false, 'w-9 flex-none px-0')}
+        title="Vorige les"
+        aria-label="Vorige les"
+      >
+        <ChevronLeft size={18} strokeWidth={2.4} aria-hidden />
+      </button>
+      <button type="button" onClick={handlePrimary} className={btn('p', 'sm', false, 'flex-none max-md:flex-1')}>
+        {primaryLabel}
+        {!isLast && <ChevronRight size={16} strokeWidth={2.4} aria-hidden />}
+      </button>
     </div>
   );
 }
@@ -321,6 +291,11 @@ function StudyPageInner() {
   }, [loadingChapters, pendingChapter]);
 
   const handleDownload = useCallback(() => {}, []);
+
+  const openNotes = useCallback(() => {
+    setMaterialsTab('notes');
+    setMobileView('materials');
+  }, []);
 
   // Question typed in the floating popup: jump to the AI tab and hand it off.
   const handleAiAsk = useCallback((question: string) => {
@@ -600,20 +575,11 @@ function StudyPageInner() {
 
   return (
     /*
-     * The reader (design_handoff_web/PAGES.md §3).
-     *
-     * `padded={false}`: this is one of the two routes whose body fills the shell
-     * edge to edge. Two panes, no margin, no radius, no card border - the
-     * passage at `flex:1.05` with a single hairline down its right side, the
-     * study materials at `flex:1`. Neither pane paints anything but white.
-     *
-     * The page itself still does NOT scroll, for the reason it never did:
-     * someone sits here with a chapter for twenty minutes, and each pane keeps
-     * its own scroll container so the frame around the text stays put.
-     *
-     * The immersive room is gone with the landscape - no `dark` scope, no
-     * READING_ROOM palette, no RAIL_GUTTER (the sidebar is a real column now,
-     * so nothing has to be inset around a floating rail).
+     * The reader fills the shell edge to edge: the passage, a divider the
+     * reader can move, and the study materials. The page itself does NOT
+     * scroll: someone sits here with a chapter for twenty minutes, and each
+     * pane keeps its own scroll container so the frame around the text stays
+     * put.
      */
     <>
       {showCompletionOverlay && activeStudy && (
@@ -621,35 +587,15 @@ function StudyPageInner() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface">
-        {/* Mobile pane switcher - only below lg; the design is the desktop
-            split, and a phone has room for one pane at a time. */}
-        <div className="flex flex-none items-stretch border-b border-line lg:hidden">
-          <button
-            onClick={() => setMobileView('bible')}
-            aria-pressed={mobileView === 'bible'}
-            className={[
-              'relative flex h-12 flex-1 items-center justify-center gap-1.5 text-sm font-semibold outline-none transition-colors',
-              mobileView === 'bible' ? 'text-teal dark:text-teal-400' : 'text-ink-muted hover:text-ink-body',
-            ].join(' ')}
-          >
-            <BookOpen size={16} /> Bijbel
-            {mobileView === 'bible' && (
-              <span className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-teal" />
-            )}
-          </button>
-          <button
-            onClick={() => setMobileView('materials')}
-            aria-pressed={mobileView === 'materials'}
-            className={[
-              'relative flex h-12 flex-1 items-center justify-center gap-1.5 text-sm font-semibold outline-none transition-colors',
-              mobileView === 'materials' ? 'text-teal dark:text-teal-400' : 'text-ink-muted hover:text-ink-body',
-            ].join(' ')}
-          >
-            <MessageCircle size={16} /> Studie
-            {mobileView === 'materials' && (
-              <span className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-teal" />
-            )}
-          </button>
+        {/* Below lg there is room for one pane at a time. */}
+        <div className="flex-none border-b border-line px-4 py-2 max-md:px-3 lg:hidden">
+          <div className="bs-seg grid w-full grid-cols-2" role="group" aria-label="Bijbel of studie">
+            {([['bible', 'Bijbel'], ['materials', 'Studie']] as const).map(([id, label]) => (
+              <button key={id} type="button" onClick={() => setMobileView(id)} aria-pressed={mobileView === id} className={mobileView === id ? 'bs-on' : undefined}>
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* The two panes, with a divider the reader can move. The passage kept
@@ -701,16 +647,17 @@ function StudyPageInner() {
             bottomBar={studyBar}
             focusVerse={focusVerse}
             onCrossRefNavigate={handleCrossRefNavigate}
+            onOpenNotes={openNotes}
             headerChip={
               showBackChip && crossRefBack ? (
                 <button
                   type="button"
                   onClick={handleCrossRefBack}
                   title={c('back_to', { ref: crossRefBack.label })}
-                  className="inline-flex max-w-[55%] flex-none items-center gap-1 rounded-btn border border-line bg-surface px-2 py-[3px] text-[11.5px] font-semibold text-[#0D9488] outline-none transition-colors hover:bg-line-soft dark:text-[#2DD4BF]"
+                  className="bs-chip h-[30px] min-w-0"
                 >
-                  <ArrowLeft size={12} aria-hidden className="flex-none" />
-                  <span className="truncate">{c('back_to', { ref: crossRefBack.label })}</span>
+                  <ArrowLeft size={14} strokeWidth={2.4} aria-hidden className="flex-none" />
+                  <span className="bs-trunc">{c('back_to', { ref: crossRefBack.label })}</span>
                 </button>
               ) : null
             }
@@ -774,7 +721,12 @@ export default function StudyPage() {
   return (
     <AppShell title="Lezen" padded={false}>
       <Suspense fallback={null}>
-        <StudyPageInner />
+        {/* One voice for both panes, and one bar for it under the text. */}
+        <SpokenTextScope>
+          <ReaderSpeechProvider>
+            <StudyPageInner />
+          </ReaderSpeechProvider>
+        </SpokenTextScope>
       </Suspense>
     </AppShell>
   );

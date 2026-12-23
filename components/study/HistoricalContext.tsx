@@ -1,17 +1,22 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, BookOpen, ChevronDown, ChevronUp, Images } from 'lucide-react';
+import { Images } from 'lucide-react';
 import { useTranslation } from '../../app/i18n/client';
 import GeoImages from './GeoImages';
 import { ReadingPreferences } from '../../hooks/useReadingPreferences';
-import { getPreferenceClasses, getPreferenceStyles } from '../../lib/preferenceClasses';
+import { cn } from '../../lib/utils';
+import { btn } from '../kit/Btn';
+import { artForChapter } from '../learn/art/artFor';
+import { PathArt } from '../learn/art/PathArt';
+import { studyTextClass, studyTextStyle } from './studyText';
+import s from './reader.module.css';
 
 function highlightRefs(text: string): string {
   // Highlight Bible references like (Num 1:1-54) or (Gen 3:15)
   return text.replace(
-    /\(([A-Z][a-z]{0,5}\.?\s*\d+:\d+[\d:,\s\-–]*)\)/g,
-    '(<span style="color:var(--les-mark,#0D9488);font-size:0.8em;font-weight:600;white-space:nowrap">$1</span>)'
+    /\(([A-Z][a-z]{0,5}\.?\s*\d+:\d+[\d:,\s\-\u2013]*)\)/g,
+    '(<span style="color:var(--accent-ink);font-size:0.9em;font-weight:600;white-space:nowrap">$1</span>)'
   );
 }
 
@@ -51,20 +56,19 @@ export function formatSummaryText(raw: string): string {
     paragraphs = paras.filter(Boolean);
   }
 
-  return paragraphs.map((para, i) => {
+  return paragraphs.map(para => {
     const trimmed = para.trim();
     if (!trimmed) return '';
 
     // ALL CAPS section heading
     if (/^[A-Z\s]{6,}$/.test(trimmed))
-      return `<p style="font-weight:700;font-size:0.93rem;margin-top:1.6em;margin-bottom:0.2em;line-height:1.5;border-left:3px solid #0D9488;padding-left:0.75em">${trimmed}</p>`;
+      return `<p style="font-weight:700;color:var(--ink);margin:0 0 6px">${trimmed}</p>`;
 
     // Numbered point: 1., 2., ...
     if (/^\d+\.\s/.test(trimmed))
-      return `<p style="padding-left:1.4em;margin-top:0.75em;line-height:1.85;font-size:0.9rem">${highlightRefs(trimmed)}</p>`;
+      return `<p style="padding-left:1.4em;margin:0 0 14px">${highlightRefs(trimmed)}</p>`;
 
-    const mt = i === 0 ? '0' : '1.1em';
-    return `<p style="margin-top:${mt};line-height:1.85;font-size:0.9rem">${highlightRefs(trimmed)}</p>`;
+    return `<p style="margin:0 0 14px">${highlightRefs(trimmed)}</p>`;
   }).filter(Boolean).join('');
 }
 
@@ -75,40 +79,14 @@ interface HistoricalContextProps {
   preferences?: ReadingPreferences;
 }
 
-function SummarySkeleton() {
-  return (
-    <div className="space-y-3 pt-1" aria-hidden>
-      {[100, 90, 95, 80, 92, 75, 88, 60].map((w, i) => (
-        <div
-          key={i}
-          className="h-3.5 rounded animate-pulse bg-gray-100 dark:bg-secondary"
-          style={{ width: `${w}%` }}
-        />
-      ))}
-      <div className="pt-2 space-y-3">
-        {[100, 85, 95, 70, 88].map((w, i) => (
-          <div
-            key={i}
-            className="h-3.5 rounded animate-pulse bg-gray-100 dark:bg-secondary"
-            style={{ width: `${w}%` }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function HistoricalContext({ book, chapter, preferences }: HistoricalContextProps) {
-  const prefClasses = getPreferenceClasses(preferences);
-  const prefStyles  = getPreferenceStyles(preferences);
   const { i18n } = useTranslation('study');
   const lng = i18n.resolvedLanguage;
   const [isLoading, setIsLoading] = useState(true);
   const [summary, setSummary]     = useState<string | null>(null);
   const [error, setError]         = useState<string | null>(null);
   const [showImages, setShowImages] = useState(true);
-
-  const toggleImages = () => setShowImages(prev => !prev);
+  const art = artForChapter(book, chapter)?.names[0] ?? 'bookOpen';
 
   useEffect(() => {
     if (!book) return;
@@ -124,49 +102,34 @@ export default function HistoricalContext({ book, chapter, preferences }: Histor
   }, [book, lng]);
 
   return (
-    <div className="border-0 shadow-none h-full flex flex-col bg-white dark:bg-background min-w-0 overflow-hidden">
-
-      {/* Header bar - matches commentary style exactly */}
-      <div className="px-4 sm:px-6 py-3 border-b border-gray-100 dark:border-border flex items-center gap-2 bg-gray-50 dark:bg-card flex-none">
-        <BookOpen className="w-4 h-4 flex-shrink-0" style={{ color: '#0D9488' }} />
-        <span className="text-sm font-medium text-gray-600 dark:text-muted-foreground">{book}</span>
-      </div>
-
-      {/* Image strip with collapsible toggle */}
-      {showImages && <GeoImages book={book} chapter={chapter} variant="strip" />}
-      <div className="flex justify-center flex-none">
-        <button
-          onClick={toggleImages}
-          className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium text-gray-400 dark:text-muted-foreground hover:text-gray-600 dark:hover:text-foreground transition-colors border-b border-gray-100 dark:border-border w-full justify-center bg-gray-50 dark:bg-card"
-        >
-          <Images size={11} />
-          {showImages ? (
-            <><span>Verberg afbeeldingen</span><ChevronUp size={11} /></>
-          ) : (
-            <><span>Toon afbeeldingen</span><ChevronDown size={11} /></>
-          )}
+    <div className="flex h-full min-w-0 flex-col overflow-hidden">
+      <div className={cn(s.head, 'max-md:px-4')}>
+        <PathArt name={art} size={40} ground={false} />
+        <h2 className="bs-h3 bs-trunc min-w-0 flex-1 text-ink">{book}</h2>
+        <button type="button" onClick={() => setShowImages(v => !v)} aria-expanded={showImages} className={btn('t', 'sm')}>
+          <Images size={16} aria-hidden />
+          {showImages ? 'Verberg afbeeldingen' : 'Toon afbeeldingen'}
         </button>
       </div>
 
-      {/* Scrollable content - matches commentary padding exactly */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 pt-4 pb-24 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-secondary scrollbar-track-transparent">
+      <div className={cn(s.scroll, 'px-5 pb-[90px] pt-4 max-md:px-4')}>
+        {showImages && <GeoImages book={book} chapter={chapter} variant="strip" />}
         {isLoading ? (
-          <SummarySkeleton />
-        ) : error ? (
-          <div className="py-10 text-center">
-            <AlertCircle className="h-8 w-8 text-red-500 dark:text-red-400 mx-auto mb-3" />
-            <p className="text-sm text-red-500 dark:text-red-400">{error}</p>
+          <div role="status" aria-label="Informatie laden">
+            {[100, 90, 95, 80, 92, 75, 88, 60, 100, 85, 95, 70].map((width, i) => (
+              <span key={i} className={s.sk} style={{ height: 12, marginBottom: 12, width: `${width}%` }} />
+            ))}
           </div>
+        ) : error ? (
+          <p className="bs-body py-10 text-center">{error}</p>
         ) : summary ? (
           <div
-            className={`text-gray-700 dark:text-foreground max-w-none ${prefClasses}`}
-            style={prefStyles}
+            className={cn(s.in, 'max-w-none', studyTextClass(preferences))}
+            style={studyTextStyle(preferences)}
             dangerouslySetInnerHTML={{ __html: formatSummaryText(summary) }}
           />
         ) : (
-          <p className="text-gray-400 dark:text-muted-foreground italic text-sm">
-            Geen algemene informatie beschikbaar voor dit boek.
-          </p>
+          <p className="bs-body">Geen algemene informatie beschikbaar voor dit boek.</p>
         )}
       </div>
     </div>

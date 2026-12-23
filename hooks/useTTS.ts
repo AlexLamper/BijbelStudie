@@ -24,7 +24,8 @@ export interface SpokenRange {
 }
 
 export interface UseTTSReturn {
-  speak: (text: string, voiceOverride?: SelectedVoice) => void;
+  /** `from`: start this far into `text`, for a voice or speed changed halfway. */
+  speak: (text: string, voiceOverride?: SelectedVoice, from?: number) => void;
   pause: () => void;
   resume: () => void;
   stop: () => void;
@@ -425,6 +426,10 @@ export function useTTS(): UseTTSReturn {
 
   const queueRef = useRef<Chunk[]>([]);
   const idxRef = useRef(0);
+  /** How many chunks a reading that starts halfway has already behind it. */
+  const partBaseRef = useRef(0);
+  /** The reading a natural voice was last asked for, so a halfway restart is not a new one. */
+  const cloudReadingRef = useRef('');
   const stoppedRef = useRef(false);
   const objectUrlsRef = useRef<string[]>([]);
   /** Normalised index → index in the string the caller passed to `speak`. */
@@ -703,7 +708,7 @@ export function useTTS(): UseTTSReturn {
         // `reading` names this whole text and `part` the chunk: the server
         // counts a reading once, and the personal audio allowance after the
         // reverse trial is one reading a day (app/api/tts).
-        body: JSON.stringify({ text: chunk.text, voice: voice.id, rate, reading: readingRef.current, part: idxRef.current }),
+        body: JSON.stringify({ text: chunk.text, voice: voice.id, rate, reading: readingRef.current, part: partBaseRef.current + idxRef.current }),
       });
     } catch {
       // Offline, DNS, blocked request. This used to land in the same bare
@@ -840,7 +845,7 @@ export function useTTS(): UseTTSReturn {
    * it just clicked. `selected` is state, so it is still the old voice inside
    * this closure however long the caller waits.
    */
-  const speak = useCallback((text: string, voiceOverride?: SelectedVoice) => {
+  const speak = useCallback((text: string, voiceOverride?: SelectedVoice, from = 0) => {
     stop();
     setError(null);
 
@@ -854,7 +859,13 @@ export function useTTS(): UseTTSReturn {
 
     const maxLen = voice.kind === 'cloud' ? CLOUD_CHUNK : BROWSER_CHUNK;
     const { normalized, map } = normalizeWithMap(text);
-    const ranges = chunkRanges(normalized, maxLen);
+    const all = chunkRanges(normalized, maxLen);
+    // Halfway in: the same reading (one id, so it counts once), minus what was
+    // already read.
+    const startAt = from > 0 ? map.findIndex(at => at >= from) : 0;
+    const ranges = startAt > 0
+      ? all.filter(range => range.end > startAt).map(range => ({ start: Math.max(range.start, startAt), end: range.end }))
+      : all;
     if (ranges.length === 0) {
       // An empty getText() - usually a selector that stopped matching the DOM.
       setError(ERR_NO_TEXT);
@@ -864,6 +875,12 @@ export function useTTS(): UseTTSReturn {
     stoppedRef.current = false;
     mapRef.current = map;
     readingRef.current = readingId(normalized);
+    // Not so after a switch from the browser voice: the server has not seen this
+    // reading yet, and its first chunk has to be part 0 to be counted.
+    partBaseRef.current = startAt > 0 && cloudReadingRef.current === readingRef.current
+      ? Math.max(1, all.length - ranges.length)
+      : 0;
+    if (voice.kind === 'cloud') cloudReadingRef.current = readingRef.current;
     queueRef.current = ranges.map(range => ({
       text: normalized.slice(range.start, range.end),
       normStart: range.start,

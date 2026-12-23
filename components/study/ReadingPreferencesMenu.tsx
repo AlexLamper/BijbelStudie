@@ -1,215 +1,119 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Minus, Plus, RotateCcw, Type } from 'lucide-react';
-import { Button } from '../ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu';
-import { Label } from '../ui/label';
-import { Switch } from '../ui/switch';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { ReadingPreferences } from '../../hooks/useReadingPreferences';
 import { cn } from '../../lib/utils';
+import { btn } from '../kit/Btn';
 import { useTranslation } from '../../app/i18n/client';
+import s from './reader.module.css';
 
-interface ReadingPreferencesMenuProps {
+interface PanelProps {
   preferences: ReadingPreferences;
   onUpdate: (prefs: Partial<ReadingPreferences>) => void;
-  /** Extra classes on the trigger - the /lezen toolbar orders it below md. */
-  triggerClassName?: string;
 }
 
-export function ReadingPreferencesMenu({ preferences, onUpdate, triggerClassName = '' }: ReadingPreferencesMenuProps) {
+const SIZES = ['sm', 'base', 'lg', 'xl'];
+const SIZE_NAMES = ['Klein', 'Normaal', 'Groot', 'Extra groot'];
+/** The passage sizes of ChapterViewer, two up: "Aa" shows what you will get. */
+const SAMPLE = ['text-[17px]', 'text-[19px]', 'text-[21px]', 'text-[23px]'];
+const FAMILY: Record<string, string> = { sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
+
+/** "Leesvoorkeuren", without the box around it. */
+export function ReadingPreferencesPanel({ preferences, onUpdate }: PanelProps) {
   const { t } = useTranslation('preferences');
+  const [asking, setAsking] = useState(false);
+  const size = Math.max(0, SIZES.indexOf(preferences.fontSize));
 
-  const fontSizes = ['sm', 'base', 'lg', 'xl'];
-  const fontFamilies = [
-    { value: 'sans', label: t('sans') },
-    { value: 'serif', label: t('serif') },
-    { value: 'mono', label: t('mono') },
-  ];
-  const lineHeights = [
-    { value: 'normal', label: t('compact') },
-    { value: 'relaxed', label: t('normal') },
-    { value: 'loose', label: t('loose') },
-  ];
-  const letterSpacings = [
-    { value: 'tight', label: t('tight') },
-    { value: 'normal', label: t('normal') },
-    { value: 'wide', label: t('wide') },
+  const rows = [
+    { key: 'fontFamily' as const, label: t('font_family'), options: [['sans', t('sans')], ['serif', t('serif')], ['mono', t('mono')]] },
+    { key: 'lineHeight' as const, label: t('line_height'), options: [['normal', t('compact')], ['relaxed', t('normal')], ['loose', t('loose')]] },
+    { key: 'letterSpacing' as const, label: t('letter_spacing'), options: [['tight', t('tight')], ['normal', t('normal')], ['wide', t('wide')]] },
   ];
 
-  const handleFontSizeChange = (delta: number) => {
-    const currentIndex = fontSizes.indexOf(preferences.fontSize);
-    const newIndex = Math.max(0, Math.min(fontSizes.length - 1, currentIndex + delta));
-    onUpdate({ fontSize: fontSizes[newIndex] });
-  };
-
-  const handleReset = () => {
-    if (window.confirm(t('reset_confirm'))) {
-      onUpdate({
-        fontSize: 'base',
-        fontFamily: 'sans',
-        lineHeight: 'relaxed',
-        letterSpacing: 'normal',
-        showVerseNumbers: true,
-      });
-    }
+  const reset = () => {
+    // Scripture is Lora until a reader says otherwise (useReadingPreferences).
+    onUpdate({ fontSize: 'base', fontFamily: 'serif', lineHeight: 'relaxed', letterSpacing: 'normal', showVerseNumbers: true });
+    setAsking(false);
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        {/* The first control in the reader's toolbar: a 36 px box with a hairline
-            border, like the chapter controls beside it. `Type` rather than the
-            old "Aa" so the row is one vocabulary of stroke glyphs. */}
+    <div className="flex flex-col gap-3.5">
+      <div className="bs-row">
+        <h2 className="bs-h3 flex-1 text-ink">{t('reading_preferences')}</h2>
+        <button type="button" onClick={() => setAsking(a => !a)} aria-expanded={asking} aria-label={t('reset_to_default')} title={t('reset_to_default')} className="bs-icon-btn h-8 w-8">
+          <RotateCcw size={16} aria-hidden />
+        </button>
+      </div>
+
+      {asking && (
+        <div className={cn(s.in, 'rounded-xl bg-[var(--surface-sunken)] px-3.5 py-3')}>
+          <p className="bs-meta">{t('reset_confirm')}</p>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={reset} className={btn('p', 'sm')}>Herstel</button>
+            <button type="button" onClick={() => setAsking(false)} className={btn('t', 'sm')}>Annuleren</button>
+          </div>
+        </div>
+      )}
+
+      <div>
+        <div className="mb-[7px] flex items-center justify-between">
+          <span className="bs-small font-semibold">{t('font_size')}</span>
+          <span className="bs-small font-bold text-ink">{SIZE_NAMES[size]}</span>
+        </div>
+        <div className="bs-row gap-2">
+          <button type="button" disabled={size === 0} onClick={() => onUpdate({ fontSize: SIZES[size - 1] })} aria-label="Kleiner" className={btn('s', 'sm', false, 'flex-1')}>
+            <Minus size={16} strokeWidth={2.4} aria-hidden />
+          </button>
+          <span className={cn('w-14 text-center text-ink', FAMILY[preferences.fontFamily] ?? 'font-serif', SAMPLE[size])} aria-hidden>Aa</span>
+          <button type="button" disabled={size === SIZES.length - 1} onClick={() => onUpdate({ fontSize: SIZES[size + 1] })} aria-label="Groter" className={btn('s', 'sm', false, 'flex-1')}>
+            <Plus size={16} strokeWidth={2.4} aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      {rows.map(row => (
+        <div key={row.key}>
+          <div className="bs-small mb-[7px] font-semibold">{row.label}</div>
+          <div className={cn('bs-seg', s.seg)} role="group" aria-label={row.label}>
+            {row.options.map(([value, label]) => {
+              const on = preferences[row.key] === value;
+              return (
+                <button key={value} type="button" aria-pressed={on} onClick={() => onUpdate({ [row.key]: value })} className={cn(on && 'bs-on', row.key === 'fontFamily' && FAMILY[value])}>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+
+      <div className="bs-row">
+        <span className="flex-1 text-[13.5px] font-semibold text-ink">{t('verse_numbers')}</span>
         <button
           type="button"
-          title={t('reading_preferences')}
-          aria-label={t('reading_preferences')}
-          className={`flex h-9 w-9 flex-none items-center justify-center rounded-[9px] border border-line bg-white text-ink-body transition-colors hover:bg-line-soft dark:border-border dark:bg-secondary dark:text-foreground dark:hover:bg-secondary/70 max-md:h-10 max-md:w-10 ${triggerClassName}`}
-        >
-          <Type size={17} strokeWidth={1.9} />
+          role="switch"
+          aria-checked={preferences.showVerseNumbers}
+          aria-label={t('verse_numbers')}
+          onClick={() => onUpdate({ showVerseNumbers: !preferences.showVerseNumbers })}
+          className={preferences.showVerseNumbers ? 'bs-switch bs-on' : 'bs-switch'}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** The same panel behind a button of its own, for the lesson's "Lezen" step. */
+export function ReadingPreferencesMenu({ preferences, onUpdate, triggerClassName = '' }: PanelProps & { triggerClassName?: string }) {
+  const { t } = useTranslation('preferences');
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" title={t('reading_preferences')} aria-label={t('reading_preferences')} className={btn('s', 'sm', false, cn(s.icon, triggerClassName))}>
+          <Type size={17} aria-hidden />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-72" align="center">
-        <DropdownMenuLabel className="flex items-center justify-between">
-          {t('reading_preferences')}
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="h-6 w-6" 
-            onClick={handleReset}
-            title={t('reset_to_default')}
-          >
-            <RotateCcw className="h-3 w-3" />
-          </Button>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        
-        {/* Font Size */}
-        <div className="p-2">
-          <div className="flex items-center justify-between mb-2">
-            <Label className="text-xs text-muted-foreground">{t('font_size')}</Label>
-            <span className="text-xs font-medium">{preferences.fontSize}</span>
-          </div>
-          <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-md">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="flex-1 h-8"
-              onClick={(e) => {
-                e.preventDefault();
-                handleFontSizeChange(-1);
-              }}
-              disabled={preferences.fontSize === fontSizes[0]}
-            >
-              <Minus className="h-3 w-3" />
-            </Button>
-            <div className="flex-1 text-center font-serif text-lg">Aa</div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="flex-1 h-8"
-              onClick={(e) => {
-                e.preventDefault();
-                handleFontSizeChange(1);
-              }}
-              disabled={preferences.fontSize === fontSizes[fontSizes.length - 1]}
-            >
-              <Plus className="h-3 w-3" />
-            </Button>
-          </div>
-        </div>
-
-        <DropdownMenuSeparator />
-
-        {/* Font Family */}
-        <div className="p-2">
-          <Label className="text-xs text-muted-foreground mb-2 block">{t('font_family')}</Label>
-          <div className="grid grid-cols-3 gap-2">
-            {fontFamilies.map((font) => (
-              <Button
-                key={font.value}
-                variant={preferences.fontFamily === font.value ? "secondary" : "outline"}
-                size="sm"
-                className={cn(
-                  "h-8 text-xs",
-                  font.value === 'serif' && "font-serif",
-                  font.value === 'mono' && "font-mono"
-                )}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onUpdate({ fontFamily: font.value });
-                }}
-              >
-                {font.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <DropdownMenuSeparator />
-
-        {/* Line Height */}
-        <div className="p-2">
-          <Label className="text-xs text-muted-foreground mb-2 block">{t('line_height')}</Label>
-          <div className="grid grid-cols-3 gap-2">
-            {lineHeights.map((lh) => (
-              <Button
-                key={lh.value}
-                variant={preferences.lineHeight === lh.value ? "secondary" : "outline"}
-                size="sm"
-                className="h-8 text-xs"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onUpdate({ lineHeight: lh.value });
-                }}
-              >
-                {lh.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <DropdownMenuSeparator />
-
-        {/* Letter Spacing */}
-        <div className="p-2">
-          <Label className="text-xs text-muted-foreground mb-2 block">{t('letter_spacing')}</Label>
-          <div className="grid grid-cols-3 gap-2">
-            {letterSpacings.map((ls) => (
-              <Button
-                key={ls.value}
-                variant={preferences.letterSpacing === ls.value ? "secondary" : "outline"}
-                size="sm"
-                className="h-8 text-xs"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onUpdate({ letterSpacing: ls.value });
-                }}
-              >
-                {ls.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <DropdownMenuSeparator />
-
-        {/* Toggles */}
-        <div className="p-2 space-y-3">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="show-verse-numbers" className="text-sm">{t('verse_numbers')}</Label>
-            <Switch
-              id="show-verse-numbers"
-              checked={preferences.showVerseNumbers}
-              onCheckedChange={(checked) => onUpdate({ showVerseNumbers: checked })}
-            />
-          </div>
-        </div>
+      <DropdownMenuContent className="w-[312px] rounded-2xl border-line bg-surface px-4 pb-4 pt-3.5 shadow-pop" align="center">
+        <ReadingPreferencesPanel preferences={preferences} onUpdate={onUpdate} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

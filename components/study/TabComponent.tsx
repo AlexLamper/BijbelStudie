@@ -129,12 +129,11 @@ export default function TabComponent({
         );
       case 'notes':
         return (
-          <div className="space-y-4">
-            <ChapterNotes 
-              book={selectedBook} 
-              chapter={selectedChapter}
-            />
-          </div>
+          <ChapterNotes
+            book={selectedBook}
+            chapter={selectedChapter}
+            onFocusVerse={onFocusVerse}
+          />
         );
       default:
         return null;

@@ -159,7 +159,7 @@ function WordCard({ word, isHebrew }: WordCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           className="mt-1 text-[10.5px] tabular-nums tracking-wide px-1.5 py-0.5 rounded font-semibold hover:underline underline-offset-2 inline-flex items-center gap-0.5"
-          style={{ color: 'var(--les-mark, #0D9488)', backgroundColor: 'var(--teal-wash-2)' }}
+          style={{ color: 'var(--les-mark, var(--accent-ink))', backgroundColor: 'var(--teal-wash-2)' }}
           title="Bekijk in Strong's lexicon (biblehub.com)"
         >
           {displayStrong(word.s)}
@@ -188,14 +188,14 @@ export function VerseRow({ verseNum, words, isHebrew, highlighted }: VerseRowPro
       ].join(' ')}
       style={
         highlighted
-          ? { backgroundColor: 'var(--teal-wash-2)', boxShadow: 'inset 3px 0 0 0 #0D9488' }
+          ? { backgroundColor: 'var(--teal-faint)' }
           : undefined
       }
     >
       <div className="flex items-baseline gap-2 mb-2">
         <span
           className="min-w-[20px] text-[13px] font-bold tabular-nums"
-          style={{ color: 'var(--les-mark, #0D9488)' }}
+          style={{ color: 'var(--les-mark, var(--accent-ink))' }}
         >
           {verseNum}
         </span>
@@ -335,7 +335,7 @@ export default function OriginalText({ book, chapter, highlightVerses, embedded 
 
       {/* Error */}
       {!loading && error && (
-        <div className="flex items-start gap-2.5 p-4 rounded-lg border border-line bg-[var(--surface-sunken)] dark:border-border">
+        <div className="flex items-start gap-2.5 p-4 rounded-sm border border-line bg-sunken">
           <AlertCircle size={16} className="text-ink-muted dark:text-muted-foreground flex-shrink-0 mt-0.5" />
           <div className="text-[13px] leading-relaxed text-ink-body dark:text-foreground">{error}</div>
         </div>

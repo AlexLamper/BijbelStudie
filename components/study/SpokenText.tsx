@@ -161,14 +161,12 @@ export function useSpokenLocalRange(text: string): SpokenRange | null {
 }
 
 /**
- * The wash itself: teal at low opacity, a little stronger in the dark theme
- * where the same alpha disappears into the background. Deliberately a tint and
+ * The wash itself: the soft teal of the theme. Deliberately a tint and
  * not a solid fill - the word underneath has to stay as readable as the rest of
  * the sentence, since it is the one the reader is looking at.
  */
 const MARK_CLASS =
-  'rounded-[3px] box-decoration-clone bg-[rgba(13,148,136,0.18)] dark:bg-[rgba(13,148,136,0.34)] ' +
-  'motion-safe:transition-colors motion-safe:duration-150';
+  'rounded-[5px] box-decoration-clone bg-[var(--teal-soft)] motion-safe:transition-colors motion-safe:duration-150';
 
 /**
  * The padding gives the wash room around the word and the matching negative
@@ -178,8 +176,8 @@ const MARK_CLASS =
  */
 const MARK_STYLE: React.CSSProperties = {
   color: 'inherit',
-  padding: '0.05em 0.2em',
-  margin: '0 -0.2em',
+  padding: '1px 2px',
+  margin: '0 -2px',
 };
 
 /**
