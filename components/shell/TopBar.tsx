@@ -16,10 +16,9 @@ import { useProgressTree } from "../../hooks/useProgressTree";
 
 /**
  * The top bar, identical on every signed-in route: the page title, the
- * streak (on Studie also the daily goal and the energy), the search field (the
- * command palette),
- * the light/dark switch, the bell and the account circle. The goal and the energy
- * open a small card, the streak opens "Je leesreeks".
+ * search field (the command palette), the streak, the light/dark switch, the bell and the
+ * account circle. On Studie the streak stands before the search field instead,
+ * with the daily goal and the energy, which open a small card each.
  *
  * The bell has no backend yet, so it says so instead of showing an invented
  * count, and draws no dot.
@@ -28,7 +27,8 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
   const Title = ownHeading ? "p" : "h1";
   const pathname = usePathname();
   const { data: session, status } = useSession();
-  // The streak is on every page; the goal and the energy only mean something on Studie.
+  // The streak is on every page, as an icon beside the others; on Studie it stands
+  // with the goal and the energy, which only mean something there.
   const onStudy = pathname === "/studies";
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -56,8 +56,8 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
       {/* 2. Spacer */}
       <div className="flex-1" />
 
-      {/* 3. The counters, left of the search field */}
-      {session?.user && <Counters streakOnly={!onStudy} />}
+      {/* 3. On Studie the three counters, left of the search field */}
+      {session?.user && onStudy && <Counters />}
 
       {/* 4. Search: the command palette. Hidden below md, like before. */}
       <CommandTrigger />
@@ -75,6 +75,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
       {session?.user && (
         <>
           {/* 5. Light/dark, then notifications */}
+          {!onStudy && <StreakCounter />}
           <ThemeButton />
           <div className={`relative flex-none ${onStudy ? "max-[880px]:hidden" : "max-md:hidden"}`} ref={bellRef}>
             <button
@@ -153,12 +154,39 @@ function GoalDisc({ value, goal }: { value: number; goal: number }) {
 }
 
 /**
+ * The flame and the number of days. Bare, as one of the bar's icons; `keyed`
+ * gives it the raised edge of the counters beside it on Studie.
+ */
+function StreakCounter({ keyed = false }: { keyed?: boolean }) {
+  const { data } = useProgressTree();
+  if (!data) return null;
+  const { streak } = data;
+  const days = `${streak} ${streak === 1 ? "dag" : "dagen"}`;
+  const label = streak > 0 ? `Reeks van ${days}` : "Nog geen reeks";
+  const frozen = data.freezeHolding && streak > 0;
+  return (
+    <Link
+      href="/profiel"
+      className={`bs-stat no-underline ${keyed ? "bs-stat-key" : "flex-none !gap-0 !px-[6px] !text-[15px] max-md:hidden"}`}
+      aria-label={frozen ? `${label}, bevroren met een vriesdag` : label}
+      title={label}
+    >
+      {frozen ? (
+        <StreakFrost size={22} className={keyed ? "" : "mr-1"} style={{ color: "var(--frost)" }} />
+      ) : (
+        <StreakFlame size={keyed ? 24 : 25} quiet={streak <= 0} className={keyed ? "text-ink-faint" : "text-line-strong"} />
+      )}
+      <span className={`bs-num ${!keyed && streak <= 0 ? "text-ink-muted" : ""}`}>{streak}</span>
+    </Link>
+  );
+}
+
+/**
  * Daily goal, streak, energy. One fetch, shared with the rest of the page
  * (`useProgressTree`), so the bar and the study path show the same numbers.
- * Hidden below md, where the study page draws them itself. `streakOnly` leaves
- * out the goal and the energy, for every page that is not Studie.
+ * Only on Studie, and hidden below md, where that page draws them itself.
  */
-function Counters({ streakOnly }: { streakOnly: boolean }) {
+function Counters() {
   const { data } = useProgressTree();
   const [open, setOpen] = useState<"goal" | "energy" | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -182,13 +210,12 @@ function Counters({ streakOnly }: { streakOnly: boolean }) {
   }, [open]);
 
   if (!data) return null;
-  const { today, streak } = data;
-  const days = `${streak} ${streak === 1 ? "dag" : "dagen"}`;
+  const { today } = data;
   const todo = today ? Math.max(0, today.xpGoal - today.xp) : 0;
   const energy = today?.energy;
   return (
     <div ref={ref} className="relative mr-[6px] flex flex-none items-center gap-[6px] max-[880px]:mr-0 max-md:hidden">
-      {!streakOnly && today && (
+      {today && (
         <button
           type="button"
           className="bs-stat bs-stat-key"
@@ -208,20 +235,8 @@ function Counters({ streakOnly }: { streakOnly: boolean }) {
           </span>
         </button>
       )}
-      <Link
-        href="/profiel"
-        className="bs-stat bs-stat-key no-underline"
-        aria-label={streak > 0 ? `Reeks van ${days}${data.freezeHolding ? ", bevroren met een vriesdag" : ""}` : "Nog geen reeks"}
-        title={streak > 0 ? `Reeks van ${days}` : "Nog geen reeks"}
-      >
-        {data.freezeHolding && streak > 0 ? (
-          <StreakFrost size={22} style={{ color: "var(--frost)" }} />
-        ) : (
-          <StreakFlame size={24} quiet={streak <= 0} className="text-ink-faint" />
-        )}
-        <span className="bs-num">{streak}</span>
-      </Link>
-      {!streakOnly && energy && (
+      <StreakCounter keyed />
+      {energy && (
         <button
           type="button"
           className="bs-stat bs-stat-key"
