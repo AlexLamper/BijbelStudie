@@ -33,7 +33,8 @@ export default function StoreReviewPopup() {
     user?.profileResolved &&
       user.onboardingCompleted &&
       !user.trial?.recapPending &&
-      !user.trial?.announce,
+      !user.trial?.announce &&
+      !user.proGift,
   )
   const [open, setOpen] = useState(false)
 

@@ -24,6 +24,7 @@ import { Toaster } from "../components/ui/toaster";
 import ProOfferDialog from "../components/pricing/ProOfferDialog";
 import TrialRecapDialog from "../components/pricing/TrialRecapDialog";
 import TrialAnnouncementDialog from "../components/pricing/TrialAnnouncementDialog";
+import ProGiftDialog from "../components/pricing/ProGiftDialog";
 import CookieConsent from "../components/ui/CookieConsent";
 import { APP_STORE_URL } from "../lib/appStore";
 import { appStoreIdFromUrl } from "../lib/mobilePlatform";
@@ -296,8 +297,14 @@ export default async function RootLayout({
         {/* "Je hebt 3 dagen Pro gekregen", once, when an older free account is
             given the reverse trial on its next visit. */}
         <TrialAnnouncementDialog
-          pending={Boolean(session?.user?.trial?.announce)}
+          pending={Boolean(session?.user?.trial?.announce && !session.user.proGift)}
           daysUsed={session?.user?.trial?.daysUsed ?? 1}
+        />
+        {/* "Er ligt een cadeau voor je klaar": a week or month of Pro given from
+            /beheer, or the week of an invite link, unpacked once. Waits for the first-run questions. */}
+        <ProGiftDialog
+          gift={session?.user?.onboardingCompleted ? (session.user.proGift ?? null) : null}
+          me={session?.user ? { name: session.user.name, image: session.user.image } : null}
         />
         {/* Asks once, remembers the answer, and gates the usage statistics in
             lib/analytics.ts behind it. Renders nothing until mounted, nothing

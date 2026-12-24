@@ -10,6 +10,7 @@ import { isProtectedAccount } from "./accountArchive";
 import { archiveAndDeleteAccount } from "./accountDeletion";
 import { normaliseEmail } from "./userLookup";
 import { MAX_COMP_MONTHS, compedProExpiry } from "./compedPro";
+import { MAX_COMP_WEEKS, compedWeekExpiry, type ProGiftSpan } from "./proGift";
 import { JOURNEY_FIELDS, billingJourney } from "./billingJourney";
 import { isSegment, segmentFilter } from "./adminSegments";
 import { isStoreRobot } from "./storeRobots";
@@ -191,6 +192,8 @@ export async function updateAdminUserPayload(
   // plus the end date the daily sweep in lib/compedPro.ts acts on.
   let compedProUntil: Date | null | undefined;
   let compSource: "forever" | "admin_month" | null | undefined;
+  let compWeeks = 0;
+  let gift: { span: ProGiftSpan; count: number } | undefined;
   if (body.compMonths !== undefined) {
     const months = Number(body.compMonths);
     if (!Number.isInteger(months) || months < 1 || months > MAX_COMP_MONTHS) {
@@ -199,6 +202,17 @@ export async function updateAdminUserPayload(
     update.subscribed = true;
     compedProUntil = compedProExpiry(months);
     compSource = "admin_month";
+    gift = { span: "month", count: months };
+  } else if (body.compWeeks !== undefined) {
+    compWeeks = Number(body.compWeeks);
+    if (!Number.isInteger(compWeeks) || compWeeks < 1 || compWeeks > MAX_COMP_WEEKS) {
+      return { status: 400, body: { error: "Ongeldige periode" } };
+    }
+    update.subscribed = true;
+    // The same label as the month: a gift from /beheer with an end date. The
+    // date itself follows below, it depends on a gift that may be running.
+    compSource = "admin_month";
+    gift = { span: "week", count: compWeeks };
   } else if (update.subscribed !== undefined) {
     // Both plain toggles end the grant: switching Pro off revokes it, switching
     // it on by hand is the open-ended grant it has always been - "Pro voor
@@ -218,6 +232,14 @@ export async function updateAdminUserPayload(
 
   if (target.email === callerEmail && update.isAdmin === false) {
     return { status: 400, body: { error: "Je kunt je eigen admin-rechten niet intrekken" } };
+  }
+
+  if (compWeeks > 0) {
+    // Pro without an end date must not get one from a week.
+    if (target.subscribed && !target.compedProUntil) {
+      return { status: 400, body: { error: "Dit account heeft al Pro zonder einddatum" } };
+    }
+    compedProUntil = compedWeekExpiry(compWeeks, target.subscribed ? target.compedProUntil : null);
   }
 
   // Taken before the grant lands: only the transition to Pro equips the gold
@@ -240,6 +262,10 @@ export async function updateAdminUserPayload(
   const unset: Record<string, ""> = {};
   if (compSource) set.compSource = compSource;
   else if (compSource === null) unset.compSource = "";
+  // The reader gets the gift screen once; any other change to Pro by hand takes
+  // back one that was not opened yet.
+  if (gift) set.proGiftNotice = { ...gift, grantedAt: new Date() };
+  else if (update.subscribed !== undefined) unset.proGiftNotice = "";
   // Pro switched on or off by hand, or a month granted: a gift either way, so
   // this account never gets the older-account reverse trial afterwards.
   if (update.subscribed !== undefined) set.proGiftedAt = new Date();

@@ -9,6 +9,7 @@ import { findUserByEmail } from './userLookup';
 import { verifyAccessToken } from './mobileJwt';
 import { resolveIsPro, resolveProSource, resolveProExpiresAt, type ProSource } from './mobilePremium';
 import type { Limits } from './entitlements';
+import { pendingProGift, type ProGift, type ProGiftNotice } from './proGift';
 import {
   accountLimits,
   isCompOnly,
@@ -41,6 +42,8 @@ export type AuthUser = {
   proExpiresAt: Date | null;
   /** The reverse trial as the clients see it; null on an account without one. */
   trial: TrialSummary | null;
+  /** Pro given from /beheer that the reader has not opened yet (lib/proGift.ts). */
+  proGift: ProGift | null;
   /** What this account may do right now - Pro, free, or free with a personal limit. */
   limits: Limits;
   /** The stored trial, for `recordTrialUsage` - lets it skip the query outside a trial. */
@@ -70,6 +73,7 @@ type UserDoc = {
   stripeSubscriptionId?: string | null;
   subscriptionStatus?: string | null;
   reverseTrial?: ReverseTrialFields | null;
+  proGiftNotice?: ProGiftNotice | null;
 };
 
 /** A hydrated mongoose document reads its nested paths through getters; plain data is safer to pass around. */
@@ -99,6 +103,7 @@ export function toAuthUser(doc: UserDoc, now: Date = new Date()): AuthUser {
     proSource,
     proExpiresAt: resolveProExpiresAt(doc),
     trial: trialSummary(trial, isPro, now),
+    proGift: pendingProGift(doc, now),
     limits: accountLimits(trial, isPro, now),
     reverseTrial: trial,
   };

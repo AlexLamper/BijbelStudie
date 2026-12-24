@@ -1,6 +1,7 @@
 import { DefaultSession } from "next-auth";
 import type { Limits } from "../lib/entitlements";
 import type { TrialSummary } from "../lib/reverseTrialRules";
+import type { ProGift } from "../lib/proGift";
 
 declare module "next-auth" {
   interface Session {
@@ -20,6 +21,8 @@ declare module "next-auth" {
       studyStyle?: string;
       /** The reverse trial (lib/reverseTrialRules.ts); null without one. */
       trial?: TrialSummary | null;
+      /** Pro given from /beheer, not opened yet (lib/proGift.ts). */
+      proGift?: ProGift | null;
       /** What this account may do right now (lib/entitlements.ts `Limits`). */
       limits?: Limits;
       /** Pro only because of the reverse trial: nothing bought yet. */

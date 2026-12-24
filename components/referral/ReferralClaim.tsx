@@ -6,10 +6,6 @@ import { SessionContext } from 'next-auth/react';
 import { toast } from '../../hooks/use-toast';
 import { forgetInviteCode, readInviteCode } from '../../lib/inviteStorage';
 
-function formatDay(iso: string): string {
-  return new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
-}
-
 /**
  * Uses the invite code this browser kept from /uitnodiging, once there is an
  * account. Mounted for signed-in readers only; renders nothing, and fetches
@@ -55,12 +51,7 @@ export default function ReferralClaim() {
           await update?.();
           router.refresh();
         } else if (res.ok) {
-          toast({
-            title: 'Je week Pro is gestart',
-            description: data?.proUntil
-              ? `Je hebt Pro tot ${formatDay(data.proUntil)}. Veel studieplezier!`
-              : 'Veel studieplezier!',
-          });
+          // No toast: the refresh brings the gift screen (ProGiftDialog).
           // The session reads Pro from the database. The refresh re-runs the
           // server render, so every layout reads the new Pro state; `update`
           // only exists when a provider sits above this component, which in the

@@ -1,5 +1,6 @@
 ﻿import type { NextAuthOptions } from "next-auth";
 import { expireOwnCompIfDue } from "./compedPro";
+import { pendingProGift, type ProGiftNotice } from "./proGift";
 import { decode as defaultDecode, encode as defaultEncode } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -145,9 +146,10 @@ export const authOptions: NextAuthOptions = {
             subscribed?: boolean;
             storePremium?: boolean;
             preferences?: { onboardingCompleted?: boolean; studyStyle?: string };
+            proGiftNotice?: ProGiftNotice | null;
           } & TrialAccountFields;
           const fields =
-            "name image isAdmin subscribed storePremium preferences.onboardingCompleted preferences.studyStyle " +
+            "name image isAdmin subscribed storePremium preferences.onboardingCompleted preferences.studyStyle proGiftNotice " +
             TRIAL_ACCOUNT_FIELDS;
           // Case-insensitive, the same two filters findUserByEmail tries. A
           // plain `{ email: session.user.email }` is case-SENSITIVE, so an
@@ -203,6 +205,8 @@ export const authOptions: NextAuthOptions = {
             const now = new Date();
             const trial = user.reverseTrial ?? null;
             session.user.trial = trialSummary(trial, session.user.isSubscribed, now);
+            // A week or month given from /beheer, not opened yet.
+            session.user.proGift = pendingProGift(user, now);
             // Pro that is nothing but the reverse trial: the pricing page keeps
             // the plans on offer instead of saying "je huidige plan".
             session.user.proIsTrial =

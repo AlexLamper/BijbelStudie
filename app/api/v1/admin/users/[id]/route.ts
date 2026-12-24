@@ -19,7 +19,8 @@ export async function OPTIONS() {
 
 /**
  * PATCH /api/v1/admin/users/:id - `{ isAdmin?: boolean, subscribed?: boolean,
- * compMonths?: number }` (compMonths grants Pro for that many months).
+ * compMonths?: number, compWeeks?: number }` (Pro for that many months or weeks;
+ * the reader unpacks it on the next visit, lib/proGift.ts).
  * Everything else in the body is ignored by the shared helper.
  */
 export async function PATCH(req: NextRequest, { params }: RouteContext) {

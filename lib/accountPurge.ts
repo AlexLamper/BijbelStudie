@@ -93,6 +93,9 @@ export async function deleteAccountData(userId: mongoose.Types.ObjectId): Promis
       opts,
     );
 
+    // An invite week someone else has not opened yet carries this person's name.
+    await User.updateMany({ 'proGiftNotice.from.userId': userId }, { $unset: { 'proGiftNotice.from': '' } }, opts);
+
     // Feedback answers and analytics events describe the product, not the
     // person. Cut the link and keep the row - the same fields the 2-year
     // feedback retention job clears (lib/dataRetention.ts). AI-answer reports

@@ -129,6 +129,24 @@ const UserSchema = new mongoose.Schema(
     // reverse trial for older accounts (Alex, Nov 2026: when a gift ends the
     // reader goes straight to the free limits). No default: absent = never.
     proGiftedAt: { type: Date },
+    // Pro given from /beheer for a week or a month, or a week through an invite
+    // link (`from`: the other person), waiting to be opened by the reader (lib/proGift.ts): the chest is shown once, `seenAt` ends it. No
+    // defaults: absent = nothing to open.
+    proGiftNotice: {
+      span: { type: String, enum: ['week', 'month'] },
+      count: { type: Number },
+      grantedAt: { type: Date },
+      seenAt: { type: Date },
+      // Gone once the gift is opened, and with that person's account.
+      from: {
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        name: { type: String },
+        image: { type: String },
+        // 'inviter': their link was used; 'friend': they used this reader's link.
+        role: { type: String, enum: ['inviter', 'friend'] },
+        both: { type: Boolean },
+      },
+    },
     // The reverse trial (lib/reverseTrial.ts, rules in lib/reverseTrialRules.ts):
     // Pro for a new account's first three ACTIVE days, then a personal limit on
     // the feature it used most. No defaults anywhere on purpose - an account

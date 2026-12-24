@@ -47,6 +47,8 @@ export function serialiseUser(user: AuthUser) {
     // routes enforce the same object.
     trial: user.trial,
     limits: user.limits,
+    // Additive too: a gift to unpack, null almost always.
+    proGift: user.proGift,
   };
 }
 

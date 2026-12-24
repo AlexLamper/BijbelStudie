@@ -3,6 +3,7 @@ import type { Types } from 'mongoose';
 import connectMongoDB from './mongodb';
 import User from '../models/User';
 import { TRIAL_USER_FIELDS } from './proHistory';
+import { giftFirstName, type ProGiftFrom } from './proGift';
 import {
   canReceiveCompWeek,
   CLAIM_LINKED_NO_WEEK_MESSAGE,
@@ -34,10 +35,11 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const OWNER_FIELDS = `referralCode createdAt referredBy subscribed compedProUntil subscriptionStatus ${TRIAL_USER_FIELDS}`;
+const OWNER_FIELDS = `name image referralCode createdAt referredBy subscribed compedProUntil subscriptionStatus ${TRIAL_USER_FIELDS}`;
 
-type OwnerRow = {
-  _id: Types.ObjectId;
+type Person = { _id: Types.ObjectId; name?: string | null; image?: string | null };
+
+type OwnerRow = Person & {
   referralCode?: string | null;
   createdAt?: Date | null;
   referredBy?: Types.ObjectId | null;
@@ -171,7 +173,7 @@ export async function claimReferral(
   const refusal = claimantRefusal(me, isPro, now);
   if (refusal) return { ok: false, reason: refusal };
 
-  const inviter = await User.findOne({ referralCode: code }).select('_id').lean<{ _id: Types.ObjectId }>();
+  const inviter = await User.findOne({ referralCode: code }).select('name image').lean<Person>();
   if (!inviter) return { ok: false, reason: 'INVALID_CODE' };
   if (String(inviter._id) === userId) return { ok: false, reason: 'OWN_CODE' };
 
@@ -188,6 +190,9 @@ export async function claimReferral(
   const granted = await User.updateOne({ _id: userId, ...COMP_WRITABLE_FILTER }, compWeekUpdate(now));
   const inviterRewarded = await rewardInviter(userId, inviter._id, now);
   const friendGotWeek = granted.modifiedCount === 1;
+  const both = friendGotWeek && inviterRewarded;
+  if (friendGotWeek) await leaveGift(me._id, inviter, 'inviter', both, now);
+  if (inviterRewarded) await leaveGift(inviter._id, me, 'friend', both, now);
   return {
     ok: true,
     proUntil: friendGotWeek ? compWeekEnd(me.compedProUntil, now).toISOString() : null,
@@ -195,6 +200,37 @@ export async function claimReferral(
     inviterRewarded,
     message: friendGotWeek ? 'Je week Pro is gestart.' : CLAIM_LINKED_NO_WEEK_MESSAGE,
   };
+}
+
+/**
+ * The chest both clients show once for this week (lib/proGift.ts), with the
+ * other person on it. Written after the weeks themselves, so it only says
+ * "allebei" when that is true. A failure here must not undo a claim.
+ */
+async function leaveGift(
+  userId: Types.ObjectId,
+  other: Person,
+  role: ProGiftFrom['role'],
+  both: boolean,
+  now: Date,
+): Promise<void> {
+  try {
+    await User.updateOne(
+      { _id: userId },
+      {
+        $set: {
+          proGiftNotice: {
+            span: 'week',
+            count: 1,
+            grantedAt: now,
+            from: { userId: other._id, name: giftFirstName(other.name), image: other.image || undefined, role, both },
+          },
+        },
+      },
+    );
+  } catch (error) {
+    console.error('[referral] gift notice failed', error);
+  }
 }
 
 /**

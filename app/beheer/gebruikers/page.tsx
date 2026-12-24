@@ -64,8 +64,8 @@ const STAGE_TONE: Record<BillingStage, "good" | "info" | "warn" | "bad" | "flat"
 
 type Filter = "all" | "pro" | "free" | "paying" | "issues" | "admin"
 
-/** `compMonths` is an action, not a field: it grants Pro for that many months. */
-type UserPatch = Partial<Pick<AdminUser, "isAdmin" | "subscribed">> & { compMonths?: number }
+/** `compMonths` and `compWeeks` are actions, not fields: they give Pro for that long. */
+type UserPatch = Partial<Pick<AdminUser, "isAdmin" | "subscribed">> & { compMonths?: number; compWeeks?: number }
 
 /**
  * Gebruikersbeheer, in the AppShell.
@@ -167,7 +167,7 @@ export default function AdminUsersPage() {
       }
       // The server answers with the flags it actually wrote - a grant moves more
       // of them than the patch names.
-      const { compMonths, ...optimistic } = patch
+      const { compMonths, compWeeks, ...optimistic } = patch
       const next: Partial<AdminUser> = data?.user
         ? { subscribed: data.user.subscribed, isAdmin: data.user.isAdmin, compedProUntil: data.user.compedProUntil ?? null }
         : optimistic
@@ -180,7 +180,11 @@ export default function AdminUsersPage() {
       )
       setToast({
         type: "ok",
-        msg: compMonths ? `Pro toegekend voor ${compMonths} ${compMonths === 1 ? "maand" : "maanden"}` : "Bijgewerkt",
+        msg: compMonths
+          ? `Pro toegekend voor ${compMonths} ${compMonths === 1 ? "maand" : "maanden"}`
+          : compWeeks
+            ? `Pro toegekend voor ${compWeeks} ${compWeeks === 1 ? "week" : "weken"}`
+            : "Bijgewerkt",
       })
       // The step is derived on the server from fields this patch moved, so the
       // optimistic row above would keep showing the old one ("CADEAU" after the
@@ -676,6 +680,12 @@ function UserActions({
         )}
         {/* Stops by itself; daarna betaalt de gebruiker zelf of valt terug naar
             gratis. Niet aangeboden aan wie al via Stripe of de store betaalt. */}
+        {!u.storePremium && !u.subscriptionStatus && !(u.subscribed && !u.compedProUntil) && (
+          <DropdownMenuItem onClick={() => onPatch(u._id, { compWeeks: 1 })}>
+            <Gift className="mr-2 h-4 w-4" />
+            {u.compedProUntil ? "1 week Pro erbij geven" : "1 week Pro cadeau"}
+          </DropdownMenuItem>
+        )}
         {!u.storePremium && !u.subscriptionStatus && (
           <DropdownMenuItem onClick={() => onPatch(u._id, { compMonths: 1 })}>
             <Gift className="mr-2 h-4 w-4" />
