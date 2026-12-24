@@ -8,7 +8,7 @@ import { workPath } from "../../lib/content/bronnen/catalog";
 import { readCount } from "../../lib/content/bronnen/progress";
 import type { BronGroup } from "../../lib/content/bronnen/types";
 import type { WorkCard } from "../../lib/content/bronnen/view";
-import { BRON_ART, DoneTag, ProgressBar, WorkProgressMark, pct } from "./parts";
+import { DoneTag, ProgressBar, WorkProgressMark, artForWork, pct } from "./parts";
 import { useBronPref, useBronProgress } from "./useBronProgress";
 
 /**
@@ -110,7 +110,7 @@ export function BronnenOverview({ groups, works }: { groups: OverviewGroup[]; wo
                       href={workPath(work.slug)}
                       className="group flex items-center gap-4 py-[9px] pl-3.5 pr-[18px] no-underline transition-colors hover:bg-[var(--surface-sunken)]"
                     >
-                      <PathArt name={BRON_ART[work.slug]} size={50} ground={false} still />
+                      <PathArt name={artForWork(work.slug)} size={50} ground={false} still />
                       <span className="min-w-0 flex-1">
                         <span className="bs-h3 bs-trunc block text-ink group-hover:text-[color:var(--accent-ink)]">
                           {work.title}
@@ -137,7 +137,7 @@ export function BronnenOverview({ groups, works }: { groups: OverviewGroup[]; wo
                       href={workPath(work.slug)}
                       className="bs-tile bs-a-rise group !flex min-w-0 flex-col no-underline"
                     >
-                      <PathArt name={BRON_ART[work.slug]} size={136} className="mx-auto mb-2.5" />
+                      <PathArt name={artForWork(work.slug)} size={136} className="mx-auto mb-2.5" />
                       <span className="bs-h2 block text-ink group-hover:text-[color:var(--accent-ink)]">{work.title}</span>
                       <span className="bs-meta mt-0.5 block">{byline(work)}</span>
                       <span className="bs-body mb-3 mt-1.5 line-clamp-2">{work.description}</span>

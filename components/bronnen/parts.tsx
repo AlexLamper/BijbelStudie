@@ -6,20 +6,25 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
  * numbers and draw them; progress comes from useBronProgress in the caller.
  */
 
-/** The living drawing of each work (components/learn/art/library.ts). */
-export const BRON_ART: Record<string, string> = {
-  "drie-algemene-belijdenissen": "bronBelijdenissen",
-  "nederlandse-geloofsbelijdenis": "bronNgb",
-  "heidelbergse-catechismus": "bronHeidelberg",
-  "dordtse-leerregels": "bronDordt",
-  "kort-begrip": "bronKortBegrip",
-  hellenbroek: "bronHellenbroek",
-  ledeboer: "bronLedeboer",
-  "liturgische-formulieren": "bronFormulieren",
-  "christelijke-gebeden": "bronGebeden",
-  "kerkorde-dordrecht": "bronKerkorde",
-  ziekentroost: "bronZiekentroost",
+/** Every work as a book or a scroll (components/learn/art/volumes.ts); the same map as the app's. */
+const BRON_ART: Record<string, string> = {
+  "drie-algemene-belijdenissen": "rolBelijdenissen",
+  "nederlandse-geloofsbelijdenis": "rolNgb",
+  "heidelbergse-catechismus": "boekHeidelberg",
+  "dordtse-leerregels": "boekDordt",
+  "kort-begrip": "boekKortBegrip",
+  hellenbroek: "boekHellenbroek",
+  ledeboer: "boekLedeboer",
+  "liturgische-formulieren": "boekFormulieren",
+  "christelijke-gebeden": "rolGebeden",
+  "kerkorde-dordrecht": "boekKerkorde",
+  ziekentroost: "boekZiekentroost",
 };
+
+/** A work without a drawing of its own yet gets a plain book. */
+export function artForWork(slug: string): string {
+  return BRON_ART[slug] ?? "boek";
+}
 
 export function pct(read: number, total: number): number {
   return total > 0 ? Math.round((read / total) * 100) : 0;

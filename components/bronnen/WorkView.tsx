@@ -9,7 +9,7 @@ import { pluralNoun } from "../../lib/content/bronnen/labels";
 import { continueTarget, isRead, readCount } from "../../lib/content/bronnen/progress";
 import { nounTitle, type ThemeRange } from "../../lib/content/bronnen/themes";
 import type { WorkCard } from "../../lib/content/bronnen/view";
-import { BRON_ART, ProgressBar, pct } from "./parts";
+import { ProgressBar, artForWork, pct } from "./parts";
 import { useBronProgress } from "./useBronProgress";
 
 /**
@@ -46,7 +46,7 @@ export function WorkView({ work, themes }: { work: WorkCard; themes: ThemeRange[
   return (
     <>
       <header className="bs-card flex flex-wrap items-center gap-5 !px-5 !py-[18px]">
-        <PathArt name={BRON_ART[work.slug]} size={136} />
+        <PathArt name={artForWork(work.slug)} size={136} />
         <div className="min-w-0 flex-[1_1_380px] max-sm:basis-full">
           <h1 className="bs-h1">{work.title}</h1>
           <p className="bs-meta mt-px">{[work.author, work.year, work.countLabel].filter(Boolean).join(" · ").replace(/–/g, "-")}</p>

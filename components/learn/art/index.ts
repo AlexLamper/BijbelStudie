@@ -8,6 +8,7 @@ import type { ArtPainter } from './kit';
 import { kingsArt } from './kings';
 import { libraryArt } from './library';
 import { paintReadingSill } from './sill';
+import { volumesArt } from './volumes';
 import { welkomArt } from './welkom';
 
 export const ART: Record<string, ArtPainter> = {
@@ -19,5 +20,6 @@ export const ART: Record<string, ArtPainter> = {
   ...churchArt,
   ...goalsArt,
   ...libraryArt,
+  ...volumesArt,
   ...welkomArt,
 };
