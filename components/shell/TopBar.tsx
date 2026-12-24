@@ -15,10 +15,13 @@ import CommandTrigger from "../search/CommandTrigger";
 import { useProgressTree } from "../../hooks/useProgressTree";
 
 /**
- * The top bar, identical on every signed-in route: the page title, the
- * search field (the command palette), the streak, the light/dark switch, the bell and the
- * account circle. On Studie the streak stands before the search field instead,
- * with the daily goal and the energy, which open a small card each.
+ * The top bar, identical on every signed-in route: the search field (the command
+ * palette) at the far left, then on the right the streak, a hairline, the light/dark
+ * switch, the bell and the account circle. On Studie the daily goal and the energy
+ * stand with the streak and open a small card each.
+ *
+ * The page title is only drawn below md, where there is no search field and no
+ * sidebar to say where you are. From md up it stays in the page for screen readers.
  *
  * The bell has no backend yet, so it says so instead of showing an invented
  * count, and draws no dot.
@@ -44,25 +47,21 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
 
   return (
     // Below md: 56 px, the menu button (the sidebar as a drawer) before the
-    // title, and no search field - see components/shell/MobileNav.tsx. Up to
-    // 880px (a tablet beside the sidebar) the bell and the goal's "/30 XP" go
-    // too on Studie, or the account circle falls off the bar.
+    // title, and no search field - see components/shell/MobileNav.tsx. On a
+    // tablet the search field gives way first; it shrinks before anything else.
     <header className="relative z-20 flex h-topbar flex-none items-center gap-[6px] border-b border-line bg-surface pl-[28px] pr-6 max-md:h-14 max-md:gap-2 max-md:pl-2 max-md:pr-4">
       <MobileMenuButton className="text-ink-body" />
 
-      {/* 1. Title */}
-      <Title className={`flex-none text-[18px] font-bold tracking-[-0.2px] text-ink max-md:min-w-0 max-md:max-w-none max-md:flex-initial max-md:text-[17px] max-md:truncate ${onStudy ? "max-[880px]:max-w-[calc(100vw-670px)] max-[880px]:truncate" : ""}`}>{title}</Title>
+      {/* 1. Title: a phone only, see above */}
+      <Title className="min-w-0 truncate text-[17px] font-bold tracking-[-0.2px] text-ink md:sr-only">{title}</Title>
 
-      {/* 2. Spacer */}
-      <div className="flex-1" />
-
-      {/* 3. On Studie the three counters, left of the search field */}
-      {session?.user && onStudy && <Counters />}
-
-      {/* 4. Search: the command palette. Hidden below md, like before. */}
+      {/* 2. Search: the command palette. Hidden below md. */}
       <CommandTrigger />
 
-      {/* 5-6 on a public page (help, prices, bronnen), for a visitor without an account. */}
+      {/* 3. Spacer */}
+      <div className="flex-1" />
+
+      {/* 4 on a public page (help, prices, bronnen), for a visitor without an account. */}
       {status !== "loading" && !session?.user && (
         <Link
           href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}
@@ -74,10 +73,13 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
 
       {session?.user && (
         <>
+          {/* 4. Progress: the streak, on Studie with the goal and the energy */}
+          {onStudy ? <Counters /> : <StreakCounter />}
+          <div className="mx-[2px] h-6 w-px flex-none bg-line max-md:hidden" aria-hidden />
+
           {/* 5. Light/dark, then notifications */}
-          {!onStudy && <StreakCounter />}
           <ThemeButton />
-          <div className={`relative flex-none ${onStudy ? "max-[880px]:hidden" : "max-md:hidden"}`} ref={bellRef}>
+          <div className="relative flex-none max-md:hidden" ref={bellRef}>
             <button
               type="button"
               aria-label="Meldingen"
@@ -214,7 +216,7 @@ function Counters() {
   const todo = today ? Math.max(0, today.xpGoal - today.xp) : 0;
   const energy = today?.energy;
   return (
-    <div ref={ref} className="relative mr-[6px] flex flex-none items-center gap-[6px] max-[880px]:mr-0 max-md:hidden">
+    <div ref={ref} className="relative flex flex-none items-center gap-[6px] max-md:hidden">
       {today && (
         <button
           type="button"
