@@ -15,8 +15,9 @@ import CommandTrigger from "../search/CommandTrigger";
 import { useProgressTree } from "../../hooks/useProgressTree";
 
 /**
- * The top bar, identical on every signed-in route: the page title, the three
- * counters - daily goal, streak, energy - the search field (the command palette),
+ * The top bar, identical on every signed-in route: the page title, the
+ * streak (on Studie also the daily goal and the energy), the search field (the
+ * command palette),
  * the light/dark switch, the bell and the account circle. The goal and the energy
  * open a small card, the streak opens "Je leesreeks".
  *
@@ -27,6 +28,8 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
   const Title = ownHeading ? "p" : "h1";
   const pathname = usePathname();
   const { data: session, status } = useSession();
+  // The streak is on every page; the goal and the energy only mean something on Studie.
+  const onStudy = pathname === "/studies";
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
 
@@ -42,19 +45,19 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
   return (
     // Below md: 56 px, the menu button (the sidebar as a drawer) before the
     // title, and no search field - see components/shell/MobileNav.tsx. Up to
-    // 880px (a tablet beside the sidebar) the bell and the goal's "/30 XP" go too,
-    // or the account circle falls off the bar.
+    // 880px (a tablet beside the sidebar) the bell and the goal's "/30 XP" go
+    // too on Studie, or the account circle falls off the bar.
     <header className="relative z-20 flex h-topbar flex-none items-center gap-[6px] border-b border-line bg-surface pl-[28px] pr-6 max-md:h-14 max-md:gap-2 max-md:pl-2 max-md:pr-4">
       <MobileMenuButton className="text-ink-body" />
 
       {/* 1. Title */}
-      <Title className="flex-none text-[18px] font-bold tracking-[-0.2px] text-ink max-[880px]:max-w-[calc(100vw-670px)] max-[880px]:truncate max-md:min-w-0 max-md:max-w-none max-md:flex-initial max-md:text-[17px]">{title}</Title>
+      <Title className={`flex-none text-[18px] font-bold tracking-[-0.2px] text-ink max-md:min-w-0 max-md:max-w-none max-md:flex-initial max-md:text-[17px] max-md:truncate ${onStudy ? "max-[880px]:max-w-[calc(100vw-670px)] max-[880px]:truncate" : ""}`}>{title}</Title>
 
       {/* 2. Spacer */}
       <div className="flex-1" />
 
       {/* 3. The counters, left of the search field */}
-      {session?.user && <Counters />}
+      {session?.user && <Counters streakOnly={!onStudy} />}
 
       {/* 4. Search: the command palette. Hidden below md, like before. */}
       <CommandTrigger />
@@ -73,7 +76,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
         <>
           {/* 5. Light/dark, then notifications */}
           <ThemeButton />
-          <div className="relative flex-none max-[880px]:hidden" ref={bellRef}>
+          <div className={`relative flex-none ${onStudy ? "max-[880px]:hidden" : "max-md:hidden"}`} ref={bellRef}>
             <button
               type="button"
               aria-label="Meldingen"
@@ -152,9 +155,10 @@ function GoalDisc({ value, goal }: { value: number; goal: number }) {
 /**
  * Daily goal, streak, energy. One fetch, shared with the rest of the page
  * (`useProgressTree`), so the bar and the study path show the same numbers.
- * Hidden below md, where the study page draws them itself.
+ * Hidden below md, where the study page draws them itself. `streakOnly` leaves
+ * out the goal and the energy, for every page that is not Studie.
  */
-function Counters() {
+function Counters({ streakOnly }: { streakOnly: boolean }) {
   const { data } = useProgressTree();
   const [open, setOpen] = useState<"goal" | "energy" | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -184,7 +188,7 @@ function Counters() {
   const energy = today?.energy;
   return (
     <div ref={ref} className="relative mr-[6px] flex flex-none items-center gap-[6px] max-[880px]:mr-0 max-md:hidden">
-      {today && (
+      {!streakOnly && today && (
         <button
           type="button"
           className="bs-stat bs-stat-key"
@@ -217,7 +221,7 @@ function Counters() {
         )}
         <span className="bs-num">{streak}</span>
       </Link>
-      {energy && (
+      {!streakOnly && energy && (
         <button
           type="button"
           className="bs-stat bs-stat-key"
