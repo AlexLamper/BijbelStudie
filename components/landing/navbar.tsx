@@ -69,7 +69,7 @@ export function Header({ frame }: { frame?: string } = {}) {
 
           {/* Right controls */}
           <div className="flex items-center gap-2">
-            <div className="flex dark:[&_svg]:text-white"><ModeToggle /></div>
+            <div className="flex [&_svg]:text-ink-muted"><ModeToggle /></div>
             <div className="hidden sm:block">
               <Link href="/inloggen">
                 <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground px-5">

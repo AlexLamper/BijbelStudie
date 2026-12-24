@@ -113,7 +113,7 @@ function ThemeButton() {
       className="bs-icon-btn flex-none"
     >
       <Sun size={20} strokeWidth={1.9} className="dark:hidden" aria-hidden />
-      <Moon size={20} strokeWidth={1.9} className="hidden text-white dark:block" aria-hidden />
+      <Moon size={20} strokeWidth={1.9} className="hidden dark:block" aria-hidden />
     </button>
   );
 }
