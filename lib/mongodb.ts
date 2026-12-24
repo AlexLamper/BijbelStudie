@@ -49,10 +49,32 @@ const BUFFER_TIMEOUT_MS = 5000;
 // global/schema option, not a `ConnectOptions` field.
 mongoose.set('bufferTimeoutMS', BUFFER_TIMEOUT_MS);
 
+/**
+ * Opens every collection that is still buffering on a live connection.
+ *
+ * Mongoose reports `readyState` 0 when the last heartbeat is old, which is what
+ * a container that was frozen and thawed looks like. A model registered in that
+ * moment starts out buffering and waits for an "open" event. The next heartbeat
+ * puts `readyState` back to 1 without ever firing that event, so the model kept
+ * buffering, and timing out, for the rest of the container's life while every
+ * other model worked. That was the "3 cijfer(s) niet leesbaar" on /beheer and
+ * the `readingsessions` / `studyenrollments` timeouts on /api/v1.
+ */
+export const openBufferingCollections = (connection: mongoose.Connection): void => {
+  if (connection.readyState !== CONNECTED || !connection.db) return;
+  for (const collection of Object.values(connection.collections)) {
+    const c = collection as unknown as { buffer?: boolean; onOpen?: () => void };
+    if (c.buffer) c.onOpen?.();
+  }
+};
+
 const connectMongoDB = async (): Promise<typeof mongoose | null> => {
   const state = mongoose.connection.readyState;
 
-  if (cache.conn && state === CONNECTED) return cache.conn;
+  if (cache.conn && state === CONNECTED) {
+    openBufferingCollections(mongoose.connection);
+    return cache.conn;
+  }
 
   /**
    * A settled promise is NOT proof of a live socket.
@@ -137,6 +159,7 @@ const connectMongoDB = async (): Promise<typeof mongoose | null> => {
     }
   }
 
+  openBufferingCollections(mongoose.connection);
   return cache.conn;
 };
 
