@@ -295,41 +295,37 @@ export default function ProfilePage() {
             <ActivityFeed filter={activityTab} onFilter={setActivityTab} name={user?.name} />
           </div>
 
-          <aside className="pr-col pr-side">
-            <div className="pr-col">
-              <StreakCard streak={streak} freezes={freezes} week={reading?.week ?? []} />
-              <RewardsCard earned={earnedBadges} loading={waiting} onOpen={() => setBadgesOpen(true)} />
-              <BookcaseCard books={reading?.books ?? null} chapters={reading?.chapters ?? 0} total={reading?.total ?? 1189} />
-              <LibraryCard />
-            </div>
-            <div className="pr-col">
-              {waiting ? (
-                <Skeleton className="h-[190px] w-full !rounded-card" />
-              ) : isPro ? (
-                <ProMembershipPanel billing={billing} isAdmin={isAdmin} />
-              ) : (
-                <FreeMembershipPanel />
-              )}
-              <InviteCard />
-              <AccountCard
-                rows={[
-                  { label: "E-mailadres", value: user?.email ?? "-" },
-                  { label: "Lid sinds", value: memberSince ?? "-" },
-                  { label: "Dagen in de app dit jaar", value: reading?.days != null ? String(reading.days) : "-" },
-                  { label: "Vriesdagen", value: waiting ? "-" : String(freezes) },
-                ]}
-                level={
-                  progressTree
-                    ? {
-                        level: progressTree.level,
-                        percent: progressTree.progressPercentage,
-                        xpInto: progressTree.xpIntoLevel,
-                        xpFor: progressTree.xpForNextLevel,
-                      }
-                    : null
-                }
-              />
-            </div>
+          <aside className="pr-col">
+            <StreakCard streak={streak} freezes={freezes} week={reading?.week ?? []} />
+            <RewardsCard earned={earnedBadges} loading={waiting} onOpen={() => setBadgesOpen(true)} />
+            <BookcaseCard books={reading?.books ?? null} chapters={reading?.chapters ?? 0} total={reading?.total ?? 1189} />
+            <LibraryCard />
+            {waiting ? (
+              <Skeleton className="h-[190px] w-full !rounded-card" />
+            ) : isPro ? (
+              <ProMembershipPanel billing={billing} isAdmin={isAdmin} />
+            ) : (
+              <FreeMembershipPanel />
+            )}
+            <InviteCard />
+            <AccountCard
+              rows={[
+                { label: "E-mailadres", value: user?.email ?? "-" },
+                { label: "Lid sinds", value: memberSince ?? "-" },
+                { label: "Dagen in de app dit jaar", value: reading?.days != null ? String(reading.days) : "-" },
+                { label: "Vriesdagen", value: waiting ? "-" : String(freezes) },
+              ]}
+              level={
+                progressTree
+                  ? {
+                      level: progressTree.level,
+                      percent: progressTree.progressPercentage,
+                      xpInto: progressTree.xpIntoLevel,
+                      xpFor: progressTree.xpForNextLevel,
+                    }
+                  : null
+              }
+            />
           </aside>
         </div>
       </div>

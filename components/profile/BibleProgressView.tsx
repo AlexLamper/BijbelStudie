@@ -156,7 +156,7 @@ export default function BibleProgressView() {
 
   return (
     <AppShell title="Je boekenkast">
-      <div className="mx-auto w-full max-w-[1320px] pb-6">
+      <div className="w-full pb-6">
         <Link href="/dashboard" className="bs-meta mb-3 inline-flex items-center gap-1 font-semibold no-underline">
           <ChevronLeft size={16} aria-hidden />
           Dashboard

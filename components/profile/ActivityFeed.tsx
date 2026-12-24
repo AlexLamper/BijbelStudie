@@ -160,7 +160,7 @@ export default function ActivityFeed({
       </div>
 
       {loading ? (
-        <div role="status" aria-label="Activiteit laden" className="bs-rows pr-feed">
+        <div role="status" aria-label="Activiteit laden" className="bs-rows">
           {[0, 1].map(i => <FeedSkeletonRow key={i} />)}
         </div>
       ) : failed ? (
@@ -174,7 +174,7 @@ export default function ActivityFeed({
         </div>
       ) : (
         <>
-          <ul className="bs-rows pr-feed">
+          <ul className="bs-rows">
             {rows.map(note => (
               <ActivityRow key={note._id} note={note} who={who} image={session?.user?.image} />
             ))}

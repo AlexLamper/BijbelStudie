@@ -1,10 +1,6 @@
 /**
  * What the profile cards share, and the few styles only this page needs
  * (`pr-*`); everything else comes from the `bs-` classes in app/globals.css.
- *
- * The page takes the full width of the shell, like every other screen. From
- * 1800 px the cards on the right stand in two columns (`pr-side`), from 2100 px
- * the activity rows do too (`pr-feed`).
  */
 
 export const PROFILE_CSS = `
@@ -12,8 +8,6 @@ export const PROFILE_CSS = `
 .pr-col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .pr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media (max-width:1180px){.pr-grid{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:1800px){.pr-grid{grid-template-columns:minmax(0,1fr) auto}.pr-side{display:grid;grid-template-columns:repeat(2,clamp(360px,17vw,520px));gap:22px;align-items:start}}
-@media (min-width:2100px){.pr-feed:has(> :nth-child(2)){columns:2;column-gap:0;column-rule:1px solid var(--line);margin-top:-1px}.pr-feed > *{break-inside:avoid}.pr-feed:has(> :nth-child(2)) > :first-child{border-top:1px solid var(--line)}}
 @media (max-width:1180px),(max-width:640px){.pr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pr-medals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px;list-style:none;margin:0;padding:0}
 @media (max-width:640px){.pr-medals{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -18,16 +18,10 @@ export default function ProfielLoading() {
           </div>
           <Skeleton className="h-[420px] !rounded-card" />
         </div>
-        <div className="pr-col pr-side">
-          <div className="pr-col">
-            <Skeleton className="h-[230px] !rounded-card" />
-            <Skeleton className="h-[160px] !rounded-card" />
-            <Skeleton className="h-[110px] !rounded-card" />
-          </div>
-          <div className="pr-col">
-            <Skeleton className="h-[190px] !rounded-card" />
-            <Skeleton className="h-[230px] !rounded-card" />
-          </div>
+        <div className="pr-col">
+          <Skeleton className="h-[230px] !rounded-card" />
+          <Skeleton className="h-[160px] !rounded-card" />
+          <Skeleton className="h-[110px] !rounded-card" />
         </div>
       </div>
     </AppShell>
