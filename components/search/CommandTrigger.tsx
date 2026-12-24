@@ -161,10 +161,10 @@ export default function CommandTrigger() {
   }
 
   return (
-    <div ref={wrapRef} className="relative flex-none max-md:hidden" onPointerEnter={preloadPalette}>
+    <div ref={wrapRef} className="relative w-[238px] min-w-[84px] shrink max-md:hidden" onPointerEnter={preloadPalette}>
       {/* Het kruisje van Safari en Chrome is weggehaald, anders schuift het
           tussen de tekst en de ⌘K-hint. */}
-      <div className="search-field mr-2 flex h-[38px] w-[230px] items-center gap-[10px] rounded-[12px] border border-transparent bg-line-soft px-3 transition-colors focus-within:bg-surface">
+      <div className="search-field mr-2 flex h-[38px] items-center gap-[10px] rounded-[12px] border border-transparent bg-line-soft px-3 max-[880px]:gap-[6px] max-[880px]:px-2 transition-colors focus-within:bg-surface">
         <Search size={16} strokeWidth={2} className="flex-none text-ink-muted" aria-hidden />
         <input
           ref={inputRef}
@@ -196,7 +196,7 @@ export default function CommandTrigger() {
         {shortcut && (
           <kbd
             aria-hidden
-            className="flex-none whitespace-nowrap rounded-[6px] border border-line bg-surface px-[6px] py-[2px] font-sans text-[11px] font-semibold leading-[1.4] text-ink-muted"
+            className="flex-none whitespace-nowrap max-lg:hidden rounded-[6px] border border-line bg-surface px-[6px] py-[2px] font-sans text-[11px] font-semibold leading-[1.4] text-ink-muted"
           >
             {shortcut}
           </kbd>

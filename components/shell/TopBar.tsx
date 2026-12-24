@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { Bell, User, Settings, LogOut } from "lucide-react";
+import { useTheme } from "next-themes";
+import { Bell, Moon, Sun, User, Settings, LogOut } from "lucide-react";
 import AccountAvatar from "../kit/AccountAvatar";
 import { StreakFlame, StreakFrost } from "../kit/StreakIcons";
 import { PathArt } from "../learn/art/PathArt";
@@ -16,7 +17,7 @@ import { useProgressTree } from "../../hooks/useProgressTree";
 /**
  * The top bar, identical on every signed-in route: the page title, the search
  * field (the command palette), the three counters - daily goal, streak, energy -
- * the bell and the account circle. The goal and the energy open a small card,
+ * the light/dark switch, the bell and the account circle. The goal and the energy open a small card,
  * the streak opens "Je leesreeks".
  *
  * The bell has no backend yet, so it says so instead of showing an invented
@@ -40,12 +41,14 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
 
   return (
     // Below md: 56 px, the menu button (the sidebar as a drawer) before the
-    // title, and no search field or bell - see components/shell/MobileNav.tsx.
+    // title, and no search field - see components/shell/MobileNav.tsx. Up to
+    // 880px (a tablet beside the sidebar) the bell and the goal's "/30 XP" go too,
+    // or the account circle falls off the bar.
     <header className="relative z-20 flex h-topbar flex-none items-center gap-[6px] border-b border-line bg-surface pl-[28px] pr-6 max-md:h-14 max-md:gap-2 max-md:pl-2 max-md:pr-4">
       <MobileMenuButton className="text-ink-body" />
 
       {/* 1. Title */}
-      <Title className="flex-none text-[18px] font-bold tracking-[-0.2px] text-ink max-md:min-w-0 max-md:flex-initial max-md:truncate max-md:text-[17px]">{title}</Title>
+      <Title className="flex-none text-[18px] font-bold tracking-[-0.2px] text-ink max-[880px]:max-w-[calc(100vw-670px)] max-[880px]:truncate max-md:min-w-0 max-md:max-w-none max-md:flex-initial max-md:text-[17px]">{title}</Title>
 
       {/* 2. Spacer */}
       <div className="flex-1" />
@@ -68,8 +71,9 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
           {/* 4. The counters */}
           <Counters />
 
-          {/* 5. Notifications */}
-          <div className="relative flex-none max-md:hidden" ref={bellRef}>
+          {/* 5. Light/dark, then notifications */}
+          <ThemeButton />
+          <div className="relative flex-none max-[880px]:hidden" ref={bellRef}>
             <button
               type="button"
               aria-label="Meldingen"
@@ -91,6 +95,26 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
         </>
       )}
     </header>
+  );
+}
+
+/**
+ * The light/dark switch, in the shape of the bell beside it. CSS picks the icon
+ * (the `.dark` class is on <html> before hydration), so nothing flips on load.
+ * Also shown on a phone, where the bell is not.
+ */
+function ThemeButton() {
+  const { resolvedTheme, setTheme } = useTheme();
+  return (
+    <button
+      type="button"
+      aria-label="Thema wisselen"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className="bs-icon-btn flex-none"
+    >
+      <Sun size={20} strokeWidth={1.9} className="dark:hidden" aria-hidden />
+      <Moon size={20} strokeWidth={1.9} className="hidden text-white dark:block" aria-hidden />
+    </button>
   );
 }
 
@@ -164,7 +188,7 @@ function Counters() {
           <GoalRing value={today.xp} goal={today.xpGoal} />
           <span className="bs-num">
             {today.xp}
-            <span className="font-semibold text-ink-muted">/{today.xpGoal} XP</span>
+            <span className="font-semibold text-ink-muted max-[880px]:hidden">/{today.xpGoal} XP</span>
           </span>
         </button>
       )}
