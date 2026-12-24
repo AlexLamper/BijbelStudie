@@ -197,7 +197,7 @@ function Navbar() {
 
         {/* Knoppen - rechts uitgelijnd */}
         <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0 md:justify-self-end">
-          <ModeToggle />
+          <div className="flex dark:[&_svg]:text-white"><ModeToggle /></div>
           <Link href="/inloggen"
             className="hidden rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-line-soft sm:block"
             style={{ color: T.muted }}>
