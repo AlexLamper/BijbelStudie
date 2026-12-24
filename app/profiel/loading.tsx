@@ -10,7 +10,7 @@ export default function ProfielLoading() {
   return (
     <AppShell title="Profiel">
       <ProfileStyles />
-      <div role="status" aria-label="Profiel laden" className="pr-grid mx-auto w-full max-w-[1320px]">
+      <div role="status" aria-label="Profiel laden" className="pr-grid">
         <div className="pr-col">
           <Skeleton className="h-[180px] !rounded-card" />
           <div className="pr-stats">
@@ -18,10 +18,16 @@ export default function ProfielLoading() {
           </div>
           <Skeleton className="h-[420px] !rounded-card" />
         </div>
-        <div className="pr-col">
-          <Skeleton className="h-[230px] !rounded-card" />
-          <Skeleton className="h-[160px] !rounded-card" />
-          <Skeleton className="h-[110px] !rounded-card" />
+        <div className="pr-col pr-side">
+          <div className="pr-col">
+            <Skeleton className="h-[230px] !rounded-card" />
+            <Skeleton className="h-[160px] !rounded-card" />
+            <Skeleton className="h-[110px] !rounded-card" />
+          </div>
+          <div className="pr-col">
+            <Skeleton className="h-[190px] !rounded-card" />
+            <Skeleton className="h-[230px] !rounded-card" />
+          </div>
         </div>
       </div>
     </AppShell>
