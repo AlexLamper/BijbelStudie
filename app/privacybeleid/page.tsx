@@ -20,7 +20,7 @@ export const metadata: Metadata = generatePageMetadata("privacyPolicy");
 /** Prerendered: the text is the same for everyone. See app/bijbelstudie/[slug]/page.tsx. */
 export const dynamic = "force-static";
 
-const LAST_UPDATED = "23 december 2026";
+const LAST_UPDATED = "24 december 2026";
 const SUPPORT_EMAIL = "info@bijbelstudie.io";
 
 type Item = { title: string; body: string };
@@ -45,6 +45,10 @@ const DATA: Item[] = [
   {
     title: "Voortgang",
     body: "Je reeks (streak), XP, niveau en badges, en eerder gemaakte keuzes voor je boom (een onderdeel dat niet meer bestaat). Alleen als je zelf een openbaar profiel aanzet, zijn je voornaam, niveau, badges en de maand waarin je lid werd zichtbaar voor iedereen met de link.",
+  },
+  {
+    title: "Ranglijst",
+    body: "Je doet automatisch mee aan de ranglijst. Andere ingelogde lezers zien daar je voornaam, de eerste letter van je achternaam, je profielfoto en je XP. Wil je dat niet, kies dan Niet meer meedoen op de pagina Ranglijst of bij Instellingen; je staat er dan niet meer op. Heb je Vindbaar voor andere lezers uitgezet, dan sta je er alleen op als je daar zelf voor kiest.",
   },
   {
     title: "Groepen (website)",
@@ -95,7 +99,7 @@ const DEVICE_ONLY = [
 ];
 
 // TODO: vindbaar zijn (op naam, in de lijst en via contacten) staat sinds 2 december 2026
-// standaard aan en valt daarom niet meer onder "Toestemming". Welke grondslag hier hoort
+// standaard aan, en meedoen aan de ranglijst sinds 24 december 2026, en valt daarom niet meer onder "Toestemming". Welke grondslag hier hoort
 // (uitvoering van de overeenkomst of gerechtvaardigd belang) en of een profielfoto daarbij
 // een eigen vermelding nodig heeft, moet een jurist bepalen; hier is niets verzonnen.
 const BASES: Item[] = [
@@ -400,7 +404,8 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Andere gebruikers</strong>: leden van je groepen, andere ingelogde lezers die je naam, profielfoto
-            en aantal gemeenschappelijke vrienden zien zolang je vindbaar bent, en iedereen met de link als je een
+            en aantal gemeenschappelijke vrienden zien zolang je vindbaar bent, ingelogde lezers die
+            de ranglijst bekijken zolang je meedoet, en iedereen met de link als je een
             openbaar profiel aanzet.
           </li>
           <li>

@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { saveParticipation } from './client';
 
-/** The switch: it moves at once, and moves back when saving fails. */
+/** Taking part or not: it moves at once, and moves back when saving fails. */
 export function useParticipation(onSaved?: () => void) {
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);

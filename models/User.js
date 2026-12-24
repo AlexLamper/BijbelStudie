@@ -50,8 +50,8 @@ const UserSchema = new mongoose.Schema(
     // is understanding a small portion, not covering a large one.
     xp: { type: Number, default: 0 },
     level: { type: Number, default: 1 },
-    // The Ranglijst (lib/ranking.ts). Opt-in, so no default on purpose: a missing
-    // `participate` is "never chosen", which counts as not taking part.
+    // The Ranglijst (lib/ranking.ts). Everyone takes part; `false` is stepping out.
+    // No default on purpose: a missing `participate` is "never chosen".
     ranking: {
       participate: { type: Boolean },
     },
@@ -364,15 +364,15 @@ const UserSchema = new mongoose.Schema(
   { timestamps: true },
 )
 
-// The Ranglijst, this month and ever. Partial: only readers who take part are in
-// the index, so it costs nothing on any other account's XP write.
+// The Ranglijst, this month and ever, in the order of the list. Everyone takes
+// part unless they stepped out, so those few are filtered while walking it.
 UserSchema.index(
-  { "ranking.participate": 1, "rankingMonth.key": 1, "rankingMonth.xp": -1, _id: 1 },
-  { name: "ranking_month", partialFilterExpression: { "ranking.participate": true } },
+  { "rankingMonth.key": 1, "rankingMonth.xp": -1, _id: 1 },
+  { name: "ranking_month_everyone" },
 )
 UserSchema.index(
-  { "ranking.participate": 1, xp: -1, _id: 1 },
-  { name: "ranking_all", partialFilterExpression: { "ranking.participate": true } },
+  { xp: -1, _id: 1 },
+  { name: "ranking_all_everyone" },
 )
 
 /**

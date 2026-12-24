@@ -18,6 +18,7 @@ type Doc = {
 const store = vi.hoisted(() => ({
   users: [] as unknown[],
   blocked: new Set<string>(),
+  unfindable: [] as string[],
   writes: [] as unknown[],
   topReads: 0,
   counts: 0,
@@ -25,6 +26,11 @@ const store = vi.hoisted(() => ({
 
 vi.mock('../lib/mongodb', () => ({ default: async () => ({}) }));
 vi.mock('../lib/friends/blocks', () => ({ blockedIdsFor: async () => store.blocked }));
+vi.mock('../models/FriendProfile', () => ({
+  default: {
+    find: () => ({ select: () => ({ lean: async () => store.unfindable.map((userId) => ({ userId })) }) }),
+  },
+}));
 vi.mock('../lib/apiAuth', () => {
   class UnauthorizedError extends Error {}
   return {
@@ -49,6 +55,7 @@ vi.mock('../models/User', () => {
         if (op === '$gt') return value !== undefined && (value as number) > (arg as number);
         if (op === '$gte') return value !== undefined && (value as number) >= (arg as number);
         if (op === '$lt') return value !== undefined && (value as number) < (arg as number);
+        if (op === '$ne') return value !== arg;
         if (op === '$in') return (arg as unknown[]).includes(value);
         if (op === '$nin') return !(arg as unknown[]).includes(value);
         if (op === '$not') return !test(value, raw);
@@ -59,7 +66,11 @@ vi.mock('../models/User', () => {
   };
   const matches = (doc: unknown, filter: Any): boolean =>
     Object.entries(filter).every(([path, rule]) =>
-      path === '$or' ? (rule as Any[]).some((part) => matches(doc, part)) : test(read(doc, path), rule),
+      path === '$or'
+        ? (rule as Any[]).some((part) => matches(doc, part))
+        : path === '$nor'
+          ? !(rule as Any[]).some((part) => matches(doc, part))
+          : test(read(doc, path), rule),
     );
   const query = (docs: unknown[], one: boolean) => {
     let out = docs;
@@ -147,6 +158,7 @@ function given(...docs: Doc[]) {
 
 beforeEach(() => {
   store.blocked = new Set();
+  store.unfindable = [];
   store.writes = [];
   store.topReads = 0;
   store.counts = 0;
@@ -261,20 +273,30 @@ describe('readRanking', () => {
     expect(all.rows.map((r) => r.xp)).toEqual([2000, 1000, 1]);
   });
 
-  it('leaves out everyone who did not choose to take part', async () => {
+  it('has everyone in it but who stepped out', async () => {
     given(
       reader(1, 100),
       reader(2, 900, { ranking: { participate: false } }),
       reader(3, 800, { ranking: undefined }),
     );
     const view = await readRanking(id(1), 'month', NOW);
-    expect(view.total).toBe(1);
-    expect(view.rows.map((r) => r.xp)).toEqual([100]);
-    expect(view.me).toMatchObject({ rank: 1, xpToNext: null });
+    expect(view.total).toBe(2);
+    expect(view.rows.map((r) => r.xp)).toEqual([800, 100]);
+    expect(await readRanking(id(3), 'month', NOW)).toMatchObject({ participating: true, me: { rank: 1 } });
 
     const outsider = await readRanking(id(2), 'month', NOW);
-    expect(outsider).toMatchObject({ participating: false, me: null, total: 1 });
+    expect(outsider).toMatchObject({ participating: false, me: null, total: 2 });
     expect(outsider.rows.some((r) => r.isMe)).toBe(false);
+  });
+
+  it('leaves out who is not findable, unless they stepped in themselves', async () => {
+    given(reader(1, 100), reader(2, 900, { ranking: undefined }), reader(3, 800));
+    store.unfindable = [id(2), id(3)];
+    const view = await readRanking(id(1), 'month', NOW);
+    expect(view.rows.map((r) => r.xp)).toEqual([800, 100]);
+    expect(view.total).toBe(2);
+    expect(await readRanking(id(2), 'month', NOW)).toMatchObject({ participating: false, me: null });
+    expect(await readRanking(id(3), 'month', NOW)).toMatchObject({ participating: true, me: { rank: 1 } });
   });
 
   it('does not count the XP of another month', async () => {

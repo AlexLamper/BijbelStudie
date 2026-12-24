@@ -6,7 +6,7 @@ import { fetchRanking } from './client';
 import { useParticipation } from './useParticipation';
 
 /**
- * The setting "Meedoen aan de ranglijst" as one row, without a card around it.
+ * Stepping out of the ranglijst, as one row, without a card around it.
  * Renders nothing until it knows the stored value.
  */
 export default function RankingToggle() {

@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 import mongoose from 'mongoose';
 import connectMongoDB from './mongodb';
+import FriendProfile from '../models/FriendProfile';
 import User from '../models/User';
 import { blockedIdsFor } from './friends/blocks';
 import { STREAK_TIME_ZONE, dayKey } from './streak';
@@ -9,9 +10,11 @@ import { isUploadedAvatarUrl } from './userAvatar';
 /**
  * The Ranglijst: XP per reader, this calendar month (Europe/Amsterdam) or ever.
  *
- * Opt-in. Only `User.ranking.participate === true` puts a reader in the list,
- * and in its counts; a missing field means "not taking part". What others see
- * is a first name, the first letter of the last name, the photo and the XP.
+ * Opt-out (Alex, 24 Dec 2026). Everyone takes part unless they stepped out
+ * (`User.ranking.participate === false`). A reader who never chose here but did
+ * switch off "Vindbaar voor andere lezers" is left out too, until they step in
+ * themselves. What others see is a first name, the first letter of the last
+ * name, the photo and the XP.
  *
  * `User.xp` holds the total. The month has its own counter, `User.rankingMonth`,
  * written by `addMonthXp` from the one place that grants XP (lib/gamification
@@ -164,13 +167,34 @@ type UserRow = {
   ranking?: { participate?: boolean } | null;
 };
 
-const TAKING_PART = { 'ranking.participate': true } as const;
+/** Accounts that switched off "Vindbaar voor andere lezers". */
+async function unfindableIds(): Promise<string[]> {
+  const rows = await FriendProfile.find({ discoverable: false }).select('userId').lean<{ userId: unknown }[]>();
+  return rows.map((row) => String(row.userId));
+}
+
+/** Not stepped out, and not unfindable without having stepped in. */
+function takingPart(unfindable: string[]) {
+  return {
+    'ranking.participate': { $ne: false },
+    ...(unfindable.length > 0
+      ? {
+          $nor: [
+            {
+              'ranking.participate': { $ne: true },
+              _id: { $in: unfindable.map((id) => new mongoose.Types.ObjectId(id)) },
+            },
+          ],
+        }
+      : {}),
+  };
+}
 
 /** Everyone with XP in the period, and the path that XP is on. */
-function scope(period: RankingPeriod, month: string) {
+function scope(period: RankingPeriod, month: string, unfindable: string[]) {
   return period === 'month'
-    ? { path: 'rankingMonth.xp', filter: { ...TAKING_PART, 'rankingMonth.key': month } }
-    : { path: 'xp', filter: { ...TAKING_PART } };
+    ? { path: 'rankingMonth.xp', filter: { ...takingPart(unfindable), 'rankingMonth.key': month } }
+    : { path: 'xp', filter: takingPart(unfindable) };
 }
 
 function xpOf(user: UserRow, period: RankingPeriod, month: string): number {
@@ -194,7 +218,7 @@ function isAbove(a: Entry, b: Entry): boolean {
   return a.xp !== b.xp ? a.xp > b.xp : a.uid < b.uid;
 }
 
-type Top = { entries: Entry[]; total: number };
+type Top = { entries: Entry[]; total: number; unfindable: string[] };
 
 const cache = new Map<string, { until: number; top: Promise<Top> }>();
 
@@ -204,7 +228,8 @@ export function clearRankingCache(): void {
 }
 
 async function loadTop(period: RankingPeriod, month: string): Promise<Top> {
-  const { path, filter } = scope(period, month);
+  const unfindable = await unfindableIds();
+  const { path, filter } = scope(period, month, unfindable);
   const [users, total] = await Promise.all([
     User.find({ ...filter, [path]: { $gt: 0 } })
       .sort({ [path]: -1, _id: 1 })
@@ -212,9 +237,10 @@ async function loadTop(period: RankingPeriod, month: string): Promise<Top> {
       // The e-mail is only compared with the name (publicName) and goes no further.
       .select('name email image xp rankingMonth')
       .lean<UserRow[]>(),
-    User.countDocuments(TAKING_PART),
+    // Only who ever earned XP: an account that never did is on nobody's list.
+    User.countDocuments({ ...takingPart(unfindable), xp: { $gt: 0 } }),
   ]);
-  return { entries: users.map((user) => toEntry(user, period, month)), total };
+  return { entries: users.map((user) => toEntry(user, period, month)), total, unfindable };
 }
 
 function readTop(period: RankingPeriod, month: string): Promise<Top> {
@@ -233,8 +259,14 @@ function readTop(period: RankingPeriod, month: string): Promise<Top> {
 }
 
 /** The place of a reader below the cached rows: two index lookups. */
-async function placeBelow(me: Entry, period: RankingPeriod, month: string, blocked: Set<string>) {
-  const { path, filter } = scope(period, month);
+async function placeBelow(
+  me: Entry,
+  period: RankingPeriod,
+  month: string,
+  blocked: Set<string>,
+  unfindable: string[],
+) {
+  const { path, filter } = scope(period, month, unfindable);
   const above = {
     ...filter,
     [path]: { $gt: 0 },
@@ -267,7 +299,7 @@ export async function readRanking(
     blockedIdsFor(userId),
   ]);
 
-  const participating = own?.ranking?.participate === true;
+  const participating = own?.ranking?.participate ?? !top.unfindable.includes(userId);
   const list = top.entries.filter((entry) => entry.uid !== userId && !blocked.has(entry.uid));
 
   let me: RankingMe | null = null;
@@ -278,7 +310,7 @@ export async function readRanking(
     const known = at >= 0 || top.entries.length < CACHED_ROWS;
     const place = known
       ? { rank: (at < 0 ? list.length : at) + 1, nextXp: (at < 0 ? list[list.length - 1] : list[at - 1])?.xp ?? null }
-      : await placeBelow(mine, period, month, blocked);
+      : await placeBelow(mine, period, month, blocked, top.unfindable);
     if (known && mine.xp > 0) list.splice(place.rank - 1, 0, mine);
     me = {
       rank: place.rank,
@@ -290,7 +322,9 @@ export async function readRanking(
   }
 
   const hidden =
-    blocked.size > 0 ? await User.countDocuments({ ...TAKING_PART, _id: { $in: [...blocked] } }) : 0;
+    blocked.size > 0
+      ? await User.countDocuments({ ...takingPart(top.unfindable), xp: { $gt: 0 }, _id: { $in: [...blocked] } })
+      : 0;
 
   return {
     period,
@@ -309,7 +343,7 @@ export async function readRanking(
   };
 }
 
-/** "Meedoen aan de ranglijst". Only its own path, never the document. */
+/** Step out of the list, or back in. Only its own path, never the document. */
 export async function setParticipation(userId: string, participate: boolean): Promise<void> {
   await connectMongoDB();
   await User.updateOne({ _id: userId }, { $set: { 'ranking.participate': participate } });

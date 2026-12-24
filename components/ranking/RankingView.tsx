@@ -148,9 +148,9 @@ export default function RankingView({ lessonXp }: { lessonXp: number }) {
         )}
       </section>
 
-      {/* On a narrow screen the setting comes first for who does not take part yet:
-          below fifty rows nobody would find it. */}
-      <aside className={`flex flex-col gap-[14px] min-[1100px]:sticky min-[1100px]:top-0 ${on ? '' : 'max-[1099px]:order-first'}`}>
+      {/* On a narrow screen the setting comes first for who stepped out: below
+          fifty rows nobody would find the way back. */}
+      <aside className={`flex flex-col gap-[14px] min-[1100px]:sticky min-[1100px]:top-0 ${on === false ? 'max-[1099px]:order-first' : ''}`}>
         {me && <MyPlace me={me} lessonXp={lessonXp} />}
         {on !== null && (
           <div className="bs-card">
