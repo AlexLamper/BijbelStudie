@@ -223,6 +223,8 @@ export default function PathNodes({
         const depth = px(6);
         // The face is less tall than wide, so it needs 50% corners: `rounded-full`
         // leaves a flat piece at the top and bottom. With its edge it is round.
+        // A button centres its content, so `items-start` keeps the face at the top
+        // and the edge inside the button: only then is the ring around the middle.
         const locked = node.state === 'locked';
         const current = node.id === currentId;
         const open = node.id === openId;
@@ -271,7 +273,7 @@ export default function PathNodes({
               }}
               aria-label={`${node.title}${locked ? ', op slot' : node.state === 'done' ? ', klaar' : ''}`}
               aria-expanded={locked ? bubble : open}
-              className={`absolute rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 ${locked ? '[--edge:#b8babe] [--face:var(--line)] dark:[--edge:#2d2d2d] dark:[--face:#454545]' : '[--edge:var(--teal-edge)] [--face:#0D9488]'} group`}
+              className={`absolute flex items-start rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 ${locked ? '[--edge:#b8babe] [--face:var(--line)] dark:[--edge:#2d2d2d] dark:[--face:#454545]' : '[--edge:var(--teal-edge)] [--face:#0D9488]'} group`}
               style={{ left: x - size / 2, top: -size / 2, width: size, height: size + 1 }}
             >
               <span
