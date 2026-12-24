@@ -15,10 +15,10 @@ import CommandTrigger from "../search/CommandTrigger";
 import { useProgressTree } from "../../hooks/useProgressTree";
 
 /**
- * The top bar, identical on every signed-in route: the page title, the search
- * field (the command palette), the three counters - daily goal, streak, energy -
- * the light/dark switch, the bell and the account circle. The goal and the energy open a small card,
- * the streak opens "Je leesreeks".
+ * The top bar, identical on every signed-in route: the page title, the three
+ * counters - daily goal, streak, energy - the search field (the command palette),
+ * the light/dark switch, the bell and the account circle. The goal and the energy
+ * open a small card, the streak opens "Je leesreeks".
  *
  * The bell has no backend yet, so it says so instead of showing an invented
  * count, and draws no dot.
@@ -53,10 +53,13 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
       {/* 2. Spacer */}
       <div className="flex-1" />
 
-      {/* 3. Search: the command palette. Hidden below md, like before. */}
+      {/* 3. The counters, left of the search field */}
+      {session?.user && <Counters />}
+
+      {/* 4. Search: the command palette. Hidden below md, like before. */}
       <CommandTrigger />
 
-      {/* 4-6 on a public page (help, prices, bronnen), for a visitor without an account. */}
+      {/* 5-6 on a public page (help, prices, bronnen), for a visitor without an account. */}
       {status !== "loading" && !session?.user && (
         <Link
           href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}
@@ -68,9 +71,6 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
 
       {session?.user && (
         <>
-          {/* 4. The counters */}
-          <Counters />
-
           {/* 5. Light/dark, then notifications */}
           <ThemeButton />
           <div className="relative flex-none max-[880px]:hidden" ref={bellRef}>
@@ -118,22 +118,30 @@ function ThemeButton() {
   );
 }
 
-/** The daily goal as a ring that fills. */
-function GoalRing({ value, goal }: { value: number; goal: number }) {
+/** The daily goal as a disc that fills, and a check once it is reached. */
+function GoalDisc({ value, goal }: { value: number; goal: number }) {
   const part = goal > 0 ? Math.min(1, value / goal) : 0;
+  if (part >= 1) {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" className="flex-none" aria-hidden>
+        <circle cx="12" cy="12" r="10.5" fill="#0D9488" />
+        <path d="M7.4 12.4l3.1 3.1 6.1-6.3" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  // A circle of r 5.25 with a stroke of 10.5 is a full pie; its circumference is 32.99.
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" className="flex-none" aria-hidden>
-      <circle cx="12" cy="12" r="9" fill="none" stroke="var(--line)" strokeWidth="4.2" />
+    <svg width="22" height="22" viewBox="0 0 24 24" className="flex-none" aria-hidden>
+      <circle cx="12" cy="12" r="10.5" fill="var(--teal-soft)" />
       {part > 0 && (
         <circle
           cx="12"
           cy="12"
-          r="9"
+          r="5.25"
           fill="none"
           stroke="#0D9488"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeDasharray={`${(part * 56.6).toFixed(1)} 56.6`}
+          strokeWidth="10.5"
+          strokeDasharray={`${(part * 32.99).toFixed(1)} 32.99`}
           transform="rotate(-90 12 12)"
         />
       )}
@@ -175,26 +183,30 @@ function Counters() {
   const todo = today ? Math.max(0, today.xpGoal - today.xp) : 0;
   const energy = today?.energy;
   return (
-    <div ref={ref} className="relative flex flex-none items-center gap-[6px] max-md:hidden">
+    <div ref={ref} className="relative mr-[6px] flex flex-none items-center gap-[6px] max-[880px]:mr-0 max-md:hidden">
       {today && (
         <button
           type="button"
-          className="bs-stat"
+          className="bs-stat bs-stat-key"
           aria-expanded={open === "goal"}
           aria-label={`Dagdoel: ${today.xp} van ${today.xpGoal} XP`}
           title={`Dagdoel: ${today.xp} van ${today.xpGoal} XP`}
           onClick={() => setOpen(open === "goal" ? null : "goal")}
         >
-          <GoalRing value={today.xp} goal={today.xpGoal} />
+          <GoalDisc value={today.xp} goal={today.xpGoal} />
           <span className="bs-num">
             {today.xp}
-            <span className="font-semibold text-ink-muted max-[880px]:hidden">/{today.xpGoal} XP</span>
+            {today.xp >= today.xpGoal ? (
+              <span className="max-[940px]:hidden"> XP</span>
+            ) : (
+              <span className="font-semibold text-ink-muted max-[940px]:hidden">/{today.xpGoal} XP</span>
+            )}
           </span>
         </button>
       )}
       <Link
         href="/profiel"
-        className="bs-stat no-underline"
+        className="bs-stat bs-stat-key no-underline"
         aria-label={streak > 0 ? `Reeks van ${days}${data.freezeHolding ? ", bevroren met een vriesdag" : ""}` : "Nog geen reeks"}
         title={streak > 0 ? `Reeks van ${days}` : "Nog geen reeks"}
       >
@@ -208,7 +220,7 @@ function Counters() {
       {energy && (
         <button
           type="button"
-          className="bs-stat"
+          className="bs-stat bs-stat-key"
           aria-expanded={open === "energy"}
           aria-label={energy.unlimited ? "Onbeperkte energie" : `Energie: ${energy.left} van ${energy.max}`}
           onClick={() => setOpen(open === "energy" ? null : "energy")}

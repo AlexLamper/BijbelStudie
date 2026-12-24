@@ -739,6 +739,9 @@ html.is-stuck .nav-shadow {
   .bs-nav-row.bs-on { background:var(--teal-tint); color:var(--accent-ink); font-weight:700 }
   .bs-stat { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 9px; border-radius:10px; font-size:14.5px; font-weight:700; color:var(--ink) }
   .bs-stat:hover { background:var(--line-soft) }
+  /* The same counter as a raised key, in the top bar: the thick lower edge of the buttons. */
+  .bs-stat-key { height:38px; border:1.5px solid var(--line); border-bottom:3.5px solid var(--line-strong); border-radius:12px; background:var(--surface); white-space:nowrap; transition:transform .08s,background .15s }
+  .bs-stat-key:active { transform:translateY(2px); border-bottom-width:1.5px; height:36px }
   .bs-hl { background:var(--h); border-radius:5px; padding:2px 4px; margin:0 -4px; -webkit-box-decoration-break:clone; box-decoration-break:clone }
   .bs-hl.bs-geel { --h:var(--hl-geel) }
   .bs-hl.bs-blauw { --h:var(--hl-blauw) }
