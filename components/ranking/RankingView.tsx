@@ -9,14 +9,9 @@ import { PathArt } from '../learn/art/PathArt';
 import ParticipateRow from './ParticipateRow';
 import Podium from './Podium';
 import RankPhoto from './RankPhoto';
-import { fetchRanking, points, type RankingMe, type RankingPeriod, type RankingRow, type RankingView as View } from './client';
+import { fetchRanking, points, type RankingMe, type RankingRow, type RankingView as View } from './client';
 import css from './ranking.module.css';
 import { useParticipation } from './useParticipation';
-
-const TABS: { period: RankingPeriod; label: string }[] = [
-  { period: 'month', label: 'Deze maand' },
-  { period: 'all', label: 'Altijd' },
-];
 
 function Row({ row }: { row: RankingRow }) {
   return (
@@ -107,23 +102,22 @@ function List({ view }: { view: View }) {
 
 /** /ranglijst: the podium, the list, the reader's own place and the setting. */
 export default function RankingView({ lessonXp }: { lessonXp: number }) {
-  const [tab, setTab] = useState<RankingPeriod>('month');
-  const [views, setViews] = useState<Partial<Record<RankingPeriod, View>>>({});
+  // All time only (Alex, Dec 2026): too few readers for a list per month. The
+  // server still knows `month`, for apps that have not been updated.
+  const [view, setView] = useState<View | null>(null);
   const [failed, setFailed] = useState(false);
   // Goes up when the list has to be read again: a retry, or the setting changed.
   const [round, setRound] = useState(0);
   const reload = useCallback(() => setRound((n) => n + 1), []);
   const { on, setOn, busy, failed: saveFailed, change } = useParticipation(reload);
 
-  const view = views[tab];
-
   useEffect(() => {
     let gone = false;
     setFailed(false);
-    fetchRanking(tab).then(
+    fetchRanking('all').then(
       (next) => {
         if (gone) return;
-        setViews((all) => ({ ...all, [tab]: next }));
+        setView(next);
         setOn(next.participating);
       },
       () => {
@@ -133,24 +127,15 @@ export default function RankingView({ lessonXp }: { lessonXp: number }) {
     return () => {
       gone = true;
     };
-  }, [tab, round, setOn]);
+  }, [round, setOn]);
 
   const me = on ? view?.me : null;
 
   return (
     <div className="grid items-start gap-[22px] min-[1100px]:grid-cols-[minmax(0,1fr)_340px]">
       <section className="min-w-0 overflow-clip rounded-[16px] border border-line bg-surface">
-        <div className={css.tabs} role="tablist" aria-label="Periode">
-          {TABS.map(({ period, label }) => (
-            <button key={period} type="button" role="tab" aria-selected={period === tab} onClick={() => setTab(period)}>
-              {label}
-            </button>
-          ))}
-          <span aria-hidden="true" className={css.line} style={{ transform: tab === 'all' ? 'translateX(100%)' : 'none' }} />
-        </div>
         {view ? (
-          // Keyed by period, so the podium builds itself up again on a switch.
-          <List key={tab} view={view} />
+          <List view={view} />
         ) : failed ? (
           <Message>
             <p className="bs-body">De ranglijst laden lukte niet.</p>

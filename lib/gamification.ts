@@ -218,6 +218,10 @@ export function countedBibleYears(completedRuns: number): number {
  * landing together cannot cancel each other out; the level is derived from the
  * value the update returns, so it is always consistent with the stored XP even
  * if the two requests interleave.
+ *
+ * Throws only when nothing was paid. Everything after the increment is allowed
+ * to fail on its own, so a caller that claimed something first (a lesson, a
+ * round, a chest) can safely give that claim back and let the client retry.
  */
 export async function grantXp(
   userId: string,
@@ -228,8 +232,8 @@ export async function grantXp(
 
   const amount = Math.max(0, Math.round(XP_VALUES[event] * (options?.multiplier ?? 1)));
 
-  const before = await User.findById(userId).select('xp level badges image createdAt streak subscribed reverseTrial');
-  const levelBefore = before ? levelForXp(before.xp ?? 0) : 1;
+  // Only for the trial recap below; the XP does not wait on it.
+  const before = event === 'chapter_read' ? await User.findById(userId).select('reverseTrial').catch(() => null) : null;
 
   const updated = await User.findByIdAndUpdate(
     userId,
@@ -244,12 +248,13 @@ export async function grantXp(
   }
 
   // Chapters read during the reverse trial, for its recap ("je las 12 hoofdstukken").
-  if (event === 'chapter_read' && before?.reverseTrial?.startedAt) {
+  if (before?.reverseTrial?.startedAt) {
     void recordTrialUsage(userId, 'chapters', before.toObject().reverseTrial);
   }
 
   const xp = updated.xp ?? 0;
   const level = levelForXp(xp);
+  const levelledUp = level > levelForXp(xp - amount);
 
   // The Ranglijst counts this month's XP, whoever takes part. Never throws.
   await addMonthXp(String(userId), amount);
@@ -263,6 +268,44 @@ export async function grantXp(
     }
   }
 
+  let newBadges: string[] = [];
+  try {
+    newBadges = await settleLevelAndBadges(userId, updated, level, Boolean(options?.isPro));
+  } catch (error) {
+    // The next grant evaluates the same badges again.
+    console.error('[gamification] badges after a grant failed', error);
+  }
+
+  // Vriendenkring (VRIENDENKRING_PLAN.md §8). This is the right place for both
+  // of these because it is the ONLY place badges are awarded, and because both
+  // streak routes write the streak to User and then call this with
+  // `streak_day` - so `updated.streak` is already the new run and neither
+  // route needs its own copy of the rule. The functions never throw; the
+  // reader's XP cannot be lost to a feed card.
+  await announceBadges(String(userId), newBadges);
+  if (event === 'streak_day') await announceStreak(String(userId), updated.streak ?? 0);
+
+  // Retention measurement: one row per level crossed, whichever client earned
+  // it. Never throws (lib/serverAnalytics.ts).
+  if (levelledUp) await recordServerEvent('level_up', userId, { level });
+
+  return { xp, level, levelledUp, awarded: amount, newBadges };
+}
+
+/** After a grant: the stored level, the badges now earned, and the inviter's week of Pro. */
+async function settleLevelAndBadges(
+  userId: string,
+  updated: Parameters<typeof creditReferrerIfActivated>[0] & {
+    xp?: number;
+    level?: number;
+    streak?: number;
+    image?: string | null;
+    createdAt?: Date | null;
+    badges?: string[];
+  },
+  level: number,
+  isPro: boolean,
+): Promise<string[]> {
   const [lessonsCompleted, oldPlansCompleted, studiesCompleted, bibleYearsCompleted] = await Promise.all([
     StudyProgress.countDocuments({ userId }),
     PlanEnrollment.countDocuments({ userId, status: 'completed' }),
@@ -276,8 +319,8 @@ export async function grantXp(
 
   const earned = evaluateBadges({
     streak: updated.streak ?? 0,
-    xp,
-    isPro: Boolean(options?.isPro),
+    xp: updated.xp ?? 0,
+    isPro,
     hasImage: Boolean(updated.image),
     accountCreatedAt: updated.createdAt,
     studiesCompleted,
@@ -304,20 +347,7 @@ export async function grantXp(
     console.error('[referral] crediting the inviter failed', error);
   }
 
-  // Vriendenkring (VRIENDENKRING_PLAN.md §8). This is the right place for both
-  // of these because it is the ONLY place badges are awarded, and because both
-  // streak routes write the streak to User and then call this with
-  // `streak_day` - so `updated.streak` is already the new run and neither
-  // route needs its own copy of the rule. The functions never throw; the
-  // reader's XP cannot be lost to a feed card.
-  await announceBadges(String(userId), newBadges);
-  if (event === 'streak_day') await announceStreak(String(userId), updated.streak ?? 0);
-
-  // Retention measurement: one row per level crossed, whichever client earned
-  // it. Never throws (lib/serverAnalytics.ts).
-  if (level > levelBefore) await recordServerEvent('level_up', userId, { level });
-
-  return { xp, level, levelledUp: level > levelBefore, awarded: amount, newBadges };
+  return newBadges;
 }
 
 /** Read-only view used by the profile and the dashboard. */

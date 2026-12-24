@@ -330,7 +330,7 @@ export default function PathScreen({
               />
             ) : null}
             <DailyGoalCard xpToday={state.xpToday} xpGoal={state.xpGoal} xpTotal={state.xp} onClick={() => setSheet('how')} />
-            <RankingCard />
+            <RankingCard xp={state.xp} />
             <StudyFactsCard onClick={() => setSheet('guide')} type={study.type} count={count} hours={hours} done={state.lessonsDone} />
           </aside>
         </div>

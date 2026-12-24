@@ -100,7 +100,7 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
   },
   ranking: {
     title: 'Ranglijst',
-    description: 'Zie wie deze maand de meeste XP verdiende en waar jij staat.',
+    description: 'Zie wie de meeste XP heeft verdiend en waar jij staat.',
     path: '/ranglijst',
     type: 'website',
     indexable: false

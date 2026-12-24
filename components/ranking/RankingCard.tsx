@@ -15,13 +15,16 @@ function around({ rows, me }: RankingView): RankingRow[] {
   return [...rows.slice(0, ROWS - 1), { ...me, id: 'me', isMe: true }];
 }
 
-/** The "Ranglijst" card beside the path on Studie. Renders nothing until it has data. */
-export default function RankingCard() {
+/**
+ * The "Ranglijst" card beside the path on Studie. Renders nothing until it has
+ * data; read again when the reader's own `xp` moves (a chest opened right here).
+ */
+export default function RankingCard({ xp }: { xp: number }) {
   const [rows, setRows] = useState<RankingRow[]>([]);
 
   useEffect(() => {
     let gone = false;
-    fetchRanking('month').then(
+    fetchRanking('all').then(
       (view) => {
         if (!gone) setRows(around(view));
       },
@@ -30,16 +33,13 @@ export default function RankingCard() {
     return () => {
       gone = true;
     };
-  }, []);
+  }, [xp]);
 
   if (rows.length === 0) return null;
 
   return (
     <section className="bs-card" aria-label="Ranglijst">
-      <div className="flex items-baseline">
-        <h2 className="bs-h3 flex-1">Ranglijst</h2>
-        <span className="bs-meta">Deze maand</span>
-      </div>
+      <h2 className="bs-h3">Ranglijst</h2>
       <ol className="-mx-2 mb-[6px] mt-2">
         {rows.map((row) => (
           <li

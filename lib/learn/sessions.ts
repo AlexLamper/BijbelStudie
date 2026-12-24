@@ -406,7 +406,12 @@ export async function finishSession(userId: string, isPro: boolean, sessionId: s
       { $push: { [list]: session.ref } },
     );
     if (first.modifiedCount > 0) {
-      const grant = await grantXp(userId, session.kind === 'practice' ? 'practice_round' : 'part_test', { isPro });
+      const event = session.kind === 'practice' ? 'practice_round' : 'part_test';
+      const grant = await grantXp(userId, event, { isPro }).catch(async (error) => {
+        // Not paid: give the claim back, so finishing again pays it.
+        await LearnProgress.updateOne({ userId, studyId: session.studyId }, { $pull: { [list]: session.ref } });
+        throw error;
+      });
       xp = grant.awarded;
     }
     if (session.kind === 'test') {
@@ -454,7 +459,11 @@ export async function claimChest(userId: string, isPro: boolean, studyId: string
   );
   if (first.modifiedCount === 0) return { claimed: false, xp: 0, freezes: 0 };
 
+  const grant = await grantXp(userId, 'path_chest', { isPro }).catch(async (error) => {
+    // Not paid: the chest stays claimable.
+    await LearnProgress.updateOne({ userId, studyId }, { $pull: { chests: part } });
+    throw error;
+  });
   await User.updateOne({ _id: userId }, { $inc: { freezeCount: 1 } });
-  const grant = await grantXp(userId, 'path_chest', { isPro });
   return { claimed: true, xp: grant.awarded, freezes: 1 };
 }

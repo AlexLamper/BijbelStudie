@@ -14,7 +14,7 @@ export default function RankingToggle() {
 
   useEffect(() => {
     let gone = false;
-    fetchRanking('month').then(
+    fetchRanking('all').then(
       (view) => {
         if (!gone) setOn(view.participating);
       },

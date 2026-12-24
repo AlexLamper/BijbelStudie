@@ -1,10 +1,5 @@
 /* The podium: calm white steps with the coins of the rewards. The steps grow
    (3, 2, 1), then the readers pop up and the crown lands. */
-.tabs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line) }
-.tabs button { height: 48px; font-size: 14.5px; font-weight: 600; text-align: center; color: var(--ink-muted) }
-.tabs button[aria-selected="true"] { color: var(--accent-ink); font-weight: 700 }
-.line { position: absolute; left: 0; bottom: -1px; width: 50%; height: 3px; background: var(--teal); transition: transform .26s cubic-bezier(.33, 1, .68, 1) }
-
 .stage { position: relative; overflow: hidden; background: var(--ground) }
 /* As high as the podium, so nothing jumps when the list arrives. */
 .empty { min-height: 307px }
@@ -29,5 +24,4 @@
 @keyframes crown { 0% { transform: translateY(-22px) rotate(-14deg) } }
 @media (prefers-reduced-motion: reduce) {
   .photo, .crown, .step { animation: none }
-  .line { transition: none }
 }

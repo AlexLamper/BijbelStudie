@@ -58,6 +58,9 @@ export async function recordLessonCompletion(
     verseEnd: input.verseEnd,
   };
 
+  // Gives the row back when the XP could not be paid, so the client's retry
+  // pays it instead of hearing ALREADY_RECORDED with nothing earned.
+  let release: () => Promise<unknown>;
   if (input.studyId && input.lessonDay != null) {
     const result = await StudyProgress.updateOne(
       { userId: input.userId, studyId: input.studyId, lessonDay: input.lessonDay },
@@ -67,13 +70,22 @@ export async function recordLessonCompletion(
     if (!result.upsertedCount) {
       return { recorded: false, reason: 'ALREADY_RECORDED', studyCompleted: false, xp: null };
     }
+    const rowId = result.upsertedId;
+    release = () => StudyProgress.deleteOne({ _id: rowId });
   } else {
     // A `los` passage has no dedupe key - studying the same chapter again is a
     // genuine second event, not a duplicate.
-    await StudyProgress.create(fields);
+    const row = await StudyProgress.create(fields);
+    release = () => StudyProgress.deleteOne({ _id: row._id });
   }
 
-  const xp = await grantXp(input.userId, 'study_lesson', { isPro: input.isPro });
+  let xp: Awaited<ReturnType<typeof grantXp>>;
+  try {
+    xp = await grantXp(input.userId, 'study_lesson', { isPro: input.isPro });
+  } catch (error) {
+    await release().catch((cause) => console.error('[study] giving the lesson back failed', cause));
+    throw error;
+  }
 
   // Finishing the last lesson of a curated study is its own milestone.
   let studyCompleted = false;
