@@ -64,7 +64,7 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
   return (
     <div
       className="flex w-full items-center gap-4 border-t pt-[22px]"
-      style={{ borderColor: '#e6e9e7' }}
+      style={{ borderColor: 'var(--lp-review-line)' }}
     >
       <div className="flex">
         {data.avatars.map((avatar, i) => (
@@ -72,7 +72,7 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
             key={i}
             className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-[2.5px]"
             style={{
-              borderColor: '#FFFFFF',
+              borderColor: 'var(--lp-review-ring)',
               marginLeft: i === 0 ? 0 : -12,
               backgroundColor: '#e2e8f0',
             }}
@@ -99,13 +99,13 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
           {Array.from({ length: 5 }).map((_, i) => (
             <Star key={i} className="h-[15px] w-[15px]" fill="#e0a526" stroke="#e0a526" aria-hidden />
           ))}
-          <span className="ml-1.5 text-sm font-bold" style={{ color: '#0f172a' }}>
+          <span className="ml-1.5 text-sm font-bold" style={{ color: 'var(--lp-review-score)' }}>
             {rating}
           </span>
         </span>
         <span
           className="text-sm underline-offset-2 group-hover:underline"
-          style={{ color: '#475569' }}
+          style={{ color: 'var(--lp-review-text)' }}
         >
           {data.count.toLocaleString('nl-NL')} beoordelingen in de App Store
         </span>

@@ -19,7 +19,10 @@ export const LP_THEME_VARS =
   "[--lp-teal-text:#0F766E] [--lp-teal-deep:#115E59] [--lp-teal-light:#CCFBF1] [--lp-muted:#4B5563] [--lp-page:#FFFFFF] " +
   "[--lp-hero-bg:#F3F4F6] [--lp-band:#F3F4F6] [--lp-body:#374151] dark:[--lp-body:#D4D4D4] dark:[--lp-band:var(--surface-sunken)] [--lp-hero-eyebrow:#0b5f52] [--lp-hero-heading:#0f172a] [--lp-hero-accent:#0d7a66] [--lp-hero-lead:#475569] " +
   "dark:[--lp-teal-text:#2DD4BF] dark:[--lp-teal-deep:#5EEAD4] dark:[--lp-teal-light:rgba(45,212,191,0.15)] dark:[--lp-muted:#A3A3A3] dark:[--lp-page:#171717] " +
-  "dark:[--lp-hero-bg:#171717] dark:[--lp-hero-eyebrow:#2DD4BF] dark:[--lp-hero-heading:#F5F5F5] dark:[--lp-hero-accent:#5EEAD4] dark:[--lp-hero-lead:#A3A3A3]"
+  "dark:[--lp-hero-bg:#171717] dark:[--lp-hero-eyebrow:#2DD4BF] dark:[--lp-hero-heading:#F5F5F5] dark:[--lp-hero-accent:#5EEAD4] dark:[--lp-hero-lead:#A3A3A3] " +
+  // The App Store reviews row in the hero.
+  "[--lp-review-line:#e6e9e7] [--lp-review-ring:#FFFFFF] [--lp-review-score:#0f172a] [--lp-review-text:#475569] " +
+  "dark:[--lp-review-line:var(--line)] dark:[--lp-review-ring:#171717] dark:[--lp-review-score:#FFFFFF] dark:[--lp-review-text:#FFFFFF]"
 
 export const ST = {
   teal: "#0D9488",

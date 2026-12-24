@@ -3,6 +3,7 @@ import Image from "next/image"
 import { ArrowRight, Menu, X, ChevronDown } from "lucide-react"
 import { Footer } from "./footer"
 import { BrandIcon } from "../ui/BrandIcon"
+import { ModeToggle } from "../dark-mode-toggle"
 import { FAQItem } from "./FAQItem"
 import { ScrollEffects } from "./ScrollEffects"
 import { HOME_FAQS } from "../../lib/content/homeFaq"
@@ -168,7 +169,7 @@ function Navbar() {
         WebkitBackdropFilter: "blur(12px)",
       }}
     >
-      <div className={`${SHELL} h-16 flex items-center justify-between gap-3 md:grid md:grid-cols-3`}>
+      <div className={`${SHELL} h-16 flex items-center justify-between gap-3 max-[380px]:gap-1 lg:grid lg:grid-cols-3`}>
         {/* Logo - links uitgelijnd */}
         <Link href="/" className="flex items-center gap-2 flex-shrink-0 md:justify-self-start">
           <BrandIcon size={26} priority />
@@ -196,19 +197,20 @@ function Navbar() {
 
         {/* Knoppen - rechts uitgelijnd */}
         <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0 md:justify-self-end">
+          <ModeToggle />
           <Link href="/inloggen"
             className="hidden rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-line-soft sm:block"
             style={{ color: T.muted }}>
             Inloggen
           </Link>
           <Link href="/inloggen"
-            className="btn-3d inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2.5 rounded-xl whitespace-nowrap max-[380px]:px-3">
+            className="btn-3d inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2.5 rounded-xl whitespace-nowrap max-[380px]:px-2.5 max-[380px]:text-[13px]">
             Gratis beginnen
-            <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 max-[380px]:hidden" />
+            <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 max-[430px]:hidden" />
           </Link>
           {/* Phone menu. A native <details> so the header stays a server
               component; hidden from md up, where the centred nav shows. */}
-          <details id="landing-mobile-menu" className="group md:hidden">
+          <details id="landing-mobile-menu" className="group -mr-2.5 md:hidden">
             <summary
               aria-label="Menu"
               className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg transition-colors hover:bg-line-soft [&::-webkit-details-marker]:hidden"
@@ -398,7 +400,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
         aria-label="Scroll naar: zo werkt een les"
         className="group absolute bottom-[22px] left-1/2 hidden -translate-x-1/2 lg:flex lg:flex-col lg:items-center"
       >
-        <span className="bs-bob flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0F766E] shadow-[0_4px_0_#D1D5DB,0_10px_22px_rgba(15,23,42,0.14)] transition-transform group-hover:scale-105 dark:bg-neutral-800 dark:text-[#5EEAD4] dark:shadow-[0_4px_0_#0a0a0a]">
+        <span className="bs-bob flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0F766E] shadow-[0_4px_0_#D1D5DB,0_10px_22px_rgba(15,23,42,0.14)] transition-transform group-hover:scale-105 dark:bg-neutral-800 dark:text-white dark:shadow-[0_4px_0_#0a0a0a]">
           <ChevronDown className="h-5 w-5" strokeWidth={2.75} />
         </span>
       </a>

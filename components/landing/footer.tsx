@@ -14,8 +14,9 @@ import { AL_DESIGN, FAMILY_PRODUCTS } from "../../lib/family"
 /**
  * Link colour. #9CA3AF on #232325 clears 4.5:1; the hover target is plain
  * white, so the state change is a real contrast step rather than a tint.
+ * Dark mode uses a lighter grey; both values are set on the <footer> itself.
  */
-const FOOTER_MUTED = "#9CA3AF"
+const FOOTER_MUTED = "var(--footer-muted)"
 
 /**
  * `frame` replaces the centred container with the caller's own horizontal
@@ -24,7 +25,7 @@ const FOOTER_MUTED = "#9CA3AF"
  */
 export function Footer({ frame }: { frame?: string } = {}) {
   return (
-    <footer style={{ backgroundColor: "#232325", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+    <footer className="[--footer-muted:#9CA3AF] dark:[--footer-muted:#E5E7EB]" style={{ backgroundColor: "#232325", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
       {/* Matches the landing page's shell exactly, so the footer's outer margin
           lines up with every section above it instead of sitting 1rem wider. */}
       <div className={`${frame ?? "mx-auto w-full max-w-6xl xl:max-w-[76rem] px-5 sm:px-6 lg:px-8"} py-16 lg:py-20`}>
