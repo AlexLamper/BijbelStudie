@@ -13,6 +13,10 @@ type Doc = {
   xp?: number;
   ranking?: { participate?: boolean };
   rankingMonth?: { key?: string; xp?: number };
+  subscribed?: boolean;
+  storePremium?: boolean;
+  stripeSubscriptionId?: string;
+  compedProUntil?: Date;
 };
 
 const store = vi.hoisted(() => ({
@@ -325,6 +329,21 @@ describe('readRanking', () => {
     expect(view.rows[2].image).toBeNull();
   });
 
+  it('says who has Pro, and not after a gift ran out', async () => {
+    const past = new Date('2026-12-14T12:00:00Z');
+    given(
+      reader(1, 100, { storePremium: true }),
+      reader(2, 90, { subscribed: true }),
+      reader(3, 80, { subscribed: true, compedProUntil: past }),
+      reader(4, 70, { subscribed: true, compedProUntil: new Date('2026-12-16T12:00:00Z') }),
+      reader(5, 60, { subscribed: true, compedProUntil: past, stripeSubscriptionId: 'sub_1' }),
+      reader(6, 50),
+    );
+    const view = await readRanking(id(1), 'month', NOW);
+    expect(view.rows.map((r) => r.pro)).toEqual([true, true, false, true, true, false]);
+    expect(view.me?.pro).toBe(true);
+  });
+
   it('closes up around someone who is blocked', async () => {
     given(reader(1, 100), reader(2, 300), reader(3, 200));
     store.blocked = new Set([id(2)]);
@@ -396,8 +415,8 @@ describe('/api/v1/ranking', () => {
     expect(res.headers.get('cache-control')).toBe('private, no-store');
     const body = await res.json();
     expect(Object.keys(body).sort()).toEqual(['label', 'me', 'participating', 'period', 'rows', 'total']);
-    expect(Object.keys(body.rows[0]).sort()).toEqual(['id', 'image', 'isMe', 'name', 'rank', 'xp']);
-    expect(Object.keys(body.me).sort()).toEqual(['image', 'name', 'rank', 'xp', 'xpToNext']);
+    expect(Object.keys(body.rows[0]).sort()).toEqual(['id', 'image', 'isMe', 'name', 'pro', 'rank', 'xp']);
+    expect(Object.keys(body.me).sort()).toEqual(['image', 'name', 'pro', 'rank', 'xp', 'xpToNext']);
   });
 
   it('refuses a period it does not know, and a setting that is no boolean', async () => {

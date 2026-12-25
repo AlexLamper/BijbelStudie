@@ -8,6 +8,7 @@ import { Skeleton } from '../kit/primitives';
 import { PathArt } from '../learn/art/PathArt';
 import ParticipateRow from './ParticipateRow';
 import Podium from './Podium';
+import ProMark from './ProMark';
 import RankPhoto from './RankPhoto';
 import { fetchRanking, points, type RankingMe, type RankingRow, type RankingView as View } from './client';
 import css from './ranking.module.css';
@@ -18,7 +19,10 @@ function Row({ row }: { row: RankingRow }) {
     <li className={row.isMe ? `${css.row} ${css.mine}` : css.row}>
       <span className="bs-num w-[26px] flex-none text-center font-bold text-ink-muted">{row.rank}</span>
       <RankPhoto name={row.name} image={row.image} size={38} isMe={row.isMe} />
-      <b className="bs-trunc min-w-0 flex-1 font-semibold text-ink">{row.name}</b>
+      <span className="flex min-w-0 flex-1 items-center gap-1">
+        <b className="bs-trunc min-w-0 font-semibold text-ink">{row.name}</b>
+        {row.pro && <ProMark mine={row.isMe} />}
+      </span>
       <span className={`bs-num flex-none text-[14.5px] font-bold ${row.isMe ? '' : 'text-ink'}`}>{points(row.xp)} XP</span>
     </li>
   );

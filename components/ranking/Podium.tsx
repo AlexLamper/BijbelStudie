@@ -1,3 +1,4 @@
+import ProMark from './ProMark';
 import RankPhoto from './RankPhoto';
 import { points, type RankingRow } from './client';
 import css from './ranking.module.css';
@@ -35,7 +36,11 @@ export default function Podium({ top }: { top: RankingRow[] }) {
               <RankPhoto name={row.name} image={row.image} size={index === 0 ? 80 : 64} isMe={row.isMe} />
             </span>
             <b className="bs-trunc mt-2 max-w-full text-[14.5px] leading-[1.35] text-ink">{row.name}</b>
-            <span className="bs-meta bs-num font-semibold">{points(row.xp)} XP</span>
+            <span className="flex items-center gap-1">
+              <span className="bs-meta bs-num font-semibold">{points(row.xp)} XP</span>
+              {/* Not behind the name: a long one would be cut off in this column. */}
+              {row.pro && <ProMark className="-translate-y-[3px]" />}
+            </span>
             <span className={css.step}>
               <span className={`bs-num ${css.coin}`}>{row.rank}</span>
             </span>

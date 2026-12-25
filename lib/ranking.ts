@@ -1,6 +1,8 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 import mongoose from 'mongoose';
 import connectMongoDB from './mongodb';
+import { isAdminEmail } from './adminEmails';
+import { resolveIsPro, type PremiumUserFields } from './mobilePremium';
 import FriendProfile from '../models/FriendProfile';
 import User from '../models/User';
 import { blockedIdsFor } from './friends/blocks';
@@ -14,7 +16,7 @@ import { isUploadedAvatarUrl } from './userAvatar';
  * (`User.ranking.participate === false`). A reader who never chose here but did
  * switch off "Vindbaar voor andere lezers" is left out too, until they step in
  * themselves. What others see is a first name, the first letter of the last
- * name, the photo and the XP.
+ * name, the photo, the XP and whether they have Pro - not how they got it.
  *
  * `User.xp` holds the total. The month has its own counter, `User.rankingMonth`,
  * written by `addMonthXp` from the one place that grants XP (lib/gamification
@@ -30,6 +32,7 @@ export type RankingRow = {
   name: string;
   image: string | null;
   xp: number;
+  pro: boolean;
   isMe: boolean;
 };
 
@@ -38,6 +41,7 @@ export type RankingMe = {
   name: string;
   image: string | null;
   xp: number;
+  pro: boolean;
   /** XP that takes the reader past the next place up; null at the top. */
   xpToNext: number | null;
 };
@@ -153,11 +157,24 @@ function publicImage(image: string | null | undefined, userId: string): string |
   return image.replace(/\/avatars\/[^/?#]+/, `/ranking/photo/${sealId(userId)}`);
 }
 
+/**
+ * Pro from any channel, gifts and trials included. A gift ends when its reader
+ * next opens the app (lib/compedPro.ts), so for everyone else its date decides.
+ */
+function hasPro(user: UserRow, now: Date): boolean {
+  const { subscribed, storePremium, stripeSubscriptionId, subscriptionStatus, compedProUntil } = user;
+  const giftOver =
+    !!compedProUntil && new Date(compedProUntil) <= now && !storePremium && !stripeSubscriptionId && !subscriptionStatus;
+  return resolveIsPro({ ...user, subscribed: !!subscribed && !giftOver }, isAdminEmail(user.email));
+}
+
 // --------------------------------------------------------------------- list
 
-type Entry = { uid: string; id: string; name: string; image: string | null; xp: number };
+type Entry = { uid: string; id: string; name: string; image: string | null; xp: number; pro: boolean };
 
-type UserRow = {
+type UserRow = PremiumUserFields & {
+  stripeSubscriptionId?: string | null;
+  subscriptionStatus?: string | null;
   _id: mongoose.Types.ObjectId;
   name?: string | null;
   email?: string | null;
@@ -166,6 +183,8 @@ type UserRow = {
   rankingMonth?: { key?: string; xp?: number } | null;
   ranking?: { participate?: boolean } | null;
 };
+
+const PRO_FIELDS = 'subscribed isAdmin storePremium compedProUntil stripeSubscriptionId subscriptionStatus';
 
 /** Accounts that switched off "Vindbaar voor andere lezers". */
 async function unfindableIds(): Promise<string[]> {
@@ -202,7 +221,7 @@ function xpOf(user: UserRow, period: RankingPeriod, month: string): number {
   return user.rankingMonth?.key === month ? (user.rankingMonth.xp ?? 0) : 0;
 }
 
-function toEntry(user: UserRow, period: RankingPeriod, month: string): Entry {
+function toEntry(user: UserRow, period: RankingPeriod, month: string, now: Date): Entry {
   const uid = String(user._id);
   return {
     uid,
@@ -210,6 +229,7 @@ function toEntry(user: UserRow, period: RankingPeriod, month: string): Entry {
     name: publicName(user.name, user.email),
     image: publicImage(user.image, uid),
     xp: xpOf(user, period, month),
+    pro: hasPro(user, now),
   };
 }
 
@@ -227,28 +247,28 @@ export function clearRankingCache(): void {
   cache.clear();
 }
 
-async function loadTop(period: RankingPeriod, month: string): Promise<Top> {
+async function loadTop(period: RankingPeriod, month: string, now: Date): Promise<Top> {
   const unfindable = await unfindableIds();
   const { path, filter } = scope(period, month, unfindable);
   const [users, total] = await Promise.all([
     User.find({ ...filter, [path]: { $gt: 0 } })
       .sort({ [path]: -1, _id: 1 })
       .limit(CACHED_ROWS)
-      // The e-mail is only compared with the name (publicName) and goes no further.
-      .select('name email image xp rankingMonth')
+      // The e-mail is only compared (publicName, isAdminEmail) and goes no further.
+      .select(`name email image xp rankingMonth ${PRO_FIELDS}`)
       .lean<UserRow[]>(),
     // Only who ever earned XP: an account that never did is on nobody's list.
     User.countDocuments({ ...takingPart(unfindable), xp: { $gt: 0 } }),
   ]);
-  return { entries: users.map((user) => toEntry(user, period, month)), total, unfindable };
+  return { entries: users.map((user) => toEntry(user, period, month, now)), total, unfindable };
 }
 
-function readTop(period: RankingPeriod, month: string): Promise<Top> {
+function readTop(period: RankingPeriod, month: string, now: Date): Promise<Top> {
   const id = `${period}:${month}`;
   const hit = cache.get(id);
   if (hit && hit.until > Date.now()) return hit.top;
   // The promise is what is kept, so readers arriving together share one query.
-  const top = loadTop(period, month);
+  const top = loadTop(period, month, now);
   cache.delete(id);
   if (cache.size > 4) cache.clear();
   cache.set(id, { until: Date.now() + CACHE_MS, top });
@@ -294,8 +314,8 @@ export async function readRanking(
   await connectMongoDB();
   const month = monthKey(now);
   const [top, own, blocked] = await Promise.all([
-    readTop(period, month),
-    User.findById(userId).select('name email image xp rankingMonth ranking').lean<UserRow | null>(),
+    readTop(period, month, now),
+    User.findById(userId).select(`name email image xp rankingMonth ranking ${PRO_FIELDS}`).lean<UserRow | null>(),
     blockedIdsFor(userId),
   ]);
 
@@ -304,7 +324,7 @@ export async function readRanking(
 
   let me: RankingMe | null = null;
   if (own && participating) {
-    const mine = toEntry(own, period, month);
+    const mine = toEntry(own, period, month, now);
     const at = list.findIndex((entry) => isAbove(mine, entry));
     // At the end of a full page there may be more readers above than we hold.
     const known = at >= 0 || top.entries.length < CACHED_ROWS;
@@ -317,6 +337,7 @@ export async function readRanking(
       name: mine.name,
       image: mine.image,
       xp: mine.xp,
+      pro: mine.pro,
       xpToNext: place.nextXp === null ? null : Math.max(1, place.nextXp - mine.xp + 1),
     };
   }
@@ -337,6 +358,7 @@ export async function readRanking(
       name: entry.name,
       image: entry.image,
       xp: entry.xp,
+      pro: entry.pro,
       isMe: entry.uid === userId,
     })),
     me,

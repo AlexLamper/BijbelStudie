@@ -18,7 +18,7 @@ export default function ParticipateRow({
     <div className="bs-row">
       <div className="min-w-0 flex-1">
         <div className="font-bold text-ink">Ranglijst</div>
-        <p className="bs-meta mt-px">{on ? 'Anderen zien je naam en je XP.' : 'Je doet niet mee.'}</p>
+        <p className="bs-meta mt-px">{on ? 'Anderen zien je naam, je XP en of je Pro hebt.' : 'Je doet niet mee.'}</p>
         {failed && (
           <p role="alert" className="mt-1 text-[13px] text-danger">
             Opslaan lukte niet. Probeer het opnieuw.

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import ProMark from './ProMark';
 import RankPhoto from './RankPhoto';
 import { fetchRanking, points, type RankingRow, type RankingView } from './client';
 
@@ -50,7 +51,10 @@ export default function RankingCard({ xp }: { xp: number }) {
           >
             <span className="bs-num w-5 flex-none text-center font-bold text-ink-muted">{row.rank}</span>
             <RankPhoto name={row.name} image={row.image} size={30} isMe={row.isMe} />
-            <span className="bs-trunc min-w-0 flex-1 font-semibold">{row.name}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-1">
+              <span className="bs-trunc min-w-0 font-semibold">{row.name}</span>
+              {row.pro && <ProMark mine={row.isMe} />}
+            </span>
             <span className="bs-num font-bold">{points(row.xp)} XP</span>
           </li>
         ))}

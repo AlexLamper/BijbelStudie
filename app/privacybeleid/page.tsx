@@ -20,7 +20,7 @@ export const metadata: Metadata = generatePageMetadata("privacyPolicy");
 /** Prerendered: the text is the same for everyone. See app/bijbelstudie/[slug]/page.tsx. */
 export const dynamic = "force-static";
 
-const LAST_UPDATED = "24 december 2026";
+const LAST_UPDATED = "25 december 2026";
 const SUPPORT_EMAIL = "info@bijbelstudie.io";
 
 type Item = { title: string; body: string };
@@ -48,7 +48,7 @@ const DATA: Item[] = [
   },
   {
     title: "Ranglijst",
-    body: "Je doet automatisch mee aan de ranglijst. Andere ingelogde lezers zien daar je voornaam, de eerste letter van je achternaam, je profielfoto en je XP. Wil je dat niet, kies dan Niet meer meedoen op de pagina Ranglijst of bij Instellingen; je staat er dan niet meer op. Heb je Vindbaar voor andere lezers uitgezet, dan sta je er alleen op als je daar zelf voor kiest.",
+    body: "Je doet automatisch mee aan de ranglijst. Andere ingelogde lezers zien daar je voornaam, de eerste letter van je achternaam, je profielfoto, je XP en of je Pro hebt. Hoe je aan Pro komt, zien ze niet. Wil je dat niet, kies dan Niet meer meedoen op de pagina Ranglijst of bij Instellingen; je staat er dan niet meer op. Heb je Vindbaar voor andere lezers uitgezet, dan sta je er alleen op als je daar zelf voor kiest.",
   },
   {
     title: "Groepen (website)",
