@@ -257,6 +257,78 @@ const EXTRA_SPELLINGS: Record<string, string> = {
   'Song of Songs': 'Song of Solomon',
 };
 
+/**
+ * How a quiz or study shortens each book ("Matt. 1:21", "1 Kor. 13"), folded.
+ * The app's `BibleBooks._abbreviations` is the twin.
+ */
+const ABBREVIATIONS: Record<string, string> = {
+  'Genesis': 'gen gn',
+  'Exodus': 'ex exod',
+  'Leviticus': 'lev lv',
+  'Numeri': 'num nu',
+  'Deuteronomium': 'deut dt',
+  'Jozua': 'joz',
+  'Richteren': 'richt recht ri re rechters',
+  'Ruth': 'rut',
+  '1 Samuël': '1sam 1sa 1s',
+  '2 Samuël': '2sam 2sa 2s',
+  '1 Koningen': '1kon 1ko',
+  '2 Koningen': '2kon 2ko',
+  '1 Kronieken': '1kron 1kr',
+  '2 Kronieken': '2kron 2kr',
+  'Ezra': 'ezr',
+  'Nehemia': 'neh',
+  'Esther': 'est esth ester',
+  'Psalmen': 'ps psa',
+  'Spreuken': 'spr',
+  'Prediker': 'pred pr',
+  'Hooglied': 'hoogl hgl hl',
+  'Jesaja': 'jes js',
+  'Jeremia': 'jer jr',
+  'Klaagliederen': 'klaagl klaag klgl kl',
+  'Ezechiël': 'ez ezech eze',
+  'Daniël': 'dan dn',
+  'Hosea': 'hos',
+  'Joël': 'joe jl',
+  'Amos': 'am',
+  'Obadja': 'ob obad',
+  'Jona': 'jon',
+  'Micha': 'mi mich',
+  'Nahum': 'nah na',
+  'Habakuk': 'hab',
+  'Zefanja': 'zef sef sefanja',
+  'Haggaï': 'hag',
+  'Zacharia': 'zach zac',
+  'Maleachi': 'mal',
+  'Mattheüs': 'mat matt matth mt',
+  'Markus': 'mar mark marc mk mc',
+  'Lukas': 'luk luc lk lc',
+  'Johannes': 'joh jh',
+  'Handelingen': 'hand hnd',
+  'Romeinen': 'rom',
+  '1 Korinthe': '1kor 1cor',
+  '2 Korinthe': '2kor 2cor',
+  'Galaten': 'gal',
+  'Efeziërs': 'ef efe efez',
+  'Filippenzen': 'fil filip filipp flp',
+  'Kolossenzen': 'kol col',
+  '1 Thessalonicenzen': '1thess 1tess 1thes 1tes',
+  '2 Thessalonicenzen': '2thess 2tess 2thes 2tes',
+  '1 Timotheüs': '1tim 1timoteus',
+  '2 Timotheüs': '2tim 2timoteus',
+  'Titus': 'tit',
+  'Filémon': 'filem flm',
+  'Hebreeën': 'hebr heb hb',
+  'Jakobus': 'jak jac',
+  '1 Petrus': '1petr 1pet 1pt',
+  '2 Petrus': '2petr 2pet 2pt',
+  '1 Johannes': '1joh 1jh',
+  '2 Johannes': '2joh 2jh',
+  '3 Johannes': '3joh 3jh',
+  'Judas': 'jud',
+  'Openbaring': 'openb opb op apok openbaringen',
+};
+
 /** Lowercase, no diacritics, no spaces/dots/dashes/underscores/plus signs. */
 function foldBookName(name: string): string {
   return name
@@ -282,6 +354,9 @@ function getFoldedMap(): Map<string, string> {
   Object.entries(CANONICAL_NL).forEach(([english, dutch]) => add(dutch, english));
   Object.entries(bookNameMap).forEach(([name, english]) => add(name, english));
   Object.entries(EXTRA_SPELLINGS).forEach(([name, english]) => add(name, english));
+  Object.entries(ABBREVIATIONS).forEach(([dutch, shorts]) => {
+    shorts.split(' ').forEach((short) => add(short, map.get(foldBookName(dutch))!));
+  });
   foldedToEnglish = map;
   return map;
 }
@@ -307,6 +382,19 @@ export function resolveBookInList(name: string | null | undefined, bookList: rea
   const target = canonicalBookName(name);
   if (!target) return null;
   return bookList.find(book => canonicalBookName(book) === target) ?? null;
+}
+
+/**
+ * "Matt. 1:21" -> "Mattheüs 1:21". Left alone when it does not start with a
+ * shortened book and a chapter. Installed apps open a reference's book as it is written, so
+ * what is sent to them has to be written out.
+ */
+export function spellOutReference(reference: string): string {
+  const match = /^\s*(\d?\s*[^\d:]+?)\s*(\d{1,3}(?!\d)[\s\S]*)$/.exec(reference);
+  if (!match) return reference;
+  const short = foldBookName(match[1]);
+  const book = Object.keys(ABBREVIATIONS).find((name) => ABBREVIATIONS[name].split(' ').includes(short));
+  return book ? `${book} ${match[2]}` : reference;
 }
 
 /**

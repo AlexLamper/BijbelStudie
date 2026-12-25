@@ -25,6 +25,7 @@ import {
 } from './exercises';
 import { nextReview, partsOf, passMark, LESSON_QUIZ_SIZE, PRACTICE_SIZE, REVIEW_SIZE, TEST_SIZE } from './rules';
 import { hasEnergy, learnToday, readDay, spendEnergy } from './day';
+import { spellOutReference } from '../book-mapping';
 import { ASKABLE_REVIEW, countAnswers, rememberMistake } from './review';
 import { upsertLessonState } from '../lessonStateWrite';
 import { doneFor, partReference, pathFor } from './state';
@@ -355,7 +356,7 @@ export async function answerExercise(
     correct,
     answer: exercise.answer,
     explanation: exercise.explanation,
-    reference: exercise.reference,
+    reference: exercise.reference && spellOutReference(exercise.reference),
     energy,
   };
 }
