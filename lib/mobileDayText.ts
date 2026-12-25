@@ -7,6 +7,7 @@
  */
 
 import { unstable_cache } from 'next/cache';
+import { feastDayVerse } from './christianFeastDays';
 import {
   DAYTEXT_DEFAULT_VERSION,
   dayTextReference,
@@ -94,9 +95,15 @@ export async function recordDayText(verse: DayText, date = dayKeyNL()): Promise<
       import('../models/DayTextEntry'),
     ]);
     await connectMongoDB();
+    const feast = feastDayVerse(date);
+    const isFeastVerse = feast?.chapter === verse.chapter && feast?.verse === verse.verse;
     await DayTextEntry.updateOne(
       { date },
-      { $setOnInsert: { date, ...entry } },
+      // An ordinary day is written once. A feast day's own verse may overwrite:
+      // a day already filed with BijbelAPI's verse (the deploy that added the
+      // feast days, or a corpus read that failed that morning) still ends up
+      // in "Voorgaande dagen" with the verse of the feast.
+      isFeastVerse ? { $set: { date, ...entry } } : { $setOnInsert: { date, ...entry } },
       { upsert: true },
     );
   } catch {
@@ -195,7 +202,34 @@ export async function dayTextInVersion(
 }
 
 /**
- * BijbelAPI's verse of the day for one Amsterdam calendar day.
+ * The verse that belongs to a day of the church year (Christmas, Easter,
+ * Hervormingsdag, ...), in the shape upstream would have sent it, or null on an
+ * ordinary day. Also null when the corpus cannot be read: the day then simply
+ * gets BijbelAPI's verse, because the card must render.
+ */
+async function feastDayText(date: string): Promise<DayText | null> {
+  const feast = feastDayVerse(date);
+  if (!feast) return null;
+  const { book, chapter, verse, verseEnd } = feast;
+  try {
+    const text = await cachedVerseText(DAYTEXT_DEFAULT_VERSION, book, chapter, verse, verseEnd);
+    return {
+      text,
+      reference: dayTextReference(book, chapter, verse, verseEnd),
+      version: 'Statenvertaling',
+      book,
+      chapter,
+      verse,
+      ...(verseEnd !== undefined ? { verseEnd } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The verse of the day for one Amsterdam calendar day: the feast's own verse on
+ * a day of the church year (lib/christianFeastDays.ts), else BijbelAPI's.
  *
  * BijbelAPI picks from its curated pool by date; `seed=<yyyy-mm-dd>` makes
  * both sides agree on which day it is (its server runs in UTC) and, because
@@ -204,6 +238,9 @@ export async function dayTextInVersion(
  * well into the next day. English book names, as upstream sends them.
  */
 export async function fetchUpstreamDayText(date = dayKeyNL()): Promise<DayText | null> {
+  const feast = await feastDayText(date);
+  if (feast) return feast;
+
   const res = await fetch(
     `https://bijbelapi.com/api/daytext?version=sv&seed=${encodeURIComponent(date)}`,
     { next: { revalidate: 86400 } }, // one verse per day, and one URL per day
