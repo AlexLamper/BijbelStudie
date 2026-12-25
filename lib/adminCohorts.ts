@@ -19,6 +19,13 @@ import { LEGACY_MONTHLY_CENTS, PLANS } from "./pricing";
  * from older cohorts - the view is reliable from the week it shipped onwards.
  */
 
+/**
+ * Conversion is counted from 1 December 2026, 00:00 Dutch time (Alex, Dec
+ * 2026). The app, the website and the onboarding were completely different
+ * before that, so older signups say nothing about today's.
+ */
+export const CONVERSION_START = new Date("2026-12-01T00:00:00+01:00");
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -46,6 +53,8 @@ export type CohortRow = {
 };
 
 export type CohortSummary = {
+  /** Everyone who signed up since CONVERSION_START, and how many of them ever paid. */
+  sinceStart: { since: string; signups: number; paid: number; percent: number | null };
   weeks: CohortRow[];
   /**
    * D35 conversion over the most recent four cohorts that are old enough to be
@@ -101,10 +110,14 @@ export function firstPaymentCents(u: RawUser): number {
 
 /** Pure cohort maths over already-loaded accounts. Exported for tests. */
 export function buildCohorts(users: RawUser[], now: Date, weeks: number): CohortSummary {
-  const firstWeek = new Date(weekStartUtc(now).getTime() - (weeks - 1) * 7 * DAY_MS);
+  const counted = users.filter((u) => u.createdAt && new Date(u.createdAt) >= CONVERSION_START);
+  // No week from before the start: an empty one would drag the averages down.
+  const startWeek = weekStartUtc(CONVERSION_START).getTime();
+  const currentWeek = weekStartUtc(now).getTime();
+  const firstWeek = new Date(Math.max(startWeek, currentWeek - (weeks - 1) * 7 * DAY_MS));
   const rows = new Map<string, CohortRow & { _revenueCents: number }>();
-  for (let i = 0; i < weeks; i++) {
-    const start = new Date(firstWeek.getTime() + i * 7 * DAY_MS);
+  for (let t = firstWeek.getTime(); t <= currentWeek; t += 7 * DAY_MS) {
+    const start = new Date(t);
     const key = start.toISOString().slice(0, 10);
     // A cohort is final for a window once its *youngest* member has had it.
     const youngestAge = now.getTime() - (start.getTime() + 7 * DAY_MS);
@@ -122,7 +135,7 @@ export function buildCohorts(users: RawUser[], now: Date, weeks: number): Cohort
     });
   }
 
-  for (const u of users) {
+  for (const u of counted) {
     if (!u.createdAt) continue;
     const created = new Date(u.createdAt);
     const row = rows.get(weekStartUtc(created).toISOString().slice(0, 10));
@@ -157,7 +170,15 @@ export function buildCohorts(users: RawUser[], now: Date, weeks: number): Cohort
   const sum = (rs: CohortRow[], f: (r: CohortRow) => number) => rs.reduce((a, r) => a + f(r), 0);
   const signups60 = sum(recent60, (r) => r.signups);
 
+  const paidCount = counted.filter((u) => paidAt(u) !== null).length;
+
   return {
+    sinceStart: {
+      since: CONVERSION_START.toISOString(),
+      signups: counted.length,
+      paid: paidCount,
+      percent: pct(paidCount, counted.length),
+    },
     weeks: out,
     recentD35Percent: recent35.length === 4 ? pct(sum(recent35, (r) => r.paidD35), sum(recent35, (r) => r.signups)) : null,
     recentD7Percent: recent7.length > 0 ? pct(sum(recent7, (r) => r.paidD7), sum(recent7, (r) => r.signups)) : null,
@@ -170,10 +191,9 @@ export function buildCohorts(users: RawUser[], now: Date, weeks: number): Cohort
   };
 }
 
-/** Loads the last `weeks` signup weeks and computes their conversion. */
+/** Loads every signup since CONVERSION_START; the weekly rows cover the last `weeks`. */
 export async function cohortConversion(now: Date = new Date(), weeks = 16): Promise<CohortSummary> {
-  const since = new Date(weekStartUtc(now).getTime() - (weeks - 1) * 7 * DAY_MS);
-  const users = await User.find({ ...NOT_STORE_ROBOT, createdAt: { $gte: since } })
+  const users = await User.find({ ...NOT_STORE_ROBOT, createdAt: { $gte: CONVERSION_START } })
     .select(
       "createdAt signupPlatform firstPaidAt subscriptionStartedAt proTrialUsedAt storeTrialStartedAt " +
         "subscriptionInterval storePremiumInterval stripeSubscriptionId",

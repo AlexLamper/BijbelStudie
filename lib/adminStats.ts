@@ -7,6 +7,7 @@ import BiblePlan from "../models/BiblePlan";
 import { LEGACY_MONTHLY_CENTS, PLANS } from "./pricing";
 import { cohortConversion } from "./adminCohorts";
 import { NOT_STORE_ROBOT } from "./storeRobots";
+import { storeRobotIds } from "./storeRobotCleanup";
 import {
   COMPED_ACCESS_FILTER,
   PAYING_STRIPE_FILTER,
@@ -161,6 +162,9 @@ async function buildStats(): Promise<AdminPayload> {
   // means further down: "there is none to read" or "it could not be read".
   const storeRevenueConfigured = isRevenueCatMetricsConfigured();
 
+  // What Google's test robots read and wrote is not use either.
+  const notByRobot = { userId: { $nin: (await q("Google-testrobots", () => storeRobotIds())) ?? [] } };
+
   // Promise.all is safe here only because `settle` never rejects: every entry
   // resolves, to a number or to null. One dead collection can no longer take the
   // other twenty-two figures down with it.
@@ -208,10 +212,10 @@ async function buildStats(): Promise<AdminPayload> {
     q("Nieuw (24 uur)", () => User.countDocuments({ ...NOT_STORE_ROBOT, createdAt: { $gte: start24h } })),
     q("Nieuw (7 dagen)", () => User.countDocuments({ ...NOT_STORE_ROBOT, createdAt: { $gte: start7d } })),
     q("Nieuw (30 dagen)", () => User.countDocuments({ ...NOT_STORE_ROBOT, createdAt: { $gte: start30d } })),
-    q("Notities", () => Note.countDocuments({ type: { $ne: "highlight" } })),
-    q("Notities (7 dagen)", () => Note.countDocuments({ type: { $ne: "highlight" }, createdAt: { $gte: start7d } })),
-    q("Leessessies", () => ReadingSession.countDocuments()),
-    q("Leessessies (7 dagen)", () => ReadingSession.countDocuments({ createdAt: { $gte: start7d } })),
+    q("Notities", () => Note.countDocuments({ ...notByRobot, type: { $ne: "highlight" } })),
+    q("Notities (7 dagen)", () => Note.countDocuments({ ...notByRobot, type: { $ne: "highlight" }, createdAt: { $gte: start7d } })),
+    q("Leessessies", () => ReadingSession.countDocuments(notByRobot)),
+    q("Leessessies (7 dagen)", () => ReadingSession.countDocuments({ ...notByRobot, createdAt: { $gte: start7d } })),
     q("Studiegroepen", () => StudyGroup.countDocuments()),
     q("Leesplannen", () => BiblePlan.countDocuments()),
     q("Actieve streaks", () =>
@@ -392,18 +396,11 @@ async function buildStats(): Promise<AdminPayload> {
       newLast7d: usersLast7d,
       newLast30d: usersLast30d,
       activeStreak: activeStreakUsers,
-      // ALL-TIME ratio: everyone paying today over every account ever made. Kept
-      // for continuity, but it barely moves when new users convert better - the
-      // `cohorts` block below is the conversion figure to steer on.
-      // Conversion means paid conversion, so comped access is excluded. An empty
-      // user table is 0% rather than a division by zero; an unknown numerator or
-      // denominator is null, because it is not 0%.
-      premiumPercent:
-        paying === null || totalUsers === null
-          ? null
-          : totalUsers > 0
-            ? Math.round((paying / totalUsers) * 1000) / 10
-            : 0,
+      // Paid conversion of everyone who signed up since CONVERSION_START
+      // (lib/adminCohorts), the same figure as `cohorts.sinceStart`. It used to
+      // divide by every account ever made. Comped access and running trials are
+      // not payers; null means unknown, never 0%.
+      premiumPercent: cohorts?.sinceStart.percent ?? null,
     },
     billing: {
       byStatus,

@@ -4,6 +4,7 @@ import Note from "../models/Note";
 import ReadingSession from "../models/ReadingSession";
 import AnalyticsEvent from "../models/AnalyticsEvent";
 import { NOT_STORE_ROBOT } from "./storeRobots";
+import { storeRobotIds } from "./storeRobotCleanup";
 import StudyEnrollment from "../models/StudyEnrollment.js";
 import StudyProgress from "../models/StudyProgress.js";
 import StudyLessonState from "../models/StudyLessonState.js";
@@ -96,6 +97,10 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
     $dateToString: { format: "%Y-%m-%d", date: `$${field}` },
   });
 
+  // Google's test robots are not readers: their notes, sessions, lessons and
+  // page views stay out of every figure. `$nin` keeps logged-out events (null).
+  const notByRobot = { userId: { $nin: await storeRobotIds() } };
+
   const [
     signupBuckets,
     noteBuckets,
@@ -122,11 +127,11 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
       { $group: { _id: bucketOn("createdAt"), count: { $sum: 1 } } },
     ]),
     Note.aggregate<BucketDoc>([
-      { $match: { type: { $ne: "highlight" }, createdAt: { $gte: startDate } } },
+      { $match: { ...notByRobot, type: { $ne: "highlight" }, createdAt: { $gte: startDate } } },
       { $group: { _id: bucketOn("createdAt"), count: { $sum: 1 } } },
     ]),
     ReadingSession.aggregate<BucketDoc>([
-      { $match: { createdAt: { $gte: startDate } } },
+      { $match: { ...notByRobot, createdAt: { $gte: startDate } } },
       { $group: { _id: bucketOn("createdAt"), count: { $sum: 1 } } },
     ]),
     // Every account that started a subscription in the window, whatever its
@@ -146,12 +151,12 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
       { $group: { _id: bucketOn("updatedAt"), count: { $sum: 1 } } },
     ]),
     AnalyticsEvent.aggregate<BucketDoc>([
-      { $match: { name: "page_view", occurredAt: { $gte: startDate } } },
+      { $match: { ...notByRobot, name: "page_view", occurredAt: { $gte: startDate } } },
       { $group: { _id: bucketOn("occurredAt"), count: { $sum: 1 } } },
     ]),
 
     AnalyticsEvent.aggregate<{ _id: string; count: number; visitors: number }>([
-      { $match: { name: "page_view", occurredAt: { $gte: startDate } } },
+      { $match: { ...notByRobot, name: "page_view", occurredAt: { $gte: startDate } } },
       {
         $group: {
           _id: "$props.path",
@@ -168,6 +173,7 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
     AnalyticsEvent.aggregate<{ _id: string; count: number }>([
       {
         $match: {
+          ...notByRobot,
           name: "ui_click",
           occurredAt: { $gte: startDate },
           // A target that failed the allowlist is stripped by sanitizeProps and
@@ -181,19 +187,21 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
       { $limit: 30 },
     ]),
     AnalyticsEvent.aggregate<{ _id: null; total: number }>([
-      { $match: { name: "page_view", occurredAt: { $gte: startDate } } },
+      { $match: { ...notByRobot, name: "page_view", occurredAt: { $gte: startDate } } },
       { $group: { _id: { $ifNull: ["$userId", "$anonId"] } } },
       { $count: "total" },
     ]),
     AnalyticsEvent.aggregate<{ _id: string; count: number }>([
-      { $match: { name: "page_view", occurredAt: { $gte: startDate } } },
+      { $match: { ...notByRobot, name: "page_view", occurredAt: { $gte: startDate } } },
       { $group: { _id: { $ifNull: ["$props.logged_in", "no"] }, count: { $sum: 1 } } },
     ]),
 
     StudyEnrollment.aggregate<{ _id: string; count: number }>([
+      { $match: notByRobot },
       { $group: { _id: "$status", count: { $sum: 1 } } },
     ]),
     StudyEnrollment.aggregate<{ _id: string; count: number; completed: number }>([
+      { $match: notByRobot },
       {
         $group: {
           _id: "$studyId",
@@ -205,13 +213,13 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
       { $limit: 20 },
     ]),
     StudyProgress.aggregate<{ _id: string; count: number }>([
-      { $match: { studyId: { $ne: null } } },
+      { $match: { ...notByRobot, studyId: { $ne: null } } },
       { $group: { _id: "$studyId", count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 20 },
     ]),
     StudyProgress.aggregate<BucketDoc>([
-      { $match: { completedAt: { $gte: startDate } } },
+      { $match: { ...notByRobot, completedAt: { $gte: startDate } } },
       { $group: { _id: bucketOn("completedAt"), count: { $sum: 1 } } },
     ]),
     StudyLessonState.aggregate<{
@@ -221,7 +229,7 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
       score: number;
       total: number;
     }>([
-      { $match: { "quiz.total": { $gt: 0 } } },
+      { $match: { ...notByRobot, "quiz.total": { $gt: 0 } } },
       {
         $group: {
           _id: null,
@@ -232,10 +240,10 @@ async function buildInsights(days: unknown): Promise<Record<string, unknown>> {
         },
       },
     ]),
-    StudyLessonState.countDocuments({ "reflection.text": { $exists: true, $ne: "" } }),
+    StudyLessonState.countDocuments({ ...notByRobot, "reflection.text": { $exists: true, $ne: "" } }),
     // Someone who touched a lesson inside the window. The honest answer to
     // "how many people study".
-    StudyLessonState.distinct("userId", { updatedAt: { $gte: startDate } }),
+    StudyLessonState.distinct("userId", { ...notByRobot, updatedAt: { $gte: startDate } }),
   ]);
 
   const base = emptyDays(range);

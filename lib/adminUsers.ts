@@ -13,7 +13,7 @@ import { MAX_COMP_MONTHS, compedProExpiry } from "./compedPro";
 import { MAX_COMP_WEEKS, compedWeekExpiry, type ProGiftSpan } from "./proGift";
 import { JOURNEY_FIELDS, billingJourney } from "./billingJourney";
 import { isSegment, segmentFilter } from "./adminSegments";
-import { isStoreRobot } from "./storeRobots";
+import { NOT_STORE_ROBOT, isStoreRobot } from "./storeRobots";
 
 /**
  * The user list behind /beheer/gebruikers and /api/v1/admin/users.
@@ -46,6 +46,9 @@ export async function adminUsersPayload(params: {
   // The segment first: it may carry its own $or, so the search goes in $and.
   const filter: Record<string, unknown> = isSegment(params.segment) ? { ...segmentFilter(params.segment) } : {};
   if (params.id) filter._id = params.id;
+  // The lists match the figures, which leave Google's test robots out. A search
+  // still finds one, with its label.
+  if (!params.id && !search) Object.assign(filter, NOT_STORE_ROBOT);
   if (search) {
     const safe = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     filter.$and = [{ $or: [{ name: { $regex: safe, $options: "i" } }, { email: { $regex: safe, $options: "i" } }] }];

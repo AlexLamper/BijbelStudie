@@ -5,6 +5,7 @@ import {
   anonymiseExpiredFeedback,
   purgeExpiredDeletedAccounts,
 } from "../../../../lib/dataRetention";
+import { deleteStoreRobots } from "../../../../lib/storeRobotCleanup";
 import { flushDueContactAlerts, purgeStaleContactBooks } from "../../../../lib/friends/contactAlerts";
 
 export const runtime = "nodejs";
@@ -33,6 +34,8 @@ function isAuthorized(req: NextRequest): boolean {
  *  - feedback older than 2 years is anonymised;
  *  - a hashed address book kept for contact alerts that the app has not
  *    refreshed for 180 days is deleted (lib/friends/contactAlerts.ts).
+ *  - accounts made by Google's test robots are deleted after a day
+ *    (lib/storeRobotCleanup.ts).
  * All steps are idempotent, so a retry or a manual call is harmless.
  *
  * It also sends the grouped contact alerts that waited out their one-a-day
@@ -89,6 +92,18 @@ export async function GET(req: NextRequest) {
     fail("contactBooks", error);
   }
 
+  let storeRobots = null;
+  try {
+    storeRobots = await deleteStoreRobots(now);
+    console.log(
+      `[internal/data-retention] Google test robots: deleted ${storeRobots.deleted} of ${storeRobots.found}` +
+        ` (kept ${storeRobots.kept}, failed ${storeRobots.failed})`,
+    );
+    if (storeRobots.failed > 0) fail("storeRobots", `${storeRobots.failed} account(s) not deleted`);
+  } catch (error) {
+    fail("storeRobots", error);
+  }
+
   let contactAlerts = null;
   try {
     contactAlerts = await flushDueContactAlerts(now);
@@ -105,6 +120,7 @@ export async function GET(req: NextRequest) {
       deletedAccounts,
       feedback,
       contactBooks,
+      storeRobots,
       contactAlerts,
       errors,
       checkedAt: now.toISOString(),

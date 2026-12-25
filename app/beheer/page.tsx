@@ -82,6 +82,7 @@ interface Stats {
   }
   /** Signup-week cohorts (lib/adminCohorts). Absent on an older API. */
   cohorts?: {
+    sinceStart?: { since: string; signups: number; paid: number; percent: number | null }
     recentD35Percent: number | null
     recentD7Percent: number | null
     recentTrialD7Percent: number | null
@@ -370,15 +371,13 @@ export default function AdminDashboardPage() {
               delta={stats?.users.newLast7d != null ? `+${formatNumber(stats.users.newLast7d)}` : undefined}
             />
           </TileLink>
-          {/* Signup-to-paid within 35 days over the last four finished signup
-              weeks - the figure the 7% target is about. The all-time ratio
-              (everyone paying / every account ever) barely moves when new users
-              convert better, so it is kept only as the small print. */}
+          {/* Of everyone who signed up since 1 December 2026 (the new app, site
+              and onboarding), how many paid. Google's test robots not counted. */}
           <TileLink href={"/beheer/inzichten"}>
             <Figure
-              label="Conversie nieuwe accounts (35 d)"
-              value={formatPercent(stats?.cohorts?.recentD35Percent ?? stats?.cohorts?.recentD7Percent)}
-              delta={stats?.users.premiumPercent != null ? `alle accounts ${formatPercent(stats.users.premiumPercent)}` : undefined}
+              label="Conversie sinds 1 dec"
+              value={formatPercent(stats?.cohorts?.sinceStart?.percent)}
+              delta={stats?.cohorts?.sinceStart ? `${formatNumber(stats.cohorts.sinceStart.paid)} van ${formatNumber(stats.cohorts.sinceStart.signups)}` : undefined}
             />
           </TileLink>
           <TileLink href={users("streak")}>
@@ -523,7 +522,7 @@ export default function AdminDashboardPage() {
               <h2 className="flex-1 whitespace-nowrap text-[16px] font-bold text-ink">Abonnementen uitgesplitst</h2>
               {!loading && stats?.users.premiumPercent != null && (
                 <span className="text-[12px] text-ink-faint tabular-nums">
-                  {stats.users.premiumPercent.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} % van alle accounts betaalt
+                  {stats.users.premiumPercent.toLocaleString("nl-NL", { maximumFractionDigits: 1 })} % van de accounts sinds 1 dec werd betalend
                 </span>
               )}
             </div>
