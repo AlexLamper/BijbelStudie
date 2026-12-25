@@ -20,6 +20,7 @@ import { Chip, Skeleton } from "../../components/kit/primitives"
 import Tabs from "../../components/kit/Tabs"
 import { Btn } from "../../components/kit/Btn"
 import { PathArt } from "../../components/learn/art/PathArt"
+import NoteText from "./NoteText"
 import SavedStudies from "./SavedStudies"
 import { INTENT_EVENT } from "../../lib/commands/deepLink"
 
@@ -382,18 +383,12 @@ export default function NotesPage() {
                       </DropdownMenu>
                     </div>
 
-                    {note.noteText && (
-                      <p className="bs-body mt-0.5 break-words font-medium text-ink">{note.noteText}</p>
-                    )}
-
-                    {note.verseText && (
-                      <p
-                        className="bs-verse mt-2 max-w-[720px] break-words border-l-[3px] pl-3 text-[14.5px] leading-[1.65] text-ink-muted"
-                        style={{ borderColor: "var(--teal-soft)" }}
-                      >
-                        {note.verseText}
-                      </p>
-                    )}
+                    <NoteText
+                      noteText={note.noteText}
+                      verseText={note.verseText}
+                      fromStudy={note.tags.includes("studie")}
+                      isHighlight={note.type === "highlight"}
+                    />
 
                     {sharedNoteId === note._id && (
                       <ShareToKringStatus state={kringShare.state} message={kringShare.message} />
