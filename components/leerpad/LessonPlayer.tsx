@@ -8,7 +8,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Type, X } from 'lucide-react';
-import StudySettingsMenu from '../study/flow/StudySettingsMenu';
 import { useReadingPreferences } from '../../hooks/useReadingPreferences';
 import { useProgressTree } from '../../hooks/useProgressTree';
 import { rememberReaderVersion } from '../../lib/dailyVerseStore';
@@ -23,6 +22,7 @@ import { Choice, Match, Order } from './Questions';
 import { StopLessonDialog } from './StopLessonDialog';
 import { answerFeel, play, SOUND_KEY, soundEnabled, tapFeel } from './sound';
 import { Info, Outline, Read, Reflect } from './Steps';
+import { PANEL, ReaderPanel, useDismiss } from './ReaderPanel';
 import { PassageChip, ReaderContext, type Reader } from './Verses';
 import { BODY, COLUMN, Foot, MainButton, RAIL_BALANCE, SHAKE, SHAKE_TIME } from './ui';
 
@@ -118,9 +118,17 @@ export default function LessonPlayer({
   );
 
   const reader = useMemo<Reader>(
-    () => ({ book: lesson.book, version, versions: translations, setVersion, preferences, openSettings: () => setSettingsOpen(true) }),
-    [lesson.book, version, translations, setVersion, preferences],
+    () => ({ book: lesson.book, version, versions: translations, setVersion, preferences, updatePreferences }),
+    [lesson.book, version, translations, setVersion, preferences, updatePreferences],
   );
+
+  const settings = useRef<HTMLDivElement>(null);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const closeSettings = useCallback(() => {
+    if (settings.current?.contains(document.activeElement)) settingsButton.current?.focus();
+    setSettingsOpen(false);
+  }, []);
+  useDismiss(settingsOpen, [settings, settingsButton], closeSettings);
 
   const leave = useCallback(() => {
     router.push(chapterExit ?? '/studies');
@@ -265,8 +273,9 @@ export default function LessonPlayer({
               <i style={{ width: `${progress * 100}%`, transition: 'width .45s cubic-bezier(.33,1,.68,1)' }} />
             </div>
             <button
+              ref={settingsButton}
               type="button"
-              aria-label="Lettertype en grootte"
+              aria-label="Leesinstellingen"
               aria-expanded={settingsOpen}
               onClick={() => {
                 tapFeel();
@@ -276,32 +285,37 @@ export default function LessonPlayer({
             >
               <Type size={20} aria-hidden />
             </button>
-            <StudySettingsMenu
-              open={settingsOpen}
-              onOpenChange={setSettingsOpen}
-              preferences={preferences}
-              onUpdatePreferences={updatePreferences}
-              version={version}
-              versions={translations}
-              onVersionChange={setVersion}
-              soundOn={soundOn}
-              onToggleSound={() => {
-                const on = !soundOn;
-                setSoundOn(on);
-                try {
-                  localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
-                } catch {
-                  /* private mode */
-                }
-                if (on) play('tap');
-              }}
-              fullscreen={fullscreen}
-              onToggleFullscreen={() => {
-                if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-                else void document.documentElement.requestFullscreen?.().catch(() => {});
-              }}
-              reduceMotion={still}
-            />
+            {settingsOpen ? (
+              <div
+                ref={settings}
+                role="dialog"
+                aria-label="Leesinstellingen"
+                data-reader-panel
+                className={`bs-a-rise absolute right-2.5 top-[58px] z-[41] max-h-[calc(100dvh-80px)] w-[min(calc(100vw-20px),312px)] overflow-y-auto ${PANEL}`}
+              >
+                <ReaderPanel
+                  onClose={closeSettings}
+                  session={{
+                    soundOn,
+                    onToggleSound: () => {
+                      const on = !soundOn;
+                      setSoundOn(on);
+                      try {
+                        localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
+                      } catch {
+                        /* private mode */
+                      }
+                      if (on) play('tap');
+                    },
+                    fullscreen,
+                    onToggleFullscreen: () => {
+                      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+                      else void document.documentElement.requestFullscreen?.().catch(() => {});
+                    },
+                  }}
+                />
+              </div>
+            ) : null}
           </header>
 
           {step.t === 'journey' ? (

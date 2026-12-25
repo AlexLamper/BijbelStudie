@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import type { Step } from '../../lib/leerpad/types';
 import { PathArt } from '../learn/art/PathArt';
 import { artForChapter } from '../learn/art/artFor';
-import { PassageCard, ReaderControls, useReader } from './Verses';
+import { PassageCard, useReader } from './Verses';
 import { selectFeel } from './sound';
 import { LessonIcon, SOFT, Stage, TEXT, TITLE, TWO } from './ui';
 
@@ -131,12 +131,9 @@ export function Read({ step, stage }: { step: Of<'read'>; stage?: string }) {
   return (
     <div>
       <Stage>{stage}</Stage>
-      <div className="mb-3.5 mt-1 flex flex-wrap items-end gap-x-5 gap-y-3">
-        <div className="min-w-[280px] flex-1">
-          <h1 className={TITLE}>Lees zelf</h1>
-          {step.wise ? <p className={`mt-[3px] ${SOFT}`}>{step.wise}</p> : null}
-        </div>
-        <ReaderControls />
+      <div className="mb-3.5 mt-1">
+        <h1 className={TITLE}>Lees zelf</h1>
+        {step.wise ? <p className={`mt-[3px] ${SOFT}`}>{step.wise}</p> : null}
       </div>
       <div className="space-y-3">
         {step.passages.map((p, i) => (

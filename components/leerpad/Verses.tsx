@@ -1,17 +1,17 @@
 'use client';
 
 /** Scripture in the reader's own translation and type. */
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
-import { BookOpen, ChevronDown, Type } from 'lucide-react';
-import VersionPicker from '../study/VersionPicker';
+import { BookOpen } from 'lucide-react';
 import { copyGuardProps, COPY_RESTRICTED_NOTICE, isCopyRestricted } from '../../lib/bibleCopyPolicy';
 import { getBibleAttribution } from '../../lib/bible-attribution';
 import type { ReadingPreferences } from '../../hooks/useReadingPreferences';
 import type { Passage } from '../../lib/leerpad/types';
 import { piecesLabel, versePieces } from '../../lib/leerpad/verseNumbering';
 import { useChapters } from './data';
+import { useReaderPanel } from './ReaderPanel';
 import { tapFeel } from './sound';
 
 export interface Reader {
@@ -21,7 +21,7 @@ export interface Reader {
   versions: { id: string; name: string; language?: string }[];
   setVersion: (id: string) => void;
   preferences: ReadingPreferences;
-  openSettings: () => void;
+  updatePreferences: (next: Partial<ReadingPreferences>) => unknown;
 }
 
 export const ReaderContext = createContext<Reader | null>(null);
@@ -121,41 +121,20 @@ function PassageBody({ passage }: { passage: Passage }) {
   );
 }
 
-/** A passage in a white card, with its reference on top. */
+/** A passage in a white card, with its reference and the reading settings on top. */
 export function PassageCard({ passage, className = '' }: { passage: Passage; className?: string }) {
   const { book, version } = useReader();
+  const card = useRef<HTMLDivElement>(null);
+  const { trigger, panel } = useReaderPanel(card);
   return (
-    <div className={`bs-card ${className}`}>
-      <p className="bs-eyebrow mb-1">{labelIn(version, passage, book)}</p>
+    <div ref={card} className={`bs-card ${className}`}>
+      {/* The button is 44px tall around a 32px face: pulled in so the card keeps its own padding. */}
+      <div className="-mr-2 -mt-1.5 flex items-center justify-between gap-3">
+        <p className="bs-eyebrow min-w-0">{labelIn(version, passage, book)}</p>
+        {trigger}
+      </div>
       <PassageBody passage={passage} />
-    </div>
-  );
-}
-
-/** Opens the list of translations. */
-function VersionButton() {
-  const reader = useReader();
-  return (
-    <VersionPicker versions={reader.versions} current={reader.version} onPick={reader.setVersion}>
-      <button type="button" aria-label="Vertaling kiezen" className="bs-btn bs-btn-sm bs-btn-s min-w-0">
-        <BookOpen size={16} className="flex-none text-ink-muted" aria-hidden />
-        <span className="bs-trunc min-w-0">{reader.versions.find((v) => v.id === reader.version)?.name ?? 'Vertaling'}</span>
-        <ChevronDown size={16} className="flex-none text-ink-muted" aria-hidden />
-      </button>
-    </VersionPicker>
-  );
-}
-
-/** Translation and type. */
-export function ReaderControls() {
-  const reader = useReader();
-  return (
-    <div className="flex min-w-0 max-w-full gap-2">
-      <VersionButton />
-      <button type="button" aria-label="Lettertype en grootte" onClick={reader.openSettings} className="bs-btn bs-btn-sm bs-btn-s flex-none">
-        <Type size={16} className="text-ink-muted" aria-hidden />
-        Weergave
-      </button>
+      {panel}
     </div>
   );
 }
@@ -163,6 +142,8 @@ export function ReaderControls() {
 /** A reference that opens the verses in a dialog. */
 export function PassageChip({ passage }: { passage: Passage }) {
   const reader = useReader();
+  const box = useRef<HTMLDivElement>(null);
+  const { trigger, panel } = useReaderPanel(box, { below: true });
   const [open, setOpen] = useState(false);
   const label = labelIn(reader.version, passage, reader.book);
   const start = versePieces(reader.version, passage, reader.book)[0];
@@ -186,10 +167,11 @@ export function PassageChip({ passage }: { passage: Passage }) {
           >
             <div className="flex items-center gap-2">
               <Dialog.Title className="bs-h2 min-w-0 flex-1">{label}</Dialog.Title>
-              <VersionButton />
+              {trigger}
             </div>
-            <div className="min-h-0 overflow-y-auto border-t border-line pt-3">
+            <div ref={box} className="min-h-0 overflow-y-auto border-t border-line pt-3">
               <PassageBody passage={passage} />
+              {panel}
             </div>
             <div className="flex gap-2.5">
               <Link href={href} className="bs-btn bs-btn-s min-w-0 flex-1 px-3">
