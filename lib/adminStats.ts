@@ -4,7 +4,8 @@ import Note from "../models/Note";
 import ReadingSession from "../models/ReadingSession";
 import StudyGroup from "../models/StudyGroup";
 import BiblePlan from "../models/BiblePlan";
-import { LEGACY_MONTHLY_CENTS, PLANS } from "./pricing";
+import { PLANS } from "./pricing";
+import { stripeMrrCents, type PriceGroup } from "./stripeMrr";
 import { cohortConversion } from "./adminCohorts";
 import { NOT_STORE_ROBOT } from "./storeRobots";
 import { storeRobotIds } from "./storeRobotCleanup";
@@ -31,7 +32,8 @@ import {
  *    charging them. Effective Pro is the same OR that lib/mobilePremium uses for
  *    entitlement, and the Stripe/store split is reported separately.
  *  - MRR was `premiumCount * 9.99`, which prices an annual subscriber as if they
- *    paid monthly. It is now derived per interval from lib/pricing.
+ *    paid monthly. It is now derived from the price each subscriber pays
+ *    (lib/stripeMrr), old prices included.
  *
  * Revenue counts only accounts Stripe actually bills. Comped access - the App
  * Store review account, and anything an admin switched to Pro by hand - carries
@@ -74,14 +76,6 @@ import {
  *    show what it has and say what is missing. Nothing is swallowed: every
  *    failure is logged with its error before the null is returned.
  */
-
-/** Effective monthly value of one subscription, in cents. */
-const MRR_CENTS: Record<"weekly" | "monthly" | "annual", number> = {
-  weekly: Math.round((PLANS.weekly.amountCents * 52) / 12),
-  // Legacy: no longer sold, existing subscribers keep it.
-  monthly: LEGACY_MONTHLY_CENTS,
-  annual: Math.round(PLANS.annual.amountCents / 12),
-};
 
 const BILLING_STATUSES = [
   "active",
@@ -187,6 +181,8 @@ async function buildStats(): Promise<AdminPayload> {
     activeStreakUsers,
     monthlySubscribers,
     annualSubscribers,
+    weeklySubscribers,
+    priceGroups,
     withBillingIssue,
     cancelAtPeriodEnd,
     pausedSubscribers,
@@ -224,6 +220,13 @@ async function buildStats(): Promise<AdminPayload> {
       User.countDocuments({ ...PAYING_STRIPE_FILTER, subscriptionInterval: "monthly" })),
     q("Jaarabonnees", () =>
       User.countDocuments({ ...PAYING_STRIPE_FILTER, subscriptionInterval: "annual" })),
+    q("Weekabonnees", () =>
+      User.countDocuments({ ...PAYING_STRIPE_FILTER, subscriptionInterval: "weekly" })),
+    q("MRR via Stripe", () =>
+      User.aggregate<PriceGroup>([
+        { $match: PAYING_STRIPE_FILTER },
+        { $group: { _id: { priceId: "$stripePriceId", interval: "$subscriptionInterval" }, count: { $sum: 1 } } },
+      ])),
     // Only while the subscription can still be saved: once Stripe cancelled it
     // the account is simply free (lib/billingJourney.ts says the same).
     q("Betaalproblemen", () =>
@@ -314,19 +317,14 @@ async function buildStats(): Promise<AdminPayload> {
   // so the fallback can no longer invent income from an unpaid grant. A non-zero
   // value here is a data gap worth chasing, not a normal state.
   const unknownInterval =
-    stripeSubscribers !== null && monthlySubscribers !== null && annualSubscribers !== null
-      ? Math.max(0, stripeSubscribers - monthlySubscribers - annualSubscribers)
+    stripeSubscribers !== null && monthlySubscribers !== null && annualSubscribers !== null && weeklySubscribers !== null
+      ? Math.max(0, stripeSubscribers - monthlySubscribers - annualSubscribers - weeklySubscribers)
       : null;
 
   // Revenue is reported only when every input to it survived. A partial MRR is
   // not a smaller MRR, it is a wrong one, and a wrong revenue figure is worse on
   // this page than a dash.
-  const mrrCents =
-    monthlySubscribers !== null && annualSubscribers !== null && unknownInterval !== null
-      ? monthlySubscribers * MRR_CENTS.monthly +
-        annualSubscribers * MRR_CENTS.annual +
-        unknownInterval * MRR_CENTS.monthly
-      : null;
+  const mrrCents = priceGroups === null ? null : stripeMrrCents(priceGroups);
 
   // The combined figure. Three cases, and the middle one is the reason this is
   // not a plain sum: app billing wired up but unreadable must not quietly
@@ -410,6 +408,7 @@ async function buildStats(): Promise<AdminPayload> {
       possiblyMissedWebhooks,
       monthlySubscribers,
       annualSubscribers,
+      weeklySubscribers,
       unknownInterval,
     },
     revenue: {

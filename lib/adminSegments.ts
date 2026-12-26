@@ -13,6 +13,7 @@ export const SEGMENT_LABELS = {
   admins: "Beheerders",
   monthly: "Stripe: maandelijks",
   annual: "Stripe: jaarlijks",
+  weekly: "Stripe: wekelijks",
   unknown_interval: "Stripe: termijn onbekend",
   store_trial: "Proefperiodes in de apps",
   trial: "In proefperiode",
@@ -57,8 +58,9 @@ export function segmentFilter(segment: Segment, now: Date = new Date()): Record<
     case "comped": return COMPED_ACCESS_FILTER;
     case "admins": return { isAdmin: true };
     case "monthly": return { ...PAYING_STRIPE_FILTER, subscriptionInterval: "monthly" };
+    case "weekly": return { ...PAYING_STRIPE_FILTER, subscriptionInterval: "weekly" };
     case "annual": return { ...PAYING_STRIPE_FILTER, subscriptionInterval: "annual" };
-    case "unknown_interval": return { ...PAYING_STRIPE_FILTER, subscriptionInterval: { $nin: ["monthly", "annual"] } };
+    case "unknown_interval": return { ...PAYING_STRIPE_FILTER, subscriptionInterval: { $nin: ["weekly", "monthly", "annual"] } };
     case "store_trial": return { storePremium: true, storeTrial: true };
     case "trial": return trialFilter(now);
     case "apple": return { storePremium: true, storePremiumPlatform: "apple" };
