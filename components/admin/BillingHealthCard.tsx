@@ -48,6 +48,7 @@ export interface BillingStats {
   possiblyMissedWebhooks: number
   monthlySubscribers: number
   annualSubscribers: number
+  weeklySubscribers: number
   unknownInterval: number
 }
 

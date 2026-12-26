@@ -541,6 +541,7 @@ export default function AdminDashboardPage() {
                 the app stores, so the label says so - otherwise month + year
                 reads as if it should add up to every paying account. */}
             <dl className="mt-[14px]">
+              <FunnelRow href={users("weekly")} label="Stripe: wekelijks" value={stats?.billing.weeklySubscribers} loading={loading} />
               <FunnelRow href={users("monthly")} label="Stripe: maandelijks" value={stats?.billing.monthlySubscribers} loading={loading} />
               <FunnelRow href={users("annual")} label="Stripe: jaarlijks" value={stats?.billing.annualSubscribers} loading={loading} />
               {/* Shown only when it is not zero: a Stripe subscriber whose interval
