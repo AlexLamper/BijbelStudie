@@ -6,6 +6,7 @@ import { GUIDE_ONLINE } from "./online";
 import { GUIDE_FREE } from "./gratis";
 import { GUIDE_EXPLAINED } from "./bijbel-met-uitleg";
 import { GUIDE_QUESTIONS } from "./vragen-en-antwoorden";
+import { GUIDE_ASSISTANT } from "./ai-assistent";
 
 export type { Guide, GuideSection } from "./types";
 
@@ -19,6 +20,7 @@ export const GUIDE_PAGES: Guide[] = [
   GUIDE_FREE,
   GUIDE_EXPLAINED,
   GUIDE_QUESTIONS,
+  GUIDE_ASSISTANT,
 ];
 
 /** Hub plus sub-guides. Used for the sitemap and the link tests. */

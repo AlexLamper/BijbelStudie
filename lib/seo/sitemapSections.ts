@@ -53,11 +53,11 @@ const PAGE_DATES = {
   "/account-verwijderen":  "2026-09-16",
 } as const;
 
-/**
- * /bijbelboeken and the 66 book pages, whose text lives in
- * lib/content/bibleBooks. Rewritten on this date.
- */
+/** The 66 book pages, whose text lives in lib/content/bibleBooks. */
 const BIBLE_BOOKS_DATE = "2026-09-23";
+
+/** /bijbelboeken itself: list in order, and answers to searched questions. */
+const BIBLE_BOOKS_HUB_DATE = "2026-12-30";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -98,7 +98,7 @@ function bibleBookRoutes(): MetadataRoute.Sitemap {
   return [
     {
       url: `${BASE_URL}/bijbelboeken`,
-      lastModified: day(BIBLE_BOOKS_DATE),
+      lastModified: day(BIBLE_BOOKS_HUB_DATE),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     },

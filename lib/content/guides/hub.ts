@@ -9,7 +9,7 @@ export const GUIDE_HUB: Guide = {
   intro:
     "Wat bijbelstudie is, waarin het verschilt van bijbellezen, welke methoden er zijn en hoe je vandaag begint - zonder voorkennis, zonder theologische opleiding.",
   datePublished: "2026-08-21",
-  dateModified: "2026-12-10",
+  dateModified: "2026-12-30",
   readingMinutes: 12,
   sections: [
     {
@@ -234,8 +234,13 @@ export const GUIDE_HUB: Guide = {
       description: "Alle gratis Nederlandse bronnen op een rij.",
     },
     {
+      href: "/bijbelstudie/ai-assistent",
+      label: "Bijbel AI-assistent",
+      description: "Welke vragen je kunt stellen, en waar je op moet letten.",
+    },
+    {
       href: "/bijbelboeken",
-      label: "De 66 bijbelboeken",
+      label: "De 66 bijbelboeken op volgorde",
       description: "Schrijver, tijd, thema en hoofdlijn per boek.",
     },
     {
