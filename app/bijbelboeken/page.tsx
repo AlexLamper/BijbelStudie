@@ -37,22 +37,63 @@ const CRUMBS = [
   { name: "Bijbelboeken", path: "/bijbelboeken" },
 ];
 
+const TITLE = "Hoeveel bijbelboeken zijn er? Alle 66 op volgorde";
+
+const DESCRIPTION =
+  "De Bijbel heeft 66 boeken: 39 in het Oude en 27 in het Nieuwe Testament. Alle bijbelboeken op volgorde, met het aantal hoofdstukken, de schrijver en de inhoud.";
+
+/*
+ * The questions below are the ones Search Console shows people typing before
+ * they see this page (28 Dec 2026: "hoeveel bijbelboeken zijn er", "hoeveel
+ * hoofdstukken heeft de bijbel", "zeventiende bijbelboek", "bijbelboeken op
+ * volgorde", ...). Every answer opens with the answer itself, so it can be
+ * read - and quoted by a search engine - on its own. The counts come from the
+ * Statenvertaling text this site serves.
+ */
 const FAQS = [
   {
     q: "Hoeveel boeken heeft de Bijbel?",
-    a: "De protestantse Bijbel telt 66 boeken: 39 in het Oude Testament en 27 in het Nieuwe Testament. De rooms-katholieke en oosters-orthodoxe canon bevatten daarnaast de deuterocanonieke boeken, waardoor die uitgaven op een hoger aantal uitkomen.",
+    a: "De protestantse Bijbel heeft 66 boeken: 39 in het Oude Testament en 27 in het Nieuwe Testament. Rooms-katholieke bijbels tellen 73 boeken, omdat daar ook de deuterocanonieke boeken bij horen. Oosters-orthodoxe bijbels hebben er nog enkele meer.",
+  },
+  {
+    q: "Hoeveel hoofdstukken en verzen heeft de Bijbel?",
+    a: "De Bijbel heeft 1.189 hoofdstukken: 929 in het Oude Testament en 260 in het Nieuwe Testament. Samen zijn dat ruim 31.000 verzen. Het precieze aantal verzen verschilt iets per vertaling, omdat niet elke vertaling de verzen gelijk nummert.",
   },
   {
     q: "Wat is het langste en het kortste boek van de Bijbel?",
-    a: "Psalmen heeft met 150 hoofdstukken de meeste hoofdstukken; Jeremia is qua woordaantal het langste boek. De kortste boeken zijn Obadja in het Oude Testament (21 verzen) en 3 Johannes in het Nieuwe Testament (15 verzen).",
+    a: "Psalmen is het langste bijbelboek, met 150 hoofdstukken en in de Statenvertaling ook de meeste woorden. Het kortste bijbelboek is 3 Johannes, gerekend in woorden; 2 Johannes heeft met 13 de minste verzen. In het Oude Testament is Obadja het kortst, met één hoofdstuk van 21 verzen.",
+  },
+  {
+    q: "Wat is het eerste en het laatste boek van de Bijbel?",
+    a: "Genesis is het eerste boek van de Bijbel en Openbaring het laatste. Het Oude Testament eindigt met Maleachi en het Nieuwe Testament begint met Mattheüs.",
+  },
+  {
+    q: "Wat is het zeventiende bijbelboek?",
+    a: "Esther is het zeventiende boek van het Oude Testament, en daarmee ook van de hele Bijbel. Het staat na Nehemia en voor Job.",
+  },
+  {
+    q: "Welke vijf boeken zijn de boeken van Mozes?",
+    a: "Genesis, Exodus, Leviticus, Numeri en Deuteronomium. Samen heten ze de wet, de Thora of de Pentateuch. Deuteronomium is het vijfde bijbelboek.",
+  },
+  {
+    q: "Wat zijn de vier evangeliën?",
+    a: "Mattheüs, Markus, Lukas en Johannes. Het zijn de eerste vier boeken van het Nieuwe Testament en ze vertellen over het leven, het sterven en de opstanding van Jezus. Markus is met 16 hoofdstukken het kortst.",
+  },
+  {
+    q: "Welke bijbelboeken zijn door de kerk erkend?",
+    a: "Protestantse kerken erkennen de 66 boeken op deze pagina als canoniek. In de Nederlandse Geloofsbelijdenis staan ze opgesomd in artikel 4. De Rooms-Katholieke Kerk erkent daarnaast zeven deuterocanonieke boeken, waaronder Tobit en Judit.",
+  },
+  {
+    q: "Wie heeft de Bijbel geschreven, en hoeveel schrijvers waren het?",
+    a: "De Bijbel is over ruim duizend jaar door tientallen schrijvers geschreven; vaak wordt een aantal van ongeveer veertig genoemd. Een exact getal is er niet, want veel boeken zijn anoniem overgeleverd. Sommige noemen hun schrijver zelf, zoals de brieven van Paulus. Bij elk boek staat op deze site wat er wel en niet over bekend is.",
+  },
+  {
+    q: "Hoeveel bladzijden heeft de Bijbel?",
+    a: "Dat verschilt per uitgave. De meeste Nederlandse bijbels hebben tussen de 1.000 en 1.500 bladzijden, afhankelijk van het formaat, de lettergrootte en de aantekeningen. Het aantal hoofdstukken is in vrijwel elke protestantse Bijbel gelijk: 1.189.",
   },
   {
     q: "In welke volgorde lees je de bijbelboeken het beste?",
     a: "Niet per se in de gedrukte volgorde. Voor een eerste kennismaking werkt Markus goed, daarna Genesis 1-12 voor de fundamenten en Filippenzen als eerste brief. Boeken als Leviticus, Ezechiël en Openbaring veronderstellen veel achtergrond en zijn beter voor later.",
-  },
-  {
-    q: "Wie heeft de bijbelboeken geschreven?",
-    a: "De Bijbel is over ruim duizend jaar door tientallen schrijvers samengesteld. Sommige boeken noemen hun schrijver expliciet, zoals de meeste brieven van Paulus. Veel andere zijn anoniem overgeleverd en dragen een traditionele toeschrijving, zoals de vijf boeken van Mozes. Per boek staat op deze site vermeld wat er wel en niet over bekend is.",
   },
 ];
 
@@ -64,9 +105,8 @@ export default function BijbelboekenPage() {
   const pageGraph = graph(
     webPageNode({
       path: "/bijbelboeken",
-      name: "De 66 bijbelboeken op een rij",
-      description:
-        "Alle 66 boeken van de Bijbel: waar ze over gaan, wie ze schreef en wanneer, de opbouw, kernthema's en bekende gedeelten.",
+      name: TITLE,
+      description: DESCRIPTION,
       type: "CollectionPage",
       breadcrumbId: `${url}#breadcrumb`,
     }),
@@ -90,13 +130,13 @@ export default function BijbelboekenPage() {
         {/* The stat tiles sit beside the title from lg up, under it below. */}
         <ContentHeader
           eyebrow="Naslag"
-          title="De 66 bijbelboeken op een rij"
+          title={TITLE}
           lede={
             <>
-              Van Genesis tot Openbaring: per boek waar het over gaat, wie het
-              schreef en wanneer, de opbouw, de kernthema&apos;s en de bekendste
-              gedeelten - plus studievragen en alle hoofdstukken om direct te
-              lezen.
+              De Bijbel heeft 66 boeken: 39 in het Oude Testament en 27 in het
+              Nieuwe Testament, samen 1.189 hoofdstukken. Hieronder staan ze
+              allemaal op volgorde. Per boek lees je waar het over gaat, wie
+              het schreef en wanneer.
             </>
           }
           aside={
@@ -107,6 +147,14 @@ export default function BijbelboekenPage() {
             </div>
           }
         />
+
+        <section id="op-volgorde" className="mt-8 scroll-mt-24 lg:mt-10">
+          <h2 className={`${CONTENT_H2} mb-4`}>De bijbelboeken op volgorde</h2>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <OrderedBooks title="Oude Testament: boek 1 tot en met 39" books={ot} />
+            <OrderedBooks title="Nieuwe Testament: boek 40 tot en met 66" books={nt} />
+          </div>
+        </section>
 
         <TestamentSection
           title="Het Oude Testament"
@@ -124,8 +172,7 @@ export default function BijbelboekenPage() {
           <h2 className={`${CONTENT_H2} mb-4`}>
             Veelgestelde vragen over de bijbelboeken
           </h2>
-          {/* Two across from md, all four in one row on a wide screen. */}
-          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
+          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {FAQS.map(faq => (
               <div key={faq.q} className="rounded-card border border-line bg-surface p-5">
                 <h3 className="text-[14.5px] font-bold text-ink">
@@ -178,6 +225,34 @@ function Stat({ label, value }: { label: string; value: string }) {
         {label}
       </div>
     </Card>
+  );
+}
+
+/**
+ * One testament as a plain numbered list, in the order the books are printed.
+ * The tiles below group by genre, which breaks that order (Daniël), and people
+ * search for exactly this list. `start` keeps the numbering 1-66.
+ */
+function OrderedBooks({ title, books }: { title: string; books: BibleBook[] }) {
+  return (
+    <div className="rounded-card border border-line bg-surface p-5">
+      <h3 className="mb-3 text-[14.5px] font-bold text-ink">{title}</h3>
+      <ol
+        start={books[0].position}
+        className="list-decimal columns-2 gap-x-6 pl-7 text-[13.5px] leading-[1.95] text-ink-body marker:tabular-nums marker:text-ink-faint sm:columns-3"
+      >
+        {books.map(book => (
+          <li key={book.slug} className="break-inside-avoid">
+            <Link
+              href={`/bijbelboeken/${book.slug}`}
+              className="text-ink-body no-underline hover:text-teal-dark hover:underline dark:hover:text-teal-400"
+            >
+              {book.name}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

@@ -265,6 +265,13 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
     type: 'article',
     ogEyebrow: 'Gids',
   },
+  guideAssistant: {
+    title: 'Bijbel AI-assistent: stel je vraag',
+    description: 'Vragen stellen over de Bijbel aan een AI-assistent: wat hij goed kan, waar je op moet letten, voorbeeldvragen en wat het kost. Begin met 3 gratis vragen per dag.',
+    path: '/bijbelstudie/ai-assistent',
+    type: 'article',
+    ogEyebrow: 'Gids',
+  },
   bronnen: {
     title: 'Belijdenisgeschriften en catechismus',
     description: 'De Heidelbergse Catechismus, de Nederlandse Geloofsbelijdenis, de Dordtse Leerregels, de formulieren en de catechismusboekjes, met de Schriftplaatsen uit de Statenvertaling.',
@@ -273,8 +280,9 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
     ogEyebrow: 'Bibliotheek',
   },
   bibleBooks: {
-    title: 'De 66 bijbelboeken op een rij',
-    description: 'Alle 66 boeken van de Bijbel met schrijver, ontstaanstijd, genre, kernthema en hoofdlijn. Het overzicht om snel je weg te vinden in de Schrift.',
+    // Leads with the question people type; the whole title is 56 characters.
+    title: 'Hoeveel bijbelboeken? Alle 66 op volgorde',
+    description: 'De Bijbel heeft 66 boeken: 39 in het Oude en 27 in het Nieuwe Testament. Bekijk ze op volgorde, met hoofdstukken, schrijver en waar elk boek over gaat.',
     path: '/bijbelboeken',
     type: 'website',
     ogEyebrow: 'Naslag',

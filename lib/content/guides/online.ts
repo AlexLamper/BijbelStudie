@@ -9,7 +9,7 @@ export const GUIDE_ONLINE: Guide = {
   intro:
     "Wat levert online bijbelstudie op ten opzichte van een papieren bijbel, waar is papier nog steeds beter, en hoe zet je een digitale werkwijze op die je een jaar volhoudt.",
   datePublished: "2026-08-21",
-  dateModified: "2026-09-23",
+  dateModified: "2026-12-30",
   readingMinutes: 11,
   sections: [
     {
@@ -141,6 +141,11 @@ export const GUIDE_ONLINE: Guide = {
     },
   ],
   related: [
+    {
+      href: "/bijbelstudie/ai-assistent",
+      label: "Bijbel AI-assistent",
+      description: "Welke vragen je kunt stellen, en waar je op moet letten.",
+    },
     {
       href: "/bijbelstudie",
       label: "Bijbelstudie: de complete gids",
