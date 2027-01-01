@@ -14,6 +14,7 @@ import type {
   Section,
   Work,
 } from "./types";
+import { DEFAULT_BIBLE } from '../../i18n/content';
 
 /**
  * Reads the Bronnen data files and resolves their Scripture references.
@@ -35,7 +36,7 @@ function svChapter(readerBook: string, chapter: number): Promise<ParsedChapter |
   const key = `${readerBook}|${chapter}`;
   let hit = chapterCache.get(key);
   if (!hit) {
-    hit = getChapter("statenvertaling", readerBook, chapter)
+    hit = getChapter(DEFAULT_BIBLE, readerBook, chapter)
       .then(data => (data ? parseSvChapter(data.verses, chapter) : null))
       .catch(() => null);
     chapterCache.set(key, hit);

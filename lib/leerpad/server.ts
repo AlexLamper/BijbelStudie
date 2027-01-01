@@ -1,9 +1,10 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import type { Lesson, Part, Step } from './types';
+import { HTML_LANG } from '../i18n/locale';
 
 /** Written by lessen/bouw.py in the app repository; copied here unchanged. */
-const DIR = path.join(process.cwd(), 'lib', 'leerpad', 'lessons');
+const DIR = path.join(process.cwd(), 'lib', 'leerpad', HTML_LANG === 'nl' ? 'lessons' : `lessons.${HTML_LANG}`);
 
 interface Course {
   book: string;

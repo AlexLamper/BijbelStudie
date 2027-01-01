@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import { vervang } from "./scripts/i18n/vervang";
 
 /** The language of this build, see lib/i18n/locale.ts. Unset = Dutch. "proef" marks every text, to find what is still hard-coded. */
 const LOCALE = process.env.NEXT_PUBLIC_SITE_LOCALE || "nl";
@@ -12,6 +13,8 @@ const nextConfig: NextConfig = {
         /i18n[\\/]dict[\\/]nl\.json$|^\.\/dict\/nl\.json$/,
         path.join(__dirname, `lib/i18n/dict/${LOCALE}.json`),
       ));
+      // Long texts: lib/content.<taal> and lib/data.<taal> take the place of the Dutch files.
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^(\.{1,2}(\/|$)|@\/)/, vervang(__dirname, LOCALE)));
       return config;
     },
   }),
