@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { PRO_AI_DAILY_CAP, personalLimitReason } from "../../../../lib/entitlements";
 import { accountLimits, type ReverseTrialFields } from "../../../../lib/reverseTrialRules";
 import { recordTrialUsage } from "../../../../lib/reverseTrial";
@@ -49,7 +50,7 @@ const MAX_HISTORY_MESSAGES = 10;
 const MAX_HISTORY_ITEM_LENGTH = 4000;
 
 const BLOCKED_REPLY =
-  "Ik kan deze vraag helaas niet beantwoorden. Stel gerust een andere vraag over de Bijbel of het geloof.";
+  tr("app.api.ai.chat.route.ik-kan-deze-vraag-helaas-niet");
 
 interface ChatTurn {
   role: "user" | "assistant";
@@ -83,22 +84,22 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet geauthenticeerd" }, { status: 401 });
+      return NextResponse.json({ error: tr("app.api.ai.chat.route.niet-geauthenticeerd") }, { status: 401 });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      return NextResponse.json({ error: "AI-assistent niet geconfigureerd" }, { status: 503 });
+      return NextResponse.json({ error: tr("app.api.ai.chat.route.ai-assistent-niet-geconfigureerd") }, { status: 503 });
     }
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body.message !== "string" || body.message.trim().length === 0) {
-      return NextResponse.json({ error: "Bericht ontbreekt" }, { status: 400 });
+      return NextResponse.json({ error: tr("app.api.ai.chat.route.bericht-ontbreekt") }, { status: 400 });
     }
     const message: string = body.message.trim();
     if (message.length > MAX_MESSAGE_LENGTH) {
       return NextResponse.json(
-        { error: `Bericht te lang (max ${MAX_MESSAGE_LENGTH} tekens)` },
+        { error: tr("app.api.ai.chat.route.bericht-te-lang-max-tekens", { mAX_MESSAGE_LENGTH: MAX_MESSAGE_LENGTH }) },
         { status: 413 },
       );
     }
@@ -128,7 +129,7 @@ export async function POST(req: NextRequest) {
       reverseTrial?: ReverseTrialFields;
     }>();
     if (!user) {
-      return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 });
+      return NextResponse.json({ error: tr("app.api.ai.chat.route.gebruiker-niet-gevonden") }, { status: 404 });
     }
 
     // Server-side premium check through the same helper as the session, so an
@@ -160,17 +161,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: unlimited
-            ? "Dagelijkse limiet bereikt. Probeer het morgen opnieuw."
+            ? tr("app.api.ai.chat.route.dagelijkse-limiet-bereikt-probeer-het-morgen")
             : personal
               ? personalLimitReason("ai")
-              : `Je hebt je ${cap} gratis vragen voor vandaag gebruikt.`,
+              : tr("app.api.ai.chat.route.je-hebt-je-gratis-vragen-voor", { cap: cap }),
           code: "QUOTA_EXCEEDED",
           used: newCount - 1,
           cap,
           personal,
           hint: unlimited
             ? undefined
-            : `Morgen kun je weer ${cap === 1 ? "1 vraag" : `${cap} vragen`} stellen, of upgrade naar Pro voor ${PREMIUM_DAILY_CAP} vragen per dag.`,
+            : tr("app.api.ai.chat.route.morgen-kun-je-weer-stellen-of", { vragen: cap === 1 ? "1 vraag" : `${cap} vragen`, pREMIUM_DAILY_CAP: PREMIUM_DAILY_CAP }),
         },
         { status: 429 },
       );
@@ -209,8 +210,8 @@ export async function POST(req: NextRequest) {
         {
           error:
             reservation.reason === "LEDGER_UNAVAILABLE"
-              ? "De AI-assistent is nu even niet beschikbaar. Probeer het zo opnieuw."
-              : "De AI-assistent is deze maand tijdelijk uitgeschakeld. Probeer het volgende maand opnieuw.",
+              ? tr("app.api.ai.chat.route.de-ai-assistent-is-nu-even")
+              : tr("app.api.ai.chat.route.de-ai-assistent-is-deze-maand"),
           code: "AI_BUDGET_EXHAUSTED",
         },
         { status: 503 },
@@ -316,8 +317,8 @@ export async function POST(req: NextRequest) {
             type: "error",
             code: busy ? "AI_BUSY" : "AI_CALL_FAILED",
             error: busy
-              ? "Het is momenteel erg druk. Probeer het over een minuutje opnieuw."
-              : "AI-aanroep mislukt",
+              ? tr("app.api.ai.chat.route.het-is-momenteel-erg-druk-probeer")
+              : tr("app.api.ai.chat.route.ai-aanroep-mislukt"),
             partial: answer.length > 0,
           });
         } finally {
@@ -340,7 +341,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("[ai-chat] Server error:", err);
-    return NextResponse.json({ error: "Server fout" }, { status: 500 });
+    return NextResponse.json({ error: tr("app.api.ai.chat.route.server-fout") }, { status: 500 });
   }
 }
 
@@ -348,7 +349,7 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet geauthenticeerd" }, { status: 401 });
+      return NextResponse.json({ error: tr("app.api.ai.chat.route.niet-geauthenticeerd") }, { status: 401 });
     }
 
     const configured = !!process.env.GEMINI_API_KEY;
@@ -363,7 +364,7 @@ export async function GET() {
       reverseTrial?: ReverseTrialFields;
     }>();
     if (!user) {
-      return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 });
+      return NextResponse.json({ error: tr("app.api.ai.chat.route.gebruiker-niet-gevonden") }, { status: 404 });
     }
 
     const unlimited = resolveIsPro(user, isAdminEmail(session.user.email));
@@ -395,6 +396,6 @@ export async function GET() {
     });
   } catch (err) {
     console.error("[ai-chat] Server error:", err);
-    return NextResponse.json({ error: "Server fout" }, { status: 500 });
+    return NextResponse.json({ error: tr("app.api.ai.chat.route.server-fout") }, { status: 500 });
   }
 }

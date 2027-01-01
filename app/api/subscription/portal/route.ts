@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
@@ -19,14 +20,14 @@ export async function POST() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.subscription.portal.route.niet-ingelogd") }, { status: 401 })
     }
 
     await connectMongoDB()
     const user = await User.findOne({ email: session.user.email }).select("stripeCustomerId")
 
     if (!user?.stripeCustomerId) {
-      return NextResponse.json({ error: "Geen factuurgegevens gevonden" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.subscription.portal.route.geen-factuurgegevens-gevonden") }, { status: 400 })
     }
 
     const portal = await stripe.billingPortal.sessions.create({
@@ -37,6 +38,6 @@ export async function POST() {
     return NextResponse.json({ url: portal.url })
   } catch (error) {
     console.error("[subscription/portal] Failed:", error)
-    return NextResponse.json({ error: "Kon het factuurportaal niet openen" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.subscription.portal.route.kon-het-factuurportaal-niet-openen") }, { status: 500 })
   }
 }

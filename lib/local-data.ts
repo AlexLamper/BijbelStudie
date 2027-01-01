@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { getBookNameVariants, getBookNameFromNumber, BIBLE_BOOKS_ORDER, normalizeBookName } from './book-mapping';
 import { headers } from 'next/headers';
 import { fetchRemoteCommentary, remoteCommentaryId } from './commentaryRemote';
@@ -336,7 +337,7 @@ export async function getBooks(version: string) {
             books = data.books.map((b: { name?: string; bnumber?: number }) => {
                 if (b.name) return b.name;
                 if (b.bnumber) return getBookNameFromNumber(b.bnumber);
-                return "Unknown";
+                return tr("lib.local-data.unknown");
             });
         } else if (Array.isArray(data)) {
             // Handle flat array structure
@@ -526,11 +527,11 @@ export async function getCommentaries() {
             name: normaliseCommentaryTitle(
                 c.title || c.name.replace('.json', '').replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
             ),
-            language: c.language || 'en'
+            language: c.language || tr("lib.local-data.en")
         }));
 }
 
-export async function getBibleSummary(bookName: string, language: string = 'en') {
+export async function getBibleSummary(bookName: string, language: string = tr("lib.local-data.en")) {
     try {
         const filename = language === 'nl' ? 'bible_summary_nl.json' : 'bible_summary.json';
         const summaryData = await fetchJson(`/data/${filename}`);
@@ -553,7 +554,7 @@ export async function getVersions() {
     return manifest.bibles.map(b => ({
         id: b.name.replace('.json', ''),
         name: b.title || b.name.replace('.json', ''),
-        language: b.language || 'en'
+        language: b.language || tr("lib.local-data.en")
     }));
 }
 

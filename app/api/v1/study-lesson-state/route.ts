@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { touchStreakQuietly } from '../../../../lib/streakWrite';
 import User from '../../../../models/User';
 import { requireUser } from '../../../../lib/apiAuth';
@@ -111,7 +112,7 @@ export async function GET(req: Request) {
     const lessonDay = Number(url.searchParams.get('day'));
 
     if (!studyId || !Number.isInteger(lessonDay)) {
-      return errorV1('MISSING_FIELDS', 400, 'studyId en day zijn verplicht');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.studyid-en-day-zijn-verplicht"));
     }
 
     await connectMongoDB();
@@ -174,14 +175,14 @@ export async function PATCH(req: Request) {
     const chapterEntry = body.entry === 'chapter';
 
     if (!studyId || !Number.isInteger(lessonDay)) {
-      return errorV1('MISSING_FIELDS', 400, 'studyId en lessonDay zijn verplicht');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.studyid-en-lessonday-zijn-verplicht"));
     }
 
     const study = findStudy(studyId);
-    if (!study) return errorV1('NOT_FOUND', 404, 'Onbekende studie');
+    if (!study) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-lesson-state.route.onbekende-studie"));
 
     const lesson = findLesson(study, lessonDay);
-    if (!lesson) return errorV1('NOT_FOUND', 404, 'Onbekende les');
+    if (!lesson) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-lesson-state.route.onbekende-les"));
 
     await connectMongoDB();
 
@@ -205,14 +206,14 @@ export async function PATCH(req: Request) {
 
     if (body.currentStep !== undefined) {
       if (!isCursorStep(body.currentStep)) {
-        return errorV1('INVALID_FIELDS', 400, 'Onbekende stap');
+        return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.onbekende-stap"));
       }
       set.currentStep = body.currentStep;
     }
 
     if (body.completeStep !== undefined) {
       if (!isStepKey(body.completeStep)) {
-        return errorV1('INVALID_FIELDS', 400, 'Onbekende stap');
+        return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.onbekende-stap"));
       }
       addToSet.stepsCompleted = body.completeStep;
     }
@@ -222,7 +223,7 @@ export async function PATCH(req: Request) {
     // only thing worth validating is that they cannot grow unbounded.
     if (body.viewTranslation !== undefined) {
       if (body.viewTranslation !== null && typeof body.viewTranslation !== 'string') {
-        return errorV1('INVALID_FIELDS', 400, 'viewTranslation moet tekst zijn');
+        return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.viewtranslation-moet-tekst-zijn"));
       }
       set.viewTranslation = body.viewTranslation
         ? String(body.viewTranslation).slice(0, 80)
@@ -231,14 +232,14 @@ export async function PATCH(req: Request) {
 
     if (body.depthPanel !== undefined) {
       if (body.depthPanel !== null && typeof body.depthPanel !== 'string') {
-        return errorV1('INVALID_FIELDS', 400, 'depthPanel moet tekst zijn');
+        return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.depthpanel-moet-tekst-zijn"));
       }
       set.depthPanel = body.depthPanel ? String(body.depthPanel).slice(0, 40) : null;
     }
 
     if (body.reflectionText !== undefined) {
       if (typeof body.reflectionText !== 'string') {
-        return errorV1('INVALID_FIELDS', 400, 'reflectionText moet tekst zijn');
+        return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.reflectiontext-moet-tekst-zijn"));
       }
       set['reflection.text'] = body.reflectionText.slice(0, MAX_REFLECTION_CHARS);
       set['reflection.updatedAt'] = new Date();
@@ -249,7 +250,7 @@ export async function PATCH(req: Request) {
     // only shape where the last write wins cleanly.
     if (body.practicesDone !== undefined) {
       if (!Array.isArray(body.practicesDone)) {
-        return errorV1('INVALID_FIELDS', 400, 'practicesDone moet een lijst zijn');
+        return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-lesson-state.route.practicesdone-moet-een-lijst-zijn"));
       }
       set['application.practicesDone'] = [
         ...new Set(

@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../../lib/mongodb';
 import User from '../../../../../models/User';
@@ -28,13 +29,13 @@ export async function POST(req: NextRequest) {
 
     const limit = checkRateLimit(`avatar:${caller.id}`, 10, 60 * 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, `Probeer het over ${limit.retryAfterSeconds}s opnieuw.`);
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.me.avatar.route.probeer-het-over-s-opnieuw", { retryAfterSeconds: limit.retryAfterSeconds }));
     }
 
     // Cheap pre-check before buffering a huge body.
     const declared = Number(req.headers.get('content-length'));
     if (Number.isFinite(declared) && declared > MAX_AVATAR_BYTES + 64 * 1024) {
-      return errorV1('FILE_TOO_LARGE', 413, 'De foto is te groot (maximaal 2 MB).');
+      return errorV1('FILE_TOO_LARGE', 413, tr("app.api.v1.me.avatar.route.de-foto-is-te-groot-maximaal"));
     }
 
     const full = await tooManyV1([
@@ -47,24 +48,24 @@ export async function POST(req: NextRequest) {
     try {
       form = await req.formData();
     } catch {
-      return errorV1('NO_FILE', 400, 'Stuur een formulier met het veld "file".');
+      return errorV1('NO_FILE', 400, tr("app.api.v1.me.avatar.route.stuur-een-formulier-met-het-veld"));
     }
     const file = form.get('file');
     if (!file || typeof file === 'string' || typeof (file as Blob).arrayBuffer !== 'function') {
-      return errorV1('NO_FILE', 400, 'Het veld "file" ontbreekt.');
+      return errorV1('NO_FILE', 400, tr("app.api.v1.me.avatar.route.het-veld-file-ontbreekt"));
     }
     if ((file as Blob).size > MAX_AVATAR_BYTES) {
-      return errorV1('FILE_TOO_LARGE', 413, 'De foto is te groot (maximaal 2 MB).');
+      return errorV1('FILE_TOO_LARGE', 413, tr("app.api.v1.me.avatar.route.de-foto-is-te-groot-maximaal"));
     }
     const buf = Buffer.from(await (file as Blob).arrayBuffer());
-    if (buf.length === 0) return errorV1('EMPTY_FILE', 400, 'Het bestand is leeg.');
+    if (buf.length === 0) return errorV1('EMPTY_FILE', 400, tr("app.api.v1.me.avatar.route.het-bestand-is-leeg"));
     if (buf.length > MAX_AVATAR_BYTES) {
-      return errorV1('FILE_TOO_LARGE', 413, 'De foto is te groot (maximaal 2 MB).');
+      return errorV1('FILE_TOO_LARGE', 413, tr("app.api.v1.me.avatar.route.de-foto-is-te-groot-maximaal"));
     }
 
     const contentType = sniffImageType(buf);
     if (!contentType) {
-      return errorV1('UNSUPPORTED_IMAGE', 400, 'Alleen JPEG, PNG of WebP is toegestaan.');
+      return errorV1('UNSUPPORTED_IMAGE', 400, tr("app.api.v1.me.avatar.route.alleen-jpeg-png-of-webp-is"));
     }
 
     await connectMongoDB();

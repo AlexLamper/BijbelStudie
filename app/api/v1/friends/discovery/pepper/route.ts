@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../lib/i18n";
 import { requireUser } from '../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, jsonV1 } from '../../../../../../lib/apiV1';
 import { contactPepper } from '../../../../../../lib/friends/discovery';
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
   try {
     await requireUser(req);
     const pepper = contactPepper();
-    if (!pepper) return errorV1('UNAVAILABLE', 503, 'Vrienden vinden via contacten kan nu niet.');
+    if (!pepper) return errorV1('UNAVAILABLE', 503, tr("app.api.v1.friends.discovery.pepper.route.vrienden-vinden-via-contacten-kan-nu"));
     return jsonV1({ pepper }, PRIVATE);
   } catch (error) {
     return handleFriendsError(error);

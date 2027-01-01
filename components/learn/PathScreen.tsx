@@ -1,5 +1,6 @@
 'use client';
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -240,7 +241,7 @@ export default function PathScreen({
           </div>
           <div className="flex gap-2.5">
             <Tile value={`${count}`} label={count === 1 ? tr("components.learn.PathScreen.les") : tr("components.learn.PathScreen.lessen")} accent />
-            <Tile value={state.xp.toLocaleString('nl-NL')} label="XP" />
+            <Tile value={state.xp.toLocaleString(INTL_LOCALE)} label="XP" />
             {state.finished.percentCorrect != null ? <Tile value={`${state.finished.percentCorrect}%`} label={tr("components.learn.PathScreen.goed")} /> : null}
           </div>
           {next ? (

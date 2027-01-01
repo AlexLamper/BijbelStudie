@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import connectMongoDB from '../mongodb';
 import DeviceToken from '../../models/DeviceToken';
 import { apnsAuthToken, apnsConfig, isApnsConfigured, resetApnsAuthCache, sendApnsNotification } from './apns';
@@ -154,7 +155,7 @@ export async function sendPushToUser(
         // ordinary background noise of dead tokens.
         console.error(
           `[push] APNs weigert onze gegevens (${result.status} ${result.reason ?? 'onbekend'}). ` +
-            `Controleer APNS_KEY_ID, APNS_TEAM_ID, APNS_BUNDLE_ID (${config.bundleId}) en APNS_P8.`,
+            tr("lib.push.send.controleer-apns-key-id-apns-team", { bundleId: config.bundleId }),
         );
         // An expired provider token is the one 403 we can fix ourselves: drop
         // the cached JWT so the next send signs a new one.

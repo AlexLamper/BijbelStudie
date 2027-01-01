@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * The browser side of the profile photo, mirroring the app
  * (profile_avatar_editor.dart / profile_repository.dart): resize to at most
@@ -10,8 +11,8 @@ export const AVATAR_MAX_EDGE = 512;
 /** Same cap as lib/userAvatar.ts `MAX_AVATAR_BYTES`, which is server-only. */
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 
-export const AVATAR_TOO_LARGE = 'Deze foto is te groot (maximaal 2 MB). Kies een kleinere foto.';
-export const AVATAR_UNSUPPORTED = 'Dit bestandstype wordt niet ondersteund. Kies een JPEG-, PNG- of WebP-foto.';
+export const AVATAR_TOO_LARGE = tr("lib.avatarClient.deze-foto-is-te-groot-maximaal");
+export const AVATAR_UNSUPPORTED = tr("lib.avatarClient.dit-bestandstype-wordt-niet-ondersteund-kies");
 
 /** Scales down to fit the box, keeping the aspect ratio; never scales up. */
 export function fitWithin(width: number, height: number, max = AVATAR_MAX_EDGE) {
@@ -20,9 +21,9 @@ export function fitWithin(width: number, height: number, max = AVATAR_MAX_EDGE) 
 }
 
 export function avatarErrorMessage(status: number, fallback: string): string {
-  if (status === 413) return 'Deze foto is te groot (maximaal 2 MB).';
+  if (status === 413) return tr("lib.avatarClient.deze-foto-is-te-groot-maximaal-2");
   if (status === 400 || status === 415 || status === 422) return AVATAR_UNSUPPORTED;
-  if (status === 429) return 'Je hebt te vaak een foto geüpload. Probeer het later opnieuw.';
+  if (status === 429) return tr("lib.avatarClient.je-hebt-te-vaak-een-foto");
   return fallback;
 }
 
@@ -69,10 +70,10 @@ export async function uploadAvatar(file: File): Promise<string | null> {
   if (blob.size > AVATAR_MAX_BYTES) throw new Error(AVATAR_TOO_LARGE);
   const form = new FormData();
   form.append('file', blob, 'avatar.jpg');
-  return send({ method: 'POST', body: form }, 'Foto uploaden mislukt. Probeer het opnieuw.');
+  return send({ method: 'POST', body: form }, tr("lib.avatarClient.foto-uploaden-mislukt-probeer-het-opnieuw"));
 }
 
 /** Removes the upload; resolves to the provider picture, or null. */
 export function deleteAvatar(): Promise<string | null> {
-  return send({ method: 'DELETE' }, 'Foto verwijderen mislukt. Probeer het opnieuw.');
+  return send({ method: 'DELETE' }, tr("lib.avatarClient.foto-verwijderen-mislukt-probeer-het-opnieuw"));
 }

@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
@@ -50,7 +51,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (Object.keys(set).length === 0) {
-      return errorV1('NOTHING_TO_UPDATE', 400, 'Geen bekende velden meegestuurd.');
+      return errorV1('NOTHING_TO_UPDATE', 400, tr("app.api.v1.me.route.geen-bekende-velden-meegestuurd"));
     }
 
     await connectMongoDB();

@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../lib/i18n";
 import { requireUser } from '../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../../lib/mongodb';
@@ -68,7 +69,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
       return errorV1(
         'LAST_LEADER',
         409,
-        'Wijs eerst een andere leider aan voordat je de groep verlaat.',
+        tr("app.api.v1.groups.id.membership.route.wijs-eerst-een-andere-leider-aan"),
       );
     }
 

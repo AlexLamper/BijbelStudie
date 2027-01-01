@@ -25,6 +25,7 @@
  * day in the late afternoon.
  */
 
+import { tr } from "./i18n";
 import { NOT_STORE_ROBOT } from './storeRobots';
 import { dayKey } from './streak';
 
@@ -244,7 +245,7 @@ async function composeWinbackMail(
     footer: {
       unsubscribeTypeUrl: urls.typeUrl,
       unsubscribeAllUrl: urls.allUrl,
-      reason: 'Je krijgt deze mail omdat je een BijbelStudie-account hebt en een tijdje niet hebt gelezen.',
+      reason: tr("lib.winback.je-krijgt-deze-mail-omdat-je"),
     },
   });
 }

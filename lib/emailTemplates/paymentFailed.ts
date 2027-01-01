@@ -9,6 +9,7 @@
  * keeps working while Stripe retries.
  */
 
+import { tr } from "../i18n";
 import { button, escapeHtml, paragraph, render, type RenderedEmail } from './layout';
 
 export function renderPaymentFailedEmail(params: {
@@ -19,39 +20,39 @@ export function renderPaymentFailedEmail(params: {
   amount: string | null;
 }): RenderedEmail {
   const first = params.name.trim().split(/\s+/)[0] || 'daar';
-  const what = params.amount ? `de betaling van ${params.amount}` : 'de betaling';
+  const what = params.amount ? tr("lib.emailTemplates.paymentFailed.de-betaling-van", { amount: params.amount }) : tr("lib.emailTemplates.paymentFailed.de-betaling");
 
   const bodyHtml = [
-    paragraph(`Hallo ${escapeHtml(first)},`),
+    paragraph(tr("lib.emailTemplates.paymentFailed.hallo", { first: escapeHtml(first) })),
     paragraph(
-      `We konden ${escapeHtml(what)} voor je BijbelStudie Pro-abonnement niet afschrijven. Dat gebeurt vaak als een kaart verlopen is of er even te weinig saldo was.`,
+      tr("lib.emailTemplates.paymentFailed.we-konden-voor-je-bijbelstudie-pro", { what: escapeHtml(what) }),
     ),
-    paragraph('Je Pro blijft voorlopig gewoon werken. Probeer het opnieuw, dan kun je zonder onderbreking verder met lezen en studeren.'),
-    button('Betaling opnieuw proberen', params.payUrl),
-    paragraph('Wil je een andere kaart of betaalmethode gebruiken? Dat kan via dezelfde knop.'),
-    paragraph('Vragen? Beantwoord gerust deze mail, dan helpen we je verder.'),
+    paragraph(tr("lib.emailTemplates.paymentFailed.je-pro-blijft-voorlopig-gewoon-werken")),
+    button(tr("lib.emailTemplates.paymentFailed.betaling-opnieuw-proberen"), params.payUrl),
+    paragraph(tr("lib.emailTemplates.paymentFailed.wil-je-een-andere-kaart-of")),
+    paragraph(tr("lib.emailTemplates.paymentFailed.vragen-beantwoord-gerust-deze-mail-dan")),
   ].join('\n');
 
   const text = [
-    `Hallo ${first},`,
+    tr("lib.emailTemplates.paymentFailed.hallo", { first: first }),
     '',
-    `We konden ${what} voor je BijbelStudie Pro-abonnement niet afschrijven. Dat gebeurt vaak als een kaart verlopen is of er even te weinig saldo was.`,
+    tr("lib.emailTemplates.paymentFailed.we-konden-voor-je-bijbelstudie-pro", { what: what }),
     '',
-    'Je Pro blijft voorlopig gewoon werken. Probeer het opnieuw, dan kun je zonder onderbreking verder met lezen en studeren:',
+    tr("lib.emailTemplates.paymentFailed.je-pro-blijft-voorlopig-gewoon-werken-2"),
     '',
     params.payUrl,
     '',
-    'Wil je een andere kaart of betaalmethode gebruiken? Dat kan via dezelfde link.',
+    tr("lib.emailTemplates.paymentFailed.wil-je-een-andere-kaart-of-2"),
     '',
-    'Vragen? Beantwoord gerust deze mail, dan helpen we je verder.',
+    tr("lib.emailTemplates.paymentFailed.vragen-beantwoord-gerust-deze-mail-dan"),
     '',
     'BijbelStudie',
   ].join('\n');
 
   return render({
-    subject: 'Je betaling voor BijbelStudie Pro is niet gelukt',
-    preheader: 'Probeer het opnieuw, dan blijft je Pro gewoon doorlopen.',
-    heading: 'Je betaling is niet gelukt',
+    subject: tr("lib.emailTemplates.paymentFailed.je-betaling-voor-bijbelstudie-pro-is"),
+    preheader: tr("lib.emailTemplates.paymentFailed.probeer-het-opnieuw-dan-blijft-je"),
+    heading: tr("lib.emailTemplates.paymentFailed.je-betaling-is-niet-gelukt"),
     bodyHtml,
     text,
     footerLinks: null,

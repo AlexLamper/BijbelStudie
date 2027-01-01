@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
@@ -50,7 +51,7 @@ const CARD_TITLE = "bs-h3 text-ink"
 
 /* ── Helpers ────────────────────────────────────────────────────── */
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })
+  return new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric" })
 }
 
 /* ── Weekly Assignment sidebar panel ───────────────────────────── */

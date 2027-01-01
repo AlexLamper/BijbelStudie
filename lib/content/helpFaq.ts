@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import type { Faq } from "./homeFaq";
 import {
   FREE_AI_DAILY_CAP,
@@ -24,147 +25,147 @@ export interface HelpTopic {
 export const HELP_TOPICS: HelpTopic[] = [
   {
     id: "aan-de-slag",
-    title: "Aan de slag",
+    title: tr("lib.content.helpFaq.aan-de-slag"),
     faqs: [
       {
-        q: "Hoe maak ik een account aan?",
-        a: "Klik op 'Gratis beginnen' en registreer met je e-mailadres, of log in met Google. Aanmelden duurt minder dan een minuut.",
+        q: tr("lib.content.helpFaq.hoe-maak-ik-een-account-aan"),
+        a: tr("lib.content.helpFaq.klik-op-gratis-beginnen-en-registreer"),
       },
       {
-        q: "Heb ik een account nodig om de Bijbel te lezen?",
-        a: "Ja. Lezen, studies, notities en voortgang werken met een gratis account, omdat je voortgang aan je account wordt gekoppeld en op elk apparaat beschikbaar moet zijn.",
+        q: tr("lib.content.helpFaq.heb-ik-een-account-nodig-om"),
+        a: tr("lib.content.helpFaq.ja-lezen-studies-notities-en-voortgang"),
       },
       {
-        q: "Waar begin ik het beste?",
-        a: "Open een bijbelboek dat je wilt bestuderen en lees op je eigen tempo. Weet je niet waar te beginnen, kijk dan bij de begeleide studies - die nemen je stap voor stap door een gedeelte heen.",
+        q: tr("lib.content.helpFaq.waar-begin-ik-het-beste"),
+        a: tr("lib.content.helpFaq.open-een-bijbelboek-dat-je-wilt"),
       },
       {
-        q: "Werkt BijbelStudie op mijn telefoon?",
-        a: "Ja. De website werkt op telefoon, tablet en computer, en er is daarnaast een app voor iPhone, iPad en Android. Je account en je voortgang zijn overal hetzelfde.",
+        q: tr("lib.content.helpFaq.werkt-bijbelstudie-op-mijn-telefoon"),
+        a: tr("lib.content.helpFaq.ja-de-website-werkt-op-telefoon"),
       },
     ],
   },
   {
     id: "bijbel-lezen",
-    title: "Bijbel lezen en studeren",
+    title: tr("lib.content.helpFaq.bijbel-lezen-en-studeren"),
     faqs: [
       {
-        q: "Welke bijbelvertalingen kan ik lezen?",
-        a: "Zes Nederlandse vertalingen: de Statenvertaling, de Herziene Statenvertaling (HSV), de OpenVertaling, de Canisiusbijbel 1939, De Heilige Schrift 1917 en de NBG-vertaling 1951. De HSV is auteursrechtelijk beschermd (Tekst © 2010/2016 Stichting HSV): je kunt losse verzen kopiëren, niet de hele tekst. Daarnaast zes Engelse vertalingen (King James Version, American Standard Version, NET Bible, World English Bible, Geneva Bible 1599 en Coverdale Bible 1535).",
+        q: tr("lib.content.helpFaq.welke-bijbelvertalingen-kan-ik-lezen"),
+        a: tr("lib.content.helpFaq.zes-nederlandse-vertalingen-de-statenvertaling-d"),
       },
       {
-        q: "Kan ik twee vertalingen naast elkaar leggen?",
-        a: "Nog niet in één scherm: je wisselt met de vertalingkeuze tussen vertalingen. Lees een lastig vers in twee vertalingen na elkaar; juist op de plekken waar ze uiteenlopen zit meestal de interessantste vraag van je studie.",
+        q: tr("lib.content.helpFaq.kan-ik-twee-vertalingen-naast-elkaar"),
+        a: tr("lib.content.helpFaq.nog-niet-in-een-scherm-je"),
       },
       {
-        q: "Wat is de grondtekstfunctie?",
-        a: "Bij elk hoofdstuk kun je de Hebreeuwse of Griekse grondtekst opvragen, woord voor woord uitgelijnd met de Nederlandse vertaling. Je hoeft de taal niet te kennen: je ziet welk oorspronkelijk woord achter een vertaling zit en waar datzelfde woord elders voorkomt.",
+        q: tr("lib.content.helpFaq.wat-is-de-grondtekstfunctie"),
+        a: tr("lib.content.helpFaq.bij-elk-hoofdstuk-kun-je-de"),
       },
       {
-        q: "Welke bijbelcommentaren zijn beschikbaar?",
-        a: "KingComments (Ger de Koning), Matthew Henry in Nederlandse vertaling, Johannes Calvijn, Karl August Dachsel en de kanttekeningen van de Statenvertaling, allemaal per vers te raadplegen naast de bijbeltekst. KingComments is gratis en volledig te lezen; de overige commentaren horen bij het Pro-abonnement.",
+        q: tr("lib.content.helpFaq.welke-bijbelcommentaren-zijn-beschikbaar"),
+        a: tr("lib.content.helpFaq.kingcomments-ger-de-koning-matthew-henry"),
       },
       {
-        q: "Kan ik naar de gesproken tekst luisteren?",
-        a: "Ja, met de voorleesfunctie laat je een hoofdstuk hardop voorlezen terwijl je meeleest.",
+        q: tr("lib.content.helpFaq.kan-ik-naar-de-gesproken-tekst"),
+        a: tr("lib.content.helpFaq.ja-met-de-voorleesfunctie-laat-je"),
       },
       {
-        q: "Kan ik een los hoofdstuk bestuderen zonder een hele studie te volgen?",
-        a: "Ja. Kies in de lezer 'Bestudeer dit hoofdstuk', of kies op de pagina Studies een boek en een hoofdstuk. Je doorloopt dan dezelfde stappen als in een studie: inleiding, bijbelse context, lezen, verdieping, quiz en toepassing. Je hoeft daarvoor geen studie te starten, en het hoofdstuk telt wel mee voor de studie van dat boek, mocht je die later volgen. Losse studies zijn gratis; alleen de Pro-commentaren en de extra AI-vragen horen bij Pro.",
+        q: tr("lib.content.helpFaq.kan-ik-een-los-hoofdstuk-bestuderen"),
+        a: tr("lib.content.helpFaq.ja-kies-in-de-lezer-bestudeer"),
       },
     ],
   },
   {
     id: "voortgang",
-    title: "Voortgang en streak",
+    title: tr("lib.content.helpFaq.voortgang-en-streak"),
     faqs: [
       {
-        q: "Wat is een streak?",
-        a: "Het aantal dagen achter elkaar waarop je hebt gelezen of gestudeerd. De streak loopt door zolang je elke dag iets doet en is bedoeld als steuntje bij het volhouden, niet als eis.",
+        q: tr("lib.content.helpFaq.wat-is-een-streak"),
+        a: tr("lib.content.helpFaq.het-aantal-dagen-achter-elkaar-waarop"),
       },
       {
-        q: "Wat is het verschil tussen 'gelezen' en 'bestudeerd'?",
-        a: "Een hoofdstuk doorlezen telt anders dan een hoofdstuk bestuderen met notities en commentaar. Beide leveren voortgang op, maar studeren telt zwaarder mee, omdat het meer tijd en aandacht kost.",
+        q: tr("lib.content.helpFaq.wat-is-het-verschil-tussen-gelezen"),
+        a: tr("lib.content.helpFaq.een-hoofdstuk-doorlezen-telt-anders-dan"),
       },
     ],
   },
   {
     id: "ai-assistent",
-    title: "De AI-assistent",
+    title: tr("lib.content.helpFaq.de-ai-assistent"),
     faqs: [
       {
-        q: "Wat kan de AI-assistent voor mij doen?",
-        a: "Je kunt elke vraag stellen over de Bijbel, bijbelse geschiedenis, theologie en het geloofsleven. De assistent weet welk hoofdstuk je leest, onderbouwt antwoorden met bijbelverzen en beantwoordt alleen vragen over de Schrift en het christelijk geloof.",
+        q: tr("lib.content.helpFaq.wat-kan-de-ai-assistent-voor"),
+        a: tr("lib.content.helpFaq.je-kunt-elke-vraag-stellen-over"),
       },
       {
-        q: "Hoeveel vragen kan ik stellen?",
-        a: `Met een gratis account ${FREE_AI_DAILY_CAP} vragen per dag. Was de AI wat je het meest gebruikte in je eerste Pro-dagen, dan is het er daarna ${TINY_AI_DAILY_CAP} per dag. Met Pro zijn het er ${PRO_AI_DAILY_CAP} per dag.`,
+        q: tr("lib.content.helpFaq.hoeveel-vragen-kan-ik-stellen"),
+        a: tr("lib.content.helpFaq.met-een-gratis-account-vragen-per", { fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP, tINY_AI_DAILY_CAP: TINY_AI_DAILY_CAP, pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
       },
       {
-        q: "Kan ik de antwoorden vertrouwen?",
-        a: "Gebruik ze als studiehulp, niet als gezag. Een AI klinkt bij een fout antwoord even zeker als bij een juist antwoord. Toets wat je leest altijd aan de bijbeltekst zelf en, als het ergens op aankomt, aan een commentaar.",
+        q: tr("lib.content.helpFaq.kan-ik-de-antwoorden-vertrouwen"),
+        a: tr("lib.content.helpFaq.gebruik-ze-als-studiehulp-niet-als"),
       },
     ],
   },
   {
     id: "account",
-    title: "Account en wachtwoord",
+    title: tr("lib.content.helpFaq.account-en-wachtwoord"),
     faqs: [
       {
-        q: "Hoe reset ik mijn wachtwoord?",
-        a: "Klik op de inlogpagina op 'Wachtwoord vergeten' en vul je e-mailadres in. Je ontvangt een e-mail met een link om een nieuw wachtwoord in te stellen. Komt de e-mail niet aan, controleer dan je spamfolder. Weet je je wachtwoord nog en wil je het alleen veranderen? Dat doe je onder Instellingen > Account. Log je in met Google of Apple, dan heb je geen apart wachtwoord.",
+        q: tr("lib.content.helpFaq.hoe-reset-ik-mijn-wachtwoord"),
+        a: tr("lib.content.helpFaq.klik-op-de-inlogpagina-op-wachtwoord"),
       },
       {
-        q: "Kan ik mijn e-mailadres of naam wijzigen?",
-        a: "Ja, via Instellingen in je account. Daar pas je ook je profielfoto en je leesvoorkeuren aan.",
+        q: tr("lib.content.helpFaq.kan-ik-mijn-e-mailadres-of"),
+        a: tr("lib.content.helpFaq.ja-via-instellingen-in-je-account"),
       },
       {
-        q: "Hoe verwijder ik mijn account?",
-        a: "Ga naar Instellingen > Account en kies onderaan 'Account verwijderen'. Ter bevestiging typ je je e-mailadres (en je wachtwoord, als je dat gebruikt). Je account en de bijbehorende gegevens worden meteen verwijderd; je notities en voortgang gaan daarbij definitief verloren. Heb je een abonnement via de website, zeg dat dan eerst op onder Instellingen > Abonnement. In de app vind je dezelfde optie onder Profiel.",
+        q: tr("lib.content.helpFaq.hoe-verwijder-ik-mijn-account"),
+        a: tr("lib.content.helpFaq.ga-naar-instellingen-account-en-kies"),
       },
       {
-        q: "Zijn mijn notities privé?",
-        a: "Ja. Je notities zijn alleen voor jou zichtbaar.",
+        q: tr("lib.content.helpFaq.zijn-mijn-notities-prive"),
+        a: tr("lib.content.helpFaq.ja-je-notities-zijn-alleen-voor"),
       },
     ],
   },
   {
     id: "abonnement",
-    title: "Abonnement en betaling",
+    title: tr("lib.content.helpFaq.abonnement-en-betaling"),
     faqs: [
       {
-        q: "Wat kost BijbelStudie Pro?",
-        a: `Pro kost ${PLANS.weekly.billedLabel}, of ${PLANS.annual.billedLabel}. Zonder Pro blijven bijbellezen, markeringen, begeleide studies, het KingComments-commentaar, meedoen met studiegroepen en ${FREE_AI_DAILY_CAP} AI-vragen per dag gratis. Zonder Pro schrijf je ${FREE_NOTE_LIMIT} notities, op de website en in de app samen.`,
+        q: tr("lib.content.helpFaq.wat-kost-bijbelstudie-pro"),
+        a: tr("lib.content.helpFaq.pro-kost-of-zonder-pro-blijven", { billedLabel: PLANS.weekly.billedLabel, billedLabel2: PLANS.annual.billedLabel, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP, fREE_NOTE_LIMIT: FREE_NOTE_LIMIT }),
       },
       {
-        q: "Ik had eerder gratis Pro-dagen. Hoe zit dat nu?",
-        a: `Nieuwe accounts krijgen geen gratis Pro-dagen meer, en er is ook geen proefperiode bij een abonnement. Had je die dagen wel, dan verandert er voor jou niets aan wat je daarna houdt. ${PERSONAL_LIMIT_SUMMARY}`,
+        q: tr("lib.content.helpFaq.ik-had-eerder-gratis-pro-dagen"),
+        a: tr("lib.content.helpFaq.nieuwe-accounts-krijgen-geen-gratis-pro", { pERSONAL_LIMIT_SUMMARY: PERSONAL_LIMIT_SUMMARY }),
       },
       {
-        q: "Wat krijg ik met Pro?",
-        a: `Toegang tot de overige bijbelcommentaren - Matthew Henry, Calvijn, Dachsel en de kanttekeningen van de Statenvertaling - naast het gratis KingComments, de Hebreeuwse en Griekse grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag in plaats van ${FREE_AI_DAILY_CAP}, onbeperkt notities, zoveel studiegroepen leiden als je wilt, voorlezen met natuurlijke stemmen, streakbescherming en extra bomen en landschappen voor je boom.`,
+        q: tr("lib.content.helpFaq.wat-krijg-ik-met-pro"),
+        a: tr("lib.content.helpFaq.toegang-tot-de-overige-bijbelcommentaren-matthew", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }),
       },
       {
-        q: "Hoe zeg ik mijn abonnement op?",
-        a: "Via Instellingen kun je je abonnement op elk moment opzeggen. Je houdt toegang tot Pro tot het einde van de periode die je al betaald hebt.",
+        q: tr("lib.content.helpFaq.hoe-zeg-ik-mijn-abonnement-op"),
+        a: tr("lib.content.helpFaq.via-instellingen-kun-je-je-abonnement"),
       },
       {
-        q: "Ik heb Pro gekocht in de app - werkt dat ook op de website?",
-        a: "Ja. Een aankoop via de App Store wordt op de website als Pro herkend zodra je met hetzelfde account inlogt.",
+        q: tr("lib.content.helpFaq.ik-heb-pro-gekocht-in-de"),
+        a: tr("lib.content.helpFaq.ja-een-aankoop-via-de-app"),
       },
     ],
   },
   {
     id: "privacy",
-    title: "Privacy en veiligheid",
+    title: tr("lib.content.helpFaq.privacy-en-veiligheid"),
     faqs: [
       {
-        q: "Is mijn persoonlijke data veilig?",
-        a: "We gebruiken beveiligde verbindingen (HTTPS/TLS) en slaan je gegevens versleuteld op. Je data wordt nooit verkocht aan derden.",
+        q: tr("lib.content.helpFaq.is-mijn-persoonlijke-data-veilig"),
+        a: tr("lib.content.helpFaq.we-gebruiken-beveiligde-verbindingen-https-tls"),
       },
       {
-        q: "Welke gegevens verzamelen jullie?",
-        a: "Alleen wat nodig is om de dienst te leveren: je accountgegevens, je notities, je leesvoortgang en je voorkeuren. Het volledige overzicht staat in het privacybeleid.",
+        q: tr("lib.content.helpFaq.welke-gegevens-verzamelen-jullie"),
+        a: tr("lib.content.helpFaq.alleen-wat-nodig-is-om-de"),
       },
     ],
   },

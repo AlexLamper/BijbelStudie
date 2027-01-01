@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+﻿import { tr } from "../../../../../lib/i18n";
+import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../../lib/authOptions"
 import connectMongoDB from "../../../../../lib/mongodb"
@@ -8,17 +9,17 @@ import { TEXT_LIMITS, clampText } from '../../../../../lib/textLimits';
 
 async function requireLeader(email: string, groupId: string) {
   const user = await User.findOne({ email }).lean() as unknown as { _id: { toString(): string } } | null
-  if (!user) return { error: "Gebruiker niet gevonden", status: 404, userId: null, user: null }
+  if (!user) return { error: tr("app.api.groepen.id.assignment.route.gebruiker-niet-gevonden"), status: 404, userId: null, user: null }
 
   const group = await StudyGroup.findById(groupId).lean() as unknown as {
     _id: unknown;
     members: Array<{ userId: { toString(): string }; role: string }>;
   } | null
-  if (!group) return { error: "Groep niet gevonden", status: 404, userId: null, user: null }
+  if (!group) return { error: tr("app.api.groepen.id.assignment.route.groep-niet-gevonden"), status: 404, userId: null, user: null }
 
   const member = group.members.find(m => m.userId.toString() === user._id.toString())
   if (!member || member.role !== "leader") {
-    return { error: "Alleen groepsleiders kunnen dit doen", status: 403, userId: null, user: null }
+    return { error: tr("app.api.groepen.id.assignment.route.alleen-groepsleiders-kunnen-dit-doen"), status: 403, userId: null, user: null }
   }
 
   return { error: null, status: 200, userId: user._id, user }
@@ -31,7 +32,7 @@ export async function POST(
 ) {
   const { id } = await params
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.id.assignment.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
   const auth = await requireLeader(session.user.email, id)
@@ -40,8 +41,8 @@ export async function POST(
   const body = await req.json()
   const { book, chapter, title, dueDate } = body
 
-  if (!book?.trim()) return NextResponse.json({ error: "Boek is verplicht" }, { status: 400 })
-  if (!chapter || typeof chapter !== "number") return NextResponse.json({ error: "Hoofdstuk is verplicht" }, { status: 400 })
+  if (!book?.trim()) return NextResponse.json({ error: tr("app.api.groepen.id.assignment.route.boek-is-verplicht") }, { status: 400 })
+  if (!chapter || typeof chapter !== "number") return NextResponse.json({ error: tr("app.api.groepen.id.assignment.route.hoofdstuk-is-verplicht") }, { status: 400 })
 
   const updated = await StudyGroup.findByIdAndUpdate(
     id,
@@ -72,7 +73,7 @@ export async function DELETE(
 ) {
   const { id } = await params
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.id.assignment.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
   const auth = await requireLeader(session.user.email, id)
@@ -80,5 +81,5 @@ export async function DELETE(
 
   await StudyGroup.findByIdAndUpdate(id, { $unset: { weeklyAssignment: "" } })
 
-  return NextResponse.json({ message: "Opdracht verwijderd" })
+  return NextResponse.json({ message: tr("app.api.groepen.id.assignment.route.opdracht-verwijderd") })
 }

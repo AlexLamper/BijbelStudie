@@ -12,6 +12,7 @@
  * `studyDone`; the vraag counts as done once it is opened.
  */
 
+import { tr } from "../i18n";
 import { chapterStudyTemplate } from '../chapterStudyTemplate';
 import { BIBLE_BOOKS } from '../content/bibleBooks';
 import { BIBLE_CHAPTER_WEIGHTS } from '../data/bible-chapter-weights';
@@ -19,7 +20,7 @@ import type { BibleYearDayStudy, BibleYearScheduleDay, BibleYearStudyPart } from
 
 export const STUDY_PARTS: readonly BibleYearStudyPart[] = ['uitleg', 'vraag'];
 
-const GENERIC_QUESTION = 'Wat betekent dit hoofdstuk voor jou?';
+const GENERIC_QUESTION = tr("lib.bibleYear.study.wat-betekent-dit-hoofdstuk-voor-jou");
 
 const GENRE_BY_CODE = new Map(
   BIBLE_CHAPTER_WEIGHTS.map((b, i) => [b.code, BIBLE_BOOKS.find((book) => book.position === i + 1)?.genre]),

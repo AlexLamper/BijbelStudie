@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 /**
  * Practice exercises, built from what already exists: the BijbelQuiz questions
  * (meerkeuze, juist of onjuist) and the Bible text of the lesson's passage
@@ -92,11 +93,11 @@ export function tfExercise(q: SourceQuestion, random: () => number): Exercise {
     prompt: q.text,
     statement: shown?.text ?? '',
     options: [
-      { id: 'true', text: 'Juist' },
-      { id: 'false', text: 'Onjuist' },
+      { id: 'true', text: tr("lib.learn.exercises.juist") },
+      { id: 'false', text: tr("lib.learn.exercises.onjuist") },
     ],
     answer: [useCorrect ? 'true' : 'false'],
-    explanation: [correct ? `Het goede antwoord: ${correct.text}.` : '', q.explanation ?? '']
+    explanation: [correct ? tr("lib.learn.exercises.het-goede-antwoord", { text: correct.text }) : '', q.explanation ?? '']
       .filter(Boolean)
       .join(' ')
       .replace(/\.\./g, '.'),
@@ -106,7 +107,7 @@ export function tfExercise(q: SourceQuestion, random: () => number): Exercise {
 
 /** Words too common to be worth blanking. */
 const STOPWORDS = new Set(
-  'alzoo omdat zullen zeide zeiden hebben hadden geworden worden want maar toen ende hunne zijne onze uwe deze dezelve hetwelk welke alsdan daarom daarna zoals gelijk tegen onder boven voorwaar ziende zeggende geschiedde'.split(' '),
+  tr("lib.learn.exercises.alzoo-omdat-zullen-zeide-zeiden-hebben").split(' '),
 );
 
 interface Token {
@@ -173,7 +174,7 @@ export function wordExercise(verse: SourceVerse, passage: SourceVerse[], random:
   return {
     id: `word-${verse.chapter}-${verse.verse}`,
     type: 'word',
-    prompt: 'Vul het ontbrekende woord in',
+    prompt: tr("lib.learn.exercises.vul-het-ontbrekende-woord-in"),
     statement,
     options,
     answer: [target.word],
@@ -205,7 +206,7 @@ export function orderExercise(passage: SourceVerse[], random: () => number): Exe
   return {
     id: `order-${picked.map((v) => v.verse).join('-')}-${picked[0].chapter}`,
     type: 'order',
-    prompt: 'Zet in de goede volgorde',
+    prompt: tr("lib.learn.exercises.zet-in-de-goede-volgorde"),
     options,
     answer: items.map((i) => i.id),
     explanation: picked.map((v) => `${referenceOf(v)}`).join(', '),

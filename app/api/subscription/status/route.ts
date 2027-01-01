@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
@@ -80,7 +81,7 @@ export async function POST() {
     }
 
     return NextResponse.json({
-      message: "Subscription status synced successfully",
+      message: tr("app.api.subscription.status.route.subscription-status-synced-successfully"),
       subscribed: result.snapshot?.subscribed ?? false,
       status: result.snapshot?.subscriptionStatus ?? null,
       interval: result.snapshot?.subscriptionInterval ?? null,

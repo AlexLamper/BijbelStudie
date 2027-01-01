@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * The reader's place, as the URL carries it: `/lezen?book=&chapter=&vers=`.
  *
@@ -74,7 +75,7 @@ export function buildReaderSearch(
   params.set('book', location.book);
   params.set('chapter', String(location.chapter));
   if (location.verse) params.set('vers', String(location.verse));
-  else params.delete('vers');
+  else params.delete(tr("lib.readerUrl.vers"));
   if (version) params.set('version', version);
   return `?${params.toString()}`;
 }

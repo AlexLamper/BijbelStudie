@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { type NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
@@ -21,14 +22,14 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.subscription.pause.route.niet-ingelogd") }, { status: 401 })
     }
 
     const body = await req.json().catch(() => ({}))
     const months = Number((body as { months?: unknown }).months)
 
     if (!ALLOWED_MONTHS.includes(months as 1 | 2 | 3)) {
-      return NextResponse.json({ error: "Ongeldige duur" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.subscription.pause.route.ongeldige-duur") }, { status: 400 })
     }
 
     await connectMongoDB()
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
       .lean<{ _id: unknown; stripeSubscriptionId?: string | null }>()
 
     if (!user?.stripeSubscriptionId) {
-      return NextResponse.json({ error: "Geen actief abonnement" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.subscription.pause.route.geen-actief-abonnement") }, { status: 400 })
     }
 
     const resumesAt = new Date()
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, resumesAt })
   } catch (error) {
     console.error("[subscription/pause] Failed:", error)
-    return NextResponse.json({ error: "Pauzeren mislukt" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.subscription.pause.route.pauzeren-mislukt") }, { status: 500 })
   }
 }
 
@@ -71,7 +72,7 @@ export async function DELETE() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.subscription.pause.route.niet-ingelogd") }, { status: 401 })
     }
 
     await connectMongoDB()
@@ -80,7 +81,7 @@ export async function DELETE() {
       .lean<{ _id: unknown; stripeSubscriptionId?: string | null }>()
 
     if (!user?.stripeSubscriptionId) {
-      return NextResponse.json({ error: "Geen abonnement" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.subscription.pause.route.geen-abonnement") }, { status: 400 })
     }
 
     await stripe.subscriptions.update(user.stripeSubscriptionId, {
@@ -92,6 +93,6 @@ export async function DELETE() {
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("[subscription/pause] Resume failed:", error)
-    return NextResponse.json({ error: "Hervatten mislukt" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.subscription.pause.route.hervatten-mislukt") }, { status: 500 })
   }
 }

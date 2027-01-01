@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { TITLE_BRAND_PREFIX } from "./seo/constants";
 import type { MetadataRoute } from "next";
 import { BIBLE_BOOKS, getBibleBook, type BibleBook, type OutlineSection } from "./content/bibleBooks";
@@ -269,7 +270,7 @@ export function keyVersesIn(
 
 /** "Oude Testament" / "Nieuwe Testament". */
 export function testamentLabel(book: BibleBook): string {
-  return book.testament === "oude-testament" ? "Oude Testament" : "Nieuwe Testament";
+  return book.testament === "oude-testament" ? tr("lib.chapterPages.oude-testament") : tr("lib.chapterPages.nieuwe-testament");
 }
 
 // ---------------------------------------------------------------------------
@@ -287,8 +288,8 @@ export function truncateWords(text: string, max: number): string {
   return `${base}…`;
 }
 
-const TAIL_WITH_REFS = "Lees het hele hoofdstuk online, met context en kruisverwijzingen.";
-const TAIL_SHORT = "Lees het hele hoofdstuk online, met context.";
+const TAIL_WITH_REFS = tr("lib.chapterPages.lees-het-hele-hoofdstuk-online-met");
+const TAIL_SHORT = tr("lib.chapterPages.lees-het-hele-hoofdstuk-online-met-2");
 
 /**
  * Meta description: the chapter's opening words, then what the page offers.
@@ -308,7 +309,7 @@ export function chapterDescription(
   // Two quotes and one space around the opening.
   const budgetWith = (tail: string) => MAX_DESCRIPTION - head.length - tail.length - 3;
 
-  if (!opening) return truncateWords(`${label} uit de Statenvertaling. ${TAIL_SHORT}`, MAX_DESCRIPTION);
+  if (!opening) return truncateWords(tr("lib.chapterPages.uit-de-statenvertaling", { label: label, tAIL_SHORT: TAIL_SHORT }), MAX_DESCRIPTION);
   if (hasCrossRefs && opening.length <= budgetWith(TAIL_WITH_REFS)) {
     return `${head}"${opening}" ${TAIL_WITH_REFS}`;
   }

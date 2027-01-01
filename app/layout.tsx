@@ -1,4 +1,5 @@
 ﻿import { tr } from "../lib/i18n";
+import { HTML_LANG } from "../lib/i18n/locale";
 import type { Metadata, Viewport } from "next";
 import { Inter, Lora, Merriweather } from "next/font/google";
 import "./globals.css";
@@ -211,7 +212,7 @@ export default async function RootLayout({
   );
 
   return (
-    <html lang="nl" suppressHydrationWarning>
+    <html lang={HTML_LANG} suppressHydrationWarning>
       <head>
         {/* No <meta charSet> or icon <link> here: Next already emits the
             charset, and `metadata.icons` above emits every icon - a second

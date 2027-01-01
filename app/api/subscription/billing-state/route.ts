@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
@@ -35,7 +36,7 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.subscription.billing-state.route.niet-ingelogd") }, { status: 401 })
     }
 
     await connectMongoDB()
@@ -63,7 +64,7 @@ export async function GET() {
       }>()
 
     if (!user) {
-      return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+      return NextResponse.json({ error: tr("app.api.subscription.billing-state.route.gebruiker-niet-gevonden") }, { status: 404 })
     }
 
     // Entitlement, the way the rest of the app resolves it: Stripe OR an app
@@ -126,6 +127,6 @@ export async function GET() {
     })
   } catch (error) {
     console.error("[billing-state] Failed:", error)
-    return NextResponse.json({ error: "Kon status niet ophalen" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.subscription.billing-state.route.kon-status-niet-ophalen") }, { status: 500 })
   }
 }

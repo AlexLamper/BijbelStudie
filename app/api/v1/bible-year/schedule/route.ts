@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { corsPreflight, errorV1, jsonV1 } from '../../../../../lib/apiV1';
 import { PUBLIC_CONTENT_CACHE_CONTROL } from '../../../../../lib/httpCache';
 import {
@@ -34,9 +35,9 @@ export function GET(req: Request) {
   const rawVersion = params.get('version') ?? params.get('v');
   const version = rawVersion === null || rawVersion === '' ? SCHEDULE_VERSION : Number(rawVersion);
 
-  if (!isPlanKey(plan)) return errorV1('INVALID_FIELDS', 400, 'Onbekend leesplan.');
-  if (!isTrackKey(track)) return errorV1('INVALID_FIELDS', 400, 'Onbekende volgorde.');
-  if (!isKnownScheduleVersion(version)) return errorV1('NOT_FOUND', 404, 'Onbekende schemaversie.');
+  if (!isPlanKey(plan)) return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.bible-year.schedule.route.onbekend-leesplan"));
+  if (!isTrackKey(track)) return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.bible-year.schedule.route.onbekende-volgorde"));
+  if (!isKnownScheduleVersion(version)) return errorV1('NOT_FOUND', 404, tr("app.api.v1.bible-year.schedule.route.onbekende-schemaversie"));
 
   const full = getSchedule(plan, track, version);
   // `day=N`: only that day (the app's "Dag 1" preview), instead of 365-730.
@@ -44,7 +45,7 @@ export function GET(req: Request) {
   let schedule = full;
   if (rawDay !== null) {
     const day = getScheduleDay(full, Number(rawDay));
-    if (!day) return errorV1('INVALID_FIELDS', 400, 'Deze dag hoort niet bij het leesplan.');
+    if (!day) return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.bible-year.schedule.route.deze-dag-hoort-niet-bij-het"));
     schedule = { ...full, days: [day] };
   }
   // `detail=1`: every day also carries its 'studeren' commentary chapter and

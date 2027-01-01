@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * What a free account may do, in numbers. The one place each limit is decided.
  *
@@ -44,8 +45,8 @@ export function canCreateGroup(groupsLed: number, isPro: boolean): boolean {
 
 /** Shown when a free account tries to start a second group, on the website and in the app. */
 export const GROUP_LIMIT_MESSAGE =
-  `Met een gratis account leid je ${FREE_GROUP_LIMIT === 1 ? 'één groep' : `${FREE_GROUP_LIMIT} groepen`}. ` +
-  'Met Pro start je zoveel groepen als je wilt. Deelnemen aan groepen blijft altijd gratis.';
+  tr("lib.entitlements.met-een-gratis-account-leid-je", { groepen: FREE_GROUP_LIMIT === 1 ? 'één groep' : `${FREE_GROUP_LIMIT} groepen` }) +
+  tr("lib.entitlements.met-pro-start-je-zoveel-groepen");
 
 /**
  * Cross-references a free reader sees per verse, website and app together.
@@ -273,7 +274,7 @@ function plural(n: number, one: string, many: string): string {
 
 /** "in 3 dagen" for the days the trial actually ran. */
 function inDays(days: number): string {
-  return days > 0 ? ` in ${plural(days, "dag", "dagen")}` : "";
+  return days > 0 ? ` in ${plural(days, tr("lib.entitlements.dag"), tr("lib.entitlements.dagen"))}` : "";
 }
 
 /**
@@ -286,27 +287,27 @@ export function usageHeadline(feature: ProFeature, usage: TrialUsage | null | un
   switch (feature) {
     case "ai": {
       const n = count(u.ai);
-      return n > 0 ? `Je stelde ${plural(n, "vraag", "vragen")} aan de AI${inDays(days)}` : null;
+      return n > 0 ? tr("lib.entitlements.je-stelde-aan-de-ai", { vragen: plural(n, "vraag", "vragen"), days: inDays(days) }) : null;
     }
     case "notes": {
       const notes = count(u.notes);
-      if (notes > 0) return `Je schreef ${plural(notes, "notitie", "notities")}${inDays(days)}`;
+      if (notes > 0) return tr("lib.entitlements.je-schreef", { notities: plural(notes, "notitie", "notities"), days: inDays(days) });
       const marks = count(u.highlights);
-      return marks > 0 ? `Je markeerde ${plural(marks, "vers", "verzen")}${inDays(days)}` : null;
+      return marks > 0 ? tr("lib.entitlements.je-markeerde", { verzen: plural(marks, tr("lib.entitlements.vers"), "verzen"), days: inDays(days) }) : null;
     }
     case "study": {
       const n = count(u.study);
-      return n > 0 ? `Je opende ${plural(n, "keer", "keer")} commentaar, grondtekst of kruisverwijzingen${inDays(days)}` : null;
+      return n > 0 ? tr("lib.entitlements.je-opende-commentaar-grondtekst-of-kruisverwijzi", { keer: plural(n, "keer", "keer"), days: inDays(days) }) : null;
     }
     case "audio": {
       const n = count(u.audio);
-      return n > 0 ? `Je luisterde ${plural(n, "keer", "keer")} naar muziek of voorlezen${inDays(days)}` : null;
+      return n > 0 ? tr("lib.entitlements.je-luisterde-naar-muziek-of-voorlezen", { keer: plural(n, "keer", "keer"), days: inDays(days) }) : null;
     }
     case "studies": {
       const lessons = count(u.lessons);
-      if (lessons > 0) return `Je deed ${plural(lessons, "les", "lessen")}${inDays(days)}`;
+      if (lessons > 0) return tr("lib.entitlements.je-deed", { lessen: plural(lessons, tr("lib.entitlements.les"), tr("lib.entitlements.lessen")), days: inDays(days) });
       const steps = count(u.lessonSteps);
-      return steps > 0 ? `Je zette ${plural(steps, "stap", "stappen")} in je lessen${inDays(days)}` : null;
+      return steps > 0 ? tr("lib.entitlements.je-zette-in-je-lessen", { stappen: plural(steps, "stap", "stappen"), days: inDays(days) }) : null;
     }
   }
 }
@@ -317,20 +318,20 @@ export function usageHeadline(feature: ProFeature, usage: TrialUsage | null | un
  * exactly the TINY_* value above.
  */
 export const PERSONAL_LIMIT_LINES: Record<ProFeature, string> = {
-  ai: `${plural(TINY_AI_DAILY_CAP, "vraag", "vragen")} per dag aan de AI-assistent`,
-  notes: "geen nieuwe notities; je bestaande notities blijf je lezen en bewerken",
-  study: `elke dag ${plural(TINY_STUDY_CHAPTERS_PER_DAY, "hoofdstuk", "hoofdstukken")} met al het commentaar en de grondtekst, en ${plural(TINY_CROSS_REFS, "kruisverwijzing", "kruisverwijzingen")} per vers`,
-  audio: `${TINY_AUDIO_PER_DAY} muzieknummer of voorgelezen hoofdstuk per dag`,
-  studies: `alle studies, met 30 energie per dag voor de vragen`,
+  ai: tr("lib.entitlements.per-dag-aan-de-ai-assistent", { vragen: plural(TINY_AI_DAILY_CAP, "vraag", "vragen") }),
+  notes: tr("lib.entitlements.geen-nieuwe-notities-je-bestaande-notities"),
+  study: tr("lib.entitlements.elke-dag-met-al-het-commentaar", { hoofdstukken: plural(TINY_STUDY_CHAPTERS_PER_DAY, "hoofdstuk", "hoofdstukken"), kruisverwijzingen: plural(TINY_CROSS_REFS, "kruisverwijzing", "kruisverwijzingen") }),
+  audio: tr("lib.entitlements.muzieknummer-of-voorgelezen-hoofdstuk-per-dag", { tINY_AUDIO_PER_DAY: TINY_AUDIO_PER_DAY }),
+  studies: tr("lib.entitlements.alle-studies-met-30-energie-per"),
 };
 
 /** The feature's name in running text: "Je AI-vragen", "Je notities"... */
 export const PRO_FEATURE_NAMES: Record<ProFeature, string> = {
-  ai: "AI-vragen",
+  ai: tr("lib.entitlements.ai-vragen"),
   notes: "notities",
   study: "studiemateriaal",
-  audio: "muziek en voorlezen",
-  studies: "de lessen",
+  audio: tr("lib.entitlements.muziek-en-voorlezen"),
+  studies: tr("lib.entitlements.de-lessen"),
 };
 
 /**
@@ -341,15 +342,15 @@ export const PRO_FEATURE_NAMES: Record<ProFeature, string> = {
 export function personalLimitReason(feature: ProFeature): string {
   switch (feature) {
     case "ai":
-      return `Je gratis AI-vraag voor vandaag is gesteld. Morgen kun je er weer ${TINY_AI_DAILY_CAP} stellen.`;
+      return tr("lib.entitlements.je-gratis-ai-vraag-voor-vandaag", { tINY_AI_DAILY_CAP: TINY_AI_DAILY_CAP });
     case "notes":
-      return "Nieuwe notities schrijven hoort bij Pro. Je bestaande notities blijf je lezen en bewerken, en markeren blijft gratis.";
+      return tr("lib.entitlements.nieuwe-notities-schrijven-hoort-bij-pro");
     case "study":
-      return `Je gratis hoofdstuk met al het studiemateriaal is voor vandaag gebruikt. Morgen opent er weer ${TINY_STUDY_CHAPTERS_PER_DAY}.`;
+      return tr("lib.entitlements.je-gratis-hoofdstuk-met-al-het", { tINY_STUDY_CHAPTERS_PER_DAY: TINY_STUDY_CHAPTERS_PER_DAY });
     case "audio":
-      return `Je gratis muzieknummer of voorgelezen hoofdstuk is voor vandaag gebruikt. Morgen kun je er weer ${TINY_AUDIO_PER_DAY} kiezen.`;
+      return tr("lib.entitlements.je-gratis-muzieknummer-of-voorgelezen-hoofdstuk", { tINY_AUDIO_PER_DAY: TINY_AUDIO_PER_DAY });
     case "studies":
-      return 'Je energie voor vandaag is op. Morgen is je energie weer vol.';
+      return tr("lib.entitlements.je-energie-voor-vandaag-is-op");
   }
 }
 
@@ -360,9 +361,9 @@ export function personalLimitReason(feature: ProFeature): string {
  */
 export function freeIncludes(limited: ProFeature | null): string[] {
   const lines = [
-    "de Bijbel lezen in alle vertalingen",
-    "alle begeleide studies, met 30 energie per dag voor de vragen",
-    "het KingComments-commentaar",
+    tr("lib.entitlements.de-bijbel-lezen-in-alle-vertalingen"),
+    tr("lib.entitlements.alle-begeleide-studies-met-30-energie"),
+    tr("lib.entitlements.het-kingcomments-commentaar"),
   ];
   if (limited !== "ai") lines.push(`${FREE_AI_DAILY_CAP} AI-vragen per dag`);
   if (limited !== "notes") lines.push(`${FREE_NOTE_LIMIT} notities (markeren onbeperkt)`);
@@ -374,7 +375,7 @@ export function freeIncludes(limited: ProFeature | null): string[] {
 /** "a, b en c". */
 export function dutchList(items: string[]): string {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} en ${items[items.length - 1]}`;
+  return tr("lib.entitlements.en", { join: items.slice(0, -1).join(", "), items: items[items.length - 1] });
 }
 
 /*
@@ -391,13 +392,13 @@ export function dutchList(items: string[]): string {
 
 /** Energy in words, for the help pages. */
 export const ENERGY_NOTE =
-  "Een gratis account heeft 30 energie per dag: elke vraag in een les, oefenronde of toets kost er 1. Een les waar je al aan begonnen bent maak je altijd af, en Bijbellezen kost nooit energie. Met Pro is je energie onbeperkt.";
+  tr("lib.entitlements.een-gratis-account-heeft-30-energie");
 
 export const PERSONAL_LIMIT_SUMMARY =
-  "Wat je in je gratis Pro-dagen het meest gebruikte, houd je daarna in een klein dagelijks deel: " +
-  `bij AI-vragen ${PERSONAL_LIMIT_LINES.ai}; ` +
-  `bij notities ${PERSONAL_LIMIT_LINES.notes}; ` +
-  `bij studiemateriaal ${PERSONAL_LIMIT_LINES.study}; ` +
-  `bij muziek en voorlezen ${PERSONAL_LIMIT_LINES.audio}. ` +
-  "Al het andere houdt de gewone gratis limieten, en gebruikte je geen van die vier, dan gelden overal de gewone gratis limieten. " +
-  "De Bijbel lezen blijft altijd gratis.";
+  tr("lib.entitlements.wat-je-in-je-gratis-pro") +
+  tr("lib.entitlements.bij-ai-vragen", { ai: PERSONAL_LIMIT_LINES.ai }) +
+  tr("lib.entitlements.bij-notities", { notes: PERSONAL_LIMIT_LINES.notes }) +
+  tr("lib.entitlements.bij-studiemateriaal", { study: PERSONAL_LIMIT_LINES.study }) +
+  tr("lib.entitlements.bij-muziek-en-voorlezen", { audio: PERSONAL_LIMIT_LINES.audio }) +
+  tr("lib.entitlements.al-het-andere-houdt-de-gewone") +
+  tr("lib.entitlements.de-bijbel-lezen-blijft-altijd-gratis");

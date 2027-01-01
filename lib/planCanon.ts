@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { CHAPTER_COUNTS } from './data/bible-chapter-counts';
 import { BIBLE_BOOKS_ORDER, CANONICAL_NL, bookNameMap } from './book-mapping';
 
@@ -122,14 +123,14 @@ export function nextPlanBook(book: PlanBook): PlanBook | null {
 }
 
 export const CATEGORY_LABELS: Record<PlanCategory, string> = {
-  wet: 'Wet',
-  geschiedenis: 'Geschiedenis',
+  wet: tr("lib.planCanon.wet"),
+  geschiedenis: tr("lib.planCanon.geschiedenis"),
   wijsheid: 'Wijsheid',
   psalmen: 'Psalmen',
   proverbs: 'Spreuken',
-  profeten: 'Profeten',
-  evangelie: 'Evangelie',
-  brieven: 'Brieven',
-  apocalyps: 'Apocalyps',
-  overig: 'Overig',
+  profeten: tr("lib.planCanon.profeten"),
+  evangelie: tr("lib.planCanon.evangelie"),
+  brieven: tr("lib.planCanon.brieven"),
+  apocalyps: tr("lib.planCanon.apocalyps"),
+  overig: tr("lib.planCanon.overig"),
 };

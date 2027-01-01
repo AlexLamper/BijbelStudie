@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { getBibleAttribution } from './bible-attribution';
 import { isCopyRestricted } from './bibleCopyPolicy';
 
@@ -15,13 +16,13 @@ const CODES: Record<string, string> = {
   net: 'NET',
 };
 const LINES: Record<string, string> = {
-  statenvertaling: 'Uit 1637', hsv: 'Uit 2010', openvertaling: 'Vrij beschikbaar', nbg51: 'Bijbelgenootschap',
-  canisiusbijbel: 'Katholieke vertaling', heilige_schrift_1917: 'Uit 1917', nbv: 'Uit 2004', bgt: 'Uit 2014',
-  kjv: 'Engels, uit 1611', asv: 'Engels, uit 1901', coverdale: 'Engels, uit 1535',
+  statenvertaling: tr("lib.bibleVersions.uit-1637"), hsv: tr("lib.bibleVersions.uit-2010"), openvertaling: tr("lib.bibleVersions.vrij-beschikbaar"), nbg51: tr("lib.bibleVersions.bijbelgenootschap"),
+  canisiusbijbel: tr("lib.bibleVersions.katholieke-vertaling"), heilige_schrift_1917: tr("lib.bibleVersions.uit-1917"), nbv: tr("lib.bibleVersions.uit-2004"), bgt: tr("lib.bibleVersions.uit-2014"),
+  kjv: tr("lib.bibleVersions.engels-uit-1611"), asv: tr("lib.bibleVersions.engels-uit-1901"), coverdale: tr("lib.bibleVersions.engels-uit-1535"),
 };
-const LANGUAGE_NAMES: Record<string, string> = { nl: 'Nederlands', en: 'Engels', de: 'Duits', af: 'Afrikaans' };
+const LANGUAGE_NAMES: Record<string, string> = { nl: tr("lib.bibleVersions.nederlands"), en: tr("lib.bibleVersions.engels"), de: tr("lib.bibleVersions.duits"), af: tr("lib.bibleVersions.afrikaans") };
 
-export const languageLabel = (v: BibleVersion) => LANGUAGE_NAMES[v.language ?? 'nl'] ?? 'Andere taal';
+export const languageLabel = (v: BibleVersion) => LANGUAGE_NAMES[v.language ?? 'nl'] ?? tr("lib.bibleVersions.andere-taal");
 export const versionLine = (v: BibleVersion) => LINES[v.id] ?? languageLabel(v);
 
 /** The badge on the tile: the known code, else initials with the year when it fits in six. */
@@ -49,7 +50,7 @@ export function versionFacts(id: string): { attribution: string | null; copy: st
   return {
     attribution: getBibleAttribution(id),
     copy: isCopyRestricted(id)
-      ? 'Je kunt losse verzen kopiëren, geen hele hoofdstukken.'
-      : 'Verzen en hoofdstukken mag je kopiëren en delen.',
+      ? tr("lib.bibleVersions.je-kunt-losse-verzen-kopieren-geen")
+      : tr("lib.bibleVersions.verzen-en-hoofdstukken-mag-je-kopieren"),
   };
 }

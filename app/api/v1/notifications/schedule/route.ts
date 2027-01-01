@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import {
@@ -39,7 +40,7 @@ export async function GET(req: Request) {
 
     return jsonV1(payload, {
       // Per user: never a shared/CDN copy.
-      headers: { 'Cache-Control': 'private, no-cache', Vary: 'Authorization, Cookie' },
+      headers: { 'Cache-Control': 'private, no-cache', Vary: tr("app.api.v1.notifications.schedule.route.authorization-cookie") },
     });
   } catch (error) {
     return handleV1Error(error);

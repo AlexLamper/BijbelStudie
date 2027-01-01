@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * Which translations a reader may carry out of the product, and how much.
  *
@@ -114,12 +115,12 @@ export function isCopyRestricted(id: string | null | undefined): boolean {
  * is allowed is the part they came for.
  */
 export const COPY_RESTRICTED_NOTICE =
-  'Deze vertaling is auteursrechtelijk beschermd. Je kunt losse verzen kopiëren '
-  + 'met de kopieerknop bij een vers; de hele tekst overnemen mag niet.';
+  tr("lib.bibleCopyPolicy.deze-vertaling-is-auteursrechtelijk-beschermd-je")
+  + tr("lib.bibleCopyPolicy.met-de-kopieerknop-bij-een-vers");
 
 /** The same sentence, short enough for a snackbar or a tooltip. */
 export const COPY_RESTRICTED_NOTICE_SHORT =
-  'Van deze vertaling kun je losse verzen kopiëren, niet de hele tekst.';
+  tr("lib.bibleCopyPolicy.van-deze-vertaling-kun-je-losse");
 
 /**
  * What a copy control puts on the clipboard: the words, then the reference and
@@ -223,6 +224,6 @@ export const COPY_GUARD_REFUSAL = {
   code: 'CLIENT_UPDATE_REQUIRED',
   status: 426,
   message:
-    'Deze vertaling vraagt een nieuwere versie van de app. '
-    + 'This translation requires a client that honours its copy limit.',
+    tr("lib.bibleCopyPolicy.deze-vertaling-vraagt-een-nieuwere-versie")
+    + tr("lib.bibleCopyPolicy.this-translation-requires-a-client-that"),
 } as const;

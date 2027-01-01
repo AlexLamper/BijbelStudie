@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { PRO_AI_DAILY_CAP, personalLimitReason } from '../../../../../lib/entitlements';
 import { recordTrialUsage } from '../../../../../lib/reverseTrial';
 import { requireUser } from '../../../../../lib/apiAuth';
@@ -52,7 +53,7 @@ const MAX_HISTORY_MESSAGES = 10;
 const MAX_HISTORY_ITEM_LENGTH = 4000;
 
 const BLOCKED_REPLY =
-  'Ik kan deze vraag helaas niet beantwoorden. Stel gerust een andere vraag over de Bijbel of het geloof.';
+  tr("app.api.v1.ai.chat.route.ik-kan-deze-vraag-helaas-niet");
 
 interface ChatTurn {
   role: 'user' | 'assistant';
@@ -113,16 +114,16 @@ export async function POST(req: Request) {
     const auth = await requireUser(req);
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) return errorV1('AI_NOT_CONFIGURED', 503, 'AI-assistent niet geconfigureerd');
+    if (!apiKey) return errorV1('AI_NOT_CONFIGURED', 503, tr("app.api.v1.ai.chat.route.ai-assistent-niet-geconfigureerd"));
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body.message !== 'string' || body.message.trim().length === 0) {
-      return errorV1('MISSING_MESSAGE', 400, 'Bericht ontbreekt');
+      return errorV1('MISSING_MESSAGE', 400, tr("app.api.v1.ai.chat.route.bericht-ontbreekt"));
     }
 
     const message: string = body.message.trim();
     if (message.length > MAX_MESSAGE_LENGTH) {
-      return errorV1('MESSAGE_TOO_LONG', 413, `Bericht te lang (max ${MAX_MESSAGE_LENGTH} tekens)`);
+      return errorV1('MESSAGE_TOO_LONG', 413, tr("app.api.v1.ai.chat.route.bericht-te-lang-max-tekens", { mAX_MESSAGE_LENGTH: MAX_MESSAGE_LENGTH }));
     }
 
     const history = sanitizeHistory(body.history);
@@ -168,10 +169,10 @@ export async function POST(req: Request) {
         {
           error: 'QUOTA_EXCEEDED',
           message: unlimited
-            ? 'Dagelijkse limiet bereikt. Probeer het morgen opnieuw.'
+            ? tr("app.api.v1.ai.chat.route.dagelijkse-limiet-bereikt-probeer-het-morgen")
             : personal
               ? personalLimitReason('ai')
-              : `Je hebt je ${cap} gratis vragen voor vandaag gebruikt.`,
+              : tr("app.api.v1.ai.chat.route.je-hebt-je-gratis-vragen-voor", { cap: cap }),
           used: newCount - 1,
           cap,
           personal,
@@ -207,8 +208,8 @@ export async function POST(req: Request) {
           error: 'AI_BUDGET_EXHAUSTED',
           message:
             reservation.reason === 'LEDGER_UNAVAILABLE'
-              ? 'De AI-assistent is nu even niet beschikbaar. Probeer het zo opnieuw.'
-              : 'De AI-assistent is deze maand tijdelijk uitgeschakeld. Probeer het volgende maand opnieuw.',
+              ? tr("app.api.v1.ai.chat.route.de-ai-assistent-is-nu-even")
+              : tr("app.api.v1.ai.chat.route.de-ai-assistent-is-deze-maand"),
         },
         { status: 503 },
       );
@@ -254,13 +255,13 @@ export async function POST(req: Request) {
         return jsonV1(
           {
             error: 'AI_BUSY',
-            message: 'Het is momenteel erg druk. Probeer het over een minuutje opnieuw.',
+            message: tr("app.api.v1.ai.chat.route.het-is-momenteel-erg-druk-probeer"),
           },
           { status: 429 },
         );
       }
       console.error('[api/v1/ai/chat] Gemini error:', err);
-      return errorV1('AI_CALL_FAILED', 502, 'AI-aanroep mislukt');
+      return errorV1('AI_CALL_FAILED', 502, tr("app.api.v1.ai.chat.route.ai-aanroep-mislukt"));
     }
 
     if (!reply || reply.trim().length === 0) {

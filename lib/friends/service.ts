@@ -1,3 +1,5 @@
+import { SITE_TIME_ZONE } from "../i18n/locale";
+import { tr } from "../i18n";
 import mongoose from 'mongoose';
 import connectMongoDB from '../mongodb';
 import User from '../../models/User';
@@ -186,7 +188,7 @@ async function blockedBetween(userId: string): Promise<Set<string>> {
 function amsterdamDay(date: Date): string {
   if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Amsterdam',
+    timeZone: SITE_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -634,7 +636,7 @@ export async function searchPeople(
  */
 export async function getFriendProfile(userId: string, otherId: string): Promise<FriendProfileView> {
   await connectMongoDB();
-  const notFound = () => new FriendsError('NOT_FOUND', 404, 'Deze persoon is niet gevonden.');
+  const notFound = () => new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.deze-persoon-is-niet-gevonden"));
   if (!mongoose.isValidObjectId(otherId)) throw notFound();
 
   const me = String(userId);
@@ -958,7 +960,7 @@ export async function createPost(userId: string, body: unknown): Promise<{ post:
   const kind = input.kind === 'verse' || input.kind === 'milestone' ? input.kind : 'note';
   const text = cleanBody(input.body, MAX_POST_BODY);
   const reference = typeof input.reference === 'string' ? input.reference.trim().slice(0, 120) : '';
-  if (!text && !reference) throw new FriendsError('EMPTY_POST', 400, 'Een bericht heeft tekst of een verwijzing nodig.');
+  if (!text && !reference) throw new FriendsError('EMPTY_POST', 400, tr("lib.friends.service.een-bericht-heeft-tekst-of-een"));
 
   const created = await FriendPost.create({
     userId: oid(userId),
@@ -986,7 +988,7 @@ export async function postMilestone(
 ): Promise<FriendMutationResponse> {
   await connectMongoDB();
   const profile = await profileFor(userId);
-  if (profile?.autoShare?.milestones === false) return { ok: false, message: 'Mijlpalen staan uit.' };
+  if (profile?.autoShare?.milestones === false) return { ok: false, message: tr("lib.friends.service.mijlpalen-staan-uit") };
 
   const id = oid(userId);
   const existing = await FriendPost.exists({ userId: id, kind: 'milestone', sourceId: milestone.sourceId });
@@ -1005,12 +1007,12 @@ export async function postMilestone(
 /** A post the caller may see: their own, or a friend's. */
 async function readablePost(userId: string, postId: string) {
   await connectMongoDB();
-  if (!mongoose.isValidObjectId(postId)) throw new FriendsError('NOT_FOUND', 404, 'Bericht niet gevonden.');
+  if (!mongoose.isValidObjectId(postId)) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.bericht-niet-gevonden"));
   // `likes` is selected for the notification coalescing rule in notify.ts: how
   // many likes the post already had decides whether this one pushes. The array
   // is tens of entries, so it is cheaper than the extra round trip would be.
   const post = await FriendPost.findById(postId).select('_id userId commentCount likes').lean<PostRow>();
-  if (!post) throw new FriendsError('NOT_FOUND', 404, 'Bericht niet gevonden.');
+  if (!post) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.bericht-niet-gevonden"));
   const author = String(post.userId);
   if (author !== String(userId) && !(await areFriends(userId, author))) {
     // Not theirs and not a friend's, so the one remaining way in is Ontdek:
@@ -1026,7 +1028,7 @@ async function readablePost(userId: string, postId: string) {
     ]);
     if (profile?.publicPosts !== true || blocked.has(author)) {
       // 404 rather than 403: whether a post exists is itself private.
-      throw new FriendsError('NOT_FOUND', 404, 'Bericht niet gevonden.');
+      throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.bericht-niet-gevonden"));
     }
   }
   return post;
@@ -1088,7 +1090,7 @@ export async function listComments(userId: string, postId: string): Promise<{ co
 export async function addComment(userId: string, postId: string, body: unknown): Promise<FriendMutationResponse> {
   const post = await readablePost(userId, postId);
   const text = cleanBody((body as { body?: unknown })?.body, MAX_COMMENT_BODY);
-  if (!text) throw new FriendsError('EMPTY_COMMENT', 400, 'Een reactie kan niet leeg zijn.');
+  if (!text) throw new FriendsError('EMPTY_COMMENT', 400, tr("lib.friends.service.een-reactie-kan-niet-leeg-zijn"));
 
   const comment = await FriendPostComment.create({ postId: post._id, userId: oid(userId), body: text });
   // Kept beside the comment with `$inc` so the feed query needs no join.
@@ -1160,7 +1162,7 @@ async function resolveTarget(input: { userId?: string; code?: string }): Promise
     const owner = await User.findOne({ referralCode: code }).select('_id').lean<{ _id: mongoose.Types.ObjectId }>();
     if (owner) return String(owner._id);
   }
-  throw new FriendsError('NOT_FOUND', 404, 'We konden deze persoon niet vinden.');
+  throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.we-konden-deze-persoon-niet-vinden"));
 }
 
 /**
@@ -1180,13 +1182,13 @@ export async function sendRequest(
   const input = (body ?? {}) as { userId?: string; code?: string; source?: FriendSource };
   const targetId = await resolveTarget(input);
   if (targetId === String(userId)) {
-    throw new FriendsError('OWN_CODE', 400, 'Dat is je eigen uitnodiging.');
+    throw new FriendsError('OWN_CODE', 400, tr("lib.friends.service.dat-is-je-eigen-uitnodiging"));
   }
 
   const blocked = await blockedBetween(userId);
-  if (blocked.has(targetId)) throw new FriendsError('BLOCKED', 403, 'Dat kan niet.');
+  if (blocked.has(targetId)) throw new FriendsError('BLOCKED', 403, tr("lib.friends.service.dat-kan-niet"));
 
-  if (await areFriends(userId, targetId)) return { ok: true, status: 'accepted', message: 'Jullie zijn al vrienden.' };
+  if (await areFriends(userId, targetId)) return { ok: true, status: 'accepted', message: tr("lib.friends.service.jullie-zijn-al-vrienden") };
 
   const source: FriendSource = input.source === 'contacts' || input.source === 'link' || input.source === 'qr' ? input.source : 'code';
 
@@ -1194,7 +1196,7 @@ export async function sendRequest(
   const mirrored = await FriendRequest.findOne({ fromUserId: oid(targetId), toUserId: oid(userId), status: 'pending' }).select('_id');
   if (mirrored) {
     await acceptRequest(userId, String(mirrored._id), now);
-    return { ok: true, status: 'accepted', message: 'Jullie zijn nu vrienden.' };
+    return { ok: true, status: 'accepted', message: tr("lib.friends.service.jullie-zijn-nu-vrienden") };
   }
 
   await FriendRequest.updateOne(
@@ -1204,7 +1206,7 @@ export async function sendRequest(
   );
   // Awaited, and unable to fail this: see the contract in lib/friends/notify.ts.
   await notifyFriendRequest(targetId, String(userId));
-  return { ok: true, status: 'pending', message: 'Verzoek verstuurd.' };
+  return { ok: true, status: 'pending', message: tr("lib.friends.service.verzoek-verstuurd") };
 }
 
 /**
@@ -1216,11 +1218,11 @@ export async function sendRequest(
  */
 export async function acceptRequest(userId: string, requestId: string, now = new Date()): Promise<FriendMutationResponse> {
   await connectMongoDB();
-  if (!mongoose.isValidObjectId(requestId)) throw new FriendsError('NOT_FOUND', 404, 'Verzoek niet gevonden.');
+  if (!mongoose.isValidObjectId(requestId)) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.verzoek-niet-gevonden"));
 
   const request = await FriendRequest.findOne({ _id: oid(requestId), toUserId: oid(userId) }).select('_id fromUserId status source');
-  if (!request) throw new FriendsError('NOT_FOUND', 404, 'Verzoek niet gevonden.');
-  if (request.status !== 'pending') return { ok: true, message: 'Dit verzoek is al beantwoord.' };
+  if (!request) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.verzoek-niet-gevonden"));
+  if (request.status !== 'pending') return { ok: true, message: tr("lib.friends.service.dit-verzoek-is-al-beantwoord") };
 
   const [userAId, userBId] = orderPair(String(userId), String(request.fromUserId));
   await Friendship.updateOne(
@@ -1230,7 +1232,7 @@ export async function acceptRequest(userId: string, requestId: string, now = new
   );
   await FriendRequest.updateOne({ _id: request._id }, { $set: { status: 'accepted', respondedAt: now } });
   // The person who asked is the one told, not the one who accepted.
-  return { ok: true, message: 'Jullie zijn nu vrienden.' };
+  return { ok: true, message: tr("lib.friends.service.jullie-zijn-nu-vrienden") };
 }
 
 /** `POST /api/v1/friends/requests/:id/decline` - or cancel, when it is the caller's own. */
@@ -1241,7 +1243,7 @@ export async function respondRequest(
   now = new Date(),
 ): Promise<FriendMutationResponse> {
   await connectMongoDB();
-  if (!mongoose.isValidObjectId(requestId)) throw new FriendsError('NOT_FOUND', 404, 'Verzoek niet gevonden.');
+  if (!mongoose.isValidObjectId(requestId)) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.verzoek-niet-gevonden"));
   const filter =
     action === 'decline'
       ? { _id: oid(requestId), toUserId: oid(userId) }
@@ -1249,14 +1251,14 @@ export async function respondRequest(
   const result = await FriendRequest.updateOne(filter, {
     $set: { status: action === 'decline' ? 'declined' : 'cancelled', respondedAt: now },
   });
-  if (result.matchedCount === 0) throw new FriendsError('NOT_FOUND', 404, 'Verzoek niet gevonden.');
+  if (result.matchedCount === 0) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.verzoek-niet-gevonden"));
   return { ok: true };
 }
 
 /** `DELETE /api/v1/friends/:userId` - the one pair document goes. */
 export async function removeFriend(userId: string, otherId: string): Promise<FriendMutationResponse> {
   await connectMongoDB();
-  if (!mongoose.isValidObjectId(otherId)) throw new FriendsError('NOT_FOUND', 404, 'Niet gevonden.');
+  if (!mongoose.isValidObjectId(otherId)) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.niet-gevonden"));
   const [userAId, userBId] = orderPair(String(userId), String(otherId));
   await Friendship.deleteOne({ userAId: oid(userAId), userBId: oid(userBId) });
   // The record of who asked goes too, so a later invitation starts clean.
@@ -1272,7 +1274,7 @@ export async function removeFriend(userId: string, otherId: string): Promise<Fri
 /** `POST /api/v1/friends/:userId/block` - removes the vriendschap as well. */
 export async function blockUser(userId: string, otherId: string): Promise<FriendMutationResponse> {
   await connectMongoDB();
-  if (!mongoose.isValidObjectId(otherId)) throw new FriendsError('NOT_FOUND', 404, 'Niet gevonden.');
+  if (!mongoose.isValidObjectId(otherId)) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.niet-gevonden"));
   await removeFriend(userId, otherId);
   await FriendProfile.updateOne(
     { userId: oid(userId) },
@@ -1292,9 +1294,9 @@ export async function blockUser(userId: string, otherId: string): Promise<Friend
  */
 export async function unblockUser(userId: string, otherId: string): Promise<FriendMutationResponse> {
   await connectMongoDB();
-  if (!mongoose.isValidObjectId(otherId)) throw new FriendsError('NOT_FOUND', 404, 'Niet gevonden.');
+  if (!mongoose.isValidObjectId(otherId)) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.niet-gevonden"));
   await FriendProfile.updateOne({ userId: oid(userId) }, { $pull: { blocked: oid(otherId) } });
-  return { ok: true, message: 'Blokkering opgeheven. Jullie zijn geen vrienden meer.' };
+  return { ok: true, message: tr("lib.friends.service.blokkering-opgeheven-jullie-zijn-geen-vrienden") };
 }
 
 // ------------------------------------------------------------------ moderation
@@ -1317,7 +1319,7 @@ export async function reportContent(
   const post = await readablePost(userId, postId);
   const input = (body ?? {}) as FriendReportBody;
   const reason = REPORT_REASONS.includes(input.reason) ? (input.reason as ReportReason) : null;
-  if (!reason) throw new FriendsError('BAD_REASON', 400, 'Kies een reden voor je melding.');
+  if (!reason) throw new FriendsError('BAD_REASON', 400, tr("lib.friends.service.kies-een-reden-voor-je-melding"));
   const note = cleanBody(input.note, MAX_REPORT_NOTE);
 
   let targetKind: 'post' | 'comment' = 'post';
@@ -1326,21 +1328,21 @@ export async function reportContent(
 
   if (typeof input.commentId === 'string' && input.commentId.length > 0) {
     if (!mongoose.isValidObjectId(input.commentId)) {
-      throw new FriendsError('NOT_FOUND', 404, 'Reactie niet gevonden.');
+      throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.reactie-niet-gevonden"));
     }
     // Scoped to this post, so a comment id from elsewhere cannot be attached
     // to a post the caller happens to be able to read.
     const comment = await FriendPostComment.findOne({ _id: oid(input.commentId), postId: post._id })
       .select('_id userId')
       .lean<{ _id: mongoose.Types.ObjectId; userId: mongoose.Types.ObjectId } | null>();
-    if (!comment) throw new FriendsError('NOT_FOUND', 404, 'Reactie niet gevonden.');
+    if (!comment) throw new FriendsError('NOT_FOUND', 404, tr("lib.friends.service.reactie-niet-gevonden"));
     targetKind = 'comment';
     targetId = comment._id;
     targetUserId = comment.userId;
   }
 
   if (String(targetUserId) === String(userId)) {
-    throw new FriendsError('OWN_CONTENT', 400, 'Je kunt je eigen bericht niet melden.');
+    throw new FriendsError('OWN_CONTENT', 400, tr("lib.friends.service.je-kunt-je-eigen-bericht-niet"));
   }
 
   await Report.updateOne(
@@ -1355,7 +1357,7 @@ export async function reportContent(
   // One line per report in the function logs, so the queue is visible before
   // there is a screen for it.
   console.warn(`[friends-report] ${targetKind} ${String(targetId)} gemeld als "${reason}"`);
-  return { ok: true, message: 'Bedankt. We kijken ernaar.' };
+  return { ok: true, message: tr("lib.friends.service.bedankt-we-kijken-ernaar") };
 }
 
 // ----------------------------------------------------------------- settings
@@ -1450,7 +1452,7 @@ export async function saveOwnHashes(
   body: unknown,
 ): Promise<FriendMutationResponse> {
   const pepper = contactPepper();
-  if (!pepper) throw new FriendsError('UNAVAILABLE', 503, 'Vrienden vinden via contacten kan nu niet.');
+  if (!pepper) throw new FriendsError('UNAVAILABLE', 503, tr("lib.friends.service.vrienden-vinden-via-contacten-kan-nu"));
   await connectMongoDB();
 
   const input = (body ?? {}) as { phone?: unknown; email?: unknown; country?: unknown; discoverable?: unknown };
@@ -1523,7 +1525,7 @@ export async function matchContacts(
   userId: string,
   body: unknown,
 ): Promise<ContactMatchResponse> {
-  if (!contactPepper()) throw new FriendsError('UNAVAILABLE', 503, 'Vrienden vinden via contacten kan nu niet.');
+  if (!contactPepper()) throw new FriendsError('UNAVAILABLE', 503, tr("lib.friends.service.vrienden-vinden-via-contacten-kan-nu"));
   await connectMongoDB();
 
   const input = (body ?? {}) as { phoneHashes?: unknown; emailHashes?: unknown; retain?: unknown };

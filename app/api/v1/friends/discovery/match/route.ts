@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../lib/i18n";
 import { requireUser } from '../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, jsonV1 } from '../../../../../../lib/apiV1';
 import { matchContacts } from '../../../../../../lib/friends/service';
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     const auth = await requireUser(req);
     const limit = checkRateLimit(`friends:match:${auth.id}`, 5, 60 * 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, 'Je hebt je contacten net al gecontroleerd.');
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.friends.discovery.match.route.je-hebt-je-contacten-net-al"));
     }
     return jsonV1(await matchContacts(auth.id, await readBody(req)), PRIVATE);
   } catch (error) {

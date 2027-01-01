@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import getStripe from "./stripe-client"
 import type { BillingInterval } from "./pricing"
 
@@ -20,7 +21,7 @@ export async function startCheckout(interval: BillingInterval): Promise<void> {
   })
 
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data?.error || "Betaling mislukt")
+  if (!res.ok) throw new Error(data?.error || tr("lib.startCheckout.betaling-mislukt"))
 
   if (data.url) {
     window.location.assign(data.url)

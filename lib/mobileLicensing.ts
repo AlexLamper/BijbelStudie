@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * Single source of truth for what content may be served to the mobile apps.
  *
@@ -87,7 +88,7 @@ export const MOBILE_ALLOWED_ORIGINALS: ReadonlySet<string> = new Set([
 ]);
 
 export const STEPBIBLE_ATTRIBUTION =
-  'Grondtekst: STEPBible (TAHOT/TAGNT), CC BY 4.0 - tyndale.org';
+  tr("lib.mobileLicensing.grondtekst-stepbible-tahot-tagnt-cc-by");
 
 /**
  * Cross-reference datasets. OpenBible.info's cross-reference file is CC BY:
@@ -111,12 +112,12 @@ export const MOBILE_ALLOWED_CROSSREFS: ReadonlySet<string> = new Set([
  * not trimmable copy.
  */
 export const OPENBIBLE_CROSSREF_ATTRIBUTION =
-  'Kruisverwijzingen: OpenBible.info (CC BY), bewerkt: gefilterd en omgezet naar '
-  + 'de versnummering van deze vertaling. Versnummering via STEPBible TVTMS (CC BY 4.0).';
+  tr("lib.mobileLicensing.kruisverwijzingen-openbible-info-cc-by-bewerkt")
+  + tr("lib.mobileLicensing.de-versnummering-van-deze-vertaling-versnummerin");
 
 /** Short form for places where the long notice does not fit (app sheet footer). */
 export const OPENBIBLE_CROSSREF_ATTRIBUTION_SHORT =
-  'Kruisverwijzingen: OpenBible.info, CC BY (bewerkt)';
+  tr("lib.mobileLicensing.kruisverwijzingen-openbible-info-cc-by-bewerkt-2");
 
 export type MobileContentKind = 'bible' | 'commentary' | 'original' | 'crossref';
 

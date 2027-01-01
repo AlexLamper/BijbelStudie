@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../../lib/i18n";
 import { requireUser } from '../../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, jsonV1 } from '../../../../../../../lib/apiV1';
 import { setLike } from '../../../../../../../lib/friends/service';
@@ -27,7 +28,7 @@ function likeBudget(userId: string) {
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireUser(req);
-    if (!likeBudget(auth.id).allowed) return errorV1('RATE_LIMITED', 429, 'Even wachten.');
+    if (!likeBudget(auth.id).allowed) return errorV1('RATE_LIMITED', 429, tr("app.api.v1.friends.posts.id.like.route.even-wachten"));
     const { id } = await params;
     return jsonV1(await setLike(auth.id, id, true), PRIVATE);
   } catch (error) {
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireUser(req);
-    if (!likeBudget(auth.id).allowed) return errorV1('RATE_LIMITED', 429, 'Even wachten.');
+    if (!likeBudget(auth.id).allowed) return errorV1('RATE_LIMITED', 429, tr("app.api.v1.friends.posts.id.like.route.even-wachten"));
     const { id } = await params;
     return jsonV1(await setLike(auth.id, id, false), PRIVATE);
   } catch (error) {

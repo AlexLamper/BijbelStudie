@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import connectMongoDB from './mongodb';
 import Note from '../models/Note';
 import { grantXp, type GrantResult } from './gamification';
@@ -78,8 +79,8 @@ export function clientTags<T>(tags: T, existing?: ArrayLike<unknown> | null): T 
 
 /** Shown when a free account reaches the limit, on the website and in the app. */
 export const NOTE_LIMIT_MESSAGE =
-  `Je hebt je ${FREE_NOTE_LIMIT} gratis notities gebruikt. Met Pro schrijf je onbeperkt notities. ` +
-  'Markeringen en je antwoorden uit de studies tellen niet mee.';
+  tr("lib.noteXp.je-hebt-je-gratis-notities-gebruikt", { fREE_NOTE_LIMIT: FREE_NOTE_LIMIT }) +
+  tr("lib.noteXp.markeringen-en-je-antwoorden-uit-de");
 
 /** The refusal for this account: the personal one after the reverse trial, else the normal one. */
 export function noteLimitMessage(limits?: Pick<Limits, 'limitedFeature'> | null): string {

@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import {
   cachedJsonV1,
@@ -77,7 +78,7 @@ export async function GET(
 
     const chapterNumber = Number(chapter);
     if (!Number.isInteger(chapterNumber) || chapterNumber < 1) {
-      return errorV1('INVALID_CHAPTER', 400, 'chapter moet een positief geheel getal zijn.');
+      return errorV1('INVALID_CHAPTER', 400, tr("app.api.v1.crossrefs.book.chapter.route.chapter-moet-een-positief-geheel-getal"));
     }
 
     const payload = await getMobileCrossRefChapter(
@@ -88,7 +89,7 @@ export async function GET(
     // Only an unknown book or chapter is a 404, and it is deliberately not
     // cached. A real chapter with no references returns 200 and an empty
     // `verses` array from the call above.
-    if (!payload) return errorV1('NOT_FOUND', 404, 'Hoofdstuk niet gevonden.');
+    if (!payload) return errorV1('NOT_FOUND', 404, tr("app.api.v1.crossrefs.book.chapter.route.hoofdstuk-niet-gevonden"));
 
     if (!wantsFull) {
       return cachedJsonV1(req, gateCrossRefChapter(payload, { isPro: false }), {

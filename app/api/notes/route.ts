@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../lib/authOptions";
@@ -160,7 +161,7 @@ export async function POST(request: NextRequest) {
       tags: clientTags(tags || []),
       isPrivate: isPrivate !== undefined ? isPrivate : true,
       type: type || "note",
-      language: language || "en",
+      language: language || tr("app.api.notes.route.en"),
       groupId: groupId || null,
       // Backward-compatibility guard: some databases still carry the old unique
       // index on { userId, clientId } that indexed null for web notes. A stable
@@ -187,7 +188,7 @@ export async function POST(request: NextRequest) {
     console.error("Error creating note:", error);
     if ((error as { code?: number }).code === 11000) {
       return NextResponse.json(
-        { error: "Notitie kon niet worden opgeslagen door een database-conflict. Probeer het opnieuw." },
+        { error: tr("app.api.notes.route.notitie-kon-niet-worden-opgeslagen-door") },
         { status: 409 }
       );
     }

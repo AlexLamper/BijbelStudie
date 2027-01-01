@@ -1,5 +1,6 @@
 'use client';
 
+import { INTL_LOCALE } from "../lib/i18n/locale";
 import { tr, rich } from "../lib/i18n";
 import { useEffect, useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -44,7 +45,7 @@ export default function LevelUpDialog({
             {level}
           </div>
           <Dialog.Title className="mt-8 text-[24px] font-bold leading-tight tracking-[-0.4px]">{rich(tr("components.LevelUpDialog.niveau-bereikt"), { level: level })}</Dialog.Title>
-          <Dialog.Description className="mt-2 text-[14px] leading-[1.5] text-ink-muted">{rich(tr("components.LevelUpDialog.je-hebt-al-xp-verzameld"), { xp: xp.toLocaleString('nl-NL') })}</Dialog.Description>
+          <Dialog.Description className="mt-2 text-[14px] leading-[1.5] text-ink-muted">{rich(tr("components.LevelUpDialog.je-hebt-al-xp-verzameld"), { xp: xp.toLocaleString(INTL_LOCALE) })}</Dialog.Description>
           <div className="mt-6">
             <Btn onClick={onClose}>{tr("components.LevelUpDialog.verder")}</Btn>
           </div>

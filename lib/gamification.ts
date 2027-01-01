@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { addDayXp, readDay } from './learn/day';
 import { xpGoalFor } from './learn/rules';
 import { addMonthXp } from './ranking';
@@ -79,19 +80,19 @@ const LEARN_EVENTS: ReadonlySet<XpEvent> = new Set<XpEvent>([
 ]);
 
 export const XP_LABELS: Record<XpEvent, string> = {
-  chapter_read: 'Hoofdstuk gelezen',
-  plan_day_read: 'Plandag gelezen',
-  plan_day_studied: 'Plandag bestudeerd',
-  study_lesson: 'Les afgerond',
-  study_completed: 'Studie voltooid',
-  practice_round: 'Oefenronde',
-  part_test: 'Tussentoets gehaald',
-  path_chest: 'Beloning op je pad',
-  plan_completed: 'Leesplan voltooid',
-  streak_day: 'Dagelijkse reeks',
-  note_written: 'Aantekening gemaakt',
-  onboarding_guide: 'Rondleiding afgerond',
-  daily_goal: 'Dagdoel gehaald',
+  chapter_read: tr("lib.gamification.hoofdstuk-gelezen"),
+  plan_day_read: tr("lib.gamification.plandag-gelezen"),
+  plan_day_studied: tr("lib.gamification.plandag-bestudeerd"),
+  study_lesson: tr("lib.gamification.les-afgerond"),
+  study_completed: tr("lib.gamification.studie-voltooid"),
+  practice_round: tr("lib.gamification.oefenronde"),
+  part_test: tr("lib.gamification.tussentoets-gehaald"),
+  path_chest: tr("lib.gamification.beloning-op-je-pad"),
+  plan_completed: tr("lib.gamification.leesplan-voltooid"),
+  streak_day: tr("lib.gamification.dagelijkse-reeks"),
+  note_written: tr("lib.gamification.aantekening-gemaakt"),
+  onboarding_guide: tr("lib.gamification.rondleiding-afgerond"),
+  daily_goal: tr("lib.gamification.dagdoel-gehaald"),
 };
 
 /**

@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * A reader flagging one AI-assistant answer (Google Play's AI-Generated
  * Content policy: offensive or harmful output must be reportable in-app).
@@ -13,10 +14,10 @@ export const AI_REPORT_REASONS = ['onjuist', 'aanstootgevend', 'schadelijk', 'an
 export type AiReportReason = (typeof AI_REPORT_REASONS)[number];
 
 export const AI_REPORT_REASON_LABELS: Record<AiReportReason, string> = {
-  onjuist: 'Onjuist',
-  aanstootgevend: 'Aanstootgevend',
-  schadelijk: 'Schadelijk',
-  anders: 'Anders',
+  onjuist: tr("lib.aiReport.onjuist"),
+  aanstootgevend: tr("lib.aiReport.aanstootgevend"),
+  schadelijk: tr("lib.aiReport.schadelijk"),
+  anders: tr("lib.aiReport.anders"),
 };
 
 /** Where the answer was shown. Anything else is stored as `onbekend`. */
@@ -82,12 +83,12 @@ export function buildAiReport(
 ): AiReportBuildResult {
   const reason = str(body.reason) as AiReportReason;
   if (!(AI_REPORT_REASONS as readonly string[]).includes(reason)) {
-    return { ok: false, code: 'INVALID_REASON', message: 'Kies een reden' };
+    return { ok: false, code: 'INVALID_REASON', message: tr("lib.aiReport.kies-een-reden") };
   }
 
   const answer = str(body.answer).slice(0, AI_REPORT_LIMITS.answer);
   if (!answer) {
-    return { ok: false, code: 'MISSING_FIELDS', message: 'answer is required' };
+    return { ok: false, code: 'MISSING_FIELDS', message: tr("lib.aiReport.answer-is-required") };
   }
 
   const comment = str(body.comment).slice(0, AI_REPORT_LIMITS.comment);
@@ -113,7 +114,7 @@ export function buildAiReport(
       touchpoint: 'ai_report',
       // `message` is required on the collection and is what the list view
       // leads with, so it carries the reader's own words when there are any.
-      message: comment || `AI-antwoord gemeld: ${label.toLowerCase()}`,
+      message: comment || tr("lib.aiReport.ai-antwoord-gemeld", { lowerCase: label.toLowerCase() }),
       page: surface,
       userAgent: userAgent.slice(0, 300),
       answers: [

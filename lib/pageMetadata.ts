@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { Metadata } from 'next';
 import {
   TITLE_BRAND_PREFIX,
@@ -35,21 +36,21 @@ interface PageMetadataConfig {
  */
 const pageConfigs: Record<string, PageMetadataConfig> = {
   home: {
-    title: 'Bijbelstudie online',
-    description: 'Studeer de Bijbel online met commentaren, de grondtekst, begeleide studies en een AI-assistent. Gratis te beginnen.',
+    title: tr("lib.pageMetadata.bijbelstudie-online"),
+    description: tr("lib.pageMetadata.studeer-de-bijbel-online-met-commentaren"),
     path: '/',
     type: 'website'
   },
   dashboard: {
-    title: 'Dashboard',
-    description: 'Je persoonlijke dashboard: volg je voortgang, je notities en je streak.',
+    title: tr("lib.pageMetadata.dashboard"),
+    description: tr("lib.pageMetadata.je-persoonlijke-dashboard-volg-je-voortgang"),
     path: '/dashboard',
     type: 'website',
     indexable: false
   },
   study: {
-    title: 'Bijbelstudie',
-    description: 'Verken de Bijbel online met commentaren, grondtekst en studiehulpmiddelen. De complete bijbelstudie-omgeving van BijbelStudie.',
+    title: tr("lib.pageMetadata.bijbelstudie"),
+    description: tr("lib.pageMetadata.verken-de-bijbel-online-met-commentaren"),
     path: '/studie',
     type: 'website',
     // Redirects anonymous visitors to "/" (middleware protectedRoutes), so it
@@ -58,158 +59,158 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
     indexable: false
   },
   read: {
-    title: 'Lezen',
-    description: 'Lees de Bijbel online in meerdere vertalingen. Gebruik onze interactieve tools voor diepgaande bijbelstudie.',
+    title: tr("lib.pageMetadata.lezen"),
+    description: tr("lib.pageMetadata.lees-de-bijbel-online-in-meerdere"),
     path: '/lezen',
     type: 'website',
     indexable: false
   },
   studies: {
-    title: 'Studie',
-    description: 'Tien begeleide bijbelstudies over personen, themas, gebeurtenissen en bijbelboeken. Stap voor stap door de Schrift, gratis te volgen.',
+    title: tr("lib.pageMetadata.studie"),
+    description: tr("lib.pageMetadata.tien-begeleide-bijbelstudies-over-personen-thema"),
     path: '/studies',
     type: 'website'
   },
   groups: {
-    title: 'Groepen',
-    description: 'Studeer samen in een bijbelstudiegroep, deel notities en volg elkaars voortgang.',
+    title: tr("lib.pageMetadata.groepen"),
+    description: tr("lib.pageMetadata.studeer-samen-in-een-bijbelstudiegroep-deel"),
     path: '/groepen',
     type: 'website',
     indexable: false
   },
   notes: {
-    title: 'Notities',
-    description: 'Beheer al je bijbelstudienotities en markeringen op een plek.',
+    title: tr("lib.pageMetadata.notities"),
+    description: tr("lib.pageMetadata.beheer-al-je-bijbelstudienotities-en-markeringen"),
     path: '/notities',
     type: 'website',
     indexable: false
   },
   profile: {
-    title: 'Profiel',
-    description: 'Beheer je BijbelStudie-profiel, volg je voortgang en personaliseer je ervaring.',
+    title: tr("lib.pageMetadata.profiel"),
+    description: tr("lib.pageMetadata.beheer-je-bijbelstudie-profiel-volg-je"),
     path: '/profiel',
     type: 'profile',
     indexable: false
   },
   profileBible: {
-    title: 'Bijbelvoortgang',
-    description: 'Je boekenkast: alle 66 bijbelboeken met de hoofdstukken die je al gelezen hebt.',
+    title: tr("lib.pageMetadata.bijbelvoortgang"),
+    description: tr("lib.pageMetadata.je-boekenkast-alle-66-bijbelboeken-met"),
     path: '/profiel/bijbel',
     type: 'profile',
     indexable: false
   },
   ranking: {
-    title: 'Ranglijst',
-    description: 'Zie wie de meeste XP heeft verdiend en waar jij staat.',
+    title: tr("lib.pageMetadata.ranglijst"),
+    description: tr("lib.pageMetadata.zie-wie-de-meeste-xp-heeft"),
     path: '/ranglijst',
     type: 'website',
     indexable: false
   },
   settings: {
-    title: 'Instellingen',
-    description: 'Beheer je accountinstellingen en voorkeuren.',
+    title: tr("lib.pageMetadata.instellingen"),
+    description: tr("lib.pageMetadata.beheer-je-accountinstellingen-en-voorkeuren"),
     path: '/instellingen',
     type: 'website',
     indexable: false
   },
   feedback: {
-    title: 'Feedback',
-    description: 'Deel je feedback en help BijbelStudie verbeteren.',
+    title: tr("lib.pageMetadata.feedback"),
+    description: tr("lib.pageMetadata.deel-je-feedback-en-help-bijbelstudie"),
     path: '/feedback',
     type: 'website',
     indexable: false
   },
   subscribe: {
-    title: 'Prijzen: wat gratis is en wat Pro kost',
+    title: tr("lib.pageMetadata.prijzen-wat-gratis-is-en-wat"),
     // Keep any price in this snippet identical to what Stripe actually charges
     // (lib/pricing.ts). A derived per-week/per-month figure without its billing
     // period is exactly what the EU Omnibus price-indication rules forbid.
-    description: 'Gratis met KingComments. Pro: alle vijf de commentaren, 200 AI-vragen per dag en de grondtekst voor €4,99 per week of €79,99 per jaar.',
+    description: tr("lib.pageMetadata.gratis-met-kingcomments-pro-alle-vijf"),
     path: '/abonnement',
     type: 'website'
   },
   help: {
-    title: 'Help en veelgestelde vragen',
-    description: 'Antwoorden op de meestgestelde vragen over BijbelStudie: accounts, vertalingen, begeleide studies, de AI-assistent, Pro en privacy.',
+    title: tr("lib.pageMetadata.help-en-veelgestelde-vragen"),
+    description: tr("lib.pageMetadata.antwoorden-op-de-meestgestelde-vragen-over"),
     path: '/help',
     type: 'website'
   },
   accountDeletion: {
-    title: 'Account verwijderen',
-    description: 'Zo verwijder je je BijbelStudie-account en alle bijbehorende gegevens, in de app of per e-mail. Met wat er wordt verwijderd en hoe lang iets bewaard blijft.',
+    title: tr("lib.pageMetadata.account-verwijderen"),
+    description: tr("lib.pageMetadata.zo-verwijder-je-je-bijbelstudie-account"),
     path: '/account-verwijderen',
     type: 'website'
   },
   contact: {
-    title: 'Contact',
-    description: 'Neem contact op met het team van BijbelStudie. We beantwoorden vragen over de app, je account en je abonnement.',
+    title: tr("lib.pageMetadata.contact"),
+    description: tr("lib.pageMetadata.neem-contact-op-met-het-team"),
     path: '/contact',
     type: 'website'
   },
   reviews: {
-    title: 'Beoordelingen',
-    description: 'Wat lezers van BijbelStudie vinden. Het echte gemiddelde uit de App Store, de verdeling over alle sterren, en reacties van lezers op de site.',
+    title: tr("lib.pageMetadata.beoordelingen"),
+    description: tr("lib.pageMetadata.wat-lezers-van-bijbelstudie-vinden-het"),
     path: '/beoordelingen',
     type: 'website'
   },
   admin: {
-    title: 'Beheer',
-    description: 'Beheeromgeving van BijbelStudie.',
+    title: tr("lib.pageMetadata.beheer"),
+    description: tr("lib.pageMetadata.beheeromgeving-van-bijbelstudie"),
     path: '/beheer',
     type: 'website',
     indexable: false
   },
   success: {
-    title: 'Gelukt',
-    description: 'Je abonnement is geactiveerd. Welkom bij BijbelStudie Pro.',
+    title: tr("lib.pageMetadata.gelukt"),
+    description: tr("lib.pageMetadata.je-abonnement-is-geactiveerd-welkom-bij"),
     path: '/succes',
     type: 'website',
     indexable: false
   },
   canceled: {
-    title: 'Betaling geannuleerd',
-    description: 'De betaling is geannuleerd.',
+    title: tr("lib.pageMetadata.betaling-geannuleerd"),
+    description: tr("lib.pageMetadata.de-betaling-is-geannuleerd"),
     path: '/geannuleerd',
     type: 'website',
     indexable: false
   },
   signin: {
-    title: 'Inloggen',
-    description: 'Log in op BijbelStudie om verder te gaan met je bijbelstudie.',
+    title: tr("lib.pageMetadata.inloggen"),
+    description: tr("lib.pageMetadata.log-in-op-bijbelstudie-om-verder"),
     path: '/inloggen',
     type: 'website',
     indexable: false
   },
   register: {
-    title: 'Registreren',
-    description: 'Maak een gratis BijbelStudie-account aan en begin vandaag met bijbelstudie.',
+    title: tr("lib.pageMetadata.registreren"),
+    description: tr("lib.pageMetadata.maak-een-gratis-bijbelstudie-account-aan"),
     path: '/registreren',
     type: 'website',
     indexable: false
   },
   forgotPassword: {
-    title: 'Wachtwoord vergeten',
-    description: 'Herstel je BijbelStudie-wachtwoord.',
+    title: tr("lib.pageMetadata.wachtwoord-vergeten"),
+    description: tr("lib.pageMetadata.herstel-je-bijbelstudie-wachtwoord"),
     path: '/wachtwoord-vergeten',
     type: 'website',
     indexable: false
   },
   resetPassword: {
-    title: 'Wachtwoord herstellen',
-    description: 'Stel een nieuw wachtwoord in voor je BijbelStudie-account.',
+    title: tr("lib.pageMetadata.wachtwoord-herstellen"),
+    description: tr("lib.pageMetadata.stel-een-nieuw-wachtwoord-in-voor"),
     path: '/wachtwoord-herstellen',
     type: 'website',
     indexable: false
   },
   privacyPolicy: {
-    title: 'Privacybeleid',
-    description: 'Welke gegevens de BijbelStudie-website en -app verwerken, waarom, met wie we ze delen, hoe lang we ze bewaren en welke rechten je hebt.',
+    title: tr("lib.pageMetadata.privacybeleid"),
+    description: tr("lib.pageMetadata.welke-gegevens-de-bijbelstudie-website-en"),
     path: '/privacybeleid',
     type: 'website'
   },
   termsOfService: {
-    title: 'Algemene voorwaarden',
-    description: 'De algemene voorwaarden van BijbelStudie: je account, het gratis gebruik, Pro-abonnementen, betalen en opzeggen, en wat je van ons mag verwachten.',
+    title: tr("lib.pageMetadata.algemene-voorwaarden"),
+    description: tr("lib.pageMetadata.de-algemene-voorwaarden-van-bijbelstudie-je"),
     path: '/algemene-voorwaarden',
     type: 'website'
   },
@@ -217,82 +218,82 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
   /* ─── Content hub: the crawlable, keyword-targeted surface ──── */
 
   guideHub: {
-    title: 'Bijbelstudie: de complete gids',
-    description: 'Wat is bijbelstudie, welke methoden zijn er en hoe begin je? Een complete Nederlandse gids met zes beproefde studiemethoden, hulpmiddelen en een stappenplan.',
+    title: tr("lib.pageMetadata.bijbelstudie-de-complete-gids"),
+    description: tr("lib.pageMetadata.wat-is-bijbelstudie-welke-methoden-zijn"),
     path: '/bijbelstudie',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   guideMethods: {
-    title: 'Bijbelstudie methoden: 6 beproefde manieren',
-    description: 'Inductieve studie, verzenanalyse, thematische studie, biografische studie, boekstudie en woordstudie - uitgelegd met een concreet voorbeeld per methode.',
+    title: tr("lib.pageMetadata.bijbelstudie-methoden-6-beproefde-manieren"),
+    description: tr("lib.pageMetadata.inductieve-studie-verzenanalyse-thematische-stud"),
     path: '/bijbelstudie/methoden',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   guideStart: {
-    title: 'Bijbelstudie voor beginners: zo begin je',
-    description: 'Nooit eerder de Bijbel bestudeerd? Dit stappenplan brengt je in dertig dagen van je eerste hoofdstuk naar een vaste studiegewoonte.',
+    title: tr("lib.pageMetadata.bijbelstudie-voor-beginners-zo-begin-je"),
+    description: tr("lib.pageMetadata.nooit-eerder-de-bijbel-bestudeerd-dit"),
     path: '/bijbelstudie/beginnen',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   guideOnline: {
-    title: 'Online bijbelstudie: wat digitaal beter kan',
-    description: 'Wat levert online bijbelstudie op tegenover papier? Vertalingen, commentaren, grondtekst, zoeken en notities - met de valkuilen erbij.',
+    title: tr("lib.pageMetadata.online-bijbelstudie-wat-digitaal-beter-kan"),
+    description: tr("lib.pageMetadata.wat-levert-online-bijbelstudie-op-tegenover"),
     path: '/bijbelstudie/online',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   guideFree: {
-    title: 'Gratis bijbelstudie: alles wat gratis kan',
-    description: 'Een compleet overzicht van gratis bijbelstudiemateriaal in het Nederlands: vertalingen, commentaren, de grondtekst, begeleide studies en publiek-domein boeken.',
+    title: tr("lib.pageMetadata.gratis-bijbelstudie-alles-wat-gratis-kan"),
+    description: tr("lib.pageMetadata.een-compleet-overzicht-van-gratis-bijbelstudiema"),
     path: '/bijbelstudie/gratis',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   guideExplained: {
-    title: 'Bijbel met uitleg online: commentaar per vers',
-    description: 'Bijbel met uitleg online lezen: welke soorten bijbelverklaring er zijn, hoe je een commentaar goed gebruikt en welke uitleg hier gratis is.',
+    title: tr("lib.pageMetadata.bijbel-met-uitleg-online-commentaar-per"),
+    description: tr("lib.pageMetadata.bijbel-met-uitleg-online-lezen-welke"),
     path: '/bijbelstudie/bijbel-met-uitleg',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   guideQuestions: {
-    title: 'Bijbelstudie met vragen en antwoorden',
-    description: 'Bijbelstudie met vragen en antwoorden: waarnemen, uitleggen en toepassen, uitgewerkt op Psalm 23, Lukas 15 en Johannes 3. Voor alleen of in een groep.',
+    title: tr("lib.pageMetadata.bijbelstudie-met-vragen-en-antwoorden"),
+    description: tr("lib.pageMetadata.bijbelstudie-met-vragen-en-antwoorden-waarnemen"),
     path: '/bijbelstudie/vragen-en-antwoorden',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   guideAssistant: {
-    title: 'Bijbel AI-assistent: stel je vraag',
-    description: 'Vragen stellen over de Bijbel aan een AI-assistent: wat hij goed kan, waar je op moet letten, voorbeeldvragen en wat het kost. Begin met 3 gratis vragen per dag.',
+    title: tr("lib.pageMetadata.bijbel-ai-assistent-stel-je-vraag"),
+    description: tr("lib.pageMetadata.vragen-stellen-over-de-bijbel-aan"),
     path: '/bijbelstudie/ai-assistent',
     type: 'article',
-    ogEyebrow: 'Gids',
+    ogEyebrow: tr("lib.pageMetadata.gids"),
   },
   bronnen: {
-    title: 'Belijdenisgeschriften en catechismus',
-    description: 'De Heidelbergse Catechismus, de Nederlandse Geloofsbelijdenis, de Dordtse Leerregels, de formulieren en de catechismusboekjes, met de Schriftplaatsen uit de Statenvertaling.',
+    title: tr("lib.pageMetadata.belijdenisgeschriften-en-catechismus"),
+    description: tr("lib.pageMetadata.de-heidelbergse-catechismus-de-nederlandse-geloo"),
     path: '/bronnen',
     type: 'website',
-    ogEyebrow: 'Bibliotheek',
+    ogEyebrow: tr("lib.pageMetadata.bibliotheek"),
   },
   bibleBooks: {
     // Leads with the question people type; the whole title is 56 characters.
-    title: 'Hoeveel bijbelboeken? Alle 66 op volgorde',
-    description: 'De Bijbel heeft 66 boeken: 39 in het Oude en 27 in het Nieuwe Testament. Bekijk ze op volgorde, met hoofdstukken, schrijver en waar elk boek over gaat.',
+    title: tr("lib.pageMetadata.hoeveel-bijbelboeken-alle-66-op-volgorde"),
+    description: tr("lib.pageMetadata.de-bijbel-heeft-66-boeken-39"),
     path: '/bijbelboeken',
     type: 'website',
-    ogEyebrow: 'Naslag',
+    ogEyebrow: tr("lib.pageMetadata.naslag"),
   },
 
   /* ─── Standalone utility pages ──────────────────────────────── */
 
   invite: {
-    title: 'Je bent uitgenodigd',
-    description: 'Maak een gratis BijbelStudie-account aan via een uitnodiging en krijg een week Pro cadeau.',
+    title: tr("lib.pageMetadata.je-bent-uitgenodigd"),
+    description: tr("lib.pageMetadata.maak-een-gratis-bijbelstudie-account-aan-2"),
     path: '/uitnodiging',
     type: 'website',
     // Reached only through someone's personal link, and the page is the same
@@ -302,8 +303,8 @@ const pageConfigs: Record<string, PageMetadataConfig> = {
   },
 
   appDownload: {
-    title: 'Download de app',
-    description: 'Download de BijbelStudie-app voor iPhone en Android. Bijbelstudie, commentaren en de grondtekst in je zak.',
+    title: tr("lib.pageMetadata.download-de-app"),
+    description: tr("lib.pageMetadata.download-de-bijbelstudie-app-voor-iphone"),
     path: '/app',
     type: 'website',
     // A bio-link landing page for TikTok/Instagram, not a search-facing page -
@@ -358,7 +359,7 @@ export function generatePageMetadata(
     // inherits the root layout's "/" and competes with the homepage.
     return {
       title: SITE_NAME,
-      description: 'Bijbelstudie online - lees, studeer en groei.',
+      description: tr("lib.pageMetadata.bijbelstudie-online-lees-studeer-en-groei"),
       robots: robotsFor(false),
     };
   }

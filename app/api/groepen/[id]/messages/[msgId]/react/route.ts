@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+﻿import { tr } from "../../../../../../../lib/i18n";
+import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../../../../lib/authOptions"
 import connectMongoDB from "../../../../../../../lib/mongodb"
@@ -16,19 +17,19 @@ export async function POST(
 ) {
   const { id, msgId } = await params
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.id.messages.msgId.react.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
   const user = await User.findOne({ email: session.user.email }).lean() as unknown as { _id: { toString(): string } } | null
-  if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!user) return NextResponse.json({ error: tr("app.api.groepen.id.messages.msgId.react.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const userId = user._id.toString()
 
   const group = await StudyGroup.findById(id).lean() as unknown as { members: Array<{ userId: { toString(): string } }> } | null
-  if (!group) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+  if (!group) return NextResponse.json({ error: tr("app.api.groepen.id.messages.msgId.react.route.groep-niet-gevonden") }, { status: 404 })
 
   const isMember = group.members.some(m => m.userId.toString() === userId)
-  if (!isMember) return NextResponse.json({ error: "Geen toegang" }, { status: 403 })
+  if (!isMember) return NextResponse.json({ error: tr("app.api.groepen.id.messages.msgId.react.route.geen-toegang") }, { status: 403 })
 
   const limited = await tooMany([[LIMITS.writeAccountDay, userId]])
   if (limited) return limited
@@ -36,12 +37,12 @@ export async function POST(
   const body = await req.json()
   const { emoji } = body
   if (!emoji || typeof emoji !== "string" || emoji.length > TEXT_LIMITS.emoji) {
-    return NextResponse.json({ error: "Emoji is verplicht" }, { status: 400 })
+    return NextResponse.json({ error: tr("app.api.groepen.id.messages.msgId.react.route.emoji-is-verplicht") }, { status: 400 })
   }
 
   const msg = await GroupMessage.findById(msgId)
-  if (!msg) return NextResponse.json({ error: "Bericht niet gevonden" }, { status: 404 })
-  if (msg.deletedAt) return NextResponse.json({ error: "Bericht is verwijderd" }, { status: 400 })
+  if (!msg) return NextResponse.json({ error: tr("app.api.groepen.id.messages.msgId.react.route.bericht-niet-gevonden") }, { status: 404 })
+  if (msg.deletedAt) return NextResponse.json({ error: tr("app.api.groepen.id.messages.msgId.react.route.bericht-is-verwijderd") }, { status: 400 })
 
   // Toggle: if already reacted with same emoji, remove; otherwise add
   const existingIdx = msg.reactions.findIndex(

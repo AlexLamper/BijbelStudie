@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import {
@@ -50,15 +51,15 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) ?? {};
 
     const studyId = typeof body.studyId === 'string' ? body.studyId.trim() : '';
-    if (!studyId) return errorV1('MISSING_FIELDS', 400, 'studyId is verplicht');
+    if (!studyId) return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.study-enrollments.route.studyid-is-verplicht"));
 
     const settings: EnrollmentSettings = {};
     if (body.rhythm !== undefined) {
-      if (!isRhythm(body.rhythm)) return errorV1('INVALID_FIELDS', 400, 'Onbekend studieritme');
+      if (!isRhythm(body.rhythm)) return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-enrollments.route.onbekend-studieritme"));
       settings.rhythm = body.rhythm;
     }
     if (body.depth !== undefined) {
-      if (!isDepth(body.depth)) return errorV1('INVALID_FIELDS', 400, 'Onbekende uitlegdiepte');
+      if (!isDepth(body.depth)) return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-enrollments.route.onbekende-uitlegdiepte"));
       settings.depth = body.depth;
     }
     if (body.reminderDays !== undefined) settings.reminderDays = sanitiseReminderDays(body.reminderDays);
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
     }
 
     const result = await createEnrollment(auth.id, studyId, settings);
-    if (!result) return errorV1('NOT_FOUND', 404, 'Onbekende studie');
+    if (!result) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-enrollments.route.onbekende-studie"));
 
     // Starting a study makes it the one on "Mijn pad".
     await connectMongoDB();

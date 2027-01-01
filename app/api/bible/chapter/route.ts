@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from 'next/server';
 import { getChapter } from '../../../../lib/local-data';
 import { PUBLIC_CONTENT_CACHE_CONTROL } from '../../../../lib/httpCache';
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
   const wait = restrictedChapterThrottle(request, version);
   if (wait !== null) {
     return NextResponse.json(
-      { error: 'Te veel hoofdstukken in korte tijd. Probeer het straks opnieuw.' },
+      { error: tr("app.api.bible.chapter.route.te-veel-hoofdstukken-in-korte-tijd") },
       { status: 429, headers: { 'Retry-After': String(wait), 'Cache-Control': 'no-store' } },
     );
   }

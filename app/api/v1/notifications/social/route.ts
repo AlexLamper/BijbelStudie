@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import { readCursor, socialNotifications, SOCIAL_MAX_PAGE_SIZE } from '../../../../../lib/push/social';
@@ -35,7 +36,7 @@ export async function GET(req: Request) {
     const rawLimit = Number(url.searchParams.get('limit'));
     const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.trunc(rawLimit) : undefined;
     if (limit !== undefined && limit > SOCIAL_MAX_PAGE_SIZE) {
-      return errorV1('INVALID_LIMIT', 400, `limit mag hoogstens ${SOCIAL_MAX_PAGE_SIZE} zijn.`);
+      return errorV1('INVALID_LIMIT', 400, tr("app.api.v1.notifications.social.route.limit-mag-hoogstens-zijn", { sOCIAL_MAX_PAGE_SIZE: SOCIAL_MAX_PAGE_SIZE }));
     }
 
     const payload = await socialNotifications(auth.id, {

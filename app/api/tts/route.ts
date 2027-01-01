@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../lib/authOptions";
@@ -28,22 +29,22 @@ const DEFAULT_VOICE = "diana";
  */
 const GOOGLE_ERROR_HINTS: Record<string, string> = {
   BILLING_DISABLED:
-    "Voorlezen staat uit: er is nog geen facturering gekoppeld aan het Google Cloud-project. " +
-    "Cloud Text-to-Speech weigert elke aanroep zonder facturatie-account, ook binnen de gratis maandlimiet. " +
-    "Gebruik zolang een browser-stem.",
+    tr("app.api.tts.route.voorlezen-staat-uit-er-is-nog") +
+    tr("app.api.tts.route.cloud-text-to-speech-weigert-elke") +
+    tr("app.api.tts.route.gebruik-zolang-een-browser-stem"),
   API_KEY_HTTP_REFERRER_BLOCKED:
-    "De API key heeft HTTP referrer-restricties. Server-side aanroepen sturen geen Referer header. " +
-    "Zet Application restrictions op 'None' in Google Cloud Console.",
+    tr("app.api.tts.route.de-api-key-heeft-http-referrer") +
+    tr("app.api.tts.route.zet-application-restrictions-op-none-in"),
   API_KEY_SERVICE_BLOCKED:
-    "De API key is niet toegestaan voor Cloud Text-to-Speech. Schakel de Text-to-Speech API in onder API restrictions.",
+    tr("app.api.tts.route.de-api-key-is-niet-toegestaan"),
   SERVICE_DISABLED:
-    "De Cloud Text-to-Speech API staat uit voor dit project. Schakel hem in via APIs & Services → Library.",
+    tr("app.api.tts.route.de-cloud-text-to-speech-api"),
   RATE_LIMIT_EXCEEDED:
-    "De limiet van Google is even bereikt. Probeer het over een paar minuten opnieuw, of gebruik een browser-stem.",
+    tr("app.api.tts.route.de-limiet-van-google-is-even"),
 };
 
 const GENERIC_GOOGLE_HINT =
-  "De voorleesdienst weigerde de aanvraag. Probeer het later opnieuw of gebruik een browser-stem.";
+  tr("app.api.tts.route.de-voorleesdienst-weigerde-de-aanvraag-probeer");
 
 /**
  * The cloud voices are billed per character, so they are a Pro feature. A free
@@ -82,20 +83,20 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet geauthenticeerd" }, { status: 401 });
+      return NextResponse.json({ error: tr("app.api.tts.route.niet-geauthenticeerd") }, { status: 401 });
     }
 
     const apiKey = process.env.GOOGLE_TTS_API_KEY;
     if (!apiKey) {
-      return NextResponse.json({ error: "TTS niet geconfigureerd" }, { status: 503 });
+      return NextResponse.json({ error: tr("app.api.tts.route.tts-niet-geconfigureerd") }, { status: 503 });
     }
 
     const account = await ttsAccount(session.user.email);
     if (!mayUseCloud(account) || !account) {
       return NextResponse.json(
         {
-          error: "De natuurlijke voorleesstemmen horen bij Pro.",
-          hint: "De natuurlijke voorleesstemmen horen bij Pro. Zonder Pro lees je voor met de stem van je browser.",
+          error: tr("app.api.tts.route.de-natuurlijke-voorleesstemmen-horen-bij-pro"),
+          hint: tr("app.api.tts.route.de-natuurlijke-voorleesstemmen-horen-bij-pro-2"),
           code: "PRO_REQUIRED",
         },
         { status: 403 },
@@ -104,12 +105,12 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body.text !== "string") {
-      return NextResponse.json({ error: "Tekst ontbreekt" }, { status: 400 });
+      return NextResponse.json({ error: tr("app.api.tts.route.tekst-ontbreekt") }, { status: 400 });
     }
 
     const text: string = body.text;
     if (text.length === 0) {
-      return NextResponse.json({ error: "Lege tekst" }, { status: 400 });
+      return NextResponse.json({ error: tr("app.api.tts.route.lege-tekst") }, { status: 400 });
     }
 
     // Which reading this chunk belongs to, as the browser names it
@@ -132,7 +133,7 @@ export async function POST(req: NextRequest) {
     }
     if (text.length > MAX_CHARS_PER_REQUEST) {
       return NextResponse.json(
-        { error: `Tekst te lang (max ${MAX_CHARS_PER_REQUEST} tekens, ontvangen ${text.length})` },
+        { error: tr("app.api.tts.route.tekst-te-lang-max-tekens-ontvangen", { mAX_CHARS_PER_REQUEST: MAX_CHARS_PER_REQUEST, text: text.length }) },
         { status: 413 },
       );
     }
@@ -140,7 +141,7 @@ export async function POST(req: NextRequest) {
     const voiceId: string = typeof body.voice === "string" ? body.voice : DEFAULT_VOICE;
     const voice = getCloudVoice(voiceId);
     if (!voice) {
-      return NextResponse.json({ error: "Onbekende stem" }, { status: 400 });
+      return NextResponse.json({ error: tr("app.api.tts.route.onbekende-stem") }, { status: 400 });
     }
 
     const rate = typeof body.rate === "number" && body.rate >= 0.5 && body.rate <= 2 ? body.rate : 1;
@@ -154,8 +155,8 @@ export async function POST(req: NextRequest) {
     if (!personalCap.allowed) {
       return NextResponse.json(
         {
-          error: "Voorleeslimiet bereikt",
-          hint: "Je hebt voor nu het maximum aan voorlezen met een natuurlijke stem bereikt. Gebruik zolang een browser-stem.",
+          error: tr("app.api.tts.route.voorleeslimiet-bereikt"),
+          hint: tr("app.api.tts.route.je-hebt-voor-nu-het-maximum"),
         },
         { status: 429 },
       );
@@ -181,8 +182,8 @@ export async function POST(req: NextRequest) {
       const used = newTotal - text.length;
       return NextResponse.json(
         {
-          error: "Maandelijkse TTS-limiet bereikt",
-          hint: `Deze maand is het veilige limiet van ${MONTHLY_CAP.toLocaleString("nl-NL")} tekens bereikt (huidig: ${used.toLocaleString("nl-NL")}). De limiet reset op de eerste van de volgende maand. Gebruik tot dan een browser-stem.`,
+          error: tr("app.api.tts.route.maandelijkse-tts-limiet-bereikt"),
+          hint: tr("app.api.tts.route.deze-maand-is-het-veilige-limiet", { mONTHLY_CAP: MONTHLY_CAP.toLocaleString("nl-NL"), used: used.toLocaleString("nl-NL") }),
           monthlyCap: MONTHLY_CAP,
           used,
         },
@@ -233,7 +234,7 @@ export async function POST(req: NextRequest) {
       // in the UI, which is why there is always a generic Dutch fallback now.
       const hint = GOOGLE_ERROR_HINTS[reason ?? ""] ?? GENERIC_GOOGLE_HINT;
       return NextResponse.json(
-        { error: "TTS-aanroep mislukt", status: googleResponse.status, reason, message, hint },
+        { error: tr("app.api.tts.route.tts-aanroep-mislukt"), status: googleResponse.status, reason, message, hint },
         { status: 502 },
       );
     }
@@ -241,7 +242,7 @@ export async function POST(req: NextRequest) {
     const data = (await googleResponse.json()) as { audioContent?: string };
     if (!data.audioContent) {
       await TtsUsage.updateOne({ month }, { $inc: { charsUsed: -text.length } });
-      return NextResponse.json({ error: "Geen audio teruggekregen" }, { status: 502 });
+      return NextResponse.json({ error: tr("app.api.tts.route.geen-audio-teruggekregen") }, { status: 502 });
     }
 
     const audioBuffer = Buffer.from(data.audioContent, "base64");
@@ -255,7 +256,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("[tts] Server error:", err);
-    return NextResponse.json({ error: "Server fout" }, { status: 500 });
+    return NextResponse.json({ error: tr("app.api.tts.route.server-fout") }, { status: 500 });
   }
 }
 

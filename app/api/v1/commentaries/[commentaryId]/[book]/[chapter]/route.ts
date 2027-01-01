@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import {
   cachedJsonV1,
@@ -27,7 +28,7 @@ export async function GET(
     const { commentaryId, book, chapter } = await params;
     const chapterNumber = Number(chapter);
     if (!Number.isInteger(chapterNumber) || chapterNumber < 1) {
-      return errorV1('INVALID_CHAPTER', 400, 'chapter moet een positief geheel getal zijn.');
+      return errorV1('INVALID_CHAPTER', 400, tr("app.api.v1.commentaries.commentaryId.book.chapter.route.chapter-moet-een-positief-geheel-getal"));
     }
 
     const decodedBook = decodeURIComponent(book);
@@ -42,11 +43,11 @@ export async function GET(
       });
       if (coverage) {
         return jsonV1(
-          { error: 'NOT_FOUND', message: coverage.message ?? 'Commentaar niet gevonden.', coverage },
+          { error: 'NOT_FOUND', message: coverage.message ?? tr("app.api.v1.commentaries.commentaryId.book.chapter.route.commentaar-niet-gevonden"), coverage },
           { status: 404 },
         );
       }
-      return errorV1('NOT_FOUND', 404, 'Commentaar niet gevonden.');
+      return errorV1('NOT_FOUND', 404, tr("app.api.v1.commentaries.commentaryId.book.chapter.route.commentaar-niet-gevonden"));
     }
 
     // Computed on the ungated text, so a free reader's preview never looks

@@ -13,6 +13,8 @@
  * the body the day's verse; the evening is a friendly, specific nudge.
  */
 
+import { SITE_TIME_ZONE } from "./i18n/locale";
+import { tr } from "./i18n";
 import { CHAPTER_COUNTS } from './data/bible-chapter-counts';
 import { toCanonicalDutchBook } from './readChaptersCanon';
 import { STEP_LABELS, type StepKey } from './studyFlow';
@@ -23,7 +25,7 @@ import type {
   ScheduledNotificationContent,
 } from './notificationScheduleTypes';
 
-export const DEFAULT_TIME_ZONE = 'Europe/Amsterdam';
+export const DEFAULT_TIME_ZONE = SITE_TIME_ZONE;
 export const MAX_SCHEDULE_DAYS = 14;
 
 /** Titles longer than this lose the tail of their variable part, not the task. */
@@ -243,19 +245,19 @@ function morningTitles(task: ScheduleTask): string[] {
       const label = STEP_LABELS[task.step];
       const n = task.lessonDay;
       return [
-        fitTitle((s) => `${s} · les ${n}, stap ${task.stepIndex} (${label})`, task.title),
+        fitTitle((s) => tr("lib.notificationSchedule.les-stap", { s: s, n: n, stepIndex: task.stepIndex, label: label }), task.title),
         fitTitle((s) => `${s}, les ${n}: ${label}`, task.title),
-        fitTitle((s) => `Les ${n} van ${s} · stap ${task.stepIndex}`, task.title),
+        fitTitle((s) => tr("lib.notificationSchedule.les-van-stap", { n: n, s: s, stepIndex: task.stepIndex }), task.title),
       ];
     }
     case 'chapter':
       return [
-        `Verder in ${task.book} ${task.chapter}`,
+        tr("lib.notificationSchedule.verder-in", { book: task.book, chapter: task.chapter }),
         `${task.book} ${task.chapter} staat klaar`,
-        `Vandaag: ${task.book} ${task.chapter}`,
+        tr("lib.notificationSchedule.vandaag", { book: task.book, chapter: task.chapter }),
       ];
     case 'verse':
-      return ['Tekst van de dag', 'Een vers voor vandaag', 'Je tekst voor vandaag'];
+      return [tr("lib.notificationSchedule.tekst-van-de-dag"), tr("lib.notificationSchedule.een-vers-voor-vandaag"), tr("lib.notificationSchedule.je-tekst-voor-vandaag")];
   }
 }
 
@@ -265,22 +267,22 @@ function morningTaskLines(task: ScheduleTask): string[] {
     case 'study': {
       const min = remainingStudyMinutes(task);
       return [
-        `Stap ${task.stepIndex} van ${task.stepCount}: ${STEP_LABELS[task.step]}. Ongeveer ${min} minuten.`,
-        `Je les staat klaar waar je gebleven was. Ongeveer ${min} minuten.`,
-        'Je gaat verder waar je gebleven was.',
+        tr("lib.notificationSchedule.stap-van-ongeveer-minuten", { stepIndex: task.stepIndex, stepCount: task.stepCount, step: STEP_LABELS[task.step], min: min }),
+        tr("lib.notificationSchedule.je-les-staat-klaar-waar-je", { min: min }),
+        tr("lib.notificationSchedule.je-gaat-verder-waar-je-gebleven"),
       ];
     }
     case 'chapter':
       return [
-        'Je gaat verder waar je gebleven was.',
-        'Eén hoofdstuk, meer hoeft niet.',
-        'Lees zo ver als je komt.',
+        tr("lib.notificationSchedule.je-gaat-verder-waar-je-gebleven"),
+        tr("lib.notificationSchedule.een-hoofdstuk-meer-hoeft-niet"),
+        tr("lib.notificationSchedule.lees-zo-ver-als-je-komt"),
       ];
     case 'verse':
       return [
-        'Een vers om de dag mee te beginnen.',
-        'Even stil bij het Woord.',
-        'Eén hoofdstuk, meer hoeft niet.',
+        tr("lib.notificationSchedule.een-vers-om-de-dag-mee"),
+        tr("lib.notificationSchedule.even-stil-bij-het-woord"),
+        tr("lib.notificationSchedule.een-hoofdstuk-meer-hoeft-niet"),
       ];
   }
 }
@@ -290,14 +292,14 @@ function morningTaskLines(task: ScheduleTask): string[] {
  * question, the goal as the reason it is a small one.
  */
 function goalEveningLine(task: ScheduleTask, goal: number): Line {
-  const rest = `${goal} minuten en je dagdoel is binnen.`;
+  const rest = tr("lib.notificationSchedule.minuten-en-je-dagdoel-is-binnen", { goal: goal });
   switch (task.kind) {
     case 'study':
-      return { title: fitTitle((s) => `Verder met ${s}?`, task.title), body: `Les ${task.lessonDay} ligt klaar. ${rest}` };
+      return { title: fitTitle((s) => tr("lib.notificationSchedule.verder-met", { s: s }), task.title), body: tr("lib.notificationSchedule.les-ligt-klaar", { lessonDay: task.lessonDay, rest: rest }) };
     case 'chapter':
-      return { title: `Verder in ${task.book} ${task.chapter}?`, body: rest };
+      return { title: tr("lib.notificationSchedule.verder-in-2", { book: task.book, chapter: task.chapter }), body: rest };
     case 'verse':
-      return { title: 'Even tijd voor het Woord?', body: `${goal} minuten lezen en je dagdoel is binnen.` };
+      return { title: tr("lib.notificationSchedule.even-tijd-voor-het-woord"), body: tr("lib.notificationSchedule.minuten-lezen-en-je-dagdoel-is", { goal: goal }) };
   }
 }
 
@@ -314,25 +316,25 @@ function baseEveningLines(task: ScheduleTask, verse: ScheduleVerse | null): Line
       const left = task.stepCount - task.stepIndex + 1;
       const n = task.lessonDay;
       return [
-        { title: 'Je les staat nog klaar', body: `Nog even verder met ${task.title} les ${n}? Ongeveer ${min} minuten.` },
-        { title: `Nog ${stepsWord(left)} in les ${n}`, body: `${task.title}: je gaat verder bij ${STEP_LABELS[task.step]}. Ongeveer ${min} minuten.` },
-        { title: fitTitle((s) => `Verder met ${s}?`, task.title), body: `Les ${n} ligt klaar waar je stopte. Geen haast.` },
+        { title: tr("lib.notificationSchedule.je-les-staat-nog-klaar"), body: tr("lib.notificationSchedule.nog-even-verder-met-les-ongeveer", { title: task.title, n: n, min: min }) },
+        { title: tr("lib.notificationSchedule.nog-in-les", { left: stepsWord(left), n: n }), body: tr("lib.notificationSchedule.je-gaat-verder-bij-ongeveer-minuten", { title: task.title, step: STEP_LABELS[task.step], min: min }) },
+        { title: fitTitle((s) => tr("lib.notificationSchedule.verder-met", { s: s }), task.title), body: tr("lib.notificationSchedule.les-ligt-klaar-waar-je-stopte", { n: n }) },
       ];
     }
     case 'chapter':
       return [
-        { title: `${task.book} ${task.chapter} ligt nog open`, body: 'Tien minuten is genoeg om verder te komen.' },
-        { title: 'Nog een hoofdstuk?', body: `${task.book} ${task.chapter} staat klaar. Geen haast.` },
-        { title: `Verder in ${task.book}?`, body: `Hoofdstuk ${task.chapter} wacht gewoon op je.` },
+        { title: tr("lib.notificationSchedule.ligt-nog-open", { book: task.book, chapter: task.chapter }), body: tr("lib.notificationSchedule.tien-minuten-is-genoeg-om-verder") },
+        { title: tr("lib.notificationSchedule.nog-een-hoofdstuk"), body: tr("lib.notificationSchedule.staat-klaar-geen-haast", { book: task.book, chapter: task.chapter }) },
+        { title: tr("lib.notificationSchedule.verder-in-3", { book: task.book }), body: tr("lib.notificationSchedule.hoofdstuk-wacht-gewoon-op-je", { chapter: task.chapter }) },
       ];
     case 'verse':
       return [
         {
-          title: 'Even stil aan het eind van de dag',
-          body: verse ? `Nog eens lezen: ${notificationReference(verse.reference)}.` : 'Eén hoofdstuk, meer hoeft niet.',
+          title: tr("lib.notificationSchedule.even-stil-aan-het-eind-van"),
+          body: verse ? tr("lib.notificationSchedule.nog-eens-lezen", { reference: notificationReference(verse.reference) }) : tr("lib.notificationSchedule.een-hoofdstuk-meer-hoeft-niet"),
         },
-        { title: 'Een rustig moment', body: 'Lees een hoofdstuk, of alleen de tekst van vandaag.' },
-        { title: 'Je Bijbel ligt klaar', body: 'Geen haast. Lees zo ver als je komt.' },
+        { title: tr("lib.notificationSchedule.een-rustig-moment"), body: tr("lib.notificationSchedule.lees-een-hoofdstuk-of-alleen-de") },
+        { title: tr("lib.notificationSchedule.je-bijbel-ligt-klaar"), body: tr("lib.notificationSchedule.geen-haast-lees-zo-ver-als") },
       ];
   }
 }
@@ -622,7 +624,7 @@ export async function buildNotificationSchedule(
       : Promise.all(
           dates.map(async (date): Promise<ScheduleVerse | null> => {
             const v = await fetchDayTextForDate(date);
-            return v ? { text: v.text, reference: v.reference, translation: v.version || 'Statenvertaling' } : null;
+            return v ? { text: v.text, reference: v.reference, translation: v.version || tr("lib.notificationSchedule.statenvertaling") } : null;
           }),
         ),
     loadReadingHabit(userId, options.timeZone, now),

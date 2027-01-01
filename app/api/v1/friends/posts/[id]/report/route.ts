@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../../lib/i18n";
 import { requireUser } from '../../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, jsonV1 } from '../../../../../../../lib/apiV1';
 import { reportContent } from '../../../../../../../lib/friends/service';
@@ -28,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const auth = await requireUser(req);
     const limit = checkRateLimit(`friends:report:${auth.id}`, 10, 60 * 60);
-    if (!limit.allowed) return errorV1('RATE_LIMITED', 429, 'Even wachten met melden.');
+    if (!limit.allowed) return errorV1('RATE_LIMITED', 429, tr("app.api.v1.friends.posts.id.report.route.even-wachten-met-melden"));
     const { id } = await params;
     return jsonV1(await reportContent(auth.id, id, await readBody(req)), { status: 201, ...PRIVATE });
   } catch (error) {

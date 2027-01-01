@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * The names behind the badge ids.
  *
@@ -17,26 +18,26 @@ export interface BadgeMeta {
 }
 
 export const BADGE_META: Record<string, BadgeMeta> = {
-  streak30: { label: '30-dagenreeks', description: '30 dagen op rij' },
-  streak60: { label: '60-dagenreeks', description: '60 dagen op rij' },
-  streak90: { label: '90-dagenreeks', description: '90 dagen op rij' },
-  streak120: { label: '120-dagenreeks', description: '120 dagen op rij' },
-  verified: { label: 'Geverifieerd', description: 'Geverifieerd account' },
-  contributor: { label: 'Bijdrager', description: 'Bijdrage aan een studie' },
-  completed1: { label: 'Eerste studie af', description: '1 studie voltooid' },
-  completed5: { label: 'Vijf studies af', description: '5 studies voltooid' },
-  completed10: { label: 'Tien studies af', description: '10 studies voltooid' },
-  bibleyear: { label: 'Hele Bijbel gelezen', description: 'Bijbel in een jaar voltooid' },
+  streak30: { label: '30-dagenreeks', description: tr("lib.badgeCatalog.30-dagen-op-rij") },
+  streak60: { label: '60-dagenreeks', description: tr("lib.badgeCatalog.60-dagen-op-rij") },
+  streak90: { label: '90-dagenreeks', description: tr("lib.badgeCatalog.90-dagen-op-rij") },
+  streak120: { label: '120-dagenreeks', description: tr("lib.badgeCatalog.120-dagen-op-rij") },
+  verified: { label: tr("lib.badgeCatalog.geverifieerd"), description: tr("lib.badgeCatalog.geverifieerd-account") },
+  contributor: { label: tr("lib.badgeCatalog.bijdrager"), description: tr("lib.badgeCatalog.bijdrage-aan-een-studie") },
+  completed1: { label: tr("lib.badgeCatalog.eerste-studie-af"), description: '1 studie voltooid' },
+  completed5: { label: tr("lib.badgeCatalog.vijf-studies-af"), description: '5 studies voltooid' },
+  completed10: { label: tr("lib.badgeCatalog.tien-studies-af"), description: '10 studies voltooid' },
+  bibleyear: { label: tr("lib.badgeCatalog.hele-bijbel-gelezen"), description: tr("lib.badgeCatalog.bijbel-in-een-jaar-voltooid") },
   points100: { label: '100 XP', description: '100 XP verdiend' },
   points500: { label: '500 XP', description: '500 XP verdiend' },
   points1000: { label: '1000 XP', description: '1000 XP verdiend' },
-  premium: { label: 'Pro-lid', description: 'Pro-abonnement' },
-  invite: { label: 'Uitnodiger', description: 'Een vriend uitgenodigd' },
-  commenter: { label: 'Deelnemer', description: 'Een bericht geplaatst' },
-  profilepic: { label: 'Profielfoto', description: 'Profielfoto ingesteld' },
-  firstlesson: { label: 'Eerste les', description: 'Eerste les bestudeerd' },
-  tester: { label: 'Bètatester', description: 'Bètatester' },
-  anniversary: { label: 'Eén jaar lid', description: 'Één jaar lid' },
+  premium: { label: tr("lib.badgeCatalog.pro-lid"), description: tr("lib.badgeCatalog.pro-abonnement") },
+  invite: { label: tr("lib.badgeCatalog.uitnodiger"), description: tr("lib.badgeCatalog.een-vriend-uitgenodigd") },
+  commenter: { label: tr("lib.badgeCatalog.deelnemer"), description: tr("lib.badgeCatalog.een-bericht-geplaatst") },
+  profilepic: { label: tr("lib.badgeCatalog.profielfoto"), description: tr("lib.badgeCatalog.profielfoto-ingesteld") },
+  firstlesson: { label: tr("lib.badgeCatalog.eerste-les"), description: tr("lib.badgeCatalog.eerste-les-bestudeerd") },
+  tester: { label: tr("lib.badgeCatalog.betatester"), description: tr("lib.badgeCatalog.betatester") },
+  anniversary: { label: tr("lib.badgeCatalog.een-jaar-lid"), description: tr("lib.badgeCatalog.een-jaar-lid-2") },
 };
 
 /**
@@ -44,9 +45,9 @@ export const BADGE_META: Record<string, BadgeMeta> = {
  * this client - falls back to a generic word rather than leaking the slug.
  */
 export function badgeLabel(id: string): string {
-  return BADGE_META[id]?.label ?? 'Nieuwe badge';
+  return BADGE_META[id]?.label ?? tr("lib.badgeCatalog.nieuwe-badge");
 }
 
 export function badgeDescription(id: string): string {
-  return BADGE_META[id]?.description ?? 'Nieuwe badge verdiend';
+  return BADGE_META[id]?.description ?? tr("lib.badgeCatalog.nieuwe-badge-verdiend");
 }

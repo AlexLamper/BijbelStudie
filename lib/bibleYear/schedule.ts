@@ -41,6 +41,7 @@
  * its own in its strand, and the strand rests for the days it covers.
  */
 
+import { tr } from "../i18n";
 import { BIBLE_CHAPTER_WEIGHTS } from '../data/bible-chapter-weights';
 import type {
   BibleYearPlanKey,
@@ -100,7 +101,7 @@ const CHRONO_RANGES: readonly (readonly [string, number?, number?])[] = [
   ['ESTH'], ['EZRA', 7, 10], ['NEH'], ['PS', 126, 150], ['MAL'],
   ['MATT'], ['MARK'], ['LUKE'], ['JOHN'], ['ACTS', 1, 14], ['JAS'], ['GAL'], ['ACTS', 15, 18],
   ['1THESS'], ['2THESS'], ['ACTS', 19, 19], ['1COR'], ['2COR'], ['ROM'], ['ACTS', 20, 28], ['EPH'],
-  ['PHIL'], ['COL'], ['PHLM'], ['1TIM'], ['TITUS'], ['1PET'], ['HEB'], ['2TIM'], ['2PET'], ['JUDE'],
+  ['PHIL'], ['COL'], ['PHLM'], ['1TIM'], ['TITUS'], ['1PET'], [tr("lib.bibleYear.schedule.heb")], ['2TIM'], ['2PET'], ['JUDE'],
   ['1JOHN'], ['2JOHN'], ['3JOHN'], ['REV'],
 ];
 
@@ -124,7 +125,7 @@ export function chronologicalRefs(): readonly WeightedRef[] {
     }
   }
   if (out.length !== ALL_REFS.length) {
-    throw new RangeError(`chronological order holds ${out.length} of ${ALL_REFS.length} chapters`);
+    throw new RangeError(tr("lib.bibleYear.schedule.chronological-order-holds-of-chapters", { out: out.length, aLL_REFS: ALL_REFS.length }));
   }
   chronoRefs = out;
   return out;

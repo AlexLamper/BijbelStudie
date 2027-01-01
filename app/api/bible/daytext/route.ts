@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server"
 import { CANONICAL_NL } from "../../../../lib/book-mapping"
 import { dayTextReference } from "../../../../lib/dailyVerseTranslation"
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     const upstream = await fetchUpstreamDayText()
 
     if (!upstream) {
-      return NextResponse.json({ error: "Externe API niet bereikbaar" }, { status: 502 })
+      return NextResponse.json({ error: tr("app.api.bible.daytext.route.externe-api-niet-bereikbaar") }, { status: 502 })
     }
 
     // BijbelAPI returns English book names ("Ecclesiastes"); the app is Dutch-only,
@@ -46,6 +47,6 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": dayTextCacheControl() } },
     )
   } catch {
-    return NextResponse.json({ error: "Verbindingsfout" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.bible.daytext.route.verbindingsfout") }, { status: 500 })
   }
 }

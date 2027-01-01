@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../../lib/mongodb';
 import User from '../../../../../models/User';
@@ -32,17 +33,17 @@ export async function POST(req: NextRequest) {
   try {
     const limit = checkRateLimit(`apple:${clientIp(req)}`, 20, 15 * 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, `Probeer het over ${limit.retryAfterSeconds}s opnieuw.`);
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.auth.apple.route.probeer-het-over-s-opnieuw", { retryAfterSeconds: limit.retryAfterSeconds }));
     }
 
     const { identityToken, givenName, familyName, email, platform, deviceName } = await req.json();
     if (!identityToken || typeof identityToken !== 'string') {
-      return errorV1('MISSING_FIELDS', 400, 'identityToken is verplicht.');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.auth.apple.route.identitytoken-is-verplicht"));
     }
 
     const identity = await verifyAppleIdentityToken(identityToken);
     if (!identity) {
-      return errorV1('INVALID_TOKEN', 401, 'Apple-token is ongeldig.');
+      return errorV1('INVALID_TOKEN', 401, tr("app.api.v1.auth.apple.route.apple-token-is-ongeldig"));
     }
 
     // Apple's own claim wins; the client-supplied value is only a first-run
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
         return errorV1(
           'NO_EMAIL',
           422,
-          'Geen e-mailadres beschikbaar. Sta e-mail toe bij het inloggen met Apple.',
+          tr("app.api.v1.auth.apple.route.geen-e-mailadres-beschikbaar-sta-e"),
         );
       }
       const displayName =

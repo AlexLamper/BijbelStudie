@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../../lib/mongodb';
 import User from '../../../../../models/User';
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
   try {
     const { refreshToken } = await req.json();
     if (!refreshToken || typeof refreshToken !== 'string') {
-      return errorV1('MISSING_FIELDS', 400, 'refreshToken is verplicht.');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.auth.refresh.route.refreshtoken-is-verplicht"));
     }
 
     await connectMongoDB();
@@ -32,10 +33,10 @@ export async function POST(req: NextRequest) {
         return errorV1(
           'REFRESH_TOKEN_REPLAYED',
           401,
-          'Sessie ingetrokken uit veiligheidsoverwegingen. Log opnieuw in.',
+          tr("app.api.v1.auth.refresh.route.sessie-ingetrokken-uit-veiligheidsoverwegingen-l"),
         );
       }
-      return errorV1('INVALID_REFRESH_TOKEN', 401, 'Sessie verlopen. Log opnieuw in.');
+      return errorV1('INVALID_REFRESH_TOKEN', 401, tr("app.api.v1.auth.refresh.route.sessie-verlopen-log-opnieuw-in"));
     }
 
     const doc = await User.findById(result.userId);

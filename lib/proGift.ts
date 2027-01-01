@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * The gift screen: Pro given from /beheer for a week or a month ("Er ligt een
  * cadeau voor je klaar"), or the week of an invite link, which names the other
@@ -77,12 +78,12 @@ export function pendingProGift(user: GiftAccount, now: Date = new Date()): ProGi
 
 function giftFrom(from: ProGiftNotice['from']): ProGiftFrom | null {
   if (!from || (from.role !== 'inviter' && from.role !== 'friend')) return null;
-  return { name: from.name || 'Een vriend', image: from.image || null, role: from.role, both: from.both === true };
+  return { name: from.name || tr("lib.proGift.een-vriend"), image: from.image || null, role: from.role, both: from.both === true };
 }
 
 /** "Anna de Vries" -> "Anna"; an account without a name is "Een vriend". */
 export function giftFirstName(name: string | null | undefined): string {
-  return (name ?? '').trim().split(/\s+/)[0]?.slice(0, 40) || 'Een vriend';
+  return (name ?? '').trim().split(/\s+/)[0]?.slice(0, 40) || tr("lib.proGift.een-vriend");
 }
 
 /** "1 maand Pro", "2 weken Pro". */

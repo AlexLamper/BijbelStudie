@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { normaliseBookName, toBookCode, type BookCode } from './bookCanon';
 
 /**
@@ -155,7 +156,7 @@ const ENGLISH_CODES: Readonly<Record<string, BookCode>> = {
   '1 corinthians': '1COR', '2 corinthians': '2COR', galatians: 'GAL', ephesians: 'EPH',
   philippians: 'PHIL', colossians: 'COL', '1 thessalonians': '1THESS',
   '2 thessalonians': '2THESS', '1 timothy': '1TIM', '2 timothy': '2TIM', titus: 'TITUS',
-  philemon: 'PHLM', hebrews: 'HEB', james: 'JAS', '1 peter': '1PET', '2 peter': '2PET',
+  philemon: 'PHLM', hebrews: tr("lib.calvinCoverage.heb"), james: 'JAS', '1 peter': '1PET', '2 peter': '2PET',
   '1 john': '1JOHN', '2 john': '2JOHN', '3 john': '3JOHN', jude: 'JUDE', revelation: 'REV',
 };
 
@@ -195,7 +196,7 @@ export function isCalvinSource(sourceId: string | null | undefined): boolean {
  * The string calvijn_nl carries for every chapter without real text. Must stay
  * identical to PLACEHOLDER in bijbelapi-data/scripts/calvijn/assemble.py.
  */
-export const CALVIJN_PLACEHOLDER_NL = 'Dit hoofdstuk is nog niet in het Nederlands beschikbaar.';
+export const CALVIJN_PLACEHOLDER_NL = tr("lib.calvinCoverage.dit-hoofdstuk-is-nog-niet-in");
 
 function isPlaceholderText(text: unknown): boolean {
   if (typeof text !== 'string') return true;
@@ -235,7 +236,7 @@ function displayName(book: string, code: BookCode): string {
 }
 
 const COVERAGE_SUMMARY =
-  'Zijn commentaren beslaan onder meer Genesis–Jozua, Psalmen, de profeten en bijna het hele Nieuwe Testament.';
+  tr("lib.calvinCoverage.zijn-commentaren-beslaan-onder-meer-genesis");
 
 /** Builds the Dutch notice for a notice kind. Exported for reuse and tests. */
 export function calvinNoticeMessage(
@@ -245,32 +246,32 @@ export function calvinNoticeMessage(
 ): { title: string; message: string } {
   if (kind === 'book-not-covered') {
     const jobNote =
-      options.bookCode === 'JOB' ? ' Hij preekte wel over Job, maar schreef er geen commentaar op.' : '';
+      options.bookCode === 'JOB' ? tr("lib.calvinCoverage.hij-preekte-wel-over-job-maar") : '';
     return {
-      title: 'Boek niet behandeld door Calvijn',
+      title: tr("lib.calvinCoverage.boek-niet-behandeld-door-calvijn"),
       message:
-        `Calvijn schreef geen commentaar op ${bookName}.${jobNote} ${COVERAGE_SUMMARY} ` +
-        'Kies een ander commentaar voor dit boek.',
+        tr("lib.calvinCoverage.calvijn-schreef-geen-commentaar-op", { bookName: bookName, jobNote: jobNote, cOVERAGE_SUMMARY: COVERAGE_SUMMARY }) +
+        tr("lib.calvinCoverage.kies-een-ander-commentaar-voor-dit"),
     };
   }
 
   if (kind === 'chapter-not-covered') {
     const until = options.coveredUntil;
     const ezekNote =
-      options.bookCode === 'EZEK' ? ' Zijn uitleg van dit boek bleef onvoltooid toen hij in 1564 overleed.' : '';
+      options.bookCode === 'EZEK' ? tr("lib.calvinCoverage.zijn-uitleg-van-dit-boek-bleef") : '';
     return {
-      title: 'Hoofdstuk niet behandeld door Calvijn',
+      title: tr("lib.calvinCoverage.hoofdstuk-niet-behandeld-door-calvijn"),
       message:
-        `Calvijn behandelde ${bookName} alleen t/m hoofdstuk ${until}.${ezekNote} ` +
-        'Kies een ander commentaar voor dit hoofdstuk.',
+        tr("lib.calvinCoverage.calvijn-behandelde-alleen-t-m-hoofdstuk", { bookName: bookName, until: until, ezekNote: ezekNote }) +
+        tr("lib.calvinCoverage.kies-een-ander-commentaar-voor-dit-2"),
     };
   }
 
   const translation =
-    options.language === 'nl' ? 'de Nederlandse vertaling is' : 'de tekst is in deze bron';
+    options.language === 'nl' ? tr("lib.calvinCoverage.de-nederlandse-vertaling-is") : tr("lib.calvinCoverage.de-tekst-is-in-deze-bron");
   return {
-    title: options.language === 'nl' ? 'Nog niet vertaald' : 'Nog niet beschikbaar',
-    message: `Calvijn schreef over dit hoofdstuk, maar ${translation} nog niet beschikbaar.`,
+    title: options.language === 'nl' ? tr("lib.calvinCoverage.nog-niet-vertaald") : tr("lib.calvinCoverage.nog-niet-beschikbaar"),
+    message: tr("lib.calvinCoverage.calvijn-schreef-over-dit-hoofdstuk-maar", { translation: translation }),
   };
 }
 

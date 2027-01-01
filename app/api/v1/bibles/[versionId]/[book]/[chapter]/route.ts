@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import {
   cachedJsonV1,
@@ -39,7 +40,7 @@ export async function GET(
     const { versionId, book, chapter } = await params;
     const chapterNumber = Number(chapter);
     if (!Number.isInteger(chapterNumber) || chapterNumber < 1) {
-      return errorV1('INVALID_CHAPTER', 400, 'chapter moet een positief geheel getal zijn.');
+      return errorV1('INVALID_CHAPTER', 400, tr("app.api.v1.bibles.versionId.book.chapter.route.chapter-moet-een-positief-geheel-getal"));
     }
 
     // A restricted translation is only served to a client that says it can
@@ -53,19 +54,19 @@ export async function GET(
     // answer the next caller without this throttle ever running).
     const wait = restrictedChapterThrottle(req, versionId);
     if (wait !== null) {
-      return errorV1('RATE_LIMITED', 429, `Probeer het over ${wait}s opnieuw.`);
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.bibles.versionId.book.chapter.route.probeer-het-over-s-opnieuw", { wait: wait }));
     }
 
     const decodedBook = decodeURIComponent(book);
     const payload = await getMobileBibleChapter(versionId, decodedBook, chapterNumber);
-    if (!payload) return errorV1('NOT_FOUND', 404, 'Hoofdstuk niet gevonden.');
+    if (!payload) return errorV1('NOT_FOUND', 404, tr("app.api.v1.bibles.versionId.book.chapter.route.hoofdstuk-niet-gevonden"));
 
     if (isCopyRestricted(versionId)) {
       return applyRestrictedTextHeaders(
         cachedJsonV1(req, payload, {
           private: true,
           maxAge: 60 * 60,
-          varyHeaders: ['X-Bs-Capabilities'],
+          varyHeaders: [tr("app.api.v1.bibles.versionId.book.chapter.route.x-bs-capabilities")],
         }),
       );
     }

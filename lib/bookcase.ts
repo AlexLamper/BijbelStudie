@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { START_BOOK } from './book-mapping';
 import type { BibleProgress, BookProgress } from './bibleProgress';
 import { toCanonicalDutchBook } from './readChaptersCanon';
@@ -68,5 +69,5 @@ export function joinBookNames(names: string[]): string {
   if (names.length === 0) return '';
   if (names.length === 1) return names[0];
   if (names.length > 3) return `${names.length} boeken`;
-  return `${names.slice(0, -1).join(', ')} en ${names[names.length - 1]}`;
+  return tr("lib.bookcase.en", { join: names.slice(0, -1).join(', '), names: names[names.length - 1] });
 }

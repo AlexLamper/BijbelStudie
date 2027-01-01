@@ -1,4 +1,5 @@
-﻿import type { NextAuthOptions } from "next-auth";
+﻿import { tr } from "./i18n";
+import type { NextAuthOptions } from "next-auth";
 import { expireOwnCompIfDue } from "./compedPro";
 import { pendingProGift, type ProGiftNotice } from "./proGift";
 import { decode as defaultDecode, encode as defaultEncode } from "next-auth/jwt";
@@ -36,8 +37,8 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       name: "credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
+        email: { label: tr("lib.authOptions.email"), type: "email" },
+        password: { label: tr("lib.authOptions.password"), type: "password" },
       },
       async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
@@ -117,7 +118,7 @@ export const authOptions: NextAuthOptions = {
         const existingUser = await findUserByEmail(user.email);
         if (!existingUser) {
           await User.create({
-            name: user.name || profile?.name || "Gebruiker",
+            name: user.name || profile?.name || tr("lib.authOptions.gebruiker"),
             email: normaliseEmail(user.email),
             image: user.image || "",
             bio: "",

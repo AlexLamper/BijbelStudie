@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 /**
  * The one place this project sends email from.
  *
@@ -97,7 +98,7 @@ async function deliver(message: EmailMessage, apiKey: string): Promise<SendResul
   const headers: Record<string, string> = {};
   if (message.unsubscribeUrl) {
     headers['List-Unsubscribe'] = `<${message.unsubscribeUrl}>`;
-    headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+    headers['List-Unsubscribe-Post'] = tr("lib.channels.email.list-unsubscribe-one-click");
   }
 
   try {

@@ -12,6 +12,7 @@
  * only function that changes.
  */
 
+import { tr } from "../i18n";
 import { SITE_ORIGIN } from '../channels/email';
 
 const TEAL = '#0D9488';
@@ -84,19 +85,7 @@ function footer(links: FooterLinks | null): string {
     return `<tr><td style="padding:8px 32px 32px;border-top:1px solid ${BORDER};">${legal}</td></tr>`;
   }
 
-  return `<tr>
-  <td style="padding:20px 32px 32px;border-top:1px solid ${BORDER};">
-    <p style="margin:0 0 8px;font-family:${FONT};font-size:12px;line-height:1.6;color:${SLATE_400};">
-      ${escapeHtml(links.reason ?? 'Je krijgt deze mail omdat je meldingen hebt aanstaan in je BijbelStudie-account.')}
-    </p>
-    <p style="margin:0 0 8px;font-family:${FONT};font-size:12px;line-height:1.6;color:${SLATE_400};">
-      <a href="${escapeHtml(links.unsubscribeTypeUrl)}" style="color:${TEAL};">Deze soort uitzetten</a>
-      · <a href="${escapeHtml(links.unsubscribeAllUrl)}" style="color:${TEAL};">Alle e-mails uitzetten</a>
-      · <a href="${SITE_ORIGIN}/instellingen" style="color:${TEAL};">Instellingen</a>
-    </p>
-    ${legal}
-  </td>
-</tr>`;
+  return tr("lib.emailTemplates.layout.tr-td-style-padding-20px-32px", { bORDER: BORDER, fONT: FONT, sLATE_400: SLATE_400, account: escapeHtml(links.reason ?? tr("lib.emailTemplates.layout.je-krijgt-deze-mail-omdat-je")), fONT2: FONT, sLATE_4002: SLATE_400, unsubscribeTypeUrl: escapeHtml(links.unsubscribeTypeUrl), tEAL: TEAL, unsubscribeAllUrl: escapeHtml(links.unsubscribeAllUrl), tEAL2: TEAL, sITE_ORIGIN: SITE_ORIGIN, tEAL3: TEAL, legal: legal });
 }
 
 /**

@@ -10,6 +10,7 @@
  * reply time (and optionally the status). No hydrated document is saved.
  */
 
+import { tr } from "./i18n";
 import mongoose from 'mongoose';
 
 import connectMongoDB from './mongodb';
@@ -44,12 +45,12 @@ export function validateReplyInput(body: Record<string, unknown> | null):
   | { ok: true; text: string; markStatus: (typeof REPLY_STATUSES)[number] | null }
   | { ok: false; error: string } {
   const text = typeof body?.text === 'string' ? body.text.trim() : '';
-  if (text.length < 2) return { ok: false, error: 'Schrijf een antwoord' };
-  if (text.length > REPLY_MAX) return { ok: false, error: `Antwoord is te lang (max ${REPLY_MAX} tekens)` };
+  if (text.length < 2) return { ok: false, error: tr("lib.feedbackReply.schrijf-een-antwoord") };
+  if (text.length > REPLY_MAX) return { ok: false, error: tr("lib.feedbackReply.antwoord-is-te-lang-max-tekens", { rEPLY_MAX: REPLY_MAX }) };
   const raw = body?.markStatus;
   if (raw === undefined || raw === null || raw === '') return { ok: true, text, markStatus: null };
   if (typeof raw !== 'string' || !(REPLY_STATUSES as readonly string[]).includes(raw)) {
-    return { ok: false, error: 'Ongeldige status' };
+    return { ok: false, error: tr("lib.feedbackReply.ongeldige-status") };
   }
   return { ok: true, text, markStatus: raw as (typeof REPLY_STATUSES)[number] };
 }
@@ -59,7 +60,7 @@ export async function replyToFeedback(
   body: Record<string, unknown> | null,
   deps: Deps = {},
 ): Promise<ReplyResult> {
-  if (!mongoose.isValidObjectId(id)) return { status: 404, body: { error: 'Niet gevonden' } };
+  if (!mongoose.isValidObjectId(id)) return { status: 404, body: { error: tr("lib.feedbackReply.niet-gevonden") } };
   const input = validateReplyInput(body);
   if (input.ok === false) return { status: 400, body: { error: input.error } };
 
@@ -75,7 +76,7 @@ export async function replyToFeedback(
       message?: string;
       anonymisedAt?: Date | null;
     }>();
-  if (!doc) return { status: 404, body: { error: 'Niet gevonden' } };
+  if (!doc) return { status: 404, body: { error: tr("lib.feedbackReply.niet-gevonden") } };
 
   const now = deps.now ?? new Date();
   const recipient = (doc.email || doc.contactEmail || '').trim();

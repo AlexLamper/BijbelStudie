@@ -13,6 +13,7 @@
  * that advances a streak goes through.
  */
 
+import { SITE_TIME_ZONE } from "./i18n/locale";
 /**
  * Every day boundary in here is a Dutch one.
  *
@@ -22,7 +23,7 @@
  * two days with a read between them could look like a gap (a broken run). The
  * audience is Dutch; the calendar should be too.
  */
-export const STREAK_TIME_ZONE = 'Europe/Amsterdam';
+export const STREAK_TIME_ZONE = SITE_TIME_ZONE;
 
 /**
  * A freeze is granted on every 7th day of a run - one a week, for every reader,

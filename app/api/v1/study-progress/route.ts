@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
     const chapter = Number(body.chapter);
 
     if (!book || !Number.isInteger(chapter) || chapter < 1) {
-      return errorV1('MISSING_FIELDS', 400, 'book en chapter zijn verplicht');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.study-progress.route.book-en-chapter-zijn-verplicht"));
     }
 
     const studyId = typeof body.studyId === 'string' ? body.studyId : null;

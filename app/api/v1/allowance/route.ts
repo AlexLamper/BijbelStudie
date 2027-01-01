@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import { requireUser } from '../../../../lib/apiAuth';
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     const kind = typeof body?.kind === 'string' ? body.kind : '';
     const feature = KINDS[kind];
-    if (!feature) return errorV1('UNKNOWN_KIND', 400, 'Onbekend soort.');
+    if (!feature) return errorV1('UNKNOWN_KIND', 400, tr("app.api.v1.allowance.route.onbekend-soort"));
 
     if (user.isPro) {
       void recordTrialUsage(user.id, feature as 'study' | 'audio', user.reverseTrial);

@@ -13,6 +13,7 @@
  * all share one set of rules.
  */
 
+import { tr } from "./i18n";
 import { MOBILE_ALLOWED_BIBLES } from './mobileLicensing';
 import { getBibleAttribution } from './bible-attribution';
 
@@ -23,17 +24,17 @@ export const DAYTEXT_DEFAULT_VERSION = 'statenvertaling';
  * (`VERSIONS` in hooks/useBibleData.ts).
  */
 const VERSION_NAMES: Record<string, string> = {
-  statenvertaling: 'Statenvertaling',
-  nbg51: 'NBG-vertaling 1951',
-  hsv: 'Herziene Statenvertaling',
+  statenvertaling: tr("lib.dailyVerseTranslation.statenvertaling"),
+  nbg51: tr("lib.dailyVerseTranslation.nbg-vertaling-1951"),
+  hsv: tr("lib.dailyVerseTranslation.herziene-statenvertaling"),
   openvertaling: 'OpenVertaling',
-  heilige_schrift_1917: 'De Heilige Schrift 1917',
-  canisiusbijbel: 'Canisiusbijbel 1939',
-  kjv: 'King James Version',
-  asv: 'American Standard Version',
-  web: 'World English Bible',
-  geneva: 'Geneva Bible (1599)',
-  coverdale: 'Coverdale Bible (1535)',
+  heilige_schrift_1917: tr("lib.dailyVerseTranslation.de-heilige-schrift-1917"),
+  canisiusbijbel: tr("lib.dailyVerseTranslation.canisiusbijbel-1939"),
+  kjv: tr("lib.dailyVerseTranslation.king-james-version"),
+  asv: tr("lib.dailyVerseTranslation.american-standard-version"),
+  web: tr("lib.dailyVerseTranslation.world-english-bible"),
+  geneva: tr("lib.dailyVerseTranslation.geneva-bible-1599"),
+  coverdale: tr("lib.dailyVerseTranslation.coverdale-bible-1535"),
 };
 
 export type DayTextBase = {

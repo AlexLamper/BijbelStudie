@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import { dayTextCacheControl } from '../../../../lib/httpCache';
 import { fetchDayTextFor } from '../../../../lib/mobileDayText';
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
   try {
     const requested = new URL(req.url).searchParams.get('version');
     const payload = await fetchDayTextFor(requested);
-    if (!payload) return errorV1('UPSTREAM_UNAVAILABLE', 502, 'Externe API niet bereikbaar');
+    if (!payload) return errorV1('UPSTREAM_UNAVAILABLE', 502, tr("app.api.v1.daytext.route.externe-api-niet-bereikbaar"));
 
     return jsonV1(payload, {
       // The query string is part of the cache key, so translations do not bleed.

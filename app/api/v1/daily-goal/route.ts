@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import {
@@ -48,7 +49,7 @@ export async function PATCH(req: Request) {
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     const minutes = body?.minutes;
     if (!isDailyGoalMinutes(minutes)) {
-      return errorV1('INVALID_GOAL', 400, 'Kies 5, 10, 15 of 20 minuten.');
+      return errorV1('INVALID_GOAL', 400, tr("app.api.v1.daily-goal.route.kies-5-10-15-of-20"));
     }
     const day = normaliseDay(body?.day);
     const goal = await setDailyGoal(auth.id, minutes, day);

@@ -4,6 +4,7 @@
  * and a per-account throttle on the mutating routes.
  */
 
+import { tr } from "../i18n";
 import { errorV1, handleV1Error } from '../apiV1';
 import { checkRateLimit } from '../mobileRateLimit';
 import { BibleYearError } from './service';
@@ -22,5 +23,5 @@ export function bibleYearRateLimit(userId: string, bucket: 'write' | 'mark') {
   const limit = bucket === 'mark' ? 120 : 20;
   const result = checkRateLimit(`bible-year:${bucket}:${userId}`, limit, 60);
   if (result.allowed) return null;
-  return errorV1('RATE_LIMITED', 429, `Probeer het over ${result.retryAfterSeconds}s opnieuw.`);
+  return errorV1('RATE_LIMITED', 429, tr("lib.bibleYear.routeHelpers.probeer-het-over-s-opnieuw", { retryAfterSeconds: result.retryAfterSeconds }));
 }

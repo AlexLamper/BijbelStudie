@@ -24,13 +24,14 @@
  * browser copy is deliberately short - a stale CDN entry can be purged, a
  * stale entry in someone's browser cannot.
  */
+import { SITE_TIME_ZONE } from "./i18n/locale";
 export const PUBLIC_CONTENT_CACHE_CONTROL =
   'public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400';
 
 /** Seconds left in the current Europe/Amsterdam calendar day (at least 1). */
 export function secondsUntilAmsterdamMidnight(now = new Date()): number {
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Amsterdam',
+    timeZone: SITE_TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',

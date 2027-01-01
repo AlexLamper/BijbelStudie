@@ -1,3 +1,4 @@
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -46,13 +47,13 @@ const SLOTS = 10;
 type Card = { id: string; rating: number; title: string; body: string; meta: string };
 
 function nl(n: number): string {
-  return n.toLocaleString("nl-NL");
+  return n.toLocaleString(INTL_LOCALE);
 }
 
 function reviewDate(iso: string): string | null {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+  return date.toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric" });
 }
 
 /** Five stars filled to the exact fraction, so 4.4 never reads as 5. */
@@ -233,7 +234,7 @@ export default async function ReviewsPage() {
             {summary !== null && (
               <div className="mt-[2svh] inline-flex items-center gap-4 rounded-[20px] border border-line bg-surface px-6 py-[clamp(8px,1.6svh,16px)] shadow-[0_5px_0_var(--line)]">
                 <span className="text-[length:clamp(30px,5.4svh,48px)] font-extrabold leading-none tracking-[-2px] text-ink">
-                  {summary.average.toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                  {summary.average.toLocaleString(INTL_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                 </span>
                 <span className="flex flex-col items-start gap-1">
                   <Stars value={summary.average} size={21} animate />

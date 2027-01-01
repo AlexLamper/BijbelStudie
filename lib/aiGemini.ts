@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { GoogleGenAI } from "@google/genai";
 import { normaliseDashes } from "./textFormat";
 
@@ -82,7 +83,7 @@ export function isTransientError(err: unknown): boolean {
 /** Thrown when every model in the chain was out of quota or unavailable. */
 export class AiBusyError extends Error {
   constructor(readonly cause: unknown) {
-    super("Gemini unavailable after retries");
+    super(tr("lib.aiGemini.gemini-unavailable-after-retries"));
     this.name = "AiBusyError";
   }
 }

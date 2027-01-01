@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import connectMongoDB from "../../../../lib/mongodb";
@@ -80,11 +81,11 @@ export async function POST(request: NextRequest) {
     if (!updatedUser) {
       // The session names an account that is not there. Say so, rather than
       // reporting a save that did not happen.
-      return NextResponse.json({ error: "Account niet gevonden" }, { status: 404 });
+      return NextResponse.json({ error: tr("app.api.user.preferences.route.account-niet-gevonden") }, { status: 404 });
     }
 
     return NextResponse.json({
-      message: "Preferences saved successfully",
+      message: tr("app.api.user.preferences.route.preferences-saved-successfully"),
       preferences: updatedUser.preferences
     });
 
@@ -117,7 +118,7 @@ export async function GET() {
     // Collapsing the two into `false` here would re-open the flow for an
     // account this route simply failed to find.
     if (!user) {
-      return NextResponse.json({ error: "Account niet gevonden" }, { status: 404 });
+      return NextResponse.json({ error: tr("app.api.user.preferences.route.account-niet-gevonden") }, { status: 404 });
     }
 
     if (!user.preferences) {

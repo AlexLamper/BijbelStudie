@@ -1,3 +1,5 @@
+import { INTL_LOCALE } from "./i18n/locale";
+import { tr } from "./i18n";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 import mongoose from 'mongoose';
 import connectMongoDB from './mongodb';
@@ -70,7 +72,7 @@ export function monthKey(now: Date = new Date()): string {
 }
 
 function monthLabel(now: Date): string {
-  return new Intl.DateTimeFormat('nl-NL', { month: 'long', timeZone: STREAK_TIME_ZONE }).format(now);
+  return new Intl.DateTimeFormat(INTL_LOCALE, { month: 'long', timeZone: STREAK_TIME_ZONE }).format(now);
 }
 
 /**
@@ -101,7 +103,7 @@ export async function addMonthXp(userId: string, amount: number, now: Date = new
 
 // ------------------------------------------------------------ what others see
 
-const ANONYMOUS = 'Lezer';
+const ANONYMOUS = tr("lib.ranking.lezer");
 
 /**
  * First name and the first letter of the last name: "Anna V.".

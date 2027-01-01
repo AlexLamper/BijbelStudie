@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { NextResponse } from 'next/server';
 import { createHash, randomUUID } from 'crypto';
 import { MobileLicensingError } from './mobileLicensing';
@@ -12,7 +13,7 @@ import { UnauthorizedError } from './apiAuth';
 export const V1_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, If-None-Match',
+  'Access-Control-Allow-Headers': tr("lib.apiV1.content-type-authorization-if-none-match"),
   'Access-Control-Max-Age': '86400',
 };
 
@@ -45,8 +46,8 @@ export function handleV1Error(error: unknown) {
         kind: error.kind,
         id: error.id,
         message:
-          'Deze bron is niet gelicentieerd voor de mobiele app. ' +
-          'This content source is not licensed for distribution in the mobile app.',
+          tr("lib.apiV1.deze-bron-is-niet-gelicentieerd-voor") +
+          tr("lib.apiV1.this-content-source-is-not-licensed"),
       },
       { status: 451 },
     );
@@ -153,7 +154,7 @@ export function cachedJsonV1(
     'Cache-Control': cacheControl,
   };
   const vary = [
-    ...(options?.private ? ['Authorization'] : []),
+    ...(options?.private ? [tr("lib.apiV1.authorization")] : []),
     ...(options?.varyHeaders ?? []),
   ];
   if (vary.length > 0) headers.Vary = vary.join(', ');

@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import { Card } from "../kit/primitives"
@@ -22,7 +23,7 @@ const STEPS: { key: MineStatus; label: string }[] = [
 
 function formatDate(iso: string): string {
   if (!iso) return ""
-  return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })
+  return new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric" })
 }
 
 export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {

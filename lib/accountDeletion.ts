@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import mongoose from 'mongoose';
 import { archiveAccount, isProtectedAccount, type ArchiveMeta, type ArchiveResult } from './accountArchive';
 import { deleteAccountData } from './accountPurge';
@@ -19,7 +20,7 @@ import { deleteAccountData } from './accountPurge';
 export class ProtectedAccountError extends Error {
   readonly status = 403;
   constructor() {
-    super('Beheerdersaccounts kunnen niet worden verwijderd.');
+    super(tr("lib.accountDeletion.beheerdersaccounts-kunnen-niet-worden-verwijderd"));
     this.name = 'ProtectedAccountError';
   }
 }

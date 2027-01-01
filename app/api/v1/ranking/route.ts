@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import { checkRateLimit } from '../../../../lib/mobileRateLimit';
@@ -16,7 +17,7 @@ export async function OPTIONS() {
 function tooMany(key: string, limit: number) {
   return checkRateLimit(key, limit, 60).allowed
     ? null
-    : errorV1('RATE_LIMITED', 429, 'Even rustig aan, probeer het zo opnieuw.');
+    : errorV1('RATE_LIMITED', 429, tr("app.api.v1.ranking.route.even-rustig-aan-probeer-het-zo"));
 }
 
 /** GET /api/v1/ranking?period=month|all - the top of the list and the caller's own place. */
@@ -27,7 +28,7 @@ export async function GET(req: Request) {
     if (refused) return refused;
     const period = new URL(req.url).searchParams.get('period') ?? 'month';
     if (period !== 'month' && period !== 'all') {
-      return errorV1('INVALID_PERIOD', 400, 'Kies "month" of "all".');
+      return errorV1('INVALID_PERIOD', 400, tr("app.api.v1.ranking.route.kies-month-of-all"));
     }
     return jsonV1(await readRanking(auth.id, period), PRIVATE);
   } catch (error) {
@@ -43,7 +44,7 @@ export async function PATCH(req: Request) {
     if (refused) return refused;
     const body = (await req.json().catch(() => null)) as { participate?: unknown } | null;
     if (typeof body?.participate !== 'boolean') {
-      return errorV1('INVALID_PARTICIPATE', 400, '"participate" is true of false.');
+      return errorV1('INVALID_PARTICIPATE', 400, tr("app.api.v1.ranking.route.participate-is-true-of-false"));
     }
     await setParticipation(auth.id, body.participate);
     return jsonV1({ participating: body.participate }, PRIVATE);

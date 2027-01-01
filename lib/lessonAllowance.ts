@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import connectMongoDB from './mongodb';
 import StudyLessonState from '../models/StudyLessonState.js';
 import StudyProgress from '../models/StudyProgress.js';
@@ -26,7 +27,7 @@ export interface LessonReader {
 }
 
 export const ENERGY_EMPTY_MESSAGE =
-  'Je energie voor vandaag is op. Morgen is je energie weer vol. Bijbellezen blijft altijd gratis.';
+  tr("lib.lessonAllowance.je-energie-voor-vandaag-is-op");
 
 export async function lessonAccess(
   reader: LessonReader | null | undefined,

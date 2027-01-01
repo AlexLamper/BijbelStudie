@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 /**
  * Single source of truth for every hard-coded SEO string on the site.
  *
@@ -29,7 +30,7 @@ export const SITE_NAME = "BijbelStudie";
  * a search result - and what ties "bijbelstudie", "bijbel studie" and the bare
  * domain to this one entity.
  */
-export const SITE_ALTERNATE_NAMES = ["Bijbelstudie", "Bijbel Studie", "bijbelstudie.io"];
+export const SITE_ALTERNATE_NAMES = [tr("lib.seo.constants.bijbelstudie"), tr("lib.seo.constants.bijbel-studie"), "bijbelstudie.io"];
 
 /**
  * Every tab title starts with the brand: "BijbelStudie - Lezen". The one place
@@ -42,7 +43,7 @@ export const TITLE_BRAND_PREFIX = "BijbelStudie - ";
  * search it ("bijbelstudie online", "bijbelstudie app"). Also the root
  * layout's default title, so a page without its own title still carries it.
  */
-export const HOME_TITLE = "BijbelStudie - Bijbelstudie online en in de app";
+export const HOME_TITLE = tr("lib.seo.constants.bijbelstudie-bijbelstudie-online-en-in-de");
 
 /**
  * The brand's own profiles elsewhere, for the Organization's `sameAs`. Only
@@ -87,7 +88,7 @@ export const HOME_OG_IMAGE = {
   url: `${BASE_URL}/images/og/home-2026-12-b.jpg`,
   width: 2400,
   height: 1260,
-  alt: "BijbelStudie - Lees de Bijbel. Begrijp wat er staat.",
+  alt: tr("lib.seo.constants.bijbelstudie-lees-de-bijbel-begrijp-wat"),
   type: "image/jpeg",
 };
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -749,7 +750,7 @@ function endScreen(
         items={[
           { value: `+${result.xp}`, label: 'XP' },
           score,
-          { value: result.xpTotal.toLocaleString('nl-NL'), label: tr("components.learn.RoundPlayer.xp-totaal") },
+          { value: result.xpTotal.toLocaleString(INTL_LOCALE), label: tr("components.learn.RoundPlayer.xp-totaal") },
         ]}
       />
       {tomorrow}

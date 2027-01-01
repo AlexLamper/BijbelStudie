@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import { useEffect, useState } from "react"
 import { Check } from "lucide-react"
@@ -24,7 +25,7 @@ interface Voortgang {
 
 function formatDate(value: string | null): string {
   if (!value) return ""
-  return new Date(value).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })
+  return new Date(value).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long" })
 }
 
 /**

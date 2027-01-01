@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import connectMongoDB from './mongodb';
@@ -63,7 +64,7 @@ export function collectionHandlers(kind: SyncKind) {
         );
 
         if (outcome.skipped === 'deleted') {
-          return errorV1('RECORD_DELETED', 409, 'Dit item is verwijderd.');
+          return errorV1('RECORD_DELETED', 409, tr("lib.mobileUserDataRoutes.dit-item-is-verwijderd"));
         }
         if (outcome.skipped === 'limit') {
           return errorV1('NOTE_LIMIT_REACHED', 403, noteLimitMessage(user.limits));
@@ -120,7 +121,7 @@ export function itemHandlers(kind: SyncKind) {
         );
 
         if (outcome.skipped === 'deleted') {
-          return errorV1('RECORD_DELETED', 409, 'Dit item is verwijderd.');
+          return errorV1('RECORD_DELETED', 409, tr("lib.mobileUserDataRoutes.dit-item-is-verwijderd"));
         }
         if (outcome.skipped === 'limit') {
           return errorV1('NOTE_LIMIT_REACHED', 403, noteLimitMessage(user.limits));

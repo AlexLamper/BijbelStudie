@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import bcrypt from "bcryptjs"
@@ -46,10 +47,10 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.user.password.route.niet-ingelogd") }, { status: 401 })
     }
     const user = await loadUser(session.user.email)
-    if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+    if (!user) return NextResponse.json({ error: tr("app.api.user.password.route.gebruiker-niet-gevonden") }, { status: 404 })
 
     return NextResponse.json({
       hasPassword: Boolean(user.password),
@@ -58,7 +59,7 @@ export async function GET() {
     })
   } catch (err) {
     console.error("[user/password GET]", err)
-    return NextResponse.json({ error: "Er ging iets mis. Probeer het opnieuw." }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.user.password.route.er-ging-iets-mis-probeer-het") }, { status: 500 })
   }
 }
 
@@ -66,48 +67,48 @@ export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.user.password.route.niet-ingelogd") }, { status: 401 })
     }
 
     let body: { currentPassword?: unknown; newPassword?: unknown; confirmPassword?: unknown }
     try {
       body = await request.json()
     } catch {
-      return NextResponse.json({ error: "Ongeldig verzoek" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.user.password.route.ongeldig-verzoek") }, { status: 400 })
     }
     const { currentPassword, newPassword, confirmPassword } = body ?? {}
 
     const ruleError = newPasswordError(newPassword)
     if (ruleError) return NextResponse.json({ error: ruleError }, { status: 400 })
     if (newPassword !== confirmPassword) {
-      return NextResponse.json({ error: "De nieuwe wachtwoorden komen niet overeen." }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.user.password.route.de-nieuwe-wachtwoorden-komen-niet-overeen") }, { status: 400 })
     }
 
     // Counted before the bcrypt compare, so a wrong guess costs budget.
     if (consume(PER_USER, session.user.email.trim().toLowerCase()).limited) {
       return NextResponse.json(
-        { error: "Te veel pogingen. Probeer het over een kwartier opnieuw." },
+        { error: tr("app.api.user.password.route.te-veel-pogingen-probeer-het-over") },
         { status: 429 },
       )
     }
 
     const user = await loadUser(session.user.email)
-    if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+    if (!user) return NextResponse.json({ error: tr("app.api.user.password.route.gebruiker-niet-gevonden") }, { status: 404 })
 
     if (!user.password) {
       return NextResponse.json(
-        { error: "Je account heeft geen wachtwoord. Je logt in via Google of Apple." },
+        { error: tr("app.api.user.password.route.je-account-heeft-geen-wachtwoord-je") },
         { status: 400 },
       )
     }
 
     if (typeof currentPassword !== "string" || !(await bcrypt.compare(currentPassword, user.password))) {
-      return NextResponse.json({ error: "Je huidige wachtwoord klopt niet." }, { status: 403 })
+      return NextResponse.json({ error: tr("app.api.user.password.route.je-huidige-wachtwoord-klopt-niet") }, { status: 403 })
     }
 
     if (await bcrypt.compare(newPassword as string, user.password)) {
       return NextResponse.json(
-        { error: "Kies een nieuw wachtwoord dat anders is dan je huidige." },
+        { error: tr("app.api.user.password.route.kies-een-nieuw-wachtwoord-dat-anders") },
         { status: 400 },
       )
     }
@@ -128,9 +129,9 @@ export async function POST(request: Request) {
       console.error("[user/password] revoking app sessions failed:", error)
     })
 
-    return NextResponse.json({ message: "Je wachtwoord is gewijzigd." })
+    return NextResponse.json({ message: tr("app.api.user.password.route.je-wachtwoord-is-gewijzigd") })
   } catch (err) {
     console.error("[user/password POST]", err)
-    return NextResponse.json({ error: "Er ging iets mis. Probeer het opnieuw." }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.user.password.route.er-ging-iets-mis-probeer-het") }, { status: 500 })
   }
 }

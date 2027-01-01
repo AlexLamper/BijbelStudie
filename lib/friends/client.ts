@@ -7,6 +7,7 @@
  * an error.
  */
 
+import { tr } from "../i18n";
 import type {
   FriendMutationResponse,
   FriendPostBody,
@@ -33,12 +34,12 @@ export type FriendsResult<T> =
 const BASE = '/api/v1/friends';
 
 const MESSAGES: Record<FriendsErrorKind, string> = {
-  unauthorized: 'Log in om je vriendenkring te zien.',
-  not_found: 'Dat is niet gevonden.',
-  rate_limited: 'Even wachten, en dan opnieuw.',
-  unavailable: 'Dit kan nu niet.',
-  server: 'Dat lukte niet. Probeer het zo nog eens.',
-  network: 'Geen verbinding. Probeer het zo nog eens.',
+  unauthorized: tr("lib.friends.client.log-in-om-je-vriendenkring-te"),
+  not_found: tr("lib.friends.client.dat-is-niet-gevonden"),
+  rate_limited: tr("lib.friends.client.even-wachten-en-dan-opnieuw"),
+  unavailable: tr("lib.friends.client.dit-kan-nu-niet"),
+  server: tr("lib.friends.client.dat-lukte-niet-probeer-het-zo"),
+  network: tr("lib.friends.client.geen-verbinding-probeer-het-zo-nog"),
 };
 
 function kindFor(status: number): FriendsErrorKind {
@@ -307,7 +308,7 @@ export function postWhen(iso: string, now: Date = new Date()): string {
   const when = new Date(iso);
   if (Number.isNaN(when.getTime())) return '';
   const minutes = Math.floor((now.getTime() - when.getTime()) / 60000);
-  if (minutes < 1) return 'nu';
+  if (minutes < 1) return tr("lib.friends.client.nu");
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours} u`;
@@ -317,12 +318,12 @@ export function postWhen(iso: string, now: Date = new Date()): string {
       86_400_000,
   );
   if (days <= 1) return 'gisteren';
-  if (days < 7) return `${days} dagen`;
+  if (days < 7) return tr("lib.friends.client.dagen", { days: days });
   return `${when.getDate()} ${MONTHS[when.getMonth()]}`;
 }
 
 export const POST_KIND_LABELS: Record<string, string> = {
-  verse: 'Tekst van de dag',
-  milestone: 'Mijlpaal',
-  note: 'Notitie',
+  verse: tr("lib.friends.client.tekst-van-de-dag"),
+  milestone: tr("lib.friends.client.mijlpaal"),
+  note: tr("lib.friends.client.notitie"),
 };

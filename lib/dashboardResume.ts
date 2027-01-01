@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { CuratedStudy, Lesson, StudyRhythm } from './data/curated-studies';
 import { BOOK_STUDIES, findAnyStudy } from './bookStudies';
 import { CHAPTER_COUNTS } from './data/bible-chapter-counts';
@@ -48,7 +49,7 @@ const DAY_MS = 86_400_000;
 /** Monday, Wednesday, Friday - the same days lib/studyReminders.ts fires on. */
 const THREE_PER_WEEK = [1, 3, 5];
 
-const WEEKDAYS_NL = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
+const WEEKDAYS_NL = [tr("lib.dashboardResume.zondag"), tr("lib.dashboardResume.maandag"), tr("lib.dashboardResume.dinsdag"), tr("lib.dashboardResume.woensdag"), tr("lib.dashboardResume.donderdag"), tr("lib.dashboardResume.vrijdag"), tr("lib.dashboardResume.zaterdag")];
 
 /** The enrolment fields this module reads; a `.lean()` StudyEnrollment fits. */
 export interface ResumeEnrollment {
@@ -207,13 +208,13 @@ function nextLessonWhen(
   const today = localDayNumber(now, zone);
   const start = startedAt ? localDayNumber(startedAt, zone) : today;
   const weekdays = lessonWeekdays(rhythm, reminderDays, weekdayOf(start));
-  if (!weekdays) return 'Morgen';
+  if (!weekdays) return tr("lib.dashboardResume.morgen");
   for (let d = today + 1; d <= today + 7; d++) {
     if (weekdays.includes(weekdayOf(d))) {
-      return d === today + 1 ? 'Morgen' : WEEKDAYS_NL[weekdayOf(d)];
+      return d === today + 1 ? tr("lib.dashboardResume.morgen") : WEEKDAYS_NL[weekdayOf(d)];
     }
   }
-  return 'Morgen';
+  return tr("lib.dashboardResume.morgen");
 }
 
 // ── Steps and hrefs ────────────────────────────────────────────────────────
@@ -340,7 +341,7 @@ function studyItem(
   return {
     kind: 'study',
     title: study.title,
-    subtitle: `Les ${position} van ${total}${name ? ` · ${name}` : ''}`,
+    subtitle: tr("lib.dashboardResume.les-van", { position: position, total: total, name: name ? ` · ${name}` : '' }),
     studyId: study.id,
     lessonDay: lesson.day,
     step,
@@ -355,12 +356,12 @@ function studyItem(
       now: input.now,
     }),
     doneToday,
-    nextLabel: when ? `${when} les ${position}` : null,
+    nextLabel: when ? tr("lib.dashboardResume.les", { when: when, position: position }) : null,
     cta: doneToday
-      ? `Alvast beginnen aan les ${position}`
+      ? tr("lib.dashboardResume.alvast-beginnen-aan-les", { position: position })
       : index === 1
-        ? `Begin les ${position}`
-        : `Verder met stap ${index}`,
+        ? tr("lib.dashboardResume.begin-les", { position: position })
+        : tr("lib.dashboardResume.verder-met-stap", { index: index }),
     href: `/studie/${study.id}/${lesson.day}?stap=${stepId}`,
     imageUrl: study.image ? study.image : null,
   };
@@ -378,7 +379,7 @@ function chapterItem(lastRead: ResumeLastRead, input: ResumeInput): ResumeItem |
   return {
     kind: 'chapter',
     title: `${canonical} ${chapter}`,
-    subtitle: total ? `${Math.min(read, total)} van ${total} hoofdstukken` : null,
+    subtitle: total ? tr("lib.dashboardResume.van-hoofdstukken", { total: Math.min(read, total), total2: total }) : null,
     studyId: null,
     lessonDay: null,
     step: null,
@@ -386,7 +387,7 @@ function chapterItem(lastRead: ResumeLastRead, input: ResumeInput): ResumeItem |
     schedule: null,
     doneToday: false,
     nextLabel: null,
-    cta: 'Verder lezen',
+    cta: tr("lib.dashboardResume.verder-lezen"),
     // The stored spelling, not the canonical one: it is the translation's own
     // name for the book, which is what the reader resolves the folder by.
     href: chapterHref(book, chapter, lastRead.version),
@@ -397,8 +398,8 @@ function chapterItem(lastRead: ResumeLastRead, input: ResumeInput): ResumeItem |
 
 const START_ITEM: ResumeItem = {
   kind: 'start',
-  title: 'Kies een studie of begin met lezen',
-  subtitle: 'Je laatste les of hoofdstuk verschijnt hier',
+  title: tr("lib.dashboardResume.kies-een-studie-of-begin-met"),
+  subtitle: tr("lib.dashboardResume.je-laatste-les-of-hoofdstuk-verschijnt"),
   studyId: null,
   lessonDay: null,
   step: null,
@@ -406,7 +407,7 @@ const START_ITEM: ResumeItem = {
   schedule: null,
   doneToday: false,
   nextLabel: null,
-  cta: 'Kies een studie',
+  cta: tr("lib.dashboardResume.kies-een-studie"),
   href: '/studies',
   imageUrl: null,
 };

@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import {
   PLAN_BOOKS,
   nextPlanBook,
@@ -45,8 +46,8 @@ export type PlanSuggestion = {
 function suggestionForBook(book: PlanBook, reason: string, pace: Pace): PlanSuggestion {
   return {
     key: `book:${book.en}`,
-    title: `${book.nl} in ${recommendedDuration(book.chapters, pace)} dagen`,
-    description: `Lees en bestudeer ${book.nl} van begin tot eind - ${book.chapters} hoofdstukken.`,
+    title: tr("lib.planGenerator.in-dagen", { book: book.nl, pace: recommendedDuration(book.chapters, pace) }),
+    description: tr("lib.planGenerator.lees-en-bestudeer-van-begin-tot", { book: book.nl, chapters: book.chapters }),
     reason,
     bookNames: [book.nl],
     totalChapters: book.chapters,
@@ -100,7 +101,7 @@ export function suggestPlans(input: {
       push(
         suggestionForBook(
           lastBook,
-          `Je las als laatste in ${lastBook.nl}. Maak het af met een plan.`,
+          tr("lib.planGenerator.je-las-als-laatste-in-maak", { lastBook: lastBook.nl }),
           pace,
         ),
       );
@@ -112,8 +113,8 @@ export function suggestPlans(input: {
         suggestionForBook(
           next,
           coverage >= 0.8
-            ? `Je hebt ${lastBook.nl} vrijwel uit - ${next.nl} volgt erop.`
-            : `Na ${lastBook.nl} volgt ${next.nl}.`,
+            ? tr("lib.planGenerator.je-hebt-vrijwel-uit-volgt-erop", { lastBook: lastBook.nl, next: next.nl })
+            : tr("lib.planGenerator.na-volgt", { lastBook: lastBook.nl, next: next.nl }),
           pace,
         ),
       );
@@ -127,7 +128,7 @@ export function suggestPlans(input: {
     const book = PLAN_BOOKS.find((b) => b.en === en);
     if (!book || book.chapters === 0) continue;
     if (chaptersReadIn(book, readChapters) / book.chapters >= 0.8) continue;
-    push(suggestionForBook(book, 'Een goed begin voor een eerste leesplan.', pace));
+    push(suggestionForBook(book, tr("lib.planGenerator.een-goed-begin-voor-een-eerste"), pace));
   }
 
   return suggestions.slice(0, limit);

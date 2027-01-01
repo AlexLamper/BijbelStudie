@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import connectMongoDB from "../../../../lib/mongodb";
 import User from "../../../../models/User";
@@ -31,7 +32,7 @@ import { clientIp } from "../../../../lib/rateLimit";
 
 /** Said back for every outcome. */
 const NEUTRAL_MESSAGE =
-  "Als er een account bij dit e-mailadres hoort, is er een link verstuurd om je wachtwoord opnieuw in te stellen. Controleer ook je spamfolder.";
+  tr("app.api.auth.forgot-password.route.als-er-een-account-bij-dit");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

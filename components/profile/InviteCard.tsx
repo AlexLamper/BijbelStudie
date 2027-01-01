@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -11,7 +12,7 @@ import { useIsPro } from "../../hooks/useIsPro"
 import type { ReferralOverview } from "../../lib/referral"
 
 function formatDay(iso: string): string {
-  return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })
+  return new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long" })
 }
 
 /** The invite text with "een week Pro" in teal, as the app sets it. */

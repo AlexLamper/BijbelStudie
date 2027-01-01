@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { getServerSession } from 'next-auth';
 import { expireOwnCompIfDue } from './compedPro';
 import { appPlatformFor, recordPlatformSeen } from './clientPlatform';
@@ -52,7 +53,7 @@ export type AuthUser = {
 
 export class UnauthorizedError extends Error {
   readonly status = 401;
-  constructor(message = 'Unauthorized') {
+  constructor(message = tr("lib.apiAuth.unauthorized")) {
     super(message);
     this.name = 'UnauthorizedError';
   }

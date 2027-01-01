@@ -1,7 +1,8 @@
+import { tr } from "./i18n";
 import { NextResponse } from "next/server";
 import { hitLimits, type Limit } from "./sharedLimit";
 
-const MESSAGE = "Dat was te veel achter elkaar. Probeer het later opnieuw.";
+const MESSAGE = tr("lib.writeGuard.dat-was-te-veel-achter-elkaar");
 
 /** A 429 response when a limit is full, otherwise null. For the website routes. */
 export async function tooMany(checks: Array<[Limit, string] | [Limit, string, number]>) {

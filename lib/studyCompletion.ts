@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import connectMongoDB from './mongodb';
 import StudyProgress from '../models/StudyProgress.js';
 import Note from '../models/Note';
@@ -223,7 +224,7 @@ export async function promoteReflectionToNote(
     '',
     reflection,
     ...(practices.length > 0
-      ? ['', 'Deze week:', ...practices.map((practice) => `- ${practice}`)]
+      ? ['', tr("lib.studyCompletion.deze-week"), ...practices.map((practice) => `- ${practice}`)]
       : []),
   ]
     .join('\n')

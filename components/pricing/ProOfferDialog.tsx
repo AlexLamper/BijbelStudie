@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import Link from "next/link"
@@ -114,7 +115,7 @@ const CLOSE_DELAY_MS = 3000
 /** "30 september" - the day the first payment is taken if the trial runs out. */
 function dayAfterTrial(days: number): string {
   const date = new Date(Date.now() + days * 86_400_000)
-  return date.toLocaleDateString("nl-NL", { day: "numeric", month: "long" })
+  return date.toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long" })
 }
 
 /**

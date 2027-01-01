@@ -30,6 +30,7 @@
  *   brand-new account with no reading history still gets a real message
  */
 
+import { tr } from "./i18n";
 import { createHash } from 'crypto';
 
 /**
@@ -119,22 +120,22 @@ export const BODY_MAX = 110;
 const VERSE_MAX = 80;
 
 const DAILY_READING: Variant[] = [
-  { id: 'd01', title: '{boek} {hoofdstuk} ligt open', body: 'Je was hier gebleven. Tien minuten is genoeg om verder te komen.', needs: ['boek', 'hoofdstuk'] },
-  { id: 'd02', title: 'Verder in {boek}', body: 'Hoofdstuk {volgendHoofdstuk} staat klaar.', needs: ['boek', 'volgendHoofdstuk'] },
-  { id: 'd03', title: 'Even stil bij het Woord', body: 'Je vaste moment. Eén hoofdstuk, meer hoeft niet.', needs: [] },
-  { id: 'd04', title: 'Vandaag: {versverwijzing}', body: '{vers}', needs: ['vers', 'versverwijzing'] },
-  { id: 'd05', title: 'Je leesmoment', body: 'Zin om {boek} weer op te pakken?', needs: ['boek'] },
-  { id: 'd06', title: 'Dag {voornaam}', body: '{boek} {hoofdstuk} ligt nog open waar je stopte.', needs: ['voornaam', 'boek', 'hoofdstuk'] },
-  { id: 'd07', title: 'Tijd voor een hoofdstuk', body: 'Kort lezen telt ook. Begin waar je gebleven was.', needs: [] },
-  { id: 'd08', title: 'Een vers om te beginnen', body: '{versverwijzing} - {vers}', needs: ['vers', 'versverwijzing'] },
-  { id: 'd09', title: 'Vijf minuten?', body: 'Genoeg voor {boek} {volgendHoofdstuk}.', needs: ['boek', 'volgendHoofdstuk'] },
-  { id: 'd10', title: 'Je Bijbel ligt klaar', body: 'Geen haast. Lees zo ver als je komt.', needs: [] },
-  { id: 'd11', title: 'Waar je gebleven was', body: '{boek} {hoofdstuk}. We hebben het voor je bewaard.', needs: ['boek', 'hoofdstuk'] },
-  { id: 'd12', title: 'Dag {reeks} van je reeks', body: 'Eén hoofdstuk houdt hem lopend.', needs: ['reeks'] },
-  { id: 'd13', title: 'Rustig beginnen', body: 'Open {boek} en lees tot je genoeg hebt.', needs: ['boek'] },
-  { id: 'd14', title: 'Het is jouw tijd', body: 'Je koos dit moment zelf. {boek} staat klaar.', needs: ['boek'] },
-  { id: 'd15', title: 'Nog niet gelezen vandaag', body: 'Geen probleem. {boek} {hoofdstuk} wacht gewoon.', needs: ['boek', 'hoofdstuk'] },
-  { id: 'd16', title: 'Eén hoofdstuk', body: 'Meer vraagt vandaag niemand van je.', needs: [] },
+  { id: 'd01', title: tr("lib.notificationCopy.ligt-open"), body: tr("lib.notificationCopy.je-was-hier-gebleven-tien-minuten"), needs: ['boek', 'hoofdstuk'] },
+  { id: 'd02', title: tr("lib.notificationCopy.verder-in"), body: tr("lib.notificationCopy.hoofdstuk-staat-klaar"), needs: ['boek', 'volgendHoofdstuk'] },
+  { id: 'd03', title: tr("lib.notificationCopy.even-stil-bij-het-woord"), body: tr("lib.notificationCopy.je-vaste-moment-een-hoofdstuk-meer"), needs: [] },
+  { id: 'd04', title: tr("lib.notificationCopy.vandaag"), body: tr("lib.notificationCopy.tekst"), needs: ['vers', 'versverwijzing'] },
+  { id: 'd05', title: tr("lib.notificationCopy.je-leesmoment"), body: tr("lib.notificationCopy.zin-om-weer-op-te-pakken"), needs: ['boek'] },
+  { id: 'd06', title: tr("lib.notificationCopy.dag"), body: tr("lib.notificationCopy.ligt-nog-open-waar-je-stopte"), needs: ['voornaam', 'boek', 'hoofdstuk'] },
+  { id: 'd07', title: tr("lib.notificationCopy.tijd-voor-een-hoofdstuk"), body: tr("lib.notificationCopy.kort-lezen-telt-ook-begin-waar"), needs: [] },
+  { id: 'd08', title: tr("lib.notificationCopy.een-vers-om-te-beginnen"), body: tr("lib.notificationCopy.tekst-2"), needs: ['vers', 'versverwijzing'] },
+  { id: 'd09', title: tr("lib.notificationCopy.vijf-minuten"), body: tr("lib.notificationCopy.genoeg-voor"), needs: ['boek', 'volgendHoofdstuk'] },
+  { id: 'd10', title: tr("lib.notificationCopy.je-bijbel-ligt-klaar"), body: tr("lib.notificationCopy.geen-haast-lees-zo-ver-als"), needs: [] },
+  { id: 'd11', title: tr("lib.notificationCopy.waar-je-gebleven-was"), body: tr("lib.notificationCopy.we-hebben-het-voor-je-bewaard"), needs: ['boek', 'hoofdstuk'] },
+  { id: 'd12', title: tr("lib.notificationCopy.dag-van-je-reeks"), body: tr("lib.notificationCopy.een-hoofdstuk-houdt-hem-lopend"), needs: ['reeks'] },
+  { id: 'd13', title: tr("lib.notificationCopy.rustig-beginnen"), body: tr("lib.notificationCopy.open-en-lees-tot-je-genoeg"), needs: ['boek'] },
+  { id: 'd14', title: tr("lib.notificationCopy.het-is-jouw-tijd"), body: tr("lib.notificationCopy.je-koos-dit-moment-zelf-staat"), needs: ['boek'] },
+  { id: 'd15', title: tr("lib.notificationCopy.nog-niet-gelezen-vandaag"), body: tr("lib.notificationCopy.geen-probleem-wacht-gewoon"), needs: ['boek', 'hoofdstuk'] },
+  { id: 'd16', title: tr("lib.notificationCopy.een-hoofdstuk"), body: tr("lib.notificationCopy.meer-vraagt-vandaag-niemand-van-je"), needs: [] },
 ];
 
 /**
@@ -145,29 +146,29 @@ const DAILY_READING: Variant[] = [
  * passes `vriesdagen: 0` only for someone who has none banked.
  */
 const STREAK_RISK_NO_FREEZE: Variant[] = [
-  { id: 's01', title: 'Je reeks van {reeks} dagen', body: 'Eén hoofdstuk vandaag houdt hem heel.', needs: ['reeks'] },
-  { id: 's02', title: 'Nog even vandaag', body: '{reeks} dagen op rij. Een kort stuk is genoeg.', needs: ['reeks'] },
-  { id: 's03', title: 'De avond loopt', body: 'Je las vandaag nog niet. {boek} {hoofdstuk} ligt klaar.', needs: ['boek', 'hoofdstuk'] },
-  { id: 's04', title: '{reeks} dagen', body: 'Vandaag hoort er nog bij als je nu leest.', needs: ['reeks'] },
-  { id: 's05', title: 'Bijna dag {reeks} plus één', body: 'Eén hoofdstuk en hij staat.', needs: ['reeks'] },
+  { id: 's01', title: tr("lib.notificationCopy.je-reeks-van-dagen"), body: tr("lib.notificationCopy.een-hoofdstuk-vandaag-houdt-hem-heel"), needs: ['reeks'] },
+  { id: 's02', title: tr("lib.notificationCopy.nog-even-vandaag"), body: tr("lib.notificationCopy.dagen-op-rij-een-kort-stuk"), needs: ['reeks'] },
+  { id: 's03', title: tr("lib.notificationCopy.de-avond-loopt"), body: tr("lib.notificationCopy.je-las-vandaag-nog-niet-ligt"), needs: ['boek', 'hoofdstuk'] },
+  { id: 's04', title: tr("lib.notificationCopy.dagen"), body: tr("lib.notificationCopy.vandaag-hoort-er-nog-bij-als"), needs: ['reeks'] },
+  { id: 's05', title: tr("lib.notificationCopy.bijna-dag-plus-een"), body: tr("lib.notificationCopy.een-hoofdstuk-en-hij-staat"), needs: ['reeks'] },
 ];
 
 const STREAK_RISK_WITH_FREEZE: Variant[] = [
-  { id: 's06', title: 'Je hebt {vriesdagen} vriesdagen', body: 'Sla je vandaag over, dan vangt er één het op. Lezen mag ook.', needs: ['vriesdagen'] },
-  { id: 's07', title: 'Vandaag overslaan mag', body: 'Een vriesdag houdt je reeks van {reeks} dagen heel.', needs: ['vriesdagen', 'reeks'] },
+  { id: 's06', title: tr("lib.notificationCopy.je-hebt-vriesdagen"), body: tr("lib.notificationCopy.sla-je-vandaag-over-dan-vangt"), needs: ['vriesdagen'] },
+  { id: 's07', title: tr("lib.notificationCopy.vandaag-overslaan-mag"), body: tr("lib.notificationCopy.een-vriesdag-houdt-je-reeks-van"), needs: ['vriesdagen', 'reeks'] },
 ];
 
 /** `{reeks}` here is the streak that was lost, captured when it broke. */
 const STREAK_LOST: Variant[] = [
-  { id: 'l01', title: 'Je reeks staat weer op 1', body: 'Dat gebeurt. Vandaag is gewoon de eerste van de volgende.', needs: [] },
-  { id: 'l02', title: 'Opnieuw beginnen mag', body: 'Je las {reeks} dagen achter elkaar. Dat raak je niet kwijt.', needs: ['reeks'] },
-  { id: 'l03', title: 'Een nieuwe start', body: 'De reeks is opnieuw begonnen. Waar wil je verder?', needs: [] },
+  { id: 'l01', title: tr("lib.notificationCopy.je-reeks-staat-weer-op-1"), body: tr("lib.notificationCopy.dat-gebeurt-vandaag-is-gewoon-de"), needs: [] },
+  { id: 'l02', title: tr("lib.notificationCopy.opnieuw-beginnen-mag"), body: tr("lib.notificationCopy.je-las-dagen-achter-elkaar-dat"), needs: ['reeks'] },
+  { id: 'l03', title: tr("lib.notificationCopy.een-nieuwe-start"), body: tr("lib.notificationCopy.de-reeks-is-opnieuw-begonnen-waar"), needs: [] },
 ];
 
 const STUDY_NUDGE: Variant[] = [
-  { id: 't01', title: '{studie}, les {les}', body: 'De volgende les staat klaar. Ongeveer tien minuten.', needs: ['studie', 'les'] },
-  { id: 't02', title: 'Verder met {studie}', body: 'Je bent op les {les} van {lessenTotaal}.', needs: ['studie', 'les', 'lessenTotaal'] },
-  { id: 't03', title: 'Les {les} wacht', body: '{studie}. Je kunt hem in één zitting doen.', needs: ['studie', 'les'] },
+  { id: 't01', title: tr("lib.notificationCopy.les"), body: tr("lib.notificationCopy.de-volgende-les-staat-klaar-ongeveer"), needs: ['studie', 'les'] },
+  { id: 't02', title: tr("lib.notificationCopy.verder-met"), body: tr("lib.notificationCopy.je-bent-op-les-van"), needs: ['studie', 'les', 'lessenTotaal'] },
+  { id: 't03', title: tr("lib.notificationCopy.les-wacht"), body: tr("lib.notificationCopy.je-kunt-hem-in-een-zitting"), needs: ['studie', 'les'] },
 ];
 
 /**
@@ -179,12 +180,12 @@ const STUDY_NUDGE: Variant[] = [
  * push analytics keep lining up.
  */
 const TREE_WILTING: Variant[] = [
-  { id: 'b06', title: 'Even tijd voor de Bijbel?', body: 'Twee dagen zonder lezen. Een paar verzen is genoeg om weer te beginnen.', needs: [] },
-  { id: 'b01', title: 'Een paar verzen vandaag?', body: 'Twee dagen niet gelezen. Even een rustig moment met het Woord.', needs: [] },
-  { id: 'b02', title: 'Gods Woord ligt klaar', body: 'Eén kort stuk is genoeg om de draad weer op te pakken.', needs: [] },
-  { id: 'b03', title: 'Even tien minuten', body: 'Tien minuten lezen is genoeg. Geen haast.', needs: [] },
-  { id: 'b04', title: 'Verder met {boek} {hoofdstuk}?', body: 'Je bent niveau {niveau}. Ga verder waar je was gebleven.', needs: ['niveau', 'boek', 'hoofdstuk'] },
-  { id: 'b05', title: 'Terug naar {boek}', body: 'Je pakt het op waar je was. Geen haast.', needs: ['boek'] },
+  { id: 'b06', title: tr("lib.notificationCopy.even-tijd-voor-de-bijbel"), body: tr("lib.notificationCopy.twee-dagen-zonder-lezen-een-paar"), needs: [] },
+  { id: 'b01', title: tr("lib.notificationCopy.een-paar-verzen-vandaag"), body: tr("lib.notificationCopy.twee-dagen-niet-gelezen-even-een"), needs: [] },
+  { id: 'b02', title: tr("lib.notificationCopy.gods-woord-ligt-klaar"), body: tr("lib.notificationCopy.een-kort-stuk-is-genoeg-om"), needs: [] },
+  { id: 'b03', title: tr("lib.notificationCopy.even-tien-minuten"), body: tr("lib.notificationCopy.tien-minuten-lezen-is-genoeg-geen"), needs: [] },
+  { id: 'b04', title: tr("lib.notificationCopy.verder-met-2"), body: tr("lib.notificationCopy.je-bent-niveau-ga-verder-waar"), needs: ['niveau', 'boek', 'hoofdstuk'] },
+  { id: 'b05', title: tr("lib.notificationCopy.terug-naar"), body: tr("lib.notificationCopy.je-pakt-het-op-waar-je"), needs: ['boek'] },
 ];
 
 /**
@@ -204,25 +205,25 @@ const TREE_WILTING: Variant[] = [
  * third like is worse than no number.
  */
 const FRIEND_REQUEST: Variant[] = [
-  { id: 'f01', title: '{vriend} wil vrienden worden', body: 'Een nieuw verzoek in je vriendenkring.', needs: ['vriend'] },
-  { id: 'f02', title: 'Nieuw vriendschapsverzoek', body: 'Iemand wil vrienden worden. Je vindt het verzoek in je kring.', needs: [] },
+  { id: 'f01', title: tr("lib.notificationCopy.wil-vrienden-worden"), body: tr("lib.notificationCopy.een-nieuw-verzoek-in-je-vriendenkring"), needs: ['vriend'] },
+  { id: 'f02', title: tr("lib.notificationCopy.nieuw-vriendschapsverzoek"), body: tr("lib.notificationCopy.iemand-wil-vrienden-worden-je-vindt"), needs: [] },
 ];
 
 const POST_LIKE: Variant[] = [
-  { id: 'h01', title: '{vriend} vindt dit mooi', body: 'Een hart bij je bericht in de kring.', needs: ['vriend'] },
-  { id: 'h02', title: 'Een hart bij je bericht', body: 'Iemand uit je kring vindt wat je deelde mooi.', needs: [] },
-  { id: 'h03', title: 'Je bericht is gezien', body: 'Iemand liet een hart achter bij je bericht.', needs: [] },
-  { id: 'h04', title: 'Waardering uit je kring', body: 'Iemand vindt je bericht mooi.', needs: [] },
+  { id: 'h01', title: tr("lib.notificationCopy.vindt-dit-mooi"), body: tr("lib.notificationCopy.een-hart-bij-je-bericht-in"), needs: ['vriend'] },
+  { id: 'h02', title: tr("lib.notificationCopy.een-hart-bij-je-bericht"), body: tr("lib.notificationCopy.iemand-uit-je-kring-vindt-wat"), needs: [] },
+  { id: 'h03', title: tr("lib.notificationCopy.je-bericht-is-gezien"), body: tr("lib.notificationCopy.iemand-liet-een-hart-achter-bij"), needs: [] },
+  { id: 'h04', title: tr("lib.notificationCopy.waardering-uit-je-kring"), body: tr("lib.notificationCopy.iemand-vindt-je-bericht-mooi"), needs: [] },
 ];
 
 const POST_COMMENT: Variant[] = [
   // The one variant that quotes: a reaction you can read on the lock screen is
   // worth far more than a notice that one exists.
   { id: 'k01', title: '{vriend} reageerde', body: '{reactie}', needs: ['vriend', 'reactie'] },
-  { id: 'k02', title: '{vriend} reageerde op je', body: 'Een reactie onder je bericht in de kring.', needs: ['vriend'] },
-  { id: 'k03', title: 'Een reactie op je bericht', body: 'Iemand uit je kring schreef iets onder je bericht.', needs: [] },
-  { id: 'k04', title: 'Nieuwe reactie', body: 'Er staat een reactie onder je bericht in de kring.', needs: [] },
-  { id: 'k05', title: 'Iemand schreef je terug', body: 'Een reactie onder je bericht in je vriendenkring.', needs: [] },
+  { id: 'k02', title: tr("lib.notificationCopy.reageerde-op-je"), body: tr("lib.notificationCopy.een-reactie-onder-je-bericht-in"), needs: ['vriend'] },
+  { id: 'k03', title: tr("lib.notificationCopy.een-reactie-op-je-bericht"), body: tr("lib.notificationCopy.iemand-uit-je-kring-schreef-iets"), needs: [] },
+  { id: 'k04', title: tr("lib.notificationCopy.nieuwe-reactie"), body: tr("lib.notificationCopy.er-staat-een-reactie-onder-je"), needs: [] },
+  { id: 'k05', title: tr("lib.notificationCopy.iemand-schreef-je-terug"), body: tr("lib.notificationCopy.een-reactie-onder-je-bericht-in-2"), needs: [] },
 ];
 
 /**
@@ -232,18 +233,18 @@ const POST_COMMENT: Variant[] = [
  * which `poolFor` picks when `anderen` is above 0.
  */
 const CONTACT_JOINED: Variant[] = [
-  { id: 'c01', title: 'Nieuw uit je contacten', body: '{vriend} uit je contacten zit nu op BijbelStudie.', needs: ['vriend'] },
-  { id: 'c02', title: '{vriend} is erbij', body: '{vriend} uit je contacten zit nu op BijbelStudie. Voeg elkaar toe in je kring.', needs: ['vriend'] },
-  { id: 'c03', title: 'Iemand uit je contacten', body: 'Iemand uit je contacten zit nu op BijbelStudie. Kijk wie het is.', needs: [] },
-  { id: 'c04', title: 'Nieuw uit je contacten', body: 'Een van je contacten gebruikt nu ook BijbelStudie.', needs: [] },
-  { id: 'c05', title: 'Een bekende is erbij', body: 'Iemand die je kent zit nu op BijbelStudie. Je vindt diegene in je kring.', needs: [] },
+  { id: 'c01', title: tr("lib.notificationCopy.nieuw-uit-je-contacten"), body: tr("lib.notificationCopy.uit-je-contacten-zit-nu-op"), needs: ['vriend'] },
+  { id: 'c02', title: tr("lib.notificationCopy.is-erbij"), body: tr("lib.notificationCopy.uit-je-contacten-zit-nu-op-2"), needs: ['vriend'] },
+  { id: 'c03', title: tr("lib.notificationCopy.iemand-uit-je-contacten"), body: tr("lib.notificationCopy.iemand-uit-je-contacten-zit-nu"), needs: [] },
+  { id: 'c04', title: tr("lib.notificationCopy.nieuw-uit-je-contacten"), body: tr("lib.notificationCopy.een-van-je-contacten-gebruikt-nu"), needs: [] },
+  { id: 'c05', title: tr("lib.notificationCopy.een-bekende-is-erbij"), body: tr("lib.notificationCopy.iemand-die-je-kent-zit-nu"), needs: [] },
 ];
 
 const CONTACT_JOINED_GROUP: Variant[] = [
-  { id: 'c11', title: 'Nieuw uit je contacten', body: '{vriend} en nog {anderen} uit je contacten zitten nu op BijbelStudie.', needs: ['vriend', 'anderen'] },
-  { id: 'c12', title: 'Bekenden zijn erbij', body: 'Een paar mensen uit je contacten zitten nu op BijbelStudie. Kijk wie het zijn.', needs: [] },
-  { id: 'c13', title: 'Nieuw uit je contacten', body: 'Meer mensen uit je contacten gebruiken nu BijbelStudie.', needs: [] },
-  { id: 'c14', title: 'Je kring kan groeien', body: 'Er zitten nieuwe mensen uit je contacten op BijbelStudie.', needs: [] },
+  { id: 'c11', title: tr("lib.notificationCopy.nieuw-uit-je-contacten"), body: tr("lib.notificationCopy.en-nog-uit-je-contacten-zitten"), needs: ['vriend', 'anderen'] },
+  { id: 'c12', title: tr("lib.notificationCopy.bekenden-zijn-erbij"), body: tr("lib.notificationCopy.een-paar-mensen-uit-je-contacten"), needs: [] },
+  { id: 'c13', title: tr("lib.notificationCopy.nieuw-uit-je-contacten"), body: tr("lib.notificationCopy.meer-mensen-uit-je-contacten-gebruiken"), needs: [] },
+  { id: 'c14', title: tr("lib.notificationCopy.je-kring-kan-groeien"), body: tr("lib.notificationCopy.er-zitten-nieuwe-mensen-uit-je"), needs: [] },
 ];
 
 /**
@@ -266,8 +267,8 @@ const CONTACT_JOINED_GROUP: Variant[] = [
 const ANNOUNCEMENT: Variant[] = [
   {
     id: 'a01',
-    title: 'Nu ook in de Play Store',
-    body: 'De app staat nu in Google Play. Heb je vrienden met een Android-telefoon? Zij kunnen nu ook de app gebruiken!',
+    title: tr("lib.notificationCopy.nu-ook-in-de-play-store"),
+    body: tr("lib.notificationCopy.de-app-staat-nu-in-google"),
     needs: [],
   },
 ];

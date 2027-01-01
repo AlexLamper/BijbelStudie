@@ -324,7 +324,7 @@ export default function SettingsPage() {
                           if (!byLang.has(lang)) byLang.set(lang, [])
                           byLang.get(lang)!.push(v)
                         }
-                        const order = ['nl', tr("app.instellingen.page.en"), tr("app.instellingen.page.de"), 'af']
+                        const order = ['nl', 'en', 'de', 'af']
                         return [...byLang.keys()]
                           .sort((a, b) => order.indexOf(a) - order.indexOf(b))
                           .map(lang => ({

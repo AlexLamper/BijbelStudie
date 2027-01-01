@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import connectMongoDB from "../../../../lib/mongodb";
@@ -39,7 +40,7 @@ export async function PUT(request: Request) {
 
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
-      return NextResponse.json({ message: "Ongeldige aanvraag" }, { status: 400 });
+      return NextResponse.json({ message: tr("app.api.user.update.route.ongeldige-aanvraag") }, { status: 400 });
     }
 
     const { name, bio } = body as { name?: unknown; bio?: unknown };
@@ -47,15 +48,15 @@ export async function PUT(request: Request) {
 
     if (name !== undefined) {
       if (typeof name !== "string") {
-        return NextResponse.json({ message: "Naam is ongeldig" }, { status: 400 });
+        return NextResponse.json({ message: tr("app.api.user.update.route.naam-is-ongeldig") }, { status: 400 });
       }
       const clean = sanitizeLine(name);
       if (clean.length === 0) {
-        return NextResponse.json({ message: "Naam mag niet leeg zijn" }, { status: 400 });
+        return NextResponse.json({ message: tr("app.api.user.update.route.naam-mag-niet-leeg-zijn") }, { status: 400 });
       }
       if (clean.length > MAX_NAME_LENGTH) {
         return NextResponse.json(
-          { message: `Naam mag maximaal ${MAX_NAME_LENGTH} tekens bevatten` },
+          { message: tr("app.api.user.update.route.naam-mag-maximaal-tekens-bevatten", { mAX_NAME_LENGTH: MAX_NAME_LENGTH }) },
           { status: 400 }
         );
       }
@@ -64,13 +65,13 @@ export async function PUT(request: Request) {
 
     if (bio !== undefined) {
       if (typeof bio !== "string") {
-        return NextResponse.json({ message: "Bio is ongeldig" }, { status: 400 });
+        return NextResponse.json({ message: tr("app.api.user.update.route.bio-is-ongeldig") }, { status: 400 });
       }
       // Newlines are meaningful in a bio, so only control characters go.
         const clean = bio.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
       if (clean.length > MAX_BIO_LENGTH) {
         return NextResponse.json(
-          { message: `Bio mag maximaal ${MAX_BIO_LENGTH} tekens bevatten` },
+          { message: tr("app.api.user.update.route.bio-mag-maximaal-tekens-bevatten", { mAX_BIO_LENGTH: MAX_BIO_LENGTH }) },
           { status: 400 }
         );
       }

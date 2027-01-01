@@ -1,5 +1,6 @@
 "use client";
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import React, { useState, useEffect, useCallback, useContext } from "react";
 import { SessionContext } from "next-auth/react";
@@ -103,7 +104,7 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
   useEffect(() => { fetchNotes(); }, [fetchNotes]);
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    new Date(d).toLocaleDateString(INTL_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 
   if (!session) return null;
 

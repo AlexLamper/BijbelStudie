@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { BIBLE_BOOKS, getBibleBook, readerBookName, type BibleBook } from './content/bibleBooks';
 import { curatedStudies, type CuratedStudy, type Lesson } from './data/curated-studies';
 import { studyPhotoFor } from './studyPhotos';
@@ -51,7 +52,7 @@ export function isBookStudyId(id: string): boolean {
  * Deliberately answerable about any passage in the canon, and deliberately not
  * a comprehension check - the flow already has a quiz step for that.
  */
-const GENERIC_QUESTION = 'Wat betekent dit hoofdstuk voor jou?';
+const GENERIC_QUESTION = tr("lib.bookStudies.wat-betekent-dit-hoofdstuk-voor-jou");
 
 /**
  * Fifteen is the authored default; a single generated chapter is a shorter sit,
@@ -95,7 +96,7 @@ function generateLessons(book: BibleBook): Lesson[] {
     const section = sectionFor(book, chapter);
     return {
       day: chapter,
-      title: section ? `${chapter}. ${section}` : `Hoofdstuk ${chapter}`,
+      title: section ? `${chapter}. ${section}` : tr("lib.bookStudies.hoofdstuk", { chapter: chapter }),
       book: readerBook,
       chapter,
       focus: questions[index % questions.length],
@@ -110,7 +111,7 @@ export function generateBookStudy(book: BibleBook): CuratedStudy {
     type: 'Boek',
     title: book.name,
     description: book.theme,
-    durationLabel: `${book.chapters} ${book.chapters === 1 ? 'les' : 'lessen'}`,
+    durationLabel: `${book.chapters} ${book.chapters === 1 ? tr("lib.bookStudies.les") : tr("lib.bookStudies.lessen")}`,
     startBook: readerBookName(book),
     startChapter: 1,
     startVersion: 'statenvertaling',
@@ -122,8 +123,8 @@ export function generateBookStudy(book: BibleBook): CuratedStudy {
     // /bijbelboeken/<slug> there made Google treat the two as duplicates and
     // pick another canonical for the book page.
     about: [
-      `Je leest ${book.name} van begin tot eind, één hoofdstuk per les (${book.chapters} ${book.chapters === 1 ? 'les' : 'lessen'}), met bij elke les een vraag om bij stil te staan.`,
-      `Waar ${book.name} over gaat, wie het schreef en hoe het boek is opgebouwd, staat op de pagina over ${book.name} bij de bijbelboeken.`,
+      tr("lib.bookStudies.je-leest-van-begin-tot-eind", { name: book.name, chapters: book.chapters, lessen: book.chapters === 1 ? tr("lib.bookStudies.les") : tr("lib.bookStudies.lessen") }),
+      tr("lib.bookStudies.waar-over-gaat-wie-het-schreef", { name: book.name, name2: book.name }),
     ],
     suggestedRhythm: 'dagelijks',
     suggestedDepth: 'kort',
@@ -252,7 +253,7 @@ export const CATALOGUE_ENTRIES: CatalogueEntry[] = [
     const isPerson = study.type === 'Persoon';
     return {
       study,
-      kind: isPerson ? 'Persoon' : study.type === 'Gedeelte' ? 'Gedeelte' : 'Thema',
+      kind: isPerson ? 'Persoon' : study.type === 'Gedeelte' ? 'Gedeelte' : tr("lib.bookStudies.thema"),
       category: (isPerson ? 'personen' : 'themas') as StudyCategory,
       lessonCount: study.lessons.length,
       avgMinutes: avgMinutesOf(study),

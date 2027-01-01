@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../../lib/mongodb';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
@@ -18,20 +19,20 @@ export async function POST(req: NextRequest) {
   try {
     const limit = checkRateLimit(`google:${clientIp(req)}`, 20, 15 * 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, `Probeer het over ${limit.retryAfterSeconds}s opnieuw.`);
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.auth.google.route.probeer-het-over-s-opnieuw", { retryAfterSeconds: limit.retryAfterSeconds }));
     }
 
     const { idToken, platform, deviceName } = await req.json();
     if (!idToken || typeof idToken !== 'string') {
-      return errorV1('MISSING_FIELDS', 400, 'idToken is verplicht.');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.auth.google.route.idtoken-is-verplicht"));
     }
 
     const identity = await verifyGoogleIdToken(idToken);
     if (!identity) {
-      return errorV1('INVALID_TOKEN', 401, 'Google-token is ongeldig.');
+      return errorV1('INVALID_TOKEN', 401, tr("app.api.v1.auth.google.route.google-token-is-ongeldig"));
     }
     if (!identity.email) {
-      return errorV1('NO_EMAIL', 422, 'Google gaf geen e-mailadres terug.');
+      return errorV1('NO_EMAIL', 422, tr("app.api.v1.auth.google.route.google-gaf-geen-e-mailadres-terug"));
     }
 
     await connectMongoDB();

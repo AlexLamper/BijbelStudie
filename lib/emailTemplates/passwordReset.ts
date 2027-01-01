@@ -10,10 +10,11 @@
  * and then mail support instead.
  */
 
+import { tr } from "../i18n";
 import { button, escapeHtml, paragraph, render, type RenderedEmail } from './layout';
 
 /** Kept in step with `RESET_TOKEN_TTL_MS` in the forgot-password route. */
-export const RESET_VALIDITY_TEXT = 'een uur';
+export const RESET_VALIDITY_TEXT = tr("lib.emailTemplates.passwordReset.een-uur");
 
 export function renderPasswordResetEmail(params: {
   name: string;
@@ -25,35 +26,35 @@ export function renderPasswordResetEmail(params: {
     // `paragraph` takes HTML, so anything interpolated into it is escaped here.
     // The display name is user-supplied and reaches an inbox unfiltered
     // otherwise.
-    paragraph(`Hallo ${escapeHtml(first)},`),
+    paragraph(tr("lib.emailTemplates.passwordReset.hallo", { first: escapeHtml(first) })),
     paragraph(
-      'Je hebt gevraagd om je wachtwoord opnieuw in te stellen. Klik op de knop hieronder om een nieuw wachtwoord te kiezen.',
+      tr("lib.emailTemplates.passwordReset.je-hebt-gevraagd-om-je-wachtwoord"),
     ),
-    button('Nieuw wachtwoord instellen', params.resetUrl),
-    paragraph(`Deze link werkt ${RESET_VALIDITY_TEXT} en kan één keer gebruikt worden.`),
+    button(tr("lib.emailTemplates.passwordReset.nieuw-wachtwoord-instellen"), params.resetUrl),
+    paragraph(tr("lib.emailTemplates.passwordReset.deze-link-werkt-en-kan-een", { rESET_VALIDITY_TEXT: RESET_VALIDITY_TEXT })),
     paragraph(
-      'Heb je dit niet zelf aangevraagd? Dan hoef je niets te doen. Je wachtwoord blijft zoals het is, zolang je de link niet gebruikt.',
+      tr("lib.emailTemplates.passwordReset.heb-je-dit-niet-zelf-aangevraagd"),
     ),
   ].join('\n');
 
   const text = [
-    `Hallo ${first},`,
+    tr("lib.emailTemplates.passwordReset.hallo", { first: first }),
     '',
-    'Je hebt gevraagd om je wachtwoord opnieuw in te stellen. Open deze link om een nieuw wachtwoord te kiezen:',
+    tr("lib.emailTemplates.passwordReset.je-hebt-gevraagd-om-je-wachtwoord-2"),
     '',
     params.resetUrl,
     '',
-    `Deze link werkt ${RESET_VALIDITY_TEXT} en kan één keer gebruikt worden.`,
+    tr("lib.emailTemplates.passwordReset.deze-link-werkt-en-kan-een", { rESET_VALIDITY_TEXT: RESET_VALIDITY_TEXT }),
     '',
-    'Heb je dit niet zelf aangevraagd? Dan hoef je niets te doen. Je wachtwoord blijft zoals het is, zolang je de link niet gebruikt.',
+    tr("lib.emailTemplates.passwordReset.heb-je-dit-niet-zelf-aangevraagd"),
     '',
     'BijbelStudie',
   ].join('\n');
 
   return render({
-    subject: 'Je wachtwoord opnieuw instellen',
-    preheader: `De link werkt ${RESET_VALIDITY_TEXT}.`,
-    heading: 'Stel een nieuw wachtwoord in',
+    subject: tr("lib.emailTemplates.passwordReset.je-wachtwoord-opnieuw-instellen"),
+    preheader: tr("lib.emailTemplates.passwordReset.de-link-werkt", { rESET_VALIDITY_TEXT: RESET_VALIDITY_TEXT }),
+    heading: tr("lib.emailTemplates.passwordReset.stel-een-nieuw-wachtwoord-in"),
     bodyHtml,
     text,
     footerLinks: null,

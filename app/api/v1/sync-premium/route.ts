@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
       // The webhook-event fallback cannot help here: there is no event in
       // flight for an already-owned purchase.
       console.error('sync-premium: REVENUECAT_REST_API_KEY is not set');
-      return errorV1('NOT_CONFIGURED', 500, 'Serverconfiguratie ontbreekt.');
+      return errorV1('NOT_CONFIGURED', 500, tr("app.api.v1.sync-premium.route.serverconfiguratie-ontbreekt"));
     }
 
     await connectMongoDB();
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
       await syncStorePremiumForAppUser(caller.id);
     } catch (e) {
       console.error('sync-premium: reconciliation failed:', e);
-      return errorV1('SYNC_FAILED', 502, 'Kon abonnement niet verifiëren.');
+      return errorV1('SYNC_FAILED', 502, tr("app.api.v1.sync-premium.route.kon-abonnement-niet-verifieren"));
     }
 
     const doc = await User.findById(caller.id);

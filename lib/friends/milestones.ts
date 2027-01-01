@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { badgeLabel } from '../badgeCatalog';
 import { postMilestone } from './service';
 
@@ -55,7 +56,7 @@ export async function announceStudyCompleted(
   const title = (input.title ?? '').trim();
   await announce('studie voltooid', userId, {
     sourceId: `study:${input.studyId}`,
-    body: title ? `De studie ${title} afgerond.` : 'Een studie afgerond.',
+    body: title ? tr("lib.friends.milestones.de-studie-afgerond", { title: title }) : tr("lib.friends.milestones.een-studie-afgerond"),
     reference: title || undefined,
   });
 }
@@ -70,7 +71,7 @@ export async function announceBadges(userId: string, badgeIds: readonly string[]
     await announce(`badge ${id}`, userId, {
       sourceId: `badge:${id}`,
       // Never the id itself: "completed10" is storage, not a sentence.
-      body: `Nieuwe badge verdiend: ${badgeLabel(id)}.`,
+      body: tr("lib.friends.milestones.nieuwe-badge-verdiend", { id: badgeLabel(id) }),
       reference: badgeLabel(id),
     });
   }
@@ -87,7 +88,7 @@ export async function announceStreak(userId: string, streak: number): Promise<vo
   if (!STREAK_MILESTONES.includes(streak)) return;
   await announce('reeks', userId, {
     sourceId: `streak:${streak}`,
-    body: `${streak} dagen op rij gelezen.`,
-    reference: 'Reeks',
+    body: tr("lib.friends.milestones.dagen-op-rij-gelezen", { streak: streak }),
+    reference: tr("lib.friends.milestones.reeks"),
   });
 }

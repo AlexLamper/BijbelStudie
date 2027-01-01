@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
@@ -114,7 +115,7 @@ export function BillingNotices() {
   // ── 2. Paused ──────────────────────────────────────────────────
   if (state.isPaused) {
     const resumesAt = state.pausedUntil
-      ? new Date(state.pausedUntil).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })
+      ? new Date(state.pausedUntil).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric" })
       : null
 
     const resume = async () => {

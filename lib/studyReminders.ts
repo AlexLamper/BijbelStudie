@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from "./i18n/locale";
 import type { StudyRhythm } from './data/curated-studies';
 
 /**
@@ -17,7 +18,7 @@ import type { StudyRhythm } from './data/curated-studies';
 
 /** Fallbacks match models/User.js `preferences`. */
 export const DEFAULT_REMINDER_MINUTES = 480; // 08:00
-export const DEFAULT_TIMEZONE = 'Europe/Amsterdam';
+export const DEFAULT_TIMEZONE = SITE_TIME_ZONE;
 
 /** Monday, Wednesday, Friday. */
 const THREE_PER_WEEK = [1, 3, 5];

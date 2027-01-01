@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import connectMongoDB from "../../../../lib/mongodb"
@@ -111,7 +112,7 @@ export async function POST(request: NextRequest) {
         : await grantXp(String(user._id), "chapter_read", { isPro })
 
     return NextResponse.json({
-      message: "Last read chapter updated successfully",
+      message: tr("app.api.user.last-read.route.last-read-chapter-updated-successfully"),
       lastReadChapter: user.lastReadChapter,
       xp
     }, { status: 200 })

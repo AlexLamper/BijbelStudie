@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * The verse of the day on the days of the Protestant church year.
  *
@@ -37,45 +38,45 @@ const feast = (
 
 /** Days with a fixed date, keyed `mm-dd`. */
 const FIXED: Record<string, FeastDayVerse> = {
-  '01-01': feast('Nieuwjaarsdag', 'Psalms', 121, 8),
-  '01-06': feast('Epifanie', 'Matthew', 2, 11),
-  '10-31': feast('Hervormingsdag', 'Romans', 1, 17),
-  '12-24': feast('Kerstavond', 'Luke', 2, 4, 5),
-  '12-25': feast('Eerste kerstdag', 'Luke', 2, 6, 7),
-  '12-26': feast('Tweede kerstdag', 'Luke', 2, 10, 11),
-  '12-31': feast('Oudjaarsdag', 'Psalms', 90, 12),
+  '01-01': feast(tr("lib.christianFeastDays.nieuwjaarsdag"), 'Psalms', 121, 8),
+  '01-06': feast(tr("lib.christianFeastDays.epifanie"), 'Matthew', 2, 11),
+  '10-31': feast(tr("lib.christianFeastDays.hervormingsdag"), 'Romans', 1, 17),
+  '12-24': feast(tr("lib.christianFeastDays.kerstavond"), 'Luke', 2, 4, 5),
+  '12-25': feast(tr("lib.christianFeastDays.eerste-kerstdag"), 'Luke', 2, 6, 7),
+  '12-26': feast(tr("lib.christianFeastDays.tweede-kerstdag"), 'Luke', 2, 10, 11),
+  '12-31': feast(tr("lib.christianFeastDays.oudjaarsdag"), 'Psalms', 90, 12),
 };
 
 /** Days counted from Easter Sunday. */
 const FROM_EASTER: Record<number, FeastDayVerse> = {
-  [-46]: feast('Aswoensdag', 'Joel', 2, 13),
-  [-7]: feast('Palmzondag', 'Matthew', 21, 9),
-  [-3]: feast('Witte Donderdag', 'Luke', 22, 19),
-  [-2]: feast('Goede Vrijdag', 'John', 19, 30),
-  [-1]: feast('Stille Zaterdag', 'Luke', 23, 53),
-  0: feast('Eerste paasdag', 'Matthew', 28, 6),
-  1: feast('Tweede paasdag', 'Luke', 24, 32),
-  39: feast('Hemelvaartsdag', 'Acts', 1, 9),
-  49: feast('Eerste pinksterdag', 'Acts', 2, 4),
-  50: feast('Tweede pinksterdag', 'Acts', 2, 41),
-  56: feast('Trinitatis', 'Matthew', 28, 19),
+  [-46]: feast(tr("lib.christianFeastDays.aswoensdag"), 'Joel', 2, 13),
+  [-7]: feast(tr("lib.christianFeastDays.palmzondag"), 'Matthew', 21, 9),
+  [-3]: feast(tr("lib.christianFeastDays.witte-donderdag"), 'Luke', 22, 19),
+  [-2]: feast(tr("lib.christianFeastDays.goede-vrijdag"), 'John', 19, 30),
+  [-1]: feast(tr("lib.christianFeastDays.stille-zaterdag"), 'Luke', 23, 53),
+  0: feast(tr("lib.christianFeastDays.eerste-paasdag"), 'Matthew', 28, 6),
+  1: feast(tr("lib.christianFeastDays.tweede-paasdag"), 'Luke', 24, 32),
+  39: feast(tr("lib.christianFeastDays.hemelvaartsdag"), 'Acts', 1, 9),
+  49: feast(tr("lib.christianFeastDays.eerste-pinksterdag"), 'Acts', 2, 4),
+  50: feast(tr("lib.christianFeastDays.tweede-pinksterdag"), 'Acts', 2, 41),
+  56: feast(tr("lib.christianFeastDays.trinitatis"), 'Matthew', 28, 19),
 };
 
 /** Days counted from the first Sunday of Advent. */
 const FROM_ADVENT: Record<number, FeastDayVerse> = {
-  [-7]: feast('Eeuwigheidszondag', 'Revelation', 21, 4),
-  0: feast('Eerste advent', 'Isaiah', 11, 1),
-  7: feast('Tweede advent', 'Isaiah', 40, 3),
-  14: feast('Derde advent', 'Isaiah', 7, 14),
-  21: feast('Vierde advent', 'Luke', 1, 31),
+  [-7]: feast(tr("lib.christianFeastDays.eeuwigheidszondag"), 'Revelation', 21, 4),
+  0: feast(tr("lib.christianFeastDays.eerste-advent"), 'Isaiah', 11, 1),
+  7: feast(tr("lib.christianFeastDays.tweede-advent"), 'Isaiah', 40, 3),
+  14: feast(tr("lib.christianFeastDays.derde-advent"), 'Isaiah', 7, 14),
+  21: feast(tr("lib.christianFeastDays.vierde-advent"), 'Luke', 1, 31),
 };
 
 /** Second Wednesday of March. */
-const BIDDAG = feast('Biddag voor gewas en arbeid', 'Matthew', 6, 11);
+const BIDDAG = feast(tr("lib.christianFeastDays.biddag-voor-gewas-en-arbeid"), 'Matthew', 6, 11);
 /** First Sunday of October. */
-const ISRAELZONDAG = feast('Israëlzondag', 'Romans', 11, 29);
+const ISRAELZONDAG = feast(tr("lib.christianFeastDays.israelzondag"), 'Romans', 11, 29);
 /** First Wednesday of November. */
-const DANKDAG = feast('Dankdag voor gewas en arbeid', '1 Thessalonians', 5, 18);
+const DANKDAG = feast(tr("lib.christianFeastDays.dankdag-voor-gewas-en-arbeid"), '1 Thessalonians', 5, 18);
 
 const DAY_MS = 86_400_000;
 

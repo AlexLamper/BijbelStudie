@@ -8,6 +8,8 @@
  * you end up with conflicting entity signals.
  */
 
+import { HTML_LANG, INTL_LOCALE } from "../i18n/locale";
+import { tr } from "../i18n";
 import {
   BASE_URL,
   SITE_NAME,
@@ -41,7 +43,7 @@ export function graph(...nodes: (Node | null | undefined)[]) {
 
 export function organizationNode(): Node {
   return {
-    "@type": "Organization",
+    "@type": tr("lib.seo.structuredData.organization"),
     "@id": ORG_ID,
     name: SITE_NAME,
     alternateName: SITE_ALTERNATE_NAMES,
@@ -57,7 +59,7 @@ export function organizationNode(): Node {
     },
     image: { "@id": `${BASE_URL}/#logo` },
     description:
-      "BijbelStudie is het Nederlandse platform en de app voor bijbelstudie: bijbel lezen met bijbelcommentaren, begeleide studies, de grondtekst en een AI-studieassistent, op bijbelstudie.io en in de app voor iPhone en Android.",
+      tr("lib.seo.structuredData.bijbelstudie-is-het-nederlandse-platform-en"),
     email: CONTACT_EMAIL,
     // The brand's own profiles and store listings. This is what lets Google
     // connect the website, the apps and the social accounts into one
@@ -69,15 +71,15 @@ export function organizationNode(): Node {
     // the family reads as one publisher; sister sites stay OUT of sameAs
     // (sameAs means "the same entity", lib/family.ts).
     parentOrganization: {
-      "@type": "Organization",
+      "@type": tr("lib.seo.structuredData.organization"),
       name: AL_DESIGN.name,
       url: AL_DESIGN.url,
     },
     foundingDate: "2025",
-    knowsLanguage: ["nl-NL"],
+    knowsLanguage: [INTL_LOCALE],
     areaServed: [
-      { "@type": "Country", name: "Nederland" },
-      { "@type": "Country", name: "België" },
+      { "@type": tr("lib.seo.structuredData.country"), name: tr("lib.seo.structuredData.nederland") },
+      { "@type": tr("lib.seo.structuredData.country"), name: tr("lib.seo.structuredData.belgie") },
     ],
     contactPoint: [
       {
@@ -85,7 +87,7 @@ export function organizationNode(): Node {
         contactType: "customer support",
         email: CONTACT_EMAIL,
         url: `${BASE_URL}/contact`,
-        availableLanguage: ["Dutch", "nl"],
+        availableLanguage: [tr("lib.seo.structuredData.dutch"), "nl"],
       },
     ],
   };
@@ -102,9 +104,9 @@ export function websiteNode(): Node {
     name: SITE_NAME,
     alternateName: SITE_ALTERNATE_NAMES,
     description:
-      "BijbelStudie: bijbelstudie online en in de app. Bijbel lezen met commentaren, grondtekst, begeleide studies en een AI-assistent.",
+      tr("lib.seo.structuredData.bijbelstudie-bijbelstudie-online-en-in-de"),
     publisher: { "@id": ORG_ID },
-    inLanguage: "nl-NL",
+    inLanguage: INTL_LOCALE,
     // No SearchAction: its target was the /hulpbronnen search, which is gone,
     // and Google retired the sitelinks search box it fed in November 2024.
   };
@@ -125,30 +127,30 @@ export function softwareApplicationNode(opts: {
     name: SITE_NAME,
     url: `${BASE_URL}/`,
     applicationCategory: "EducationalApplication",
-    applicationSubCategory: "Bijbelstudie",
+    applicationSubCategory: tr("lib.seo.structuredData.bijbelstudie"),
     // The browser version only. The iOS and Android apps are their own
     // MobileApplication nodes (mobileApplicationNodes below), each with its
     // own store URL.
-    operatingSystem: "Web",
-    browserRequirements: "Vereist JavaScript. Werkt in alle moderne browsers.",
-    inLanguage: "nl-NL",
+    operatingSystem: tr("lib.seo.structuredData.web"),
+    browserRequirements: tr("lib.seo.structuredData.vereist-javascript-werkt-in-alle-moderne"),
+    inLanguage: INTL_LOCALE,
     publisher: { "@id": ORG_ID },
     isAccessibleForFree: true,
     description:
-      "Bestudeer de Bijbel online met meerdere vertalingen, bijbelcommentaren, de Hebreeuwse en Griekse grondtekst, notities en een AI-studieassistent.",
+      tr("lib.seo.structuredData.bestudeer-de-bijbel-online-met-meerdere"),
     featureList: [
-      "Bijbel lezen in meerdere Nederlandse en Engelse vertalingen",
-      "Bijbelcommentaren per vers",
-      "Hebreeuwse en Griekse grondtekst met woordstudie",
-      "Begeleide studies met voortgang en streak",
-      "Persoonlijke notities en markeringen",
-      "AI-assistent voor vragen over de Schrift",
-      "Begeleide bijbelstudies over personen, themas en bijbelboeken",
+      tr("lib.seo.structuredData.bijbel-lezen-in-meerdere-nederlandse-en"),
+      tr("lib.seo.structuredData.bijbelcommentaren-per-vers"),
+      tr("lib.seo.structuredData.hebreeuwse-en-griekse-grondtekst-met-woordstudie"),
+      tr("lib.seo.structuredData.begeleide-studies-met-voortgang-en-streak"),
+      tr("lib.seo.structuredData.persoonlijke-notities-en-markeringen"),
+      tr("lib.seo.structuredData.ai-assistent-voor-vragen-over-de"),
+      tr("lib.seo.structuredData.begeleide-bijbelstudies-over-personen-themas-en"),
     ],
     offers: [
       {
-        "@type": "Offer",
-        name: "Gratis",
+        "@type": tr("lib.seo.structuredData.offer"),
+        name: tr("lib.seo.structuredData.gratis"),
         price: "0",
         priceCurrency: opts.currency,
         category: "free",
@@ -156,8 +158,8 @@ export function softwareApplicationNode(opts: {
         url: `${BASE_URL}/abonnement`,
       },
       {
-        "@type": "Offer",
-        name: "Pro wekelijks",
+        "@type": tr("lib.seo.structuredData.offer"),
+        name: tr("lib.seo.structuredData.pro-wekelijks"),
         price: opts.weeklyPrice.toFixed(2),
         priceCurrency: opts.currency,
         category: "subscription",
@@ -165,8 +167,8 @@ export function softwareApplicationNode(opts: {
         url: `${BASE_URL}/abonnement`,
       },
       {
-        "@type": "Offer",
-        name: "Pro jaarlijks",
+        "@type": tr("lib.seo.structuredData.offer"),
+        name: tr("lib.seo.structuredData.pro-jaarlijks"),
         price: opts.annualPrice.toFixed(2),
         priceCurrency: opts.currency,
         category: "subscription",
@@ -192,18 +194,18 @@ export function mobileApplicationNodes(): Node[] {
     alternateName: "BijbelStudie app",
     operatingSystem: opts.os,
     applicationCategory: "EducationalApplication",
-    applicationSubCategory: "Bijbelstudie",
-    inLanguage: "nl-NL",
+    applicationSubCategory: tr("lib.seo.structuredData.bijbelstudie"),
+    inLanguage: INTL_LOCALE,
     url: opts.url,
     installUrl: opts.url,
     downloadUrl: opts.url,
     publisher: { "@id": ORG_ID },
     image: ORG_LOGO,
     description:
-      "De BijbelStudie-app: bijbelstudie op je telefoon met meerdere vertalingen, bijbelcommentaren, de grondtekst, begeleide studies en een AI-studieassistent.",
+      tr("lib.seo.structuredData.de-bijbelstudie-app-bijbelstudie-op-je"),
     isAccessibleForFree: true,
     offers: {
-      "@type": "Offer",
+      "@type": tr("lib.seo.structuredData.offer"),
       price: "0",
       priceCurrency: "EUR",
       category: "free",
@@ -214,7 +216,7 @@ export function mobileApplicationNodes(): Node[] {
 
   return [
     base({ id: IOS_APP_ID, os: "iOS", url: APP_STORE_URL }),
-    ...(PLAY_STORE_URL ? [base({ id: ANDROID_APP_ID, os: "Android", url: PLAY_STORE_URL })] : []),
+    ...(PLAY_STORE_URL ? [base({ id: ANDROID_APP_ID, os: tr("lib.seo.structuredData.android"), url: PLAY_STORE_URL })] : []),
   ];
 }
 
@@ -240,7 +242,7 @@ export function webPageNode(opts: {
     description: opts.description,
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": ORG_ID },
-    inLanguage: "nl-NL",
+    inLanguage: INTL_LOCALE,
     ...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
     ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
     ...(opts.breadcrumbId ? { breadcrumb: { "@id": opts.breadcrumbId } } : {}),
@@ -280,12 +282,12 @@ export function faqNode(
   pageUrl: string
 ): Node {
   return {
-    "@type": "FAQPage",
+    "@type": tr("lib.seo.structuredData.faqpage"),
     "@id": `${pageUrl}#faq`,
     mainEntity: faqs.map(f => ({
-      "@type": "Question",
+      "@type": tr("lib.seo.structuredData.question"),
       name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
+      acceptedAnswer: { "@type": tr("lib.seo.structuredData.answer"), text: f.a },
     })),
   };
 }
@@ -326,21 +328,21 @@ export function courseNode(opts: {
 }): Node {
   const url = absoluteUrl(opts.path);
   return {
-    "@type": "Course",
+    "@type": tr("lib.seo.structuredData.course"),
     "@id": `${url}#course-${opts.anchor ?? "main"}`,
     name: opts.name,
     description: opts.description,
     url,
-    inLanguage: "nl-NL",
+    inLanguage: INTL_LOCALE,
     isAccessibleForFree: true,
-    educationalLevel: "Beginner tot gevorderd",
+    educationalLevel: tr("lib.seo.structuredData.beginner-tot-gevorderd"),
     teaches: opts.name,
     provider: { "@id": ORG_ID },
     ...(opts.image ? { image: absoluteUrl(opts.image) } : {}),
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "online",
-      courseWorkload: `PT${Math.max(1, opts.lessonCount) * 20}M`,
+      courseWorkload: tr("lib.seo.structuredData.pt-m", { lessonCount: Math.max(1, opts.lessonCount) * 20 }),
       instructor: { "@id": ORG_ID },
     },
   };
@@ -360,20 +362,20 @@ export function bibleBookNode(opts: {
 }): Node {
   const url = absoluteUrl(opts.path);
   return {
-    "@type": "Book",
+    "@type": tr("lib.seo.structuredData.book"),
     "@id": `${url}#biblebook`,
     name: opts.name,
-    alternateName: `Het boek ${opts.name}`,
+    alternateName: tr("lib.seo.structuredData.het-boek", { name: opts.name }),
     url,
     description: opts.description,
     genre: opts.genre,
-    inLanguage: "nl",
+    inLanguage: HTML_LANG,
     isPartOf: {
-      "@type": "Book",
-      name: "De Bijbel",
+      "@type": tr("lib.seo.structuredData.book"),
+      name: tr("lib.seo.structuredData.de-bijbel"),
       position: opts.position,
     },
-    ...(opts.author ? { author: { "@type": "Person", name: opts.author } } : {}),
+    ...(opts.author ? { author: { "@type": tr("lib.seo.structuredData.person"), name: opts.author } } : {}),
     publisher: { "@id": ORG_ID },
     isAccessibleForFree: true,
   };
@@ -392,7 +394,7 @@ export function articleNode(opts: {
 }): Node {
   const url = absoluteUrl(opts.path);
   return {
-    "@type": "Article",
+    "@type": tr("lib.seo.structuredData.article"),
     "@id": `${url}#article`,
     headline: opts.headline,
     description: opts.description,
@@ -400,7 +402,7 @@ export function articleNode(opts: {
     mainEntityOfPage: { "@id": `${url}#webpage` },
     datePublished: opts.datePublished,
     dateModified: opts.dateModified,
-    inLanguage: "nl-NL",
+    inLanguage: INTL_LOCALE,
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
     isAccessibleForFree: true,

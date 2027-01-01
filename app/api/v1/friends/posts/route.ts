@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, jsonV1 } from '../../../../../lib/apiV1';
 import { createPost } from '../../../../../lib/friends/service';
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
   try {
     const auth = await requireUser(req);
     const limit = checkRateLimit(`friends:post:${auth.id}`, 30, 60 * 60);
-    if (!limit.allowed) return errorV1('RATE_LIMITED', 429, 'Even wachten met delen.');
+    if (!limit.allowed) return errorV1('RATE_LIMITED', 429, tr("app.api.v1.friends.posts.route.even-wachten-met-delen"));
     const result = await createPost(auth.id, await readBody(req));
     return jsonV1(result, { status: 201, ...PRIVATE });
   } catch (error) {

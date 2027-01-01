@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+﻿import { tr } from "../../../../../lib/i18n";
+import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../../lib/authOptions"
 import connectMongoDB from "../../../../../lib/mongodb"
@@ -30,19 +31,19 @@ export async function GET(
 ) {
   const { id } = await params
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
   const user = await getAuth(session.user.email)
-  if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!user) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const userId = user._id.toString()
 
   const group = await StudyGroup.findById(id).lean() as unknown as { members: Array<{ userId: { toString(): string }; role: string }> } | null
-  if (!group) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+  if (!group) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.groep-niet-gevonden") }, { status: 404 })
 
   const role = getMemberRole(group.members, userId)
-  if (!role) return NextResponse.json({ error: "Geen toegang" }, { status: 403 })
+  if (!role) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.geen-toegang") }, { status: 403 })
 
   const sp = req.nextUrl.searchParams
   const page      = Math.max(1, parseInt(sp.get("page")  ?? "1"))
@@ -109,19 +110,19 @@ export async function POST(
 ) {
   const { id } = await params
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
   const user = await getAuth(session.user.email)
-  if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!user) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const userId = user._id.toString()
 
   const group = await StudyGroup.findById(id).lean() as unknown as { members: Array<{ userId: { toString(): string }; role: string }> } | null
-  if (!group) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+  if (!group) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.groep-niet-gevonden") }, { status: 404 })
 
   const role = getMemberRole(group.members, userId)
-  if (!role) return NextResponse.json({ error: "Geen toegang" }, { status: 403 })
+  if (!role) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.geen-toegang") }, { status: 403 })
 
   const limited = await tooMany([
     [LIMITS.groupMessageMinute, userId],
@@ -132,13 +133,13 @@ export async function POST(
   const body = await req.json()
   const { type = "bericht", content, verseRef, parentId } = body
 
-  if (!content?.trim()) return NextResponse.json({ error: "Inhoud is verplicht" }, { status: 400 })
-  if (content.length > 2000) return NextResponse.json({ error: "Maximaal 2000 tekens" }, { status: 400 })
+  if (!content?.trim()) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.inhoud-is-verplicht") }, { status: 400 })
+  if (content.length > 2000) return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.maximaal-2000-tekens") }, { status: 400 })
   if (!["bericht", "gebedsverzoek", "aankondiging"].includes(type)) {
-    return NextResponse.json({ error: "Ongeldig berichttype" }, { status: 400 })
+    return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.ongeldig-berichttype") }, { status: 400 })
   }
   if (type === "aankondiging" && role !== "leader") {
-    return NextResponse.json({ error: "Alleen leiders kunnen aankondigingen plaatsen" }, { status: 403 })
+    return NextResponse.json({ error: tr("app.api.groepen.id.messages.route.alleen-leiders-kunnen-aankondigingen-plaatsen") }, { status: 403 })
   }
 
   const msg = await GroupMessage.create({

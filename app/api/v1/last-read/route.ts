@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { after } from 'next/server';
 import { requireUser } from '../../../../lib/apiAuth';
 import { isSafeBookKey, isSafeChapter } from '../../../../lib/readingProgress';
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
     // so an unchecked value writes an arbitrary key into readChapters and can
     // break every subsequent save of that user document. See lib/readingProgress.
     if (!isSafeBookKey(book) || !isSafeChapter(chapter)) {
-      return errorV1('INVALID_FIELDS', 400, 'book or chapter is not valid');
+      return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.last-read.route.book-or-chapter-is-not-valid"));
     }
 
     await connectMongoDB();

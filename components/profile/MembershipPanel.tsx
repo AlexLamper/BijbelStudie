@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr } from "../../lib/i18n";
 import Link from "next/link"
 import { btn } from "../kit/Btn"
@@ -17,7 +18,7 @@ export interface BillingInfo {
 }
 
 const fmtDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : null
+  iso ? new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric" }) : null
 
 function planLabel(b: BillingInfo | null, isAdmin: boolean): string {
   if (isAdmin || b?.source === "admin") return tr("components.profile.MembershipPanel.beheerderstoegang")

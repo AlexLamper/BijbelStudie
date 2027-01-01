@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../../lib/authOptions"
@@ -38,13 +39,13 @@ export async function GET(
   const { id } = await params
   const session = await getServerSession(authOptions)
   if (!session?.user?.email) {
-    return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+    return NextResponse.json({ error: tr("app.api.groepen.id.voortgang.route.niet-ingelogd") }, { status: 401 })
   }
 
   await connectMongoDB()
 
   const caller = await User.findOne({ email: session.user.email }).select("_id").lean<{ _id: unknown }>()
-  if (!caller) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!caller) return NextResponse.json({ error: tr("app.api.groepen.id.voortgang.route.gebruiker-niet-gevonden") }, { status: 404 })
   const callerId = String(caller._id)
 
   const group = await StudyGroup.findById(id)
@@ -56,10 +57,10 @@ export async function GET(
       challenge?: { title?: string; type?: "chapters" | "notes"; target?: number; startDate?: Date; endDate?: Date } | null
     }>()
 
-  if (!group) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+  if (!group) return NextResponse.json({ error: tr("app.api.groepen.id.voortgang.route.groep-niet-gevonden") }, { status: 404 })
 
   const isMember = group.members.some(m => m.userId && String(m.userId._id) === callerId)
-  if (!isMember) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+  if (!isMember) return NextResponse.json({ error: tr("app.api.groepen.id.voortgang.route.groep-niet-gevonden") }, { status: 404 })
 
   const memberIds = group.members
     .filter(m => m.userId)
@@ -115,7 +116,7 @@ export async function GET(
       const memberId = String(m.userId!._id)
       return {
         id: memberId,
-        name: m.userId!.name ?? "Gebruiker",
+        name: m.userId!.name ?? tr("app.api.groepen.id.voortgang.route.gebruiker"),
         assignmentDone: assignmentDoneBy.has(memberId),
         challengeCount: challengeCounts.get(memberId) ?? 0,
       }

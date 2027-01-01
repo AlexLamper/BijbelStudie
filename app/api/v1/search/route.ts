@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import { searchMobileBible } from '../../../../lib/mobileContent';
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
   try {
     const limit = checkRateLimit(`search:${clientIp(req)}`, 30, 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, `Probeer het over ${limit.retryAfterSeconds}s opnieuw.`);
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.search.route.probeer-het-over-s-opnieuw", { retryAfterSeconds: limit.retryAfterSeconds }));
     }
 
     const { searchParams } = new URL(req.url);
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (q.length < 2) {
-      return errorV1('QUERY_TOO_SHORT', 400, 'Zoekopdracht moet minstens 2 tekens zijn.');
+      return errorV1('QUERY_TOO_SHORT', 400, tr("app.api.v1.search.route.zoekopdracht-moet-minstens-2-tekens-zijn"));
     }
 
     // A licensed translation's search hits are its text, a verse at a time:
@@ -52,7 +53,7 @@ export async function GET(req: NextRequest) {
     if (restricted) {
       const strict = checkRateLimit(`search-restricted:${clientIp(req)}`, 10, 60);
       if (!strict.allowed) {
-        return errorV1('RATE_LIMITED', 429, `Probeer het over ${strict.retryAfterSeconds}s opnieuw.`);
+        return errorV1('RATE_LIMITED', 429, tr("app.api.v1.search.route.probeer-het-over-s-opnieuw", { retryAfterSeconds: strict.retryAfterSeconds }));
       }
     }
     const requested = max ? Number(max) : undefined;

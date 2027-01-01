@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import { type NextRequest, NextResponse } from "next/server"
 import stripe from "../../../lib/stripe"
 import { getServerSession } from "next-auth"
@@ -78,7 +79,7 @@ export async function POST(req: NextRequest) {
       console.warn(
         `[verify-subscription] Session ${sessionId} does not belong to user ${String(user._id)}`
       )
-      return NextResponse.json({ error: "Session does not belong to this user" }, { status: 403 })
+      return NextResponse.json({ error: tr("app.api.verify-subscription.route.session-does-not-belong-to-this") }, { status: 403 })
     }
 
     let snapshot = emptySnapshot()

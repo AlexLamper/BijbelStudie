@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../lib/i18n";
 import { resolveUser } from '../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../../lib/mongodb';
@@ -57,7 +58,7 @@ export async function GET(req: Request, { params }: RouteContext) {
 
     const target = resolveChapterStudy(book, Number(chapter));
     const resolved = target ? chapterStudyLesson(target) : null;
-    if (!target || !resolved) return errorV1('NOT_FOUND', 404, 'Onbekend hoofdstuk');
+    if (!target || !resolved) return errorV1('NOT_FOUND', 404, tr("app.api.v1.chapter-study.book.chapter.route.onbekend-hoofdstuk"));
     const { study, lesson } = resolved;
     const context = chapterStudyContext(target);
 

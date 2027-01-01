@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import {
@@ -28,7 +29,7 @@ export async function GET(req: Request, { params }: RouteContext) {
     const auth = await requireUser(req);
     const { studyId } = await params;
     const enrollment = await getEnrollment(auth.id, studyId);
-    if (!enrollment) return errorV1('NOT_FOUND', 404, 'Niet ingeschreven voor deze studie');
+    if (!enrollment) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-enrollments.studyId.route.niet-ingeschreven-voor-deze-studie"));
     return jsonV1({ enrollment: serialiseEnrollment(enrollment) });
   } catch (error) {
     return handleV1Error(error);
@@ -48,11 +49,11 @@ export async function PATCH(req: Request, { params }: RouteContext) {
 
     const settings: EnrollmentSettings = {};
     if (body.rhythm !== undefined) {
-      if (!isRhythm(body.rhythm)) return errorV1('INVALID_FIELDS', 400, 'Onbekend studieritme');
+      if (!isRhythm(body.rhythm)) return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-enrollments.studyId.route.onbekend-studieritme"));
       settings.rhythm = body.rhythm;
     }
     if (body.depth !== undefined) {
-      if (!isDepth(body.depth)) return errorV1('INVALID_FIELDS', 400, 'Onbekende uitlegdiepte');
+      if (!isDepth(body.depth)) return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-enrollments.studyId.route.onbekende-uitlegdiepte"));
       settings.depth = body.depth;
     }
     if (body.reminderDays !== undefined) settings.reminderDays = sanitiseReminderDays(body.reminderDays);
@@ -71,11 +72,11 @@ export async function PATCH(req: Request, { params }: RouteContext) {
     }
 
     if (Object.keys(settings).length === 0) {
-      return errorV1('NOTHING_TO_UPDATE', 400, 'Geen bekende velden meegestuurd');
+      return errorV1('NOTHING_TO_UPDATE', 400, tr("app.api.v1.study-enrollments.studyId.route.geen-bekende-velden-meegestuurd"));
     }
 
     const enrollment = await updateEnrollmentSettings(auth.id, studyId, settings);
-    if (!enrollment) return errorV1('NOT_FOUND', 404, 'Niet ingeschreven voor deze studie');
+    if (!enrollment) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-enrollments.studyId.route.niet-ingeschreven-voor-deze-studie"));
 
     return jsonV1({ enrollment: serialiseEnrollment(enrollment) });
   } catch (error) {
@@ -95,7 +96,7 @@ export async function DELETE(req: Request, { params }: RouteContext) {
     const auth = await requireUser(req);
     const { studyId } = await params;
     const found = await abandonEnrollment(auth.id, studyId);
-    if (!found) return errorV1('NOT_FOUND', 404, 'Niet ingeschreven voor deze studie');
+    if (!found) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-enrollments.studyId.route.niet-ingeschreven-voor-deze-studie"));
     return jsonV1({ ok: true });
   } catch (error) {
     return handleV1Error(error);

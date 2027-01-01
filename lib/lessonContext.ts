@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { findBook } from './chapterStudyRef';
 import { normaliseDashes } from './textFormat';
 import type { LessonContent } from './data/study-lessons/types';
@@ -86,10 +87,10 @@ export function buildLessonContext(
   const facts: { label: string; value: string }[] = [...(authored?.facts ?? [])];
   if (book) {
     facts.push(
-      { label: 'Schrijver', value: book.author },
-      { label: 'Geschreven', value: book.written },
-      { label: 'Soort boek', value: book.genre },
-      { label: 'Kern', value: book.theme },
+      { label: tr("lib.lessonContext.schrijver"), value: book.author },
+      { label: tr("lib.lessonContext.geschreven"), value: book.written },
+      { label: tr("lib.lessonContext.soort-boek"), value: book.genre },
+      { label: tr("lib.lessonContext.kern"), value: book.theme },
     );
   }
 

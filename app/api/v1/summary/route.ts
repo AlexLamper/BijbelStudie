@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { cachedJsonV1, corsPreflight, errorV1, handleV1Error } from '../../../../lib/apiV1';
 import { getBibleSummary } from '../../../../lib/local-data';
 
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
     if (!book) return errorV1('MISSING_FIELDS', 400, 'book is required');
 
     const summary = await getBibleSummary(book, lang);
-    if (!summary) return errorV1('NOT_FOUND', 404, 'Geen informatie voor dit boek');
+    if (!summary) return errorV1('NOT_FOUND', 404, tr("app.api.v1.summary.route.geen-informatie-voor-dit-boek"));
 
     return cachedJsonV1(req, { book, lang, summary });
   } catch (error) {

@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import connectMongoDB from "../../../../lib/mongodb";
@@ -33,26 +34,26 @@ export async function POST(request: NextRequest) {
     try {
       ({ token, password } = await request.json());
     } catch {
-      return NextResponse.json({ error: "Ongeldig verzoek" }, { status: 400 });
+      return NextResponse.json({ error: tr("app.api.auth.reset-password.route.ongeldig-verzoek") }, { status: 400 });
     }
 
     if (!isWellFormedResetToken(token)) {
       return NextResponse.json(
-        { error: "Deze link is niet geldig. Vraag een nieuwe aan." },
+        { error: tr("app.api.auth.reset-password.route.deze-link-is-niet-geldig-vraag") },
         { status: 400 },
       );
     }
 
     if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
       return NextResponse.json(
-        { error: `Kies een wachtwoord van minstens ${MIN_PASSWORD_LENGTH} tekens.` },
+        { error: tr("app.api.auth.reset-password.route.kies-een-wachtwoord-van-minstens-tekens", { mIN_PASSWORD_LENGTH: MIN_PASSWORD_LENGTH }) },
         { status: 400 },
       );
     }
 
     // Before the (deliberately slow) hash, so this cannot be used to burn CPU.
     if (!(await hitLimit(LIMITS.resetSubmitIp, clientIp(request))).allowed) {
-      return NextResponse.json({ error: "Te veel pogingen. Probeer het later opnieuw." }, { status: 429 });
+      return NextResponse.json({ error: tr("app.api.auth.reset-password.route.te-veel-pogingen-probeer-het-later") }, { status: 429 });
     }
 
     await connectMongoDB();
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
       // Expired, already used, or never real - all the same answer, because
       // the only useful next step is identical for each.
       return NextResponse.json(
-        { error: "Deze link is verlopen of al gebruikt. Vraag een nieuwe aan." },
+        { error: tr("app.api.auth.reset-password.route.deze-link-is-verlopen-of-al") },
         { status: 400 },
       );
     }
@@ -93,13 +94,13 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { message: "Je wachtwoord is aangepast. Je kunt nu inloggen." },
+      { message: tr("app.api.auth.reset-password.route.je-wachtwoord-is-aangepast-je-kunt") },
       { status: 200 },
     );
   } catch (err) {
     console.error("[reset-password]", err);
     return NextResponse.json(
-      { error: "Er ging iets mis. Probeer het opnieuw." },
+      { error: tr("app.api.auth.reset-password.route.er-ging-iets-mis-probeer-het") },
       { status: 500 },
     );
   }

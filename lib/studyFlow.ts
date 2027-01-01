@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { CuratedStudy, Lesson } from './data/curated-studies';
 import { normaliseDashes } from './textFormat';
 import type { LessonContent } from './data/study-lessons/types';
@@ -45,12 +46,12 @@ export type StepKey = (typeof STEP_ORDER)[number];
  * unaffected.
  */
 export const STEP_LABELS: Record<StepKey, string> = {
-  intro: 'Inleiding',
-  context: 'Bijbelse context',
-  word: 'Lezen',
-  depth: 'Verdieping',
-  quiz: 'Quiz',
-  reflection: 'Toepassing',
+  intro: tr("lib.studyFlow.inleiding"),
+  context: tr("lib.studyFlow.bijbelse-context"),
+  word: tr("lib.studyFlow.lezen"),
+  depth: tr("lib.studyFlow.verdieping"),
+  quiz: tr("lib.studyFlow.quiz"),
+  reflection: tr("lib.studyFlow.toepassing"),
 };
 
 /** What a resume cursor can point at. `done` means the lesson is finished. */

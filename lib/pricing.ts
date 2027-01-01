@@ -11,6 +11,7 @@
  * is why every plan below carries an explicit `billedLabel`.
  */
 
+import { tr } from "./i18n";
 import { FREE_AI_DAILY_CAP, FREE_CROSS_REFS, PRO_AI_DAILY_CAP } from "./entitlements";
 
 export type BillingInterval = "weekly" | "annual";
@@ -124,15 +125,15 @@ export function annualDiscountPercent(): number {
  * in the code or the support process gives Pro a queue of its own.
  */
 export const PRO_FEATURES = [
-  "Matthew Henry, Calvijn, Dachsel en de kanttekeningen",
-  "Grondtekst: Hebreeuws en Grieks bij elk vers",
-  `${PRO_AI_DAILY_CAP} AI-vragen per dag, i.p.v. ${FREE_AI_DAILY_CAP}`,
-  "Onbeperkt notities, op de website en in de app",
-  `Alle kruisverwijzingen bij elk vers, i.p.v. ${FREE_CROSS_REFS}`,
-  "Zoveel studiegroepen leiden als je wilt",
-  "Voorlezen met natuurlijke stemmen",
-  "Streakbescherming als je een dag mist",
-  "Onbeperkte energie om te oefenen",
+  tr("lib.pricing.matthew-henry-calvijn-dachsel-en-de"),
+  tr("lib.pricing.grondtekst-hebreeuws-en-grieks-bij-elk"),
+  tr("lib.pricing.ai-vragen-per-dag-i-p", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }),
+  tr("lib.pricing.onbeperkt-notities-op-de-website-en"),
+  tr("lib.pricing.alle-kruisverwijzingen-bij-elk-vers-i", { fREE_CROSS_REFS: FREE_CROSS_REFS }),
+  tr("lib.pricing.zoveel-studiegroepen-leiden-als-je-wilt"),
+  tr("lib.pricing.voorlezen-met-natuurlijke-stemmen"),
+  tr("lib.pricing.streakbescherming-als-je-een-dag-mist"),
+  tr("lib.pricing.onbeperkte-energie-om-te-oefenen"),
 ];
 
 /**
@@ -143,15 +144,15 @@ export const PRO_FEATURES = [
  * (tests/abonnementContent.test.ts keeps the two the same length).
  */
 export const PRO_FEATURES_SHORT = [
-  "Alle vijf de commentaren",
-  "Grondtekst bij elk vers",
-  `${PRO_AI_DAILY_CAP} AI-vragen per dag`,
-  "Onbeperkt notities",
-  "Alle kruisverwijzingen",
-  "Onbeperkt groepen leiden",
-  "Voorlezen met natuurlijke stemmen",
-  "Streakbescherming",
-  "Onbeperkte energie",
+  tr("lib.pricing.alle-vijf-de-commentaren"),
+  tr("lib.pricing.grondtekst-bij-elk-vers"),
+  tr("lib.pricing.ai-vragen-per-dag", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
+  tr("lib.pricing.onbeperkt-notities"),
+  tr("lib.pricing.alle-kruisverwijzingen"),
+  tr("lib.pricing.onbeperkt-groepen-leiden"),
+  tr("lib.pricing.voorlezen-met-natuurlijke-stemmen"),
+  tr("lib.pricing.streakbescherming"),
+  tr("lib.pricing.onbeperkte-energie"),
 ];
 
 /**

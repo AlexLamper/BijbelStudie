@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import {
   cachedJsonV1,
@@ -30,11 +31,11 @@ export async function GET(
     const { book, chapter } = await params;
     const chapterNumber = Number(chapter);
     if (!Number.isInteger(chapterNumber) || chapterNumber < 1) {
-      return errorV1('INVALID_CHAPTER', 400, 'chapter moet een positief geheel getal zijn.');
+      return errorV1('INVALID_CHAPTER', 400, tr("app.api.v1.original.book.chapter.route.chapter-moet-een-positief-geheel-getal"));
     }
 
     const payload = await getMobileOriginalChapter(decodeURIComponent(book), chapterNumber);
-    if (!payload) return errorV1('NOT_FOUND', 404, 'Grondtekst niet gevonden.');
+    if (!payload) return errorV1('NOT_FOUND', 404, tr("app.api.v1.original.book.chapter.route.grondtekst-niet-gevonden"));
 
     // Pro content. `resolveUser` is deliberately the optional variant: an
     // anonymous reader still gets the preview, which is the whole point of

@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import { chooseStudy, readLearnState } from '../../../../lib/learn/state';
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
     const auth = await requireUser(req);
     const body = (await req.json().catch(() => ({}))) ?? {};
     const studyId = typeof body.studyId === 'string' ? body.studyId : '';
-    if (!(await chooseStudy(auth.id, studyId))) return errorV1('NOT_FOUND', 404, 'Onbekende studie');
+    if (!(await chooseStudy(auth.id, studyId))) return errorV1('NOT_FOUND', 404, tr("app.api.v1.learn.route.onbekende-studie"));
     return jsonV1(await readLearnState(auth.id, auth.isPro, { studyId }));
   } catch (error) {
     return handleV1Error(error);

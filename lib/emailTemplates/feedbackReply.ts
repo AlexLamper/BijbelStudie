@@ -11,6 +11,7 @@
  * (shortened) so the answer makes sense weeks later in an inbox.
  */
 
+import { tr } from "../i18n";
 import { SITE_ORIGIN } from '../channels/email';
 import { button, escapeHtml, paragraph, render, type RenderedEmail } from './layout';
 
@@ -27,7 +28,7 @@ export function renderFeedbackReplyEmail(params: {
   subject?: string;
 }): RenderedEmail {
   const first = params.name.trim().split(/\s+/)[0] || '';
-  const greeting = first ? `Hallo ${first},` : 'Hallo,';
+  const greeting = first ? tr("lib.emailTemplates.feedbackReply.hallo", { first: first }) : tr("lib.emailTemplates.feedbackReply.hallo-2");
   const original = params.originalMessage.trim();
   const quote = original.length > QUOTE_MAX ? `${original.slice(0, QUOTE_MAX).trimEnd()}...` : original;
   const mineUrl = `${SITE_ORIGIN}/feedback?tab=mijn`;
@@ -36,10 +37,10 @@ export function renderFeedbackReplyEmail(params: {
     paragraph(escapeHtml(greeting)),
     paragraph(toHtmlLines(params.reply.trim())),
     quote
-      ? `<p style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #CBD5E1;font-size:13px;line-height:1.6;color:#64748B;">Je schreef: ${toHtmlLines(quote)}</p>`
+      ? tr("lib.emailTemplates.feedbackReply.p-style-margin-0-0-16px", { quote: toHtmlLines(quote) })
       : '',
-    button('Bekijk je feedback', mineUrl),
-    paragraph('Je kunt gewoon op deze mail antwoorden.'),
+    button(tr("lib.emailTemplates.feedbackReply.bekijk-je-feedback"), mineUrl),
+    paragraph(tr("lib.emailTemplates.feedbackReply.je-kunt-gewoon-op-deze-mail")),
   ]
     .filter(Boolean)
     .join('\n');
@@ -49,19 +50,19 @@ export function renderFeedbackReplyEmail(params: {
     '',
     params.reply.trim(),
     '',
-    ...(quote ? [`Je schreef: ${quote}`, ''] : []),
-    `Bekijk je feedback: ${mineUrl}`,
+    ...(quote ? [tr("lib.emailTemplates.feedbackReply.je-schreef", { quote: quote }), ''] : []),
+    tr("lib.emailTemplates.feedbackReply.bekijk-je-feedback-2", { mineUrl: mineUrl }),
     '',
-    'Je kunt gewoon op deze mail antwoorden.',
+    tr("lib.emailTemplates.feedbackReply.je-kunt-gewoon-op-deze-mail"),
     '',
     'BijbelStudie',
   ].join('\n');
 
   const topic = params.subject?.trim();
   return render({
-    subject: topic ? `Antwoord op je feedback: ${topic.slice(0, 80)}` : 'Antwoord op je feedback',
+    subject: topic ? tr("lib.emailTemplates.feedbackReply.antwoord-op-je-feedback", { slice: topic.slice(0, 80) }) : tr("lib.emailTemplates.feedbackReply.antwoord-op-je-feedback-2"),
     preheader: params.reply.trim().slice(0, 90),
-    heading: 'Antwoord op je feedback',
+    heading: tr("lib.emailTemplates.feedbackReply.antwoord-op-je-feedback-2"),
     bodyHtml,
     text,
     footerLinks: null,

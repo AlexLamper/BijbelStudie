@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { randomInt } from 'node:crypto';
 import type { Types } from 'mongoose';
 import connectMongoDB from './mongodb';
@@ -198,7 +199,7 @@ export async function claimReferral(
     proUntil: friendGotWeek ? compWeekEnd(me.compedProUntil, now).toISOString() : null,
     granted: friendGotWeek,
     inviterRewarded,
-    message: friendGotWeek ? 'Je week Pro is gestart.' : CLAIM_LINKED_NO_WEEK_MESSAGE,
+    message: friendGotWeek ? tr("lib.referral.je-week-pro-is-gestart") : CLAIM_LINKED_NO_WEEK_MESSAGE,
   };
 }
 

@@ -19,6 +19,7 @@
  * Nothing is replaced, saved hydrated, or deleted. XP is never taken back.
  */
 
+import { tr } from "../i18n";
 import connectMongoDB from '../mongodb';
 import BibleYearEnrollment from '../../models/BibleYearEnrollment';
 import User from '../../models/User';
@@ -78,8 +79,8 @@ export class BibleYearError extends Error {
   }
 }
 
-const NO_PLAN = () => new BibleYearError(404, 'NOT_FOUND', 'Er is geen leesplan gevonden.');
-const CONFLICT = () => new BibleYearError(409, 'ACTIVE_PLAN', 'Je hebt al een leesplan lopen.');
+const NO_PLAN = () => new BibleYearError(404, 'NOT_FOUND', tr("lib.bibleYear.service.er-is-geen-leesplan-gevonden"));
+const CONFLICT = () => new BibleYearError(409, 'ACTIVE_PLAN', tr("lib.bibleYear.service.je-hebt-al-een-leesplan-lopen"));
 const invalid = (message: string) => new BibleYearError(400, 'INVALID_FIELDS', message);
 
 type LeanEnrollment = {
@@ -152,14 +153,14 @@ function isMode(v: unknown): v is BibleYearMode {
  */
 export function parseStartBody(body: unknown, now: Date): ParsedStart {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
-  if (!isPlanKey(b.planKey)) throw invalid('Kies 1 jaar of 2 jaar.');
-  if (!isTrackKey(b.track)) throw invalid('Kies een volgorde.');
-  if (b.mode !== undefined && !isMode(b.mode)) throw invalid('Kies lezen of studeren.');
+  if (!isPlanKey(b.planKey)) throw invalid(tr("lib.bibleYear.service.kies-1-jaar-of-2-jaar"));
+  if (!isTrackKey(b.track)) throw invalid(tr("lib.bibleYear.service.kies-een-volgorde"));
+  if (b.mode !== undefined && !isMode(b.mode)) throw invalid(tr("lib.bibleYear.service.kies-lezen-of-studeren"));
   const timeZone = isValidTimeZone(b.timeZone) ? (b.timeZone as string) : DEFAULT_TIME_ZONE;
-  if (!isValidDateString(b.startDate)) throw invalid('Kies een geldige datum.');
+  if (!isValidDateString(b.startDate)) throw invalid(tr("lib.bibleYear.service.kies-een-geldige-datum"));
   const today = localDateIn(timeZone, now);
-  if (daysBetween(b.startDate, today) > MAX_START_DAYS_BACK) throw invalid('Kies een datum binnen een jaar.');
-  if (daysBetween(today, b.startDate) > MAX_START_DAYS_AHEAD) throw invalid('Kies een datum binnen een jaar.');
+  if (daysBetween(b.startDate, today) > MAX_START_DAYS_BACK) throw invalid(tr("lib.bibleYear.service.kies-een-datum-binnen-een-jaar"));
+  if (daysBetween(today, b.startDate) > MAX_START_DAYS_AHEAD) throw invalid(tr("lib.bibleYear.service.kies-een-datum-binnen-een-jaar"));
   return {
     planKey: b.planKey,
     track: b.track,
@@ -203,21 +204,21 @@ export function parseMarkBody(
   enrollment: Pick<BibleYearProgressInput, 'planKey' | 'track' | 'scheduleVersion'>,
 ): { keys: string[]; read: boolean } {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
-  if (typeof b.read !== 'boolean') throw invalid('Geef aan of het gelezen is.');
+  if (typeof b.read !== 'boolean') throw invalid(tr("lib.bibleYear.service.geef-aan-of-het-gelezen-is"));
   if ('refs' in b) {
-    if (!Array.isArray(b.refs) || b.refs.length === 0) throw invalid('Kies minstens één hoofdstuk.');
-    if (b.refs.length > MAX_MARK_REFS) throw invalid('Te veel hoofdstukken tegelijk.');
+    if (!Array.isArray(b.refs) || b.refs.length === 0) throw invalid(tr("lib.bibleYear.service.kies-minstens-een-hoofdstuk"));
+    if (b.refs.length > MAX_MARK_REFS) throw invalid(tr("lib.bibleYear.service.te-veel-hoofdstukken-tegelijk"));
     const { keys, invalid: bad } = validateRefs(b.refs);
-    if (bad.length > 0 || keys.length === 0) throw invalid('Onbekend bijbelboek of hoofdstuk.');
+    if (bad.length > 0 || keys.length === 0) throw invalid(tr("lib.bibleYear.service.onbekend-bijbelboek-of-hoofdstuk"));
     return { keys, read: b.read };
   }
   if ('day' in b) {
     const day = typeof b.day === 'number' ? b.day : NaN;
     const keys = refKeysForDay(enrollment, day);
-    if (!keys) throw invalid('Deze dag hoort niet bij je leesplan.');
+    if (!keys) throw invalid(tr("lib.bibleYear.service.deze-dag-hoort-niet-bij-je"));
     return { keys, read: b.read };
   }
-  throw invalid('Kies een hoofdstuk of een dag.');
+  throw invalid(tr("lib.bibleYear.service.kies-een-hoofdstuk-of-een-dag"));
 }
 
 /** `{ day, study, read }`, validated against the running plan; null for any other mark body. */
@@ -227,10 +228,10 @@ export function parseStudyMark(
 ): { key: string; read: boolean } | null {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   if (!('study' in b)) return null;
-  if (typeof b.read !== 'boolean') throw invalid('Geef aan of het gelezen is.');
-  if (!isStudyPart(b.study)) throw invalid('Kies de uitleg of de vraag.');
+  if (typeof b.read !== 'boolean') throw invalid(tr("lib.bibleYear.service.geef-aan-of-het-gelezen-is"));
+  if (!isStudyPart(b.study)) throw invalid(tr("lib.bibleYear.service.kies-de-uitleg-of-de-vraag"));
   const day = typeof b.day === 'number' ? b.day : NaN;
-  if (!refKeysForDay(enrollment, day)) throw invalid('Deze dag hoort niet bij je leesplan.');
+  if (!refKeysForDay(enrollment, day)) throw invalid(tr("lib.bibleYear.service.deze-dag-hoort-niet-bij-je"));
   return { key: studyKey(day, b.study), read: b.read };
 }
 
@@ -421,7 +422,7 @@ export async function start(userId: string, body: unknown, now: Date = new Date(
 export async function patch(userId: string, body: unknown, now: Date = new Date()): Promise<BibleYearMutationResponse> {
   const action = body && typeof body === 'object' ? (body as { action?: unknown }).action : undefined;
   if (action !== 'shift' && action !== 'stop' && action !== 'restart' && action !== 'update') {
-    throw invalid('Onbekende actie.');
+    throw invalid(tr("lib.bibleYear.service.onbekende-actie"));
   }
 
   if (action === 'update') {

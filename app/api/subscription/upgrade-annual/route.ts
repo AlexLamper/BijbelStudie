@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
@@ -22,7 +23,7 @@ export async function POST() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.niet-ingelogd") }, { status: 401 })
     }
 
     const annualPriceId =
@@ -30,7 +31,7 @@ export async function POST() {
 
     if (!annualPriceId) {
       console.error("[upgrade-annual] No annual price configured")
-      return NextResponse.json({ error: "Configuratiefout" }, { status: 500 })
+      return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.configuratiefout") }, { status: 500 })
     }
 
     await connectMongoDB()
@@ -44,18 +45,18 @@ export async function POST() {
       }>()
 
     if (!user?.stripeSubscriptionId || !user.subscribed) {
-      return NextResponse.json({ error: "Geen actief abonnement" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.geen-actief-abonnement") }, { status: 400 })
     }
 
     if (user.subscriptionInterval === "annual") {
-      return NextResponse.json({ error: "Je hebt al een jaarabonnement" }, { status: 409 })
+      return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.je-hebt-al-een-jaarabonnement") }, { status: 409 })
     }
 
     const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId)
     const currentItem = subscription.items.data[0]
 
     if (!currentItem) {
-      return NextResponse.json({ error: "Abonnement onvolledig" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.abonnement-onvolledig") }, { status: 400 })
     }
 
     // Today's yearly price (€79,99, 11 Dec 2026) for every arm - the arms
@@ -84,7 +85,7 @@ export async function POST() {
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("[upgrade-annual] Failed:", error)
-    return NextResponse.json({ error: "Overstappen mislukt" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.overstappen-mislukt") }, { status: 500 })
   }
 }
 
@@ -93,20 +94,20 @@ export async function DELETE() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.niet-ingelogd") }, { status: 401 })
     }
 
     await connectMongoDB()
     const user = await User.findOne({ email: session.user.email })
       .select("_id")
       .lean<{ _id: unknown }>()
-    if (!user) return NextResponse.json({ error: "Niet gevonden" }, { status: 404 })
+    if (!user) return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.niet-gevonden") }, { status: 404 })
 
     await User.updateOne({ _id: user._id }, { $set: { annualUpsellDismissedAt: new Date() } })
 
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("[upgrade-annual] Dismiss failed:", error)
-    return NextResponse.json({ error: "Mislukt" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.subscription.upgrade-annual.route.mislukt") }, { status: 500 })
   }
 }

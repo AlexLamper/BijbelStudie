@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../lib/mongodb';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
@@ -62,12 +63,12 @@ export async function POST(req: NextRequest) {
 
     const since = typeof body.since === 'string' ? new Date(body.since) : null;
     if (since && Number.isNaN(since.getTime())) {
-      return errorV1('INVALID_SINCE', 400, 'since moet een ISO-8601 tijdstip zijn.');
+      return errorV1('INVALID_SINCE', 400, tr("app.api.v1.sync.route.since-moet-een-iso-8601-tijdstip"));
     }
 
     const changes = Array.isArray(body.changes) ? body.changes : [];
     if (changes.length > MAX_CHANGES) {
-      return errorV1('TOO_MANY_CHANGES', 413, `Maximaal ${MAX_CHANGES} wijzigingen per verzoek.`);
+      return errorV1('TOO_MANY_CHANGES', 413, tr("app.api.v1.sync.route.maximaal-wijzigingen-per-verzoek", { mAX_CHANGES: MAX_CHANGES }));
     }
 
     await connectMongoDB();

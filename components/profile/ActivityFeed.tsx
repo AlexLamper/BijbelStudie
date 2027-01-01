@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -83,7 +84,7 @@ function whenWritten(iso: string): string {
   if (days < 7) return tr("components.profile.ActivityFeed.dagen-geleden", { days: days })
   if (days < 14) return "vorige week"
   if (days < 60) return `${Math.floor(days / 7)} weken geleden`
-  return then.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
+  return then.toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "short", year: "numeric" })
 }
 
 /** What the reader did, in the design's own words. */

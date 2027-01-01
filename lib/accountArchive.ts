@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import mongoose from 'mongoose';
 import User from '../models/User';
 import Note from '../models/Note';
@@ -176,7 +177,7 @@ export async function archiveAccount(
   // the copy is. This is the trail that did not exist on 2026-09-08.
   console.warn(
     `[account-archive] ${meta.route}: ${String(user.email ?? id)} (${String(id)}) gearchiveerd als ` +
-      `${String(created._id)} door ${meta.actor ?? 'onbekend'}; counts=${JSON.stringify(counts)}` +
+      tr("lib.accountArchive.door-counts", { _id: String(created._id), onbekend: meta.actor ?? 'onbekend', counts: JSON.stringify(counts) }) +
       (truncated.length ? `; afgekapt=${truncated.join(',')}` : ''),
   );
 

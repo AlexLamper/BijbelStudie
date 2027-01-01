@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import connectMongoDB from '../mongodb';
 import DeviceToken from '../../models/DeviceToken';
 import type { ApnsEnvironment } from './apns';
@@ -41,7 +42,7 @@ export function parseDeviceBody(body: unknown): DeviceRegistration {
   const input = (body ?? {}) as Record<string, unknown>;
   const token = typeof input.token === 'string' ? input.token.trim().toLowerCase() : '';
   if (!TOKEN_PATTERN.test(token)) {
-    throw new PushError('INVALID_TOKEN', 400, 'Geen geldig apparaattoken.');
+    throw new PushError('INVALID_TOKEN', 400, tr("lib.push.devices.geen-geldig-apparaattoken"));
   }
 
   // `ios` by default: Android has no push in this product (the owner rejected

@@ -1,3 +1,5 @@
+import { INTL_LOCALE } from "../i18n/locale";
+import { tr } from "../i18n";
 import type { CommandContext, CommandItem } from "./types";
 
 /**
@@ -150,13 +152,13 @@ export interface ResultGroup {
 }
 
 export const GROUP_LABELS: Record<ResultGroupKey, string> = {
-  beste: "Beste resultaat",
-  recent: "Recent",
-  snel: "Snel naar",
-  actie: "Acties",
-  pagina: "Pagina's",
-  instelling: "Instellingen",
-  hulp: "Hulp",
+  beste: tr("lib.commands.match.beste-resultaat"),
+  recent: tr("lib.commands.match.recent"),
+  snel: tr("lib.commands.match.snel-naar"),
+  actie: tr("lib.commands.match.acties"),
+  pagina: tr("lib.commands.match.pagina-s"),
+  instelling: tr("lib.commands.match.instellingen"),
+  hulp: tr("lib.commands.match.hulp"),
 };
 
 const GROUP_ORDER: CommandItem["group"][] = ["actie", "pagina", "instelling", "hulp"];
@@ -229,7 +231,7 @@ export function searchCommands(
       list = visible
         .map((item) => ({ item, score: scoreItem(item, q) }))
         .filter((s) => s.score > 0)
-        .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, "nl"))
+        .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, INTL_LOCALE))
         .map((s) => s.item)
         .slice(0, SCOPED_CAP);
     }
@@ -259,7 +261,7 @@ export function searchCommands(
       return { item, score };
     })
     .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, "nl"));
+    .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, INTL_LOCALE));
 
   const groups: ResultGroup[] = [];
   let best: CommandItem | undefined;

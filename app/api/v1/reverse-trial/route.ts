@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import connectMongoDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
     const platform = asPlatform(body?.platform);
     if (body?.action === 'recap_seen') return jsonV1({ ok: true, first: await markRecapSeen(user.id, platform) });
     if (body?.action === 'announce_seen') return jsonV1({ ok: true, first: await markAnnounceSeen(user.id, platform) });
-    return errorV1('UNKNOWN_ACTION', 400, 'Onbekende actie.');
+    return errorV1('UNKNOWN_ACTION', 400, tr("app.api.v1.reverse-trial.route.onbekende-actie"));
   } catch (error) {
     return handleV1Error(error);
   }

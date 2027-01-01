@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { PLAN_BOOKS, type Testament } from './planCanon';
 import { toCanonicalDutchBook } from './readChaptersCanon';
 
@@ -53,10 +54,10 @@ export interface BibleProgress {
 export type BookFilter = 'alles' | 'begonnen' | 'voltooid' | 'niet-begonnen';
 
 export const BOOK_FILTERS: { id: BookFilter; label: string }[] = [
-  { id: 'alles', label: 'Alles' },
-  { id: 'begonnen', label: 'Begonnen' },
-  { id: 'voltooid', label: 'Voltooid' },
-  { id: 'niet-begonnen', label: 'Nog niet begonnen' },
+  { id: 'alles', label: tr("lib.bibleProgress.alles") },
+  { id: 'begonnen', label: tr("lib.bibleProgress.begonnen") },
+  { id: 'voltooid', label: tr("lib.bibleProgress.voltooid") },
+  { id: 'niet-begonnen', label: tr("lib.bibleProgress.nog-niet-begonnen") },
 ];
 
 /** The 66 books in canonical order. */

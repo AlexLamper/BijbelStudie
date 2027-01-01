@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { emailList } from "./accountRules";
 import { LIMITS } from "./limits";
 import { hitLimits } from "./sharedLimit";
@@ -32,14 +33,14 @@ function isReservedEmail(email: string): boolean {
 
 export function signupInputError(name: unknown, email: unknown, password: unknown): string | null {
   if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string") {
-    return "Ongeldige invoer.";
+    return tr("lib.signupGuard.ongeldige-invoer");
   }
   if (name.trim().length === 0 || name.trim().length > MAX_NAME_CHARS) {
-    return `Je naam mag maximaal ${MAX_NAME_CHARS} tekens zijn.`;
+    return tr("lib.signupGuard.je-naam-mag-maximaal-tekens-zijn", { mAX_NAME_CHARS: MAX_NAME_CHARS });
   }
-  if (email.length > MAX_EMAIL_CHARS) return "Voer een geldig e-mailadres in.";
-  if (password.length > MAX_PASSWORD_CHARS) return `Een wachtwoord mag maximaal ${MAX_PASSWORD_CHARS} tekens zijn.`;
-  if (isReservedEmail(email)) return "Gebruik voor dit e-mailadres inloggen met Google of Apple.";
+  if (email.length > MAX_EMAIL_CHARS) return tr("lib.signupGuard.voer-een-geldig-e-mailadres-in");
+  if (password.length > MAX_PASSWORD_CHARS) return tr("lib.signupGuard.een-wachtwoord-mag-maximaal-tekens-zijn", { mAX_PASSWORD_CHARS: MAX_PASSWORD_CHARS });
+  if (isReservedEmail(email)) return tr("lib.signupGuard.gebruik-voor-dit-e-mailadres-inloggen");
   return null;
 }
 
@@ -51,7 +52,7 @@ export async function checkSignup(req: Request): Promise<string | null> {
     [LIMITS.signupIpDay, ip],
     [LIMITS.signupGlobalDay, "all"],
   ]);
-  return result.allowed ? null : "Er worden nu te veel accounts aangemaakt. Probeer het later opnieuw.";
+  return result.allowed ? null : tr("lib.signupGuard.er-worden-nu-te-veel-accounts");
 }
 
 export async function checkLogin(headers: HeaderSource, email: string): Promise<boolean> {

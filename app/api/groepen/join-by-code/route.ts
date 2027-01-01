@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
@@ -21,13 +22,13 @@ import { LIMITS } from '../../../../lib/limits';
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions)
   if (!session?.user?.email) {
-    return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+    return NextResponse.json({ error: tr("app.api.groepen.join-by-code.route.niet-ingelogd") }, { status: 401 })
   }
 
   const { inviteCode } = await req.json().catch(() => ({ inviteCode: "" }))
   const code = typeof inviteCode === "string" ? inviteCode.trim().toUpperCase() : ""
   if (code.length < 6) {
-    return NextResponse.json({ error: "Ongeldige uitnodigingscode" }, { status: 400 })
+    return NextResponse.json({ error: tr("app.api.groepen.join-by-code.route.ongeldige-uitnodigingscode") }, { status: 400 })
   }
 
   await connectMongoDB()
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
   const user = await User.findOne({ email: session.user.email })
     .select("_id")
     .lean<{ _id: { toString(): string } }>()
-  if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!user) return NextResponse.json({ error: tr("app.api.groepen.join-by-code.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const limited = await tooMany([[LIMITS.joinCode, user._id.toString()]])
   if (limited) return limited
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
   // Same message whether the code is wrong or the group is gone: a distinct
   // "this code exists but..." reply would turn this into a code oracle.
   if (!group) {
-    return NextResponse.json({ error: "Geen groep gevonden met deze code" }, { status: 404 })
+    return NextResponse.json({ error: tr("app.api.groepen.join-by-code.route.geen-groep-gevonden-met-deze-code") }, { status: 404 })
   }
 
   const userId = user._id.toString()
@@ -52,11 +53,11 @@ export async function POST(req: NextRequest) {
     (m: { userId: { toString(): string } }) => m.userId.toString() === userId
   )
   if (alreadyMember) {
-    return NextResponse.json({ error: "U bent al lid van deze groep" }, { status: 409 })
+    return NextResponse.json({ error: tr("app.api.groepen.join-by-code.route.u-bent-al-lid-van-deze") }, { status: 409 })
   }
 
   group.members.push({ userId: user._id, role: "member", joinedAt: new Date() })
   await group.save()
 
-  return NextResponse.json({ message: "Succesvol lid geworden", groupId: group._id })
+  return NextResponse.json({ message: tr("app.api.groepen.join-by-code.route.succesvol-lid-geworden"), groupId: group._id })
 }

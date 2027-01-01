@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import { useState } from "react"
 import { Check, Copy, Shield, UserMinus } from "lucide-react"
@@ -17,7 +18,7 @@ interface Group {
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
+  return new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "short", year: "numeric" })
 }
 
 export default function LedenTab({

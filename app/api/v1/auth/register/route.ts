@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import bcrypt from 'bcryptjs';
 import connectMongoDB from '../../../../../lib/mongodb';
@@ -19,19 +20,19 @@ export async function POST(req: NextRequest) {
   try {
     const limit = checkRateLimit(`register:${clientIp(req)}`, 10, 15 * 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, `Probeer het over ${limit.retryAfterSeconds}s opnieuw.`);
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.auth.register.route.probeer-het-over-s-opnieuw", { retryAfterSeconds: limit.retryAfterSeconds }));
     }
 
     const { name, email, password, platform, deviceName } = await req.json();
 
     if (!name || !email || !password) {
-      return errorV1('MISSING_FIELDS', 400, 'name, email en password zijn verplicht.');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.auth.register.route.name-email-en-password-zijn-verplicht"));
     }
     if (!isValidEmail(email)) {
-      return errorV1('INVALID_EMAIL', 400, 'Voer een geldig e-mailadres in.');
+      return errorV1('INVALID_EMAIL', 400, tr("app.api.v1.auth.register.route.voer-een-geldig-e-mailadres-in"));
     }
     if (typeof password !== 'string' || password.length < 8) {
-      return errorV1('WEAK_PASSWORD', 400, 'Wachtwoord moet minstens 8 tekens zijn.');
+      return errorV1('WEAK_PASSWORD', 400, tr("app.api.v1.auth.register.route.wachtwoord-moet-minstens-8-tekens-zijn"));
     }
 
     const inputError = signupInputError(name, email, password);
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
     // accounts that differ only in how the mail client capitalised them.
     const existing = await findUserByEmail(email);
     if (existing) {
-      return errorV1('EMAIL_TAKEN', 409, 'Er bestaat al een account met dit e-mailadres.');
+      return errorV1('EMAIL_TAKEN', 409, tr("app.api.v1.auth.register.route.er-bestaat-al-een-account-met"));
     }
 
     // Same cost factor as app/api/auth/register/route.ts, so a user created on
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
         createError instanceof Error &&
         (createError as { code?: number }).code === 11000
       ) {
-        return errorV1('EMAIL_TAKEN', 409, 'Er bestaat al een account met dit e-mailadres.');
+        return errorV1('EMAIL_TAKEN', 409, tr("app.api.v1.auth.register.route.er-bestaat-al-een-account-met"));
       }
       throw createError;
     }

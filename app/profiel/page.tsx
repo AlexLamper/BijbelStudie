@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { useSession, getSession } from "next-auth/react"
@@ -234,7 +235,7 @@ export default function ProfilePage() {
   const reward = useNewBadges(user?._id, user ? knownBadges(user.badges ?? []).map(b => b.id) : undefined)
 
   const memberSince = user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("nl-NL", { month: "long", year: "numeric" })
+    ? new Date(user.createdAt).toLocaleDateString(INTL_LOCALE, { month: "long", year: "numeric" })
     : null
   const earnedBadges = user?.badges || []
   // The one streak every surface shows (lib/streak `streakView`) - the same

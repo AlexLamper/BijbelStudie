@@ -24,6 +24,7 @@
  * always survives the trial, and the reader ends up with the longer of the two.
  */
 
+import { SITE_TIME_ZONE } from "./i18n/locale";
 import {
   REVERSE_TRIAL_DAYS,
   isProFeature,
@@ -35,7 +36,7 @@ import {
 } from './entitlements';
 import { isAdminEmail } from './adminEmails';
 
-export const TRIAL_TIME_ZONE = 'Europe/Amsterdam';
+export const TRIAL_TIME_ZONE = SITE_TIME_ZONE;
 
 /**
  * Whether a new reverse trial may begin. False since 20 November 2026: Pro is

@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import bcrypt from 'bcryptjs';
 import connectMongoDB from '../../../../../lib/mongodb';
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   try {
     const limit = checkRateLimit(`login:${clientIp(req)}`, 10, 15 * 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, `Probeer het over ${limit.retryAfterSeconds}s opnieuw.`);
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.auth.login.route.probeer-het-over-s-opnieuw", { retryAfterSeconds: limit.retryAfterSeconds }));
     }
 
     const { email, password, platform, deviceName } = await req.json();
@@ -28,11 +29,11 @@ export async function POST(req: NextRequest) {
     // outright ("Illegal arguments"). Either throw left `handleV1Error` to
     // answer 500 INTERNAL_ERROR for what is a plain bad request.
     if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
-      return errorV1('MISSING_FIELDS', 400, 'email en password zijn verplicht.');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.auth.login.route.email-en-password-zijn-verplicht"));
     }
 
     if (!(await checkLogin(req.headers, email))) {
-      return errorV1('RATE_LIMITED', 429, 'Te veel inlogpogingen. Probeer het later opnieuw.');
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.auth.login.route.te-veel-inlogpogingen-probeer-het-later"));
     }
 
     await connectMongoDB();
@@ -55,12 +56,12 @@ export async function POST(req: NextRequest) {
       // Slack all make on this exact screen, and it only fires for accounts
       // that already federate their identity to a provider. If that trade is
       // ever unwanted, delete this block and the generic 401 takes over.
-      const provider = user.googleId ? 'Google' : user.appleId ? 'Apple' : null;
+      const provider = user.googleId ? tr("app.api.v1.auth.login.route.google") : user.appleId ? tr("app.api.v1.auth.login.route.apple") : null;
       if (provider) {
         return errorV1(
           'OAUTH_ACCOUNT',
           409,
-          `Dit account gebruikt ${provider} om in te loggen. Kies "Inloggen met ${provider}".`,
+          tr("app.api.v1.auth.login.route.dit-account-gebruikt-om-in-te", { provider: provider, provider2: provider }),
         );
       }
       // No password and no provider: nothing can sign this account in. Treat
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
       return errorV1(
         'NO_PASSWORD_SET',
         409,
-        'Dit account heeft nog geen wachtwoord. Stel er een in via "Wachtwoord vergeten".',
+        tr("app.api.v1.auth.login.route.dit-account-heeft-nog-geen-wachtwoord"),
       );
     }
 

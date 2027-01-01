@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../lib/i18n";
 import { requireUser } from '../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../../lib/mongodb';
@@ -63,7 +64,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
           type: m.type,
           content: m.content,
           authorId: m.userId.toString(),
-          authorName: author?.name ?? 'Onbekend',
+          authorName: author?.name ?? tr("app.api.v1.groups.id.messages.route.onbekend"),
           authorImage: author?.image ?? null,
           authorProgressTree: author ? publicProgressTreeCard(author) : null,
           isSelf: m.userId.toString() === auth.id,

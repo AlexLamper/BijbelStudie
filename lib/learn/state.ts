@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import connectMongoDB from '../mongodb';
 import User from '../../models/User';
 import StudyProgress from '../../models/StudyProgress.js';
@@ -244,40 +245,40 @@ export function withStudy(
       const lesson = study.lessons.find((l) => l.day === node.day) as Lesson;
       const button =
         node.state === 'done'
-          ? 'Les opnieuw lezen'
+          ? tr("lib.learn.state.les-opnieuw-lezen")
           : begun.has(lesson.day)
-            ? 'Verder met de les  +15 XP'
+            ? tr("lib.learn.state.verder-met-de-les-15-xp")
             : lessonsDone === 0
-              ? 'Start je eerste les  +15 XP'
-              : 'Start les  +15 XP';
+              ? tr("lib.learn.state.start-je-eerste-les-15-xp")
+              : tr("lib.learn.state.start-les-15-xp");
       return {
         ...common,
         title: lessonTitle(lesson.title),
-        subtitle: `Les ${numberOf(lesson.day)} van ${count} - ${lessonReference(lesson, study.id)} - ${lesson.estimatedMinutes ?? 12} min`,
+        subtitle: tr("lib.learn.state.les-van-min", { day: numberOf(lesson.day), count: count, id: lessonReference(lesson, study.id), estimatedMinutes: lesson.estimatedMinutes ?? 12 }),
         button,
       };
     }
     if (node.kind === 'practice') {
       return {
         ...common,
-        title: `Oefenen: les ${numberOf(node.day as number)}`,
-        subtitle: 'Korte vragen over wat je net las',
-        button: node.state === 'done' ? 'Nog een keer oefenen' : 'Oefenen  +10 XP',
+        title: tr("lib.learn.state.oefenen-les", { number: numberOf(node.day as number) }),
+        subtitle: tr("lib.learn.state.korte-vragen-over-wat-je-net"),
+        button: node.state === 'done' ? tr("lib.learn.state.nog-een-keer-oefenen") : tr("lib.learn.state.oefenen-10-xp"),
       };
     }
     if (node.kind === 'chest') {
       return {
         ...common,
-        title: 'Beloning',
-        subtitle: `Je hebt ${parts[node.part - 1].length} lessen afgerond`,
-        button: node.state === 'done' ? 'Beloning ontvangen' : 'Pak je beloning',
+        title: tr("lib.learn.state.beloning"),
+        subtitle: tr("lib.learn.state.je-hebt-lessen-afgerond", { part: parts[node.part - 1].length }),
+        button: node.state === 'done' ? tr("lib.learn.state.beloning-ontvangen") : tr("lib.learn.state.pak-je-beloning"),
       };
     }
     return {
       ...common,
-      title: 'Test je Bijbelkennis',
-      subtitle: `Vragen over deel ${node.part} - 80% goed om door te gaan`,
-      button: node.state === 'done' ? 'Nog een keer' : 'Start de toets  +30 XP',
+      title: tr("lib.learn.state.test-je-bijbelkennis"),
+      subtitle: tr("lib.learn.state.vragen-over-deel-80-goed-om", { part: node.part }),
+      button: node.state === 'done' ? tr("lib.learn.state.nog-een-keer") : tr("lib.learn.state.start-de-toets-30-xp"),
     };
   });
 
@@ -286,8 +287,8 @@ export function withStudy(
   let top: LearnState['top'] = null;
   if (current?.kind === 'test') {
     top = {
-      eyebrow: `DEEL ${current.part} BIJNA KLAAR - ${partReference(study, parts[current.part - 1]).toUpperCase()}`,
-      title: 'Test je Bijbelkennis',
+      eyebrow: tr("lib.learn.state.deel-bijna-klaar", { part: current.part, upperCase: partReference(study, parts[current.part - 1]).toUpperCase() }),
+      title: tr("lib.learn.state.test-je-bijbelkennis"),
       day: parts[current.part - 1][0],
       done: lessonsDone,
       total: count,
@@ -297,8 +298,8 @@ export function withStudy(
     const passage = resolvePassage(lesson, getLessonContent(study.id, lesson.day));
     top = {
       eyebrow: current
-        ? `LES ${numberOf(lesson.day)} VAN ${count} - ${passage.book.toUpperCase()} ${passage.chapter}`
-        : `${count} VAN ${count} LESSEN - AFGEROND`,
+        ? tr("lib.learn.state.les-van", { day: numberOf(lesson.day), count: count, upperCase: passage.book.toUpperCase(), chapter: passage.chapter })
+        : tr("lib.learn.state.van-lessen-afgerond", { count: count, count2: count }),
       title: current ? lessonTitle(lesson.title) : study.title,
       day: lesson.day,
       done: lessonsDone,

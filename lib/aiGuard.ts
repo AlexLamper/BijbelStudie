@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import User from "../models/User";
 import { LIMITS } from "./limits";
 import { clientIp } from "./rateLimit";
@@ -38,8 +39,8 @@ export async function checkAiAbuse(
   if (isAdmin) return null;
   if (!isPro) {
     const free = await hitLimit(LIMITS.aiFreeIpDay, clientIp(req));
-    if (!free.allowed) return "Vanaf dit netwerk zijn vandaag te veel vragen gesteld. Probeer het morgen opnieuw.";
+    if (!free.allowed) return tr("lib.aiGuard.vanaf-dit-netwerk-zijn-vandaag-te");
   }
   const month = await hitLimits([[LIMITS.aiAccountMonth, userId]]);
-  return month.allowed ? null : "Je hebt het maximum aantal AI-vragen voor deze periode bereikt.";
+  return month.allowed ? null : tr("lib.aiGuard.je-hebt-het-maximum-aantal-ai");
 }

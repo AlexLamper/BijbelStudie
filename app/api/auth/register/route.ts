@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import connectMongoDB from "../../../../lib/mongodb";
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json(
-        { error: "Please enter a valid email address" },
+        { error: tr("app.api.auth.register.route.please-enter-a-valid-email-address") },
         { status: 400 }
       );
     }
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
     // Validate password length
     if (password.length < 8) {
       return NextResponse.json(
-        { error: "Password must be at least 8 characters long" },
+        { error: tr("app.api.auth.register.route.password-must-be-at-least-8") },
         { status: 400 }
       );
     }

@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * The AL Design product family: BijbelStudie, BijbelQuiz and BijbelAPI are
  * all made by AL Design, and every site links to the others in the same way
@@ -9,7 +10,7 @@
  */
 
 export const AL_DESIGN = {
-  name: "AL Design",
+  name: tr("lib.family.al-design"),
   url: "https://www.aldesign.nl",
 } as const;
 
@@ -21,12 +22,12 @@ export const FAMILY_PRODUCTS = [
   {
     name: "BijbelQuiz",
     url: BIJBELQUIZ_URL,
-    description: "Bijbelquizzen spelen en je Bijbelkennis testen, alleen of samen",
+    description: tr("lib.family.bijbelquizzen-spelen-en-je-bijbelkennis-testen"),
   },
   {
     name: "BijbelAPI",
     url: BIJBELAPI_URL,
-    description: "Nederlandse Bijbel API (JSON) voor ontwikkelaars: vertalingen, dagtekst, belijdenissen, psalmen",
+    description: tr("lib.family.nederlandse-bijbel-api-json-voor-ontwikkelaars"),
   },
 ] as const;
 

@@ -6,6 +6,7 @@
  * verse today" rather than an error - the dashboard must still render.
  */
 
+import { SITE_TIME_ZONE } from "./i18n/locale";
 import { unstable_cache } from 'next/cache';
 import { feastDayVerse } from './christianFeastDays';
 import {
@@ -30,7 +31,7 @@ export type DayText = DayTextBase;
  */
 export function dayKeyNL(date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Amsterdam',
+    timeZone: SITE_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

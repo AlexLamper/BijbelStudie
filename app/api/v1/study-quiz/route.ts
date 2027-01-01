@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
@@ -33,14 +34,14 @@ export async function GET(req: Request) {
     const lessonDay = Number(url.searchParams.get('day'));
 
     if (!studyId || !Number.isInteger(lessonDay)) {
-      return errorV1('MISSING_FIELDS', 400, 'studyId en day zijn verplicht');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.study-quiz.route.studyid-en-day-zijn-verplicht"));
     }
 
     const study = findStudy(studyId);
-    if (!study) return errorV1('NOT_FOUND', 404, 'Onbekende studie');
+    if (!study) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-quiz.route.onbekende-studie"));
 
     const lesson = findLesson(study, lessonDay);
-    if (!lesson) return errorV1('NOT_FOUND', 404, 'Onbekende les');
+    if (!lesson) return errorV1('NOT_FOUND', 404, tr("app.api.v1.study-quiz.route.onbekende-les"));
 
     // Asking for a lesson's quiz opens that lesson: the personal studies limit
     // applies (lib/lessonAllowance) - a lesson already begun always passes.
@@ -154,7 +155,7 @@ export async function PUT(req: Request) {
     const submitted = Array.isArray(body.answers) ? body.answers : null;
 
     if (!studyId || !Number.isInteger(lessonDay) || !submitted) {
-      return errorV1('MISSING_FIELDS', 400, 'studyId, lessonDay en answers zijn verplicht');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.study-quiz.route.studyid-lessonday-en-answers-zijn-verplicht"));
     }
 
     await connectMongoDB();
@@ -224,7 +225,7 @@ export async function POST(req: Request) {
     const submitted = Array.isArray(body.answers) ? body.answers : null;
 
     if (!studyId || !Number.isInteger(lessonDay) || !submitted) {
-      return errorV1('MISSING_FIELDS', 400, 'studyId, lessonDay en answers zijn verplicht');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.study-quiz.route.studyid-lessonday-en-answers-zijn-verplicht"));
     }
 
     await connectMongoDB();
@@ -243,11 +244,11 @@ export async function POST(req: Request) {
       .filter((entry: { id: string }) => entry.id && served.has(entry.id));
 
     if (answers.length === 0) {
-      return errorV1('INVALID_FIELDS', 400, 'Geen bekende vragen om na te kijken');
+      return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.study-quiz.route.geen-bekende-vragen-om-na-te"));
     }
 
     const graded = await gradeAnswers(answers);
-    if (!graded) return errorV1('UPSTREAM_UNAVAILABLE', 503, 'Quiz kon niet worden nagekeken');
+    if (!graded) return errorV1('UPSTREAM_UNAVAILABLE', 503, tr("app.api.v1.study-quiz.route.quiz-kon-niet-worden-nagekeken"));
 
     await spendEnergy(
       auth.id,

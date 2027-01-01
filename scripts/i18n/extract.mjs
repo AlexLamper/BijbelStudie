@@ -24,7 +24,9 @@ const WRITE = args.includes("--write");
 const only = args.filter(a => !a.startsWith("--"));
 
 /** The admin stays Dutch; drawings and API routes hold no interface text. */
-const SKIP = [/^app\/api\//, /^app\/beheer\//, /^components\/admin\//, /^app\/i18n\//, /^components\/learn\/art\//, /^app\/(robots|sitemap)/, /^app\/sitemaps/];
+const SKIP = [/^app\/api\/(internal|admin|webhooks|mobile|health|analytics|feedback|subscription\/cancel|v1\/(admin|analytics|feedback))\//, /^app\/beheer\//, /^components\/admin\//, /^app\/i18n\//, /^components\/learn\/art\//, /^app\/(robots|sitemap)/, /^app\/sitemaps/,
+  // Content per language, not interface text (lib/content has its own files per language).
+  /^lib\/(i18n|content\/(bibleBooks|topics|guides|bronnen|library)|data|leerpad|admin\w*|progressTree|readChaptersCanon|studyArt)/, /^lib\/(beheer|priceTest|stripeMrr|book-mapping|bookCanon|place-name|analyticsRoutes|billingJourney|appEnv|geo-data|crossRefs\/osis|seo\/sitemapSections|storeReviews|storeRobots|revenuecat|stripe|push\/apns|mongodb|feedbackSignal|feedbackDashboard|feedbackSegments|cloudVoices)/];
 
 const TEXT_ATTRS = new Set(["aria-label", "aria-description", "aria-valuetext", "aria-roledescription", "title", "placeholder", "alt", "label", "description", "subtitle", "heading", "text", "message", "hint", "caption", "cta", "eyebrow", "body", "lead", "note", "confirmLabel", "cancelLabel", "emptyText", "srLabel", "kicker", "tooltip"]);
 const CODE_ATTRS = /^(className|class|href|src|id|key|type|name|role|rel|target|d|viewBox|style|variant|size|as|value|htmlFor|data-.*|on[A-Z].*|.*ClassName|srcSet|sizes|fill|stroke.*|transform|points|lang|method|action|autoComplete|inputMode|pattern|side|align|event|source|icon|mode|tone|kind)$/;
@@ -43,7 +45,7 @@ function files(dir) {
     return /\.tsx?$/.test(name) && !/\.d\.ts$/.test(name) ? [rel] : [];
   });
 }
-const wanted = [...files("app"), ...files("components")]
+const wanted = [...files("app"), ...files("components"), ...files("lib")]
   .filter(f => !SKIP.some(re => re.test(f)))
   .filter(f => !only.length || only.some(o => f.startsWith(o)));
 
@@ -136,7 +138,9 @@ for (const file of wanted) {
     return name;
   }
 
-  const isText = s => !/^\w+([._]\w+)+$/.test(s.trim()) && !BOOKS.has(s.trim()) && !(/^\p{Ll}+$/u.test(s.trim()) && !SINGLE.has(s.trim())) && LETTERS.test(s) && !CSSISH(s) && !/^(https?:|\/|#|@|mailto:|\.)/.test(s.trim());
+  /** Developer messages that API routes answer with. */
+  const ENGLISH = /^(User|Error|Failed|Internal|Summary|Note|Invalid|Missing|Not |No |Unauthorized|Server error|Bad |Method|Forbidden|Already)|not found|required/;
+  const isText = s => !(/^app\/api\//.test(file) && ENGLISH.test(s)) && !/^\w+([._]\w+)+$/.test(s.trim()) && !BOOKS.has(s.trim()) && !(/^\p{Ll}+$/u.test(s.trim()) && !SINGLE.has(s.trim())) && LETTERS.test(s) && !CSSISH(s) && !/^(https?:|\/|#|@|mailto:|\.)/.test(s.trim());
 
   /** Is this string literal something a reader sees, rather than a value the code compares or sends? */
   function visible(node, text) {
@@ -154,6 +158,8 @@ for (const file of wanted) {
     if (ts.isElementAccessExpression(p) || ts.isCaseClause(p) || ts.isExpressionStatement(p) || ts.isEnumMember(p)) return false;
     if (ts.isBinaryExpression(p) && ["===", "!==", "==", "!=", "in"].includes(p.operatorToken.getText())) return false;
     if (ts.isTaggedTemplateExpression(p)) return false;
+    if (/^(en|de)$/.test(text) && ts.isArrayLiteralExpression(p)) return false;
+    if (/^[A-Z][a-z]+\/[A-Z]\w+$/.test(text) || /^(Bearer|Basic) /.test(text) || ts.isThrowStatement(p)) return false;
     if (ts.isCallExpression(p) || ts.isNewExpression(p)) {
       const callee = p.expression.getText();
       if (/(^|\.)(cn|clsx|cva|twMerge|fetch|push|replace|log|warn|error|info|debug|Error|require|querySelector\w*|getElementById|getItem|setItem|removeItem|includes|startsWith|endsWith|indexOf|split|join|has|get|set|track\w*|sendEvent|logEvent|gtag|dynamic|getAttribute|setAttribute|addEventListener|removeEventListener|createElement|DateTimeFormat|NumberFormat|toLocale\w+|localeCompare|useTranslation|t|tr|test|match|RegExp|Set|Map|revalidate\w*|redirect|import|matchMedia|postMessage|dispatchEvent|CustomEvent|Event|getPropertyValue|setProperty|Intl\.\w+|toBookCode|isSameBook)$/.test(callee)) return false;
@@ -168,7 +174,7 @@ for (const file of wanted) {
       }
       if (ts.isPropertyAssignment(n)) {
         const name = n.name.getText().replace(/["']/g, "");
-        if (/^(className|class|id|href|src|key|type|slug|path|url|icon|image|img|book|boek|startBook|version|event|name_?id|color|kleur|variant|style|font\w*|background\w*|d|value|locale|timeZone|method|headers?|credentials|ease|transition)$/.test(name) || /ClassName$/.test(name)) return false;
+        if (/^(className|class|id|href|src|key|type|slug|path|url|icon|image|img|book|boek|startBook|version|event|name_?id|color|kleur|variant|style|font\w*|background\w*|d|value|needs|requires|token|locale|timeZone|method|headers?|credentials|ease|transition)$/.test(name) || /ClassName$/.test(name)) return false;
         break;
       }
       if (ts.isVariableDeclaration(n) && /(class|cls|href|url|path|regex|key|id|style)$/i.test(n.name.getText())) return false;
@@ -308,6 +314,10 @@ for (const file of wanted) {
 
 if (conflicts.length) console.log(`Ook als waarde vergeleken, met de hand te doen:\n  ${[...new Set(conflicts)].join("\n  ")}\n`);
 if (WRITE) {
+  // Text that left the code leaves the dictionary too.
+  const code = [...files("app"), ...files("components"), ...files("lib")].map(f => readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+  const used = new Set([...code.matchAll(/\btr\(\s*"([^"]+)"/g)].map(m => m[1]));
+  for (const key of Object.keys(dict)) if (!used.has(key)) delete dict[key];
   const sorted = Object.fromEntries(Object.entries(dict).sort(([a], [b]) => (a < b ? -1 : 1)));
   writeFileSync(DICT, `${JSON.stringify(sorted, null, 2)}\n`);
   console.log(`${report.length} teksten verplaatst uit ${changed} bestanden; nl.json heeft nu ${Object.keys(sorted).length} sleutels`);

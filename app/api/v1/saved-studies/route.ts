@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
@@ -51,9 +52,9 @@ export async function POST(req: Request) {
     const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
 
     const studyId = typeof body.studyId === 'string' ? body.studyId.trim() : '';
-    if (!studyId) return errorV1('MISSING_FIELDS', 400, 'studyId is verplicht');
-    if (typeof body.saved !== 'boolean') return errorV1('INVALID_FIELDS', 400, 'saved is verplicht');
-    if (!findStudy(studyId)) return errorV1('NOT_FOUND', 404, 'Onbekende studie');
+    if (!studyId) return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.saved-studies.route.studyid-is-verplicht"));
+    if (typeof body.saved !== 'boolean') return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.saved-studies.route.saved-is-verplicht"));
+    if (!findStudy(studyId)) return errorV1('NOT_FOUND', 404, tr("app.api.v1.saved-studies.route.onbekende-studie"));
 
     await connectMongoDB();
     const update = body.saved

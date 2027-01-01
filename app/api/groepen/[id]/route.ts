@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+﻿import { tr } from "../../../../lib/i18n";
+import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
 import connectMongoDB from "../../../../lib/mongodb"
@@ -12,14 +13,14 @@ export async function GET(
 ) {
   const { id } = await params
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.id.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
 
   const caller = await User.findOne({ email: session.user.email })
     .select("_id")
     .lean<{ _id: { toString(): string } }>()
-  if (!caller) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!caller) return NextResponse.json({ error: tr("app.api.groepen.id.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const group = await StudyGroup.findById(id)
     .populate("createdBy", "name image")
@@ -36,7 +37,7 @@ export async function GET(
       createdAt?: Date
     }>()
 
-  if (!group) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+  if (!group) return NextResponse.json({ error: tr("app.api.groepen.id.route.groep-niet-gevonden") }, { status: 404 })
 
   const callerId = caller._id.toString()
   const isMember = group.members.some(
@@ -46,7 +47,7 @@ export async function GET(
   // A private group is invisible to outsiders: 404 rather than 403, so the
   // response does not confirm that the id exists.
   if (!isMember && !group.isPublic) {
-    return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+    return NextResponse.json({ error: tr("app.api.groepen.id.route.groep-niet-gevonden") }, { status: 404 })
   }
 
   // A public group is discoverable from /groepen, but its contents - the
@@ -54,7 +55,7 @@ export async function GET(
   // members. Joining happens on the list page, not here.
   if (!isMember) {
     return NextResponse.json(
-      { error: "U bent geen lid van deze groep" },
+      { error: tr("app.api.groepen.id.route.u-bent-geen-lid-van-deze") },
       { status: 403 }
     )
   }
@@ -69,25 +70,25 @@ export async function PATCH(
 ) {
   const { id } = await params
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.id.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
 
   const callerUser = await (await import("../../../../models/User")).default
     .findOne({ email: session.user.email })
     .lean() as unknown as { _id: { toString(): string } } | null
-  if (!callerUser) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!callerUser) return NextResponse.json({ error: tr("app.api.groepen.id.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const callerId = callerUser._id.toString()
 
   const group = await StudyGroup.findById(id).lean() as unknown as {
     members: Array<{ userId: { toString(): string }; role: string }>;
   } | null
-  if (!group) return NextResponse.json({ error: "Groep niet gevonden" }, { status: 404 })
+  if (!group) return NextResponse.json({ error: tr("app.api.groepen.id.route.groep-niet-gevonden") }, { status: 404 })
 
   const member = group.members.find(m => m.userId.toString() === callerId)
   if (!member || member.role !== "leader") {
-    return NextResponse.json({ error: "Alleen groepsleiders kunnen instellingen aanpassen" }, { status: 403 })
+    return NextResponse.json({ error: tr("app.api.groepen.id.route.alleen-groepsleiders-kunnen-instellingen-aanpass") }, { status: 403 })
   }
 
   const body = await req.json()
@@ -98,7 +99,7 @@ export async function PATCH(
   if (typeof body.isPublic === "boolean") updates.isPublic = body.isPublic
 
   if (Object.keys(updates).length === 0) {
-    return NextResponse.json({ error: "Geen velden om bij te werken" }, { status: 400 })
+    return NextResponse.json({ error: tr("app.api.groepen.id.route.geen-velden-om-bij-te-werken") }, { status: 400 })
   }
 
   const updated = await StudyGroup.findByIdAndUpdate(

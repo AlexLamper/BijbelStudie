@@ -7,6 +7,7 @@
  * hand-kept copies would drift into structured data that does not match the
  * visible page - which Google treats as a spam signal, not a typo.
  */
+import { tr } from "../i18n";
 import { FREE_AI_DAILY_CAP, FREE_NOTE_LIMIT, PRO_AI_DAILY_CAP } from "../entitlements";
 import { PLANS, euro } from "../pricing";
 
@@ -17,31 +18,31 @@ export interface Faq {
 
 export const HOME_FAQS: Faq[] = [
   {
-    q: "Is BijbelStudie helemaal gratis?",
-    a: `Het gratis plan geeft volledige toegang tot bijbellezen, markeringen, begeleide studies, het KingComments-commentaar, studiegroepen en ${FREE_AI_DAILY_CAP} vragen per dag aan de AI-assistent, en u schrijft gratis ${FREE_NOTE_LIMIT} notities. De Pro versie (${euro(PLANS.weekly.amountCents)} per week of ${euro(PLANS.annual.amountCents)} per jaar) voegt de overige bijbelcommentaren, de grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag, onbeperkt notities en voorlezen met natuurlijke stemmen toe. Het gratis plan heeft geen tijdslimiet en er is geen proefperiode: Pro gaat in op het moment dat u het neemt.`,
+    q: tr("lib.content.homeFaq.is-bijbelstudie-helemaal-gratis"),
+    a: tr("lib.content.homeFaq.het-gratis-plan-geeft-volledige-toegang", { fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP, fREE_NOTE_LIMIT: FREE_NOTE_LIMIT, amountCents: euro(PLANS.weekly.amountCents), amountCents2: euro(PLANS.annual.amountCents), pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
   },
   {
-    q: "Wat doet de AI-assistent?",
-    a: "U kunt de AI-assistent elke vraag stellen over de Bijbel, bijbelse geschiedenis, theologie en het geloofsleven. De assistent weet welk hoofdstuk u leest, onderbouwt antwoorden met bijbelverzen en beantwoordt alleen vragen over de Schrift en het christelijk geloof. Gebruik de antwoorden als studiehulp en toets ze altijd aan de Bijbel zelf.",
+    q: tr("lib.content.homeFaq.wat-doet-de-ai-assistent"),
+    a: tr("lib.content.homeFaq.u-kunt-de-ai-assistent-elke"),
   },
   {
-    q: "Welke bijbelvertalingen zijn beschikbaar?",
-    a: "In het Nederlands ondersteunen wij zes vertalingen: de Statenvertaling, de Herziene Statenvertaling, de OpenVertaling, de Canisiusbijbel 1939, De Heilige Schrift 1917 en de NBG-vertaling 1951. Daarnaast zijn er zes Engelse vertalingen (King James Version, American Standard Version, NET Bible, World English Bible, Geneva Bible 1599 en Coverdale Bible 1535). U kunt op elk moment van vertaling wisselen.",
+    q: tr("lib.content.homeFaq.welke-bijbelvertalingen-zijn-beschikbaar"),
+    a: tr("lib.content.homeFaq.in-het-nederlands-ondersteunen-wij-zes"),
   },
   {
-    q: "Kan ik de Bijbel in de grondtekst lezen?",
-    a: "Ja. Bij elk hoofdstuk kunt u de Hebreeuwse of Griekse grondtekst opvragen, woord voor woord uitgelijnd met de Nederlandse vertaling. Zo ziet u welk oorspronkelijk woord achter een vertaling zit zonder dat u Hebreeuws of Grieks hoeft te kennen.",
+    q: tr("lib.content.homeFaq.kan-ik-de-bijbel-in-de"),
+    a: tr("lib.content.homeFaq.ja-bij-elk-hoofdstuk-kunt-u"),
   },
   {
-    q: "Worden mijn notities opgeslagen?",
-    a: "Ja. Al uw notities en voortgang worden automatisch opgeslagen in uw persoonlijke account en zijn op elk apparaat beschikbaar - in de browser en in de app voor iPhone, iPad en Android.",
+    q: tr("lib.content.homeFaq.worden-mijn-notities-opgeslagen"),
+    a: tr("lib.content.homeFaq.ja-al-uw-notities-en-voortgang"),
   },
   {
-    q: "Heb ik een account nodig om te beginnen?",
-    a: "Ja, een gratis account. Zo blijft uw voortgang bewaard, op de website en in de app. Aanmelden duurt minder dan een minuut.",
+    q: tr("lib.content.homeFaq.heb-ik-een-account-nodig-om"),
+    a: tr("lib.content.homeFaq.ja-een-gratis-account-zo-blijft"),
   },
   {
-    q: "Is mijn persoonlijke data veilig?",
-    a: "Ja. Wij gebruiken beveiligde verbindingen (HTTPS/TLS) en slaan uw gegevens versleuteld op. Uw data wordt nooit verkocht aan derden en uw notities zijn alleen voor uzelf zichtbaar.",
+    q: tr("lib.content.homeFaq.is-mijn-persoonlijke-data-veilig"),
+    a: tr("lib.content.homeFaq.ja-wij-gebruiken-beveiligde-verbindingen-https"),
   },
 ];

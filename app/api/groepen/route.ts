@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+﻿import { tr } from "../../../lib/i18n";
+import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../lib/authOptions"
 import connectMongoDB from "../../../lib/mongodb"
@@ -20,11 +21,11 @@ function generateCode(length = 6) {
 // ?mine=true returns only the caller's groups (minimal fields for dropdowns)
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.route.niet-ingelogd") }, { status: 401 })
 
   await connectMongoDB()
   const user = await User.findOne({ email: session.user.email }).lean()
-  if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!user) return NextResponse.json({ error: tr("app.api.groepen.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const userId = (user as { _id: { toString(): string } })._id.toString()
 
@@ -55,16 +56,16 @@ export async function GET(req: NextRequest) {
 // POST - create a group
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions)
-  if (!session?.user?.email) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+  if (!session?.user?.email) return NextResponse.json({ error: tr("app.api.groepen.route.niet-ingelogd") }, { status: 401 })
 
   const body = await req.json()
   const { name, description, isPublic, planId } = body
 
-  if (!name?.trim()) return NextResponse.json({ error: "Naam is verplicht" }, { status: 400 })
+  if (!name?.trim()) return NextResponse.json({ error: tr("app.api.groepen.route.naam-is-verplicht") }, { status: 400 })
 
   await connectMongoDB()
   const user = await User.findOne({ email: session.user.email }).lean()
-  if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+  if (!user) return NextResponse.json({ error: tr("app.api.groepen.route.gebruiker-niet-gevonden") }, { status: 404 })
 
   const proUser = user as PremiumUserFields & { _id: unknown }
   const userId = proUser._id

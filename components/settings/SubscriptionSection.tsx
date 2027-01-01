@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { Loader2, CreditCard, PauseCircle, ArrowRight } from "lucide-react"
@@ -62,7 +63,7 @@ const REASONS: { value: string; label: string }[] = [
 
 function formatDate(value: string | null): string {
   if (!value) return ""
-  return new Date(value).toLocaleDateString("nl-NL", {
+  return new Date(value).toLocaleDateString(INTL_LOCALE, {
     day: "numeric", month: "long", year: "numeric",
   })
 }

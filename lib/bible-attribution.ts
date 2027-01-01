@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 // Copyright/attribution notices that must be shown wherever a translation's
 // text is displayed. Public-domain translations have no entry and render nothing.
 //
@@ -10,8 +11,8 @@
 // to be visible wherever its text is shown - hence the "HSV - " prefix, which
 // also travels with every copied verse. Do not reword the part after it.
 export const BIBLE_ATTRIBUTIONS: Record<string, string> = {
-  nbg51: 'NBG-vertaling 1951© 1951 Nederlands-Vlaams Bijbelgenootschap',
-  hsv: 'HSV - Tekst © 2010/2016 Stichting HSV',
+  nbg51: tr("lib.bible-attribution.nbg-vertaling-1951-1951-nederlands-vlaams"),
+  hsv: tr("lib.bible-attribution.hsv-tekst-2010-2016-stichting-hsv"),
 };
 
 export function getBibleAttribution(version?: string | null): string | null {

@@ -1,3 +1,4 @@
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import Link from 'next/link';
 import { Star } from 'lucide-react';
@@ -57,7 +58,7 @@ export function reviewsDataFromSummary(
 export function ReviewsRow({ data }: { data?: ReviewsData }) {
   if (!data || data.count <= 0) return null;
 
-  const rating = data.rating.toLocaleString('nl-NL', {
+  const rating = data.rating.toLocaleString(INTL_LOCALE, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
@@ -93,7 +94,7 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
       <Link
         href="/beoordelingen"
         data-track="hero_reviews"
-        aria-label={tr("components.landing.ReviewsRow.van-5-sterren-uit-beoordelingen-in", { rating: rating, count: data.count.toLocaleString('nl-NL') })}
+        aria-label={tr("components.landing.ReviewsRow.van-5-sterren-uit-beoordelingen-in", { rating: rating, count: data.count.toLocaleString(INTL_LOCALE) })}
         className="group flex flex-col gap-[3px] no-underline"
       >
         <span className="flex items-center gap-0.5">
@@ -108,7 +109,7 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
           className="text-sm underline-offset-2 group-hover:underline"
           style={{ color: 'var(--lp-review-text)' }}
         >
-          {rich(tr("components.landing.ReviewsRow.beoordelingen-in-de-app-store"), { count: data.count.toLocaleString('nl-NL') })}</span>
+          {rich(tr("components.landing.ReviewsRow.beoordelingen-in-de-app-store"), { count: data.count.toLocaleString(INTL_LOCALE) })}</span>
       </Link>
     </div>
   );

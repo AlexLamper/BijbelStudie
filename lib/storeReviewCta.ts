@@ -24,6 +24,7 @@
  * nothing rather than a link to a store their phone cannot use.
  */
 
+import { tr } from "./i18n";
 import { APP_STORE_URL, PLAY_STORE_URL } from './appStore';
 import { appStoreIdFromUrl } from './mobilePlatform';
 
@@ -54,8 +55,8 @@ export const PLAY_STORE_REVIEW_URL: string | null = PLAY_STORE_URL
 
 /** Dutch, and the store's own name, so the button says where it goes. */
 export const STORE_NAMES: Record<StorePlatform, string> = {
-  apple: 'App Store',
-  android: 'Google Play',
+  apple: tr("lib.storeReviewCta.app-store"),
+  android: tr("lib.storeReviewCta.google-play"),
 };
 
 /**

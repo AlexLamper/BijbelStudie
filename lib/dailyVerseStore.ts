@@ -16,6 +16,7 @@
  * must still render today's verse in that case; it simply forgets.
  */
 
+import { INTL_LOCALE, SITE_TIME_ZONE } from "./i18n/locale";
 export type StoredVerse = {
   /** `yyyy-mm-dd` of the day it was shown. One entry per day. */
   date: string;
@@ -84,7 +85,7 @@ export function todayKey(date = new Date()): string {
 export function dayKeyNL(date = new Date()): string {
   try {
     const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/Amsterdam',
+      timeZone: SITE_TIME_ZONE,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -283,7 +284,7 @@ export function versionAbbreviation(version: string | null | undefined): string 
 export function dayLabel(date: string): string {
   const parsed = new Date(`${date}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return date;
-  return parsed.toLocaleDateString('nl-NL', {
+  return parsed.toLocaleDateString(INTL_LOCALE, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
@@ -29,7 +30,7 @@ export async function DELETE(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}));
     if ((body as { confirm?: unknown }).confirm !== 'VERWIJDER') {
-      return errorV1('CONFIRMATION_REQUIRED', 400, 'Stuur { "confirm": "VERWIJDER" } mee.');
+      return errorV1('CONFIRMATION_REQUIRED', 400, tr("app.api.v1.account.route.stuur-confirm-verwijder-mee"));
     }
 
     // An admin account is never deleted from the app. The owner tests the app
@@ -40,7 +41,7 @@ export async function DELETE(req: NextRequest) {
       return errorV1(
         'ADMIN_ACCOUNT',
         403,
-        'Een beheerdersaccount kan niet via de app worden verwijderd. Haal eerst de beheerdersrol weg.',
+        tr("app.api.v1.account.route.een-beheerdersaccount-kan-niet-via-de"),
       );
     }
 

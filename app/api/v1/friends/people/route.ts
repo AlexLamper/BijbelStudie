@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, jsonV1 } from '../../../../../lib/apiV1';
 import { searchPeople } from '../../../../../lib/friends/service';
@@ -28,7 +29,7 @@ export async function GET(req: Request) {
     const auth = await requireUser(req);
     const limit = checkRateLimit(`friends:people:${auth.id}`, 60, 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, 'Even rustig aan, probeer het zo opnieuw.');
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.friends.people.route.even-rustig-aan-probeer-het-zo"));
     }
     const params = new URL(req.url).searchParams;
     return jsonV1(

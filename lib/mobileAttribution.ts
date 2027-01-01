@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { BIBLE_ATTRIBUTIONS } from './bible-attribution';
 import {
   OPENBIBLE_CROSSREF_ATTRIBUTION,
@@ -15,45 +16,45 @@ import {
  * mobile states it for every source, public domain included.
  */
 const MOBILE_BIBLE_ATTRIBUTION: Record<string, string> = {
-  statenvertaling: 'Statenvertaling (1637) - publiek domein',
+  statenvertaling: tr("lib.mobileAttribution.statenvertaling-1637-publiek-domein"),
   // Contractually fixed by the Nederlands-Vlaams Bijbelgenootschap and shared
   // with the website so the two can never drift: reproduce EXACTLY, no dash
   // normalisation, no added year, no reworded licence note.
   nbg51: BIBLE_ATTRIBUTIONS.nbg51,
   // Licensed (Stichting HSV), shared with the website for the same reason.
   hsv: BIBLE_ATTRIBUTIONS.hsv,
-  heilige_schrift_1917: 'De Heilige Schrift 1917 - publiek domein',
+  heilige_schrift_1917: tr("lib.mobileAttribution.de-heilige-schrift-1917-publiek-domein"),
   canisiusbijbel:
-    'Canisiusbijbel 1939 - publiek domein (bron: ebible.org, nld1939)',
-  kjv: 'King James Version (1611) - publiek domein',
-  asv: 'American Standard Version (1901) - publiek domein',
-  web: 'World English Bible - publiek domein',
-  geneva: 'Geneva Bible (1599) - publiek domein',
-  coverdale: 'Coverdale Bible (1535) - publiek domein',
+    tr("lib.mobileAttribution.canisiusbijbel-1939-publiek-domein-bron-ebible"),
+  kjv: tr("lib.mobileAttribution.king-james-version-1611-publiek-domein"),
+  asv: tr("lib.mobileAttribution.american-standard-version-1901-publiek-domein"),
+  web: tr("lib.mobileAttribution.world-english-bible-publiek-domein"),
+  geneva: tr("lib.mobileAttribution.geneva-bible-1599-publiek-domein"),
+  coverdale: tr("lib.mobileAttribution.coverdale-bible-1535-publiek-domein"),
 };
 
 const MOBILE_COMMENTARY_ATTRIBUTION: Record<string, string> = {
   kanttekeningen:
-    'Kanttekeningen van de Statenvertaling (1637), tekst van de uitgave 1888 - '
+    tr("lib.mobileAttribution.kanttekeningen-van-de-statenvertaling-1637-tekst")
     + 'publiek domein; digitalisering OpenVertaling (openvertaling.nl), CC0 1.0',
-  matthew_henry_nl: 'Matthew Henry (1662–1714) - publiek domein',
-  dachsel: 'Karl August Dachsel (1818–1893) - publiek domein',
+  matthew_henry_nl: tr("lib.mobileAttribution.matthew-henry-1662-1714-publiek-domein"),
+  dachsel: tr("lib.mobileAttribution.karl-august-dachsel-1818-1893-publiek"),
   calvijn_nl:
-    'Johannes Calvijn (1509–1564) - vertaald uit de publiek-domein Engelse '
+    tr("lib.mobileAttribution.johannes-calvijn-1509-1564-vertaald-uit")
     + 'editie (Calvin Translation Society); vertaling in uitvoering',
   // The only commentary in the app that is not public domain, so this line is
   // the copyright notice rather than a provenance note. Reproduce as written.
   kingcomments_nl:
-    'KingComments - Ger de Koning © Stichting Titus / Uitgeverij Daniel - '
-    + 'met toestemming gebruikt',
+    tr("lib.mobileAttribution.kingcomments-ger-de-koning-stichting-titus")
+    + tr("lib.mobileAttribution.met-toestemming-gebruikt"),
 };
 
 export function mobileBibleAttribution(versionId: string): string {
-  return MOBILE_BIBLE_ATTRIBUTION[versionId] ?? 'Publiek domein';
+  return MOBILE_BIBLE_ATTRIBUTION[versionId] ?? tr("lib.mobileAttribution.publiek-domein");
 }
 
 export function mobileCommentaryAttribution(commentaryId: string): string {
-  return MOBILE_COMMENTARY_ATTRIBUTION[commentaryId] ?? 'Publiek domein';
+  return MOBILE_COMMENTARY_ATTRIBUTION[commentaryId] ?? tr("lib.mobileAttribution.publiek-domein");
 }
 
 export function mobileOriginalAttribution(): string {

@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import { claimReferral } from '../../../../../lib/referral';
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     ]);
     if (!open.allowed) {
       return jsonV1(
-        { error: 'RATE_LIMITED', message: 'Er zijn vandaag te veel codes ingevuld. Probeer het morgen opnieuw.' },
+        { error: 'RATE_LIMITED', message: tr("app.api.v1.referral.claim.route.er-zijn-vandaag-te-veel-codes") },
         { status: 429 },
       );
     }

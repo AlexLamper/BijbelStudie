@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import { BASE_URL } from './seo/constants';
 import { type TrialUserFields } from './proHistory';
 
@@ -84,8 +85,8 @@ export function inviteUrl(code: string): string {
  * offers the friend's week alone.
  */
 export function inviteShareText(code: string, inviterEarns = true): string {
-  const reward = inviterEarns ? 'dan krijgen we allebei een week Pro' : 'dan krijg je meteen een week Pro';
-  return `Ik gebruik BijbelStudie voor mijn bijbelstudie. Maak via deze link een gratis account, ${reward}: ${inviteUrl(code)}`;
+  const reward = inviterEarns ? tr("lib.referralRules.dan-krijgen-we-allebei-een-week") : tr("lib.referralRules.dan-krijg-je-meteen-een-week");
+  return tr("lib.referralRules.ik-gebruik-bijbelstudie-voor-mijn-bijbelstudie", { reward: reward, code: inviteUrl(code) });
 }
 
 /** The billing fields that decide whether a comp week may be written. */
@@ -193,15 +194,15 @@ export function claimantRefusal(user: ClaimantFields, _isPro: boolean, now: Date
 
 /** What the friend reads after a claim that linked but could not add a week. */
 export const CLAIM_LINKED_NO_WEEK_MESSAGE =
-  'Gelukt, je bent gekoppeld aan je vriend. Je hebt al Pro, dus voor jou komt er geen week bij.';
+  tr("lib.referralRules.gelukt-je-bent-gekoppeld-aan-je");
 
 /** Dutch, for the web card and the app alike. */
 export const CLAIM_REFUSAL_MESSAGES: Record<ClaimRefusal, string> = {
-  INVALID_CODE: 'Deze code klopt niet. Controleer hem en probeer het opnieuw.',
-  OWN_CODE: 'Dit is je eigen code. Deel hem met een vriend.',
-  NOT_NEW_ACCOUNT: 'Een uitnodigingscode kun je invullen in de eerste week na het aanmaken van je account.',
-  ALREADY_CLAIMED: 'Je hebt al een uitnodigingscode gebruikt.',
-  ALREADY_PRO: 'Je hebt al Pro gehad, dus de gratis week is niet voor dit account.',
+  INVALID_CODE: tr("lib.referralRules.deze-code-klopt-niet-controleer-hem"),
+  OWN_CODE: tr("lib.referralRules.dit-is-je-eigen-code-deel"),
+  NOT_NEW_ACCOUNT: tr("lib.referralRules.een-uitnodigingscode-kun-je-invullen-in"),
+  ALREADY_CLAIMED: tr("lib.referralRules.je-hebt-al-een-uitnodigingscode-gebruikt"),
+  ALREADY_PRO: tr("lib.referralRules.je-hebt-al-pro-gehad-dus"),
 };
 
 export interface ActivationInput {

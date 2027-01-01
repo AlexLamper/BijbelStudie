@@ -1,3 +1,4 @@
+import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -87,7 +88,7 @@ export default async function PublicProfilePage({ params }: Params) {
   const level = levelForXp(user.xp ?? 0);
   const badges = Array.isArray(user.badges) ? user.badges : [];
   const since = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })
+    ? new Date(user.createdAt).toLocaleDateString(INTL_LOCALE, { month: 'long', year: 'numeric' })
     : null;
 
   return (

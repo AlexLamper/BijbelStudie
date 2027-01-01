@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import React, { useState, useEffect, useCallback, useMemo } from "react"
 import { useSession } from "next-auth/react"
@@ -227,7 +228,7 @@ export default function NotesPage() {
       .map(note =>
         [
           note.verseReference,
-          new Date(note.createdAt).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }),
+          new Date(note.createdAt).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric" }),
           note.verseText ? `"${note.verseText}" (${note.translation})` : "",
           note.noteText,
         ].filter(Boolean).join("\n"),
@@ -336,7 +337,7 @@ export default function NotesPage() {
                         {note.verseReference}
                       </Link>
                       <time dateTime={note.createdAt} className="bs-small shrink-0">
-                        {new Date(note.createdAt).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}
+                        {new Date(note.createdAt).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long" })}
                       </time>
                       {dot && (
                         <span role="img" aria-label={tr("app.notities.page.gemarkeerd")} title={TYPE_LABELS[note.type]} className={`bs-hl-stip shrink-0 ${dot}`} />

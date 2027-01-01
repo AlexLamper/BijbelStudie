@@ -11,6 +11,7 @@
  * reader's own place in it. The third mail says it is the last one.
  */
 
+import { tr } from "../i18n";
 import { button, escapeHtml, paragraph, render, type FooterLinks, type RenderedEmail } from './layout';
 
 export type WinbackStage = 3 | 7 | 14;
@@ -47,7 +48,7 @@ function chapterName(at: { book: string; chapter: number }): string {
 export function resumePlace(resume: WinbackResume): string {
   return resume.kind === 'chapter'
     ? chapterName(resume)
-    : `les ${resume.lessonDay} van ${resume.title}`;
+    : tr("lib.emailTemplates.winback.les-van", { lessonDay: resume.lessonDay, title: resume.title });
 }
 
 function verseBlock(verse: { text: string; reference: string }): string {
@@ -84,53 +85,53 @@ function copyFor(input: WinbackEmailInput): Copy {
       place
         ? input.resume!.kind === 'chapter'
           ? readBefore
-            ? `Je was gebleven bij ${readBefore}. ${place} ligt voor je klaar.`
-            : `${place} ligt voor je klaar.`
-          : `Je was gebleven bij ${place}. Je gaat verder precies waar je stopte.`
-        : 'Je hebt een paar dagen niet gelezen. Geen probleem: je pakt het op wanneer het jou uitkomt.',
+            ? tr("lib.emailTemplates.winback.je-was-gebleven-bij-ligt-voor", { readBefore: readBefore, place: place })
+            : tr("lib.emailTemplates.winback.ligt-voor-je-klaar", { place: place })
+          : tr("lib.emailTemplates.winback.je-was-gebleven-bij-je-gaat", { place: place })
+        : tr("lib.emailTemplates.winback.je-hebt-een-paar-dagen-niet"),
     ];
     lines.push(`Een paar minuten in de Bijbel is genoeg. Je dagdoel is ${goal} minuten, meer hoeft niet.`);
     return {
-      subject: place ? `Verder met ${place}?` : 'Even tijd voor het Woord?',
-      preheader: place ? `${place} ligt voor je klaar. ${goal} minuten is genoeg.` : `${goal} minuten is genoeg om weer te beginnen.`,
-      heading: place ? `Verder met ${place}?` : 'Zin in een korte lezing?',
+      subject: place ? tr("lib.emailTemplates.winback.verder-met", { place: place }) : tr("lib.emailTemplates.winback.even-tijd-voor-het-woord"),
+      preheader: place ? tr("lib.emailTemplates.winback.ligt-voor-je-klaar-minuten-is", { place: place, goal: goal }) : tr("lib.emailTemplates.winback.minuten-is-genoeg-om-weer-te", { goal: goal }),
+      heading: place ? tr("lib.emailTemplates.winback.verder-met", { place: place }) : tr("lib.emailTemplates.winback.zin-in-een-korte-lezing"),
       lines,
-      cta: place ? 'Verder lezen' : 'Begin met lezen',
+      cta: place ? tr("lib.emailTemplates.winback.verder-lezen") : tr("lib.emailTemplates.winback.begin-met-lezen"),
     };
   }
 
   if (input.stage === 7) {
     const lines = [
       input.lostStreak && input.lostStreak >= 3
-        ? `Het is een week geleden dat je las. Je reeks van ${input.lostStreak} dagen is gestopt, maar alles wat je hebt opgebouwd blijft staan.`
-        : 'Het is een week geleden dat je las.',
+        ? tr("lib.emailTemplates.winback.het-is-een-week-geleden-dat", { lostStreak: input.lostStreak })
+        : tr("lib.emailTemplates.winback.het-is-een-week-geleden-dat-2"),
     ];
     lines.push(`Gods Woord ligt voor je klaar. ${goal} minuten lezen is genoeg om de draad weer op te pakken.`);
     if (place) lines.push(`Je kunt gewoon verder met ${place}.`);
     return {
-      subject: place ? `Even terug naar ${place}?` : 'Gods Woord ligt voor je klaar',
-      preheader: place ? `Verder met ${place}, ${goal} minuten is genoeg.` : `${goal} minuten is genoeg.`,
-      heading: 'Even terug naar de Bijbel?',
+      subject: place ? tr("lib.emailTemplates.winback.even-terug-naar", { place: place }) : tr("lib.emailTemplates.winback.gods-woord-ligt-voor-je-klaar"),
+      preheader: place ? tr("lib.emailTemplates.winback.verder-met-minuten-is-genoeg", { place: place, goal: goal }) : tr("lib.emailTemplates.winback.minuten-is-genoeg", { goal: goal }),
+      heading: tr("lib.emailTemplates.winback.even-terug-naar-de-bijbel"),
       lines,
-      cta: place ? 'Verder lezen' : 'Open BijbelStudie',
+      cta: place ? tr("lib.emailTemplates.winback.verder-lezen") : tr("lib.emailTemplates.winback.open-bijbelstudie"),
     };
   }
 
   const lines = [
     place
-      ? `Twee weken is lang, maar er is geen achterstand om in te halen. Je kunt verder met ${place}, of je leest alleen de tekst van vandaag.`
-      : 'Twee weken is lang, maar er is geen achterstand om in te halen. Lees gewoon de tekst van vandaag, en kijk dan verder.',
+      ? tr("lib.emailTemplates.winback.twee-weken-is-lang-maar-er", { place: place })
+      : tr("lib.emailTemplates.winback.twee-weken-is-lang-maar-er-2"),
     goal > 5
-      ? 'Tip: zet je dagdoel een tijdje op 5 minuten. Klein beginnen werkt het best.'
-      : 'Vijf minuten per dag is genoeg.',
-    'Dit is de laatste mail hierover. Daarna laten we je met rust tot je zelf weer langskomt.',
+      ? tr("lib.emailTemplates.winback.tip-zet-je-dagdoel-een-tijdje")
+      : tr("lib.emailTemplates.winback.vijf-minuten-per-dag-is-genoeg"),
+    tr("lib.emailTemplates.winback.dit-is-de-laatste-mail-hierover"),
   ];
   return {
-    subject: 'Zullen we weer een stukje lezen?',
-    preheader: 'Geen achterstand, gewoon opnieuw beginnen.',
-    heading: 'Begin gewoon opnieuw, op je eigen tempo',
+    subject: tr("lib.emailTemplates.winback.zullen-we-weer-een-stukje-lezen"),
+    preheader: tr("lib.emailTemplates.winback.geen-achterstand-gewoon-opnieuw-beginnen"),
+    heading: tr("lib.emailTemplates.winback.begin-gewoon-opnieuw-op-je-eigen"),
     lines,
-    cta: 'Terug naar BijbelStudie',
+    cta: tr("lib.emailTemplates.winback.terug-naar-bijbelstudie"),
   };
 }
 
@@ -140,7 +141,7 @@ export function winbackSubject(input: WinbackEmailInput): string {
 
 export function renderWinbackEmail(input: WinbackEmailInput): RenderedEmail {
   const copy = copyFor(input);
-  const hello = input.firstName ? `Hoi ${input.firstName},` : 'Hoi,';
+  const hello = input.firstName ? tr("lib.emailTemplates.winback.hoi", { firstName: input.firstName }) : tr("lib.emailTemplates.winback.hoi-2");
 
   // The verse sits after the first line: it is the reason to open the app,
   // not a closing ornament.
@@ -166,8 +167,8 @@ export function renderWinbackEmail(input: WinbackEmailInput): RenderedEmail {
     '',
     'BijbelStudie',
     '',
-    `Deze mails uitzetten: ${input.footer.unsubscribeTypeUrl}`,
-    `Alle e-mails uitzetten: ${input.footer.unsubscribeAllUrl}`,
+    tr("lib.emailTemplates.winback.deze-mails-uitzetten", { unsubscribeTypeUrl: input.footer.unsubscribeTypeUrl }),
+    tr("lib.emailTemplates.winback.alle-e-mails-uitzetten", { unsubscribeAllUrl: input.footer.unsubscribeAllUrl }),
   ].join('\n');
 
   return render({

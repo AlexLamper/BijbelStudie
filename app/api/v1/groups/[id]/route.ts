@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../lib/mongodb';
@@ -44,7 +45,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
         const doc = byId.get(m.userId.toString());
         return {
           userId: m.userId.toString(),
-          name: doc?.name ?? 'Onbekend',
+          name: doc?.name ?? tr("app.api.v1.groups.id.route.onbekend"),
           image: doc?.image ?? null,
           role: m.role,
           joinedAt: m.joinedAt,

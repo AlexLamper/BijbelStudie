@@ -1,5 +1,6 @@
 'use client';
 
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import React from 'react';
 import { PathArt } from './art/PathArt';
@@ -37,7 +38,7 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
   const pct = hasGoal ? clampPct((xpToday / xpGoal) * 100) : 0;
   const label = hasGoal ? `${xpToday} / ${xpGoal}` : `${xpToday} XP`;
   const goalLine = reached ? tr("components.learn.SideCards.dagdoel-gehaald") : hasGoal ? tr("components.learn.SideCards.verdien-xp", { xpGoal: xpGoal }) : tr("components.learn.SideCards.verdien-xp-met-een-les");
-  const total = xpTotal.toLocaleString('nl-NL');
+  const total = xpTotal.toLocaleString(INTL_LOCALE);
   const aria = hasGoal
     ? tr("components.learn.SideCards.dagdoel-van-xp-xp-in-totaal", { xpToday: xpToday, xpGoal: xpGoal, gehaald: reached ? ', gehaald' : '', total: total })
     : tr("components.learn.SideCards.dagdoel-xp-vandaag-xp-in-totaal", { xpToday: xpToday, total: total });

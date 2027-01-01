@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE, SITE_TIME_ZONE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import * as Dialog from "@radix-ui/react-dialog"
 import { useEffect, useRef, useState } from "react"
@@ -62,7 +63,7 @@ function shutCopy(from: ProGift["from"]): [string, string, string] {
 
 /** The last day that is still Pro, in Dutch time: "24 januari". */
 function until(iso: string): string {
-  return new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" }).format(new Date(iso))
+  return new Intl.DateTimeFormat(INTL_LOCALE, { day: "numeric", month: "long", timeZone: SITE_TIME_ZONE }).format(new Date(iso))
 }
 
 /**

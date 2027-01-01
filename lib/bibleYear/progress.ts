@@ -15,6 +15,8 @@
  * ignored when counting, never an error.
  */
 
+import { SITE_TIME_ZONE } from "../i18n/locale";
+import { tr } from "../i18n";
 import { BIBLE_CHAPTER_WEIGHTS } from '../data/bible-chapter-weights';
 import { toAnyBookCode } from '../readChaptersCanon';
 import {
@@ -43,7 +45,7 @@ import type {
   BibleYearTrackKey,
 } from './types';
 
-export const DEFAULT_TIME_ZONE = 'Europe/Amsterdam';
+export const DEFAULT_TIME_ZONE = SITE_TIME_ZONE;
 export const BACKLOG_LIMIT = 7;
 export const BIBLE_YEAR_HREF = '/studies/bijbel-in-een-jaar' as const;
 
@@ -66,18 +68,18 @@ export const BIBLE_YEAR_CATALOGUE: readonly BibleYearCatalogueEntry[] = (
 export const BIBLE_YEAR_TRACKS: readonly BibleYearTrackEntry[] = [
   {
     track: 'gemengd',
-    label: 'Gemengd',
-    description: 'Oude en Nieuwe Testament door elkaar, afgewisseld met Psalmen en Spreuken',
+    label: tr("lib.bibleYear.progress.gemengd"),
+    description: tr("lib.bibleYear.progress.oude-en-nieuwe-testament-door-elkaar"),
   },
   {
     track: 'canoniek',
-    label: 'Van Genesis tot Openbaring',
-    description: 'De Bijbel van voor naar achter',
+    label: tr("lib.bibleYear.progress.van-genesis-tot-openbaring"),
+    description: tr("lib.bibleYear.progress.de-bijbel-van-voor-naar-achter"),
   },
   {
     track: 'chronologisch',
-    label: 'Chronologisch',
-    description: 'In de volgorde waarin het gebeurde, met Psalmen en profeten op hun plek',
+    label: tr("lib.bibleYear.progress.chronologisch"),
+    description: tr("lib.bibleYear.progress.in-de-volgorde-waarin-het-gebeurde"),
   },
 ];
 
@@ -350,7 +352,7 @@ function unreadLabel(day: BibleYearScheduleDay, read: ReadonlySet<string>, study
     .map((refs) => portionLabel(refs));
   if (parts.length) return parts.join(', ');
   const study = studyOpen ? studyForDay(day) : null;
-  return study ? `Uitleg bij ${portionLabel([study.ref])}` : dayLabel(day);
+  return study ? tr("lib.bibleYear.progress.uitleg-bij", { ref: portionLabel([study.ref]) }) : dayLabel(day);
 }
 
 /**

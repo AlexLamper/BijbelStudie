@@ -1,3 +1,4 @@
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
@@ -37,7 +38,7 @@ export function BookcaseCard({
         <i style={{ width: `${(chapters / Math.max(1, total)) * 100}%` }} />
       </span>
       <span className="bs-meta bs-num block">
-        {books === null ? "-" : tr("components.profile.LibraryCard.van-hoofdstukken-gelezen", { chapters: chapters.toLocaleString("nl-NL"), total: total.toLocaleString("nl-NL") })}
+        {books === null ? "-" : tr("components.profile.LibraryCard.van-hoofdstukken-gelezen", { chapters: chapters.toLocaleString(INTL_LOCALE), total: total.toLocaleString(INTL_LOCALE) })}
       </span>
     </Link>
   )

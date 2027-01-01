@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import connectMongoDB from '../mongodb';
 import User from '../../models/User';
 import StudyLessonState from '../../models/StudyLessonState.js';
@@ -43,9 +44,9 @@ export class LearnError extends Error {
   }
 }
 
-const notFound = () => new LearnError('NOT_FOUND', 404, 'Niet gevonden.');
+const notFound = () => new LearnError('NOT_FOUND', 404, tr("lib.learn.sessions.niet-gevonden"));
 const outOfEnergy = () =>
-  new LearnError('ENERGY_EMPTY', 403, 'Je energie voor vandaag is op. Morgen is je energie weer vol.');
+  new LearnError('ENERGY_EMPTY', 403, tr("lib.learn.sessions.je-energie-voor-vandaag-is-op"));
 
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -71,11 +72,11 @@ export interface SessionView {
 }
 
 export function sessionTitle(study: CuratedStudy | null, kind: SessionKind, ref: number | null): string {
-  if (kind === 'review') return 'Herhalen';
-  if (kind === 'lesson') return 'Quiz';
-  if (kind === 'test') return `Tussentoets deel ${ref}`;
+  if (kind === 'review') return tr("lib.learn.sessions.herhalen");
+  if (kind === 'lesson') return tr("lib.learn.sessions.quiz");
+  if (kind === 'test') return tr("lib.learn.sessions.tussentoets-deel", { ref: ref });
   const index = study ? study.lessons.findIndex((l) => l.day === ref) : -1;
-  return `Oefenen: les ${index + 1}`;
+  return tr("lib.learn.sessions.oefenen-les", { index: index + 1 });
 }
 
 function viewOf(doc: SessionDoc): SessionView {
@@ -263,7 +264,7 @@ export async function startSession(
     const id = kind === 'practice' ? `p${ref}` : `t${ref}`;
     const node = pathFor(study, done).find((n) => n.id === id);
     if (!node) throw notFound();
-    if (node.state === 'locked') throw new LearnError('LOCKED', 403, 'Rond eerst de stappen hiervoor af.');
+    if (node.state === 'locked') throw new LearnError('LOCKED', 403, tr("lib.learn.sessions.rond-eerst-de-stappen-hiervoor-af"));
   }
   if (kind !== 'lesson' && !(await hasEnergy(userId, isPro))) throw outOfEnergy();
 
@@ -281,7 +282,7 @@ export async function startSession(
             kind === 'lesson' ? LESSON_QUIZ_SIZE : PRACTICE_SIZE,
           );
   if (exercises.length === 0) {
-    throw new LearnError('NO_QUESTIONS', 404, 'Er staan nu geen vragen klaar.');
+    throw new LearnError('NO_QUESTIONS', 404, tr("lib.learn.sessions.er-staan-nu-geen-vragen-klaar"));
   }
 
   if (kind === 'lesson' && study) {
@@ -379,7 +380,7 @@ export async function finishSession(userId: string, isPro: boolean, sessionId: s
   const results = session.results ?? {};
   const total = session.exercises.length;
   if (Object.keys(results).length < total) {
-    throw new LearnError('INCOMPLETE', 400, 'Nog niet alle vragen zijn beantwoord.');
+    throw new LearnError('INCOMPLETE', 400, tr("lib.learn.sessions.nog-niet-alle-vragen-zijn-beantwoord"));
   }
   const score = Object.values(results).filter(Boolean).length;
   const need = session.kind === 'test' ? passMark(total) : null;
@@ -422,7 +423,7 @@ export async function finishSession(userId: string, isPro: boolean, sessionId: s
       if (study && next) {
         const lesson = study.lessons.find((l) => l.day === next[0]) as Lesson;
         opened = {
-          title: `Deel ${(session.ref as number) + 1} - ${lessonTitle(lesson.title)}`,
+          title: tr("lib.learn.sessions.deel", { number: (session.ref as number) + 1, title: lessonTitle(lesson.title) }),
           subtitle: partReference(study, next),
         };
       }
@@ -451,7 +452,7 @@ export async function claimChest(userId: string, isPro: boolean, studyId: string
   const { done } = await doneFor(userId, studyId);
   const node = pathFor(study, done).find((n) => n.id === `c${part}`);
   if (!node) throw notFound();
-  if (node.state === 'locked') throw new LearnError('LOCKED', 403, 'Rond eerst de stappen hiervoor af.');
+  if (node.state === 'locked') throw new LearnError('LOCKED', 403, tr("lib.learn.sessions.rond-eerst-de-stappen-hiervoor-af"));
 
   await LearnProgress.updateOne({ userId, studyId }, { $setOnInsert: { userId, studyId } }, { upsert: true });
   const first = await LearnProgress.updateOne(

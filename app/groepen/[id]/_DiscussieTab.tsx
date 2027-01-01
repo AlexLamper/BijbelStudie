@@ -1,5 +1,6 @@
 "use client"
 
+import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import { useEffect, useState, useRef } from "react"
 import { Send, Reply, Trash2, ChevronDown, BookOpen, X } from "lucide-react"
@@ -32,7 +33,7 @@ function relativeTime(iso: string) {
   if (m < 60) return `${m}m geleden`
   const h = Math.floor(m / 60)
   if (h < 24) return `${h}u geleden`
-  return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })
+  return new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "short" })
 }
 
 function TypeBadge({ type }: { type: MsgType }) {

@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n";
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import { checkRateLimit } from '../../../../../lib/mobileRateLimit';
@@ -45,13 +46,13 @@ export async function POST(req: Request) {
   try {
     const auth = await requireUser(req);
     if (!isApnsConfigured()) {
-      return errorV1('PUSH_NOT_CONFIGURED', 503, 'Pushmeldingen staan hier uit.');
+      return errorV1('PUSH_NOT_CONFIGURED', 503, tr("app.api.v1.notifications.devices.route.pushmeldingen-staan-hier-uit"));
     }
     // Generous, because a legitimate client calls this once per launch: this is
     // a guard against a loop in a client, not against abuse.
     const limit = checkRateLimit(`push:register:${auth.id}`, 60, 60 * 60);
     if (!limit.allowed) {
-      return errorV1('RATE_LIMITED', 429, 'Te veel registraties. Probeer het later opnieuw.');
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.notifications.devices.route.te-veel-registraties-probeer-het-later"));
     }
     const body = await readBody(req);
     return jsonV1(await registerDevice(auth.id, body), PRIVATE);

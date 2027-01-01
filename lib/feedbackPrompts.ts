@@ -20,6 +20,7 @@
  * only the plain hyphen.
  */
 
+import { tr } from "./i18n";
 import { STEP_LABELS, STEP_ORDER } from './studyFlow';
 
 /** The surfaces that may ask. Mirrors the enum on models/Feedback.js. */
@@ -118,7 +119,7 @@ const RATING_OPTIONS: PromptOption[] = [
   { key: '5', label: '😄' },
 ];
 
-const OPTIONAL_NOTE: PromptFollowUp = { key: 'toelichting', question: 'Wil je er iets over kwijt? (optioneel)' };
+const OPTIONAL_NOTE: PromptFollowUp = { key: 'toelichting', question: tr("lib.feedbackPrompts.wil-je-er-iets-over-kwijt") };
 
 /**
  * The step labels, off STEP_ORDER itself rather than retyped, so the trade-off
@@ -140,10 +141,10 @@ export const PROMPTS: Record<string, PromptDef> = {
   t1a_least_clear: {
     touchpoint: 'study_lesson_complete',
     version: 1,
-    question: 'Wat was in deze les het minst duidelijk?',
+    question: tr("lib.feedbackPrompts.wat-was-in-deze-les-het"),
     input: 'text',
     freeTextKey: 'antwoord',
-    placeholder: 'Eén zin is genoeg',
+    placeholder: tr("lib.feedbackPrompts.een-zin-is-genoeg"),
     maxLen: 600,
     segments: ['nieuw', 'actief', 'verdiepend'],
     cooldownDays: 90,
@@ -156,10 +157,10 @@ export const PROMPTS: Record<string, PromptDef> = {
   t1b_missing: {
     touchpoint: 'study_lesson_complete',
     version: 1,
-    question: 'Wat had je in deze les nog willen lezen dat er niet stond?',
+    question: tr("lib.feedbackPrompts.wat-had-je-in-deze-les"),
     input: 'text',
     freeTextKey: 'antwoord',
-    placeholder: 'Eén zin is genoeg',
+    placeholder: tr("lib.feedbackPrompts.een-zin-is-genoeg"),
     maxLen: 600,
     segments: ['actief', 'verdiepend'],
     cooldownDays: 90,
@@ -176,7 +177,7 @@ export const PROMPTS: Record<string, PromptDef> = {
   t1c_skipped_step: {
     touchpoint: 'study_lesson_complete',
     version: 1,
-    question: 'Als je haast hebt, welke stap sla je over?',
+    question: tr("lib.feedbackPrompts.als-je-haast-hebt-welke-stap"),
     input: 'choice',
     options: STEP_OPTIONS,
     maxLen: 0,
@@ -197,14 +198,14 @@ export const PROMPTS: Record<string, PromptDef> = {
   p1_exit_reason: {
     touchpoint: 'study_abandoned',
     version: 1,
-    question: 'Waarom stop je hier? (optioneel)',
+    question: tr("lib.feedbackPrompts.waarom-stop-je-hier-optioneel"),
     input: 'choice',
     options: [
-      { key: 'geen_tijd', label: 'Geen tijd nu' },
-      { key: 'te_lang', label: 'Te lang' },
-      { key: 'te_moeilijk', label: 'Te moeilijk' },
-      { key: 'niet_gezocht', label: 'Niet wat ik zocht' },
-      { key: 'fout', label: 'Er ging iets mis' },
+      { key: 'geen_tijd', label: tr("lib.feedbackPrompts.geen-tijd-nu") },
+      { key: 'te_lang', label: tr("lib.feedbackPrompts.te-lang") },
+      { key: 'te_moeilijk', label: tr("lib.feedbackPrompts.te-moeilijk") },
+      { key: 'niet_gezocht', label: tr("lib.feedbackPrompts.niet-wat-ik-zocht") },
+      { key: 'fout', label: tr("lib.feedbackPrompts.er-ging-iets-mis") },
     ],
     maxLen: 0,
     segments: ['nieuw', 'actief', 'verdiepend', 'afhakend'],
@@ -223,16 +224,16 @@ export const PROMPTS: Record<string, PromptDef> = {
   t2b_quiz_match: {
     touchpoint: 'quiz_complete',
     version: 1,
-    question: 'Ging deze quiz over wat je net gelezen had?',
+    question: tr("lib.feedbackPrompts.ging-deze-quiz-over-wat-je"),
     input: 'choice',
     options: [
       { key: 'ja', label: 'Ja' },
-      { key: 'deels', label: 'Deels' },
-      { key: 'nee', label: 'Nee' },
+      { key: 'deels', label: tr("lib.feedbackPrompts.deels") },
+      { key: 'nee', label: tr("lib.feedbackPrompts.nee") },
     ],
     followUp: {
-      deels: { key: 'toelichting', question: 'Wat hoorde er niet bij?' },
-      nee: { key: 'toelichting', question: 'Wat hoorde er niet bij?' },
+      deels: { key: 'toelichting', question: tr("lib.feedbackPrompts.wat-hoorde-er-niet-bij") },
+      nee: { key: 'toelichting', question: tr("lib.feedbackPrompts.wat-hoorde-er-niet-bij") },
     },
     maxLen: 600,
     segments: ['nieuw', 'actief', 'verdiepend'],
@@ -250,7 +251,7 @@ export const PROMPTS: Record<string, PromptDef> = {
   s1_study_rating: {
     touchpoint: 'study_complete',
     version: 1,
-    question: 'Je hebt een studie afgerond. Hoe vond je hem?',
+    question: tr("lib.feedbackPrompts.je-hebt-een-studie-afgerond-hoe"),
     input: 'choice',
     options: RATING_OPTIONS,
     followUp: Object.fromEntries(RATING_OPTIONS.map((option) => [option.key, OPTIONAL_NOTE])),
@@ -273,13 +274,13 @@ export const PROMPTS: Record<string, PromptDef> = {
   w1_paywall_reason: {
     touchpoint: 'paywall_dismiss',
     version: 1,
-    question: 'Wat houdt je tegen?',
+    question: tr("lib.feedbackPrompts.wat-houdt-je-tegen"),
     input: 'choice',
     options: [
-      { key: 'te_duur', label: 'Te duur' },
-      { key: 'onduidelijk', label: 'Weet niet wat ik krijg' },
-      { key: 'later', label: 'Later misschien' },
-      { key: 'gratis_genoeg', label: 'Gratis is genoeg' },
+      { key: 'te_duur', label: tr("lib.feedbackPrompts.te-duur") },
+      { key: 'onduidelijk', label: tr("lib.feedbackPrompts.weet-niet-wat-ik-krijg") },
+      { key: 'later', label: tr("lib.feedbackPrompts.later-misschien") },
+      { key: 'gratis_genoeg', label: tr("lib.feedbackPrompts.gratis-is-genoeg") },
     ],
     maxLen: 0,
     segments: ['nieuw', 'actief', 'verdiepend', 'afhakend', 'slapend', 'opgezegd'],
@@ -296,16 +297,16 @@ export const PROMPTS: Record<string, PromptDef> = {
   d1_dormant_reason: {
     touchpoint: 'dormant_return',
     version: 1,
-    question: 'Welkom terug. Wat hield je tegen?',
+    question: tr("lib.feedbackPrompts.welkom-terug-wat-hield-je-tegen"),
     input: 'choice',
     options: [
-      { key: 'geen_tijd', label: 'Geen tijd' },
-      { key: 'vergeten', label: 'Vergeten' },
-      { key: 'te_zwaar', label: 'Te zwaar of te lang' },
-      { key: 'niet_gezocht', label: 'Niet wat ik zocht' },
-      { key: 'anders', label: 'Iets anders' },
+      { key: 'geen_tijd', label: tr("lib.feedbackPrompts.geen-tijd") },
+      { key: 'vergeten', label: tr("lib.feedbackPrompts.vergeten") },
+      { key: 'te_zwaar', label: tr("lib.feedbackPrompts.te-zwaar-of-te-lang") },
+      { key: 'niet_gezocht', label: tr("lib.feedbackPrompts.niet-wat-ik-zocht") },
+      { key: 'anders', label: tr("lib.feedbackPrompts.iets-anders") },
     ],
-    followUp: { anders: { key: 'toelichting', question: 'Wat was het?' } },
+    followUp: { anders: { key: 'toelichting', question: tr("lib.feedbackPrompts.wat-was-het") } },
     maxLen: 600,
     // 14+ idle days resolves to one of these (lib/feedbackSegments.ts).
     segments: ['afhakend', 'slapend', 'opgezegd'],
@@ -327,23 +328,23 @@ export function promptsFor(touchpoint: Touchpoint): PromptId[] {
 
 /** The chrome around every prompt, so the two clients word it identically. */
 export const PROMPT_CHROME = {
-  eyebrow: 'Eén korte vraag',
-  submit: 'Versturen',
-  skip: 'Sla over',
-  thanks: 'Dank je. Dit gaat rechtstreeks naar de maker.',
-  privacy: 'Je antwoord is gekoppeld aan je account. Alleen de maker leest het.',
+  eyebrow: tr("lib.feedbackPrompts.een-korte-vraag"),
+  submit: tr("lib.feedbackPrompts.versturen"),
+  skip: tr("lib.feedbackPrompts.sla-over"),
+  thanks: tr("lib.feedbackPrompts.dank-je-dit-gaat-rechtstreeks-naar"),
+  privacy: tr("lib.feedbackPrompts.je-antwoord-is-gekoppeld-aan-je"),
   /**
    * The consent to be quoted. Two lines on purpose: the first is what is being
    * asked, the second is exactly what would end up on the site. The checkbox is
    * unticked, the answer is stored either way, and nothing here is worded as a
    * favour - consent that is nudged is not freely given.
    */
-  consent: 'Je mag dit als aanbeveling op de site tonen',
+  consent: tr("lib.feedbackPrompts.je-mag-dit-als-aanbeveling-op"),
   consentDetail:
-    'We tonen dan alleen deze tekst en de naam die je hieronder kiest. Verder niets, en je kunt het later laten weghalen.',
-  consentName: 'Naam bij de aanbeveling',
-  consentNamePlaceholder: 'Bijvoorbeeld: Marieke',
-  consentNameHint: 'Laat leeg om zonder naam getoond te worden.',
+    tr("lib.feedbackPrompts.we-tonen-dan-alleen-deze-tekst"),
+  consentName: tr("lib.feedbackPrompts.naam-bij-de-aanbeveling"),
+  consentNamePlaceholder: tr("lib.feedbackPrompts.bijvoorbeeld-marieke"),
+  consentNameHint: tr("lib.feedbackPrompts.laat-leeg-om-zonder-naam-getoond"),
 } as const;
 
 /**

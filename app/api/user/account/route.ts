@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import bcrypt from "bcryptjs"
@@ -65,10 +66,10 @@ export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.user.account.route.niet-ingelogd") }, { status: 401 })
     }
     const user = await loadUser(session.user.email)
-    if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+    if (!user) return NextResponse.json({ error: tr("app.api.user.account.route.gebruiker-niet-gevonden") }, { status: 404 })
 
     return NextResponse.json({
       hasPassword: Boolean(user.password),
@@ -78,7 +79,7 @@ export async function GET() {
     })
   } catch (err) {
     console.error("[user/account GET]", err)
-    return NextResponse.json({ error: "Er ging iets mis. Probeer het opnieuw." }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.user.account.route.er-ging-iets-mis-probeer-het") }, { status: 500 })
   }
 }
 
@@ -86,12 +87,12 @@ export async function DELETE(request: Request) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.user.account.route.niet-ingelogd") }, { status: 401 })
     }
 
     if (consume(PER_USER, session.user.email.trim().toLowerCase()).limited) {
       return NextResponse.json(
-        { error: "Te veel pogingen. Probeer het later opnieuw." },
+        { error: tr("app.api.user.account.route.te-veel-pogingen-probeer-het-later") },
         { status: 429 },
       )
     }
@@ -100,22 +101,22 @@ export async function DELETE(request: Request) {
     try {
       body = await request.json()
     } catch {
-      return NextResponse.json({ error: "Ongeldig verzoek" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.user.account.route.ongeldig-verzoek") }, { status: 400 })
     }
 
     const user = await loadUser(session.user.email)
-    if (!user) return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+    if (!user) return NextResponse.json({ error: tr("app.api.user.account.route.gebruiker-niet-gevonden") }, { status: 404 })
 
     if (isProtectedAccount(user)) {
       return NextResponse.json(
-        { error: "Een beheerdersaccount kan niet worden verwijderd. Haal eerst de beheerdersrol weg." },
+        { error: tr("app.api.user.account.route.een-beheerdersaccount-kan-niet-worden-verwijderd") },
         { status: 403 },
       )
     }
 
     if (!emailConfirmationMatches(body?.email, user.email)) {
       return NextResponse.json(
-        { error: "Het e-mailadres komt niet overeen met je account." },
+        { error: tr("app.api.user.account.route.het-e-mailadres-komt-niet-overeen") },
         { status: 400 },
       )
     }
@@ -123,13 +124,13 @@ export async function DELETE(request: Request) {
     if (user.password) {
       const password = body?.password
       if (typeof password !== "string" || !(await bcrypt.compare(password, user.password))) {
-        return NextResponse.json({ error: "Je wachtwoord klopt niet." }, { status: 403 })
+        return NextResponse.json({ error: tr("app.api.user.account.route.je-wachtwoord-klopt-niet") }, { status: 403 })
       }
     }
 
     if (hasBillingStripeSubscription(user)) {
       return NextResponse.json(
-        { error: "Je hebt nog een lopend abonnement. Zeg het eerst op onder Instellingen > Abonnement." },
+        { error: tr("app.api.user.account.route.je-hebt-nog-een-lopend-abonnement") },
         { status: 409 },
       )
     }
@@ -143,11 +144,11 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: true })
   } catch (err) {
     if (err instanceof ProtectedAccountError) {
-      return NextResponse.json({ error: "Een beheerdersaccount kan niet worden verwijderd." }, { status: 403 })
+      return NextResponse.json({ error: tr("app.api.user.account.route.een-beheerdersaccount-kan-niet-worden-verwijderd-2") }, { status: 403 })
     }
     console.error("[user/account DELETE]", err)
     return NextResponse.json(
-      { error: "Je account kon niet worden verwijderd. Probeer het later opnieuw of neem contact met ons op." },
+      { error: tr("app.api.user.account.route.je-account-kon-niet-worden-verwijderd") },
       { status: 500 },
     )
   }

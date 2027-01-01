@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /**
  * "Mijn feedback": what a reader sent, what became of it, and any answer.
  *
@@ -17,10 +18,10 @@ export const MINE_LIMIT = 50;
 export type MineStatus = 'ontvangen' | 'bekeken' | 'gepland' | 'opgelost';
 
 export const MINE_STATUS_LABELS: Record<MineStatus, string> = {
-  ontvangen: 'Ontvangen',
-  bekeken: 'Bekeken',
-  gepland: 'Gepland',
-  opgelost: 'Opgelost',
+  ontvangen: tr("lib.feedbackMine.ontvangen"),
+  bekeken: tr("lib.feedbackMine.bekeken"),
+  gepland: tr("lib.feedbackMine.gepland"),
+  opgelost: tr("lib.feedbackMine.opgelost"),
 };
 
 /** The admin status folded into the four steps a reader can follow. */

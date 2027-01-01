@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import { type NextRequest, NextResponse } from "next/server"
 import stripe from "../../../lib/stripe"
 import { getServerSession } from "next-auth"
@@ -32,8 +33,8 @@ const ALLOWED_ORIGIN = "https://www.bijbelstudie.io"
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": tr("app.api.checkout.route.post-options"),
+  "Access-Control-Allow-Headers": tr("app.api.checkout.route.content-type"),
   "Access-Control-Allow-Credentials": "true",
 }
 
@@ -77,14 +78,14 @@ export async function POST(req: NextRequest) {
     // with no account to attach the entitlement to.
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return json({ error: "Niet ingelogd", code: "unauthenticated" }, 401)
+      return json({ error: tr("app.api.checkout.route.niet-ingelogd"), code: "unauthenticated" }, 401)
     }
 
     const body = await req.json().catch(() => ({}))
     const interval = readInterval((body as { interval?: unknown }).interval)
 
     if (!interval) {
-      return json({ error: "Ongeldig abonnement", code: "bad_interval" }, 400)
+      return json({ error: tr("app.api.checkout.route.ongeldig-abonnement"), code: "bad_interval" }, 400)
     }
 
     const limited = await tooMany([[LIMITS.billingAccountHour, session.user.email]])
@@ -102,7 +103,7 @@ export async function POST(req: NextRequest) {
       : {}
     if (!priceId) {
       console.error(`[checkout] No price configured for interval "${interval}"`)
-      return json({ error: "Configuratiefout", code: "no_price" }, 500)
+      return json({ error: tr("app.api.checkout.route.configuratiefout"), code: "no_price" }, 500)
     }
 
     // Guard against a test price being used with a live key and vice versa - the
@@ -112,18 +113,18 @@ export async function POST(req: NextRequest) {
     const priceMode = price.livemode ? "live" : "test"
     if ((apiKeyMode === "live") !== (priceMode === "live")) {
       console.error("[checkout] Stripe key/price mode mismatch")
-      return json({ error: "Configuratiefout", code: "mode_mismatch" }, 500)
+      return json({ error: tr("app.api.checkout.route.configuratiefout"), code: "mode_mismatch" }, 500)
     }
 
     await connectMongoDB()
     const user = await User.findOne({ email: session.user.email })
     if (!user) {
-      return json({ error: "Gebruiker niet gevonden", code: "no_user" }, 404)
+      return json({ error: tr("app.api.checkout.route.gebruiker-niet-gevonden"), code: "no_user" }, 404)
     }
 
     // Refuse to start a second subscription for someone who already has one.
     if (user.subscribed && user.stripeSubscriptionId) {
-      return json({ error: "Je hebt al een actief abonnement", code: "already_subscribed" }, 409)
+      return json({ error: tr("app.api.checkout.route.je-hebt-al-een-actief-abonnement"), code: "already_subscribed" }, 409)
     }
 
     // Resolve (or create) the Stripe customer from the session user only.
@@ -214,6 +215,6 @@ export async function POST(req: NextRequest) {
     console.error("[checkout] Error creating checkout session:", error)
     // Never return the raw Stripe error to the browser - it can carry account
     // and configuration detail.
-    return json({ error: "Kon de betaling niet starten", code: "stripe_error" }, 500)
+    return json({ error: tr("app.api.checkout.route.kon-de-betaling-niet-starten"), code: "stripe_error" }, 500)
   }
 }

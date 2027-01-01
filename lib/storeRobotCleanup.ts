@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type mongoose from "mongoose";
 import User from "../models/User";
 import AnalyticsEvent from "../models/AnalyticsEvent";
@@ -74,7 +75,7 @@ export async function deleteStoreRobots(now: Date = new Date()): Promise<StoreRo
       // Account deletion only unlinks these events and keeps them as product
       // statistics. A robot's page views are not, so they go first.
       await AnalyticsEvent.deleteMany({ userId: row._id });
-      await archiveAndDeleteAccount(row, { route: "cron/store-robots", reason: "Google-testrobot" });
+      await archiveAndDeleteAccount(row, { route: "cron/store-robots", reason: tr("lib.storeRobotCleanup.google-testrobot") });
       result.deleted += 1;
     } catch (error) {
       result.failed += 1;

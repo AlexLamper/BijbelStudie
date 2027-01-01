@@ -1,3 +1,4 @@
+import { tr } from "../../../../../../../lib/i18n";
 import { requireUser } from '../../../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../../../lib/apiV1';
 import { findLesson, resolveCommentaryId } from '../../../../../../../lib/studyFlow';
@@ -37,14 +38,14 @@ export async function GET(req: Request, { params }: RouteContext) {
 
     const lessonDay = Number(day);
     if (!Number.isInteger(lessonDay)) {
-      return errorV1('INVALID_FIELDS', 400, 'Ongeldige lesdag');
+      return errorV1('INVALID_FIELDS', 400, tr("app.api.v1.studies.id.lessons.day.route.ongeldige-lesdag"));
     }
 
     const study = findStudy(id);
-    if (!study) return errorV1('NOT_FOUND', 404, 'Onbekende studie');
+    if (!study) return errorV1('NOT_FOUND', 404, tr("app.api.v1.studies.id.lessons.day.route.onbekende-studie"));
 
     const lesson = findLesson(study, lessonDay);
-    if (!lesson) return errorV1('NOT_FOUND', 404, 'Onbekende les');
+    if (!lesson) return errorV1('NOT_FOUND', 404, tr("app.api.v1.studies.id.lessons.day.route.onbekende-les"));
 
     // The personal studies limit after the reverse trial: one NEW lesson a
     // day; a lesson already begun or finished always opens (lib/lessonAllowance).
