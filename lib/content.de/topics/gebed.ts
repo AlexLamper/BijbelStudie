@@ -62,7 +62,7 @@ export const TOPIC_GEBED: Topic = {
           chapter: 6,
           verses: "5-13",
           quote: "Unser Vater in dem Himmel! Dein Name werde geheiligt.",
-          text: "Das Vaterunser beginnt bei Gott: sein Name, sein Reich, sein Wille. Erst dann kommen das tägliche Brot, die Vergebung und der Schutz. Kurz davor warnt Jesus davor, zu beten, um gesehen zu werden, und „viel [zu] plappern“ (Vers 7). Es geht um echte Worte, nicht um viele.",
+          text: "Das Vaterunser beginnt bei Gott: sein Name, sein Reich, sein Wille. Erst dann kommen das tägliche Brot, die Vergebung und der Schutz. Kurz davor warnt Jesus davor, zu beten, um gesehen zu werden, und davor, Worte zu häufen: „ihr sollt nicht viel plappern wie die Heiden“ (Vers 7). Es geht um echte Worte, nicht um viele.",
         },
         {
           book: "lukas",

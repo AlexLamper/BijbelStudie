@@ -1,12 +1,13 @@
 "use client"
 
-import { tr, rich } from "../../lib/i18n";
+import { tr } from "../../lib/i18n";
 import { useState } from "react"
 import { Button } from "../../components/ui/button"
 import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import { BrandIcon } from "../ui/BrandIcon"
 import { ModeToggle } from "../dark-mode-toggle"
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * The header of the public content pages (components/content/ContentShell.tsx:
@@ -49,7 +50,7 @@ export function Header({ frame }: { frame?: string } = {}) {
               size={28}
               priority
             />
-            <span className="font-bold text-lg text-foreground tracking-tight">{rich(tr("components.landing.navbar.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.landing.navbar.studie")}</span> })}
+            <span className="font-bold text-lg text-foreground tracking-tight">{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
             </span>
           </Link>
 

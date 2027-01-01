@@ -10,8 +10,8 @@
  * Licensing: `quote` holds Lutherbibel 1912 text only (public domain), short and
  * always with its reference. Every other translation is referenced, never
  * quoted - NBG51, NET, HSV, BasisBijbel and KingComments text must not appear
- * here. References follow the Statenvertaling numbering, which is what the
- * reader at /lezen opens (e.g. Psalm 34:19, Jesaja 9:5).
+ * here. Displayed references use the German numbering, which matches the
+ * data fields (e.g. Psalm 34,19, Jesaja 9,5).
  */
 
 export interface TopicPassage {

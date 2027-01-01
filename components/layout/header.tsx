@@ -1,6 +1,6 @@
 "use client"
 
-import { tr, rich } from "../../lib/i18n";
+import { tr } from "../../lib/i18n";
 import { useEffect, useState, useRef } from "react"
 import { useSession, signOut } from "next-auth/react"
 import { useRouter, usePathname } from "next/navigation"
@@ -13,6 +13,7 @@ import { SubscriptionBadge } from "../subscription-badge"
 import Link from "next/link"
 import { BrandIcon } from "../ui/BrandIcon"
 import { MobileMenuButton } from "../shell/MobileNav"
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * The same green "Studie" wears everywhere else in the wordmark (the sidebars,
@@ -41,7 +42,7 @@ function Wordmark() {
         className="flex-shrink-0"
         priority
       />
-      <span className="text-[15px] font-bold tracking-tight text-foreground whitespace-nowrap">{rich(tr("components.layout.header.bijbel"), { span: <span style={{ color: LOGO_GREEN }}>{tr("components.layout.header.studie")}</span> })}
+      <span className="text-[15px] font-bold tracking-tight text-foreground whitespace-nowrap">{BRAND.mark[0]}<span style={{ color: LOGO_GREEN }}>{BRAND.mark[1]}</span>
       </span>
     </Link>
   )

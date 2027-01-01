@@ -1,5 +1,5 @@
 import { INTL_LOCALE } from "../../../lib/i18n/locale";
-import { tr, rich } from "../../../lib/i18n";
+import { tr } from "../../../lib/i18n";
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -12,6 +12,7 @@ import { levelForXp } from '../../../lib/gamification';
 import { isPublicTree, type ProgressTreePrefs } from '../../../lib/progressTree/summary';
 import { FriendAvatar } from '../../../components/friends/FriendAvatar';
 import { Card, Pill } from '../../../components/kit/primitives';
+import { BRAND } from "../../../lib/i18n/brand";
 
 /**
  * /gebruiker/[id] - a reader's public profile.
@@ -98,7 +99,7 @@ export default async function PublicProfilePage({ params }: Params) {
           part of the product. */}
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-16 w-full max-w-[600px] items-center gap-3 px-5">
-          <Link href="/" className="text-[15px] font-bold tracking-[-0.2px] text-ink no-underline">{rich(tr("app.gebruiker.id.page.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("app.gebruiker.id.page.studie")}</span> })}
+          <Link href="/" className="text-[15px] font-bold tracking-[-0.2px] text-ink no-underline">{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
           </Link>
           <div className="flex-1" />
           <Link

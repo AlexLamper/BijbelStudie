@@ -1,7 +1,8 @@
-import { tr, rich } from "../../lib/i18n";
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { BrandIcon } from "../ui/BrandIcon";
 import { Footer } from "../landing/footer";
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * Frame for the small public pages a visitor reaches without an account:
@@ -36,7 +37,7 @@ export function PublicFrame({
             className="flex min-w-0 items-center gap-2 text-[15px] font-bold tracking-[-0.2px] text-ink no-underline"
           >
             <BrandIcon size={26} className="flex-none" priority />
-            <span className="truncate">{rich(tr("components.content.PublicFrame.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.content.PublicFrame.studie")}</span> })}
+            <span className="truncate">{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
             </span>
           </Link>
           <div className="flex-1" />

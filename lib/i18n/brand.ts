@@ -10,6 +10,8 @@ import { LOCALE, type Locale } from "./locale";
 
 interface Brand {
   name: string;
+  /** The name in two halves: the second one is green in the logo. */
+  mark: readonly [string, string];
   /** Canonical origin, no slash at the end. */
   origin: string;
   /** As printed on share images and in text. */
@@ -27,6 +29,7 @@ interface Brand {
 
 const NL: Brand = {
   name: "BijbelStudie",
+  mark: ["Bijbel", "Studie"],
   origin: "https://www.bijbelstudie.io",
   host: "bijbelstudie.io",
   alternateNames: ["bijbelstudie.io"],
@@ -41,6 +44,7 @@ const NL: Brand = {
 
 const leap = (taal: Locale, ogLocale: string): Brand => ({
   name: "BibleLeap",
+  mark: ["Bible", "Leap"],
   origin: `https://${taal}.bibleleap.app`,
   host: "bibleleap.app",
   alternateNames: ["Bible Leap", "bibleleap.app"],

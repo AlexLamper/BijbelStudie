@@ -84,7 +84,7 @@ export const TOPIC_HOOP: Topic = {
           chapter: 6,
           verses: "17-20",
           quote: "welche wir haben als einen sichern und festen Anker unsrer Seele",
-          text: "Ein Anker hält ein Schiff im Sturm an seinem Platz, ohne den Sturm wegzunehmen. Dieser Anker liegt nach dem Verfasser im „Inwendigen des Vorhangs“ fest, wohin Jesus schon hineingegangen ist.",
+          text: "Ein Anker hält ein Schiff im Sturm an seinem Platz, ohne den Sturm wegzunehmen. Dieser Anker liegt hält nach dem Verfasser an einem festen Ort: Er reicht in „das Inwendige des Vorhangs“, wohin Jesus schon vorausgegangen ist.",
         },
       ],
     },

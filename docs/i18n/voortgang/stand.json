@@ -1,11 +1,10 @@
 {
   "nu": [
-    "Duitse lessen schrijven: Mattheüs en Johannes (5 schrijvers)",
-    "Duitse lessen nakijken: Markus, Ruth, Habakuk en Filemon",
-    "Duitse bijbel: verzen tellen zoals in Duitsland, ontbrekende woorden herstellen",
-    "Duitse gidsen en hulppagina's schrijven",
-    "App klaarmaken voor andere talen",
-    "Engelse schermteksten schrijven (3 schrijvers)"
+    "Alle overige Duitse lessen: de rest van het Oude Testament (ongeveer 20 schrijvers)",
+    "Geschreven lessen nakijken door andere agents: Psalmen, brieven, Openbaring, Exodus",
+    "Site: onderdelen die in Duitsland niet bestaan netjes weglaten (Nederlandse commentaren, belijdenisgeschriften)",
+    "Engelse, Spaanse, Portugese en Franse bijbel klaarzetten, met de juiste versnummers",
+    "App klaarmaken voor andere talen"
   ],
   "stappen": [
     [
@@ -48,6 +47,14 @@
     ]
   ],
   "log": [
+    [
+      "1 jan 20:52",
+      "Engels, Spaans en Portugees: alle schermteksten geschreven. Genesis en de brieven van Paulus nagekeken"
+    ],
+    [
+      "1 jan 20:49",
+      "Hele Nieuwe Testament geschreven in het Duits; Duitse bijbel telt goed; Engels nagekeken; Spaans geschreven"
+    ],
     [
       "1 jan 20:40",
       "14 agents tegelijk: rest van het Nieuwe Testament, nakijken, app en Engels"

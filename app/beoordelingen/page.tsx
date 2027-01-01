@@ -11,6 +11,7 @@ import {
   getPublicStoreReviews,
 } from "../../lib/storeReviews";
 import { getPublicTestimonials } from "../../lib/testimonials";
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * /beoordelingen - the review wall: two rows that scroll by themselves and stop
@@ -205,7 +206,7 @@ export default async function ReviewsPage() {
         <header className="flex h-16 flex-none items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-8">
           <Link href="/" className="flex items-center gap-2 font-bold text-ink no-underline">
             <BrandIcon size={28} className="flex-none" priority />
-            <span>{rich(tr("app.beoordelingen.page.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("app.beoordelingen.page.studie")}</span> })}
+            <span>{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
             </span>
           </Link>
           <Link href="/inloggen" className="btn-3d rounded-xl px-4 py-2.5 text-sm font-bold no-underline">{tr("app.beoordelingen.page.gratis-beginnen")}</Link>

@@ -70,7 +70,7 @@ export const TOPIC_EEUWIG_LEVEN: Topic = {
           chapter: 5,
           verses: "24",
           quote: "der hat das ewige Leben und kommt nicht in das Gericht, sondern er ist vom Tode zum Leben hindurchgedrungen.",
-          text: "Achte auf die Zeitform: Wer glaubt, „hat“ das ewige Leben und „ist hindurchgedrungen“. Es liegt nicht nur in der Zukunft nach dem Tod, sondern beginnt schon jetzt.",
+          text: "Achte auf die Zeitform: Wer glaubt, „hat“ das ewige Leben und ist „hindurchgedrungen“. Es liegt nicht nur in der Zukunft nach dem Tod, sondern beginnt schon jetzt.",
         },
         {
           book: "1-corinthiers",

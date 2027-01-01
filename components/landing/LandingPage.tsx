@@ -16,6 +16,7 @@ import { PromoBanner } from "./PromoBanner"
 import HeroDemo from "./heroDemo/HeroDemo"
 import { ReviewsRow, type ReviewsData } from "./ReviewsRow"
 import { FREE_AI_DAILY_CAP, FREE_NOTE_LIMIT, PRO_AI_DAILY_CAP } from "../../lib/entitlements"
+import { BRAND } from "../../lib/i18n/brand";
 
 /* ─── Design tokens ──────────────────────────────────────────── */
 /* The neutrals are CSS variables so the page follows dark mode: the global
@@ -174,7 +175,7 @@ function Navbar() {
         {/* Logo - links uitgelijnd */}
         <Link href="/" className="flex items-center gap-2 flex-shrink-0 md:justify-self-start">
           <BrandIcon size={26} priority />
-          <span className="font-bold text-base tracking-tight" style={{ color: T.text }}>{rich(tr("components.landing.LandingPage.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.landing.LandingPage.studie")}</span> })}
+          <span className="font-bold text-base tracking-tight" style={{ color: T.text }}>{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
           </span>
         </Link>
 

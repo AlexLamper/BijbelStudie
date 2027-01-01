@@ -1,6 +1,6 @@
 "use client";
 
-import { tr, rich } from "../../lib/i18n";
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { BrandIcon } from "../ui/BrandIcon";
 import { usePathname } from "next/navigation";
@@ -10,6 +10,7 @@ import { MoreHorizontal, LogOut, X } from "lucide-react";
 import { useIsPro } from "../../hooks/useIsPro";
 import { NAV_GROUPS, isNavActive, type NavItem } from "./nav";
 import { useIsAdmin } from "./useIsAdmin";
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * The sidebar, identical on all nine routes.
@@ -137,7 +138,7 @@ export default function Sidebar({
         className="block"
         priority
       />
-      <span className="text-[16px] font-bold tracking-[-0.2px] text-ink">{rich(tr("components.shell.Sidebar.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.shell.Sidebar.studie")}</span> })}
+      <span className="text-[16px] font-bold tracking-[-0.2px] text-ink">{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
       </span>
     </Link>
   );

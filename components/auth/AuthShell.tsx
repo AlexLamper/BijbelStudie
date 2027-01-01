@@ -7,6 +7,7 @@ import Link from "next/link"
 import { getProviders, signIn, ClientSafeProvider } from "next-auth/react"
 import { ArrowLeft, CircleAlert, Eye, EyeOff, Loader2 } from "lucide-react"
 import { BrandIcon } from "../ui/BrandIcon"
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * The frame the sign-in, sign-up and password screens share: the form on the app's own surface
@@ -212,7 +213,7 @@ export default function AuthShell({
         <div className="my-auto w-full max-w-[380px]">
           <div className="mb-7 flex items-center gap-2.5">
             <BrandIcon alt="" size={32} priority />
-            <span className="text-[18px] font-bold leading-none tracking-[-.2px]">{rich(tr("components.auth.AuthShell.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.auth.AuthShell.studie")}</span> })}
+            <span className="text-[18px] font-bold leading-none tracking-[-.2px]">{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
             </span>
           </div>
           {children}

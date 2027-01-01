@@ -1,5 +1,6 @@
-import { tr, rich } from "../../../lib/i18n";
+import { tr } from "../../../lib/i18n";
 import { Skeleton } from "../../../components/kit/primitives"
+import { BRAND } from "../../../lib/i18n/brand";
 
 /**
  * Shown while the route segment streams in, so a shared link lands on the
@@ -12,7 +13,7 @@ export default function PubliekProfielLoading() {
     <div className="min-h-screen bg-line-soft dark:bg-background">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-16 w-full max-w-[600px] items-center px-5">
-          <span className="text-[15px] font-bold tracking-[-0.2px] text-ink">{rich(tr("app.gebruiker.id.loading.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("app.gebruiker.id.loading.studie")}</span> })}
+          <span className="text-[15px] font-bold tracking-[-0.2px] text-ink">{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
           </span>
         </div>
       </header>

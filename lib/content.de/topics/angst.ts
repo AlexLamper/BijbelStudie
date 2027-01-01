@@ -83,7 +83,7 @@ export const TOPIC_ANGST: Topic = {
           chapter: 4,
           verses: "18",
           quote: "Furcht ist nicht in der Liebe, sondern die völlige Liebe treibt die Furcht aus",
-          text: "Johannes spricht hier von der Angst vor Gottes Gericht. Wer weiß, dass Gott ihn liebt, muss nicht vor ihm fliehen; er ist kein Sklave, sondern ein Kind, das „Abba, Vater“ rufen darf (Römer 8,15). Der Vers ist kein Vorwurf an Menschen mit einer Angststörung, sondern Trost für alle, die fürchten, von Gott abgewiesen zu werden.",
+          text: "Johannes spricht hier von der Angst vor Gottes Gericht. Wer weiß, dass Gott ihn liebt, muss nicht vor ihm fliehen; er ist kein Sklave, sondern ein Kind, das „Abba, lieber Vater!“ rufen darf (Römer 8,15). Der Vers ist kein Vorwurf an Menschen mit einer Angststörung, sondern Trost für alle, die fürchten, von Gott abgewiesen zu werden.",
         },
       ],
     },

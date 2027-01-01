@@ -1,10 +1,11 @@
-import { tr, rich } from "../../lib/i18n";
+import { tr } from "../../lib/i18n";
 import type { Metadata } from "next";
 import { BrandIcon } from "../../components/ui/BrandIcon";
 import Image from "next/image";
 import Link from "next/link";
 import { generatePageMetadata } from "../../lib/pageMetadata";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore";
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * /app - the bio link for TikTok/Instagram. Phones and desktops never see this
@@ -33,7 +34,7 @@ export default function AppDownloadPage() {
           priority
         />
 
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">{rich(tr("app.app.page.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("app.app.page.studie")}</span> })}
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">{BRAND.mark[0]}<span style={{ color: "var(--logo-green)" }}>{BRAND.mark[1]}</span>
         </h1>
         <p className="mx-auto mt-2 max-w-[26rem] text-sm leading-relaxed text-ink-muted">{tr("app.app.page.bijbelstudie-commentaren-en-de-grondtekst-altijd")}</p>
 

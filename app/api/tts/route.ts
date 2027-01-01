@@ -2,7 +2,7 @@ import { tr } from "../../../lib/i18n";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../lib/authOptions";
-import { CLOUD_VOICES, getCloudVoice } from "../../../lib/cloudVoices";
+import { CLOUD_VOICES, getCloudVoice, VOICE_LANG } from "../../../lib/cloudVoices";
 import connectMongoDB from "../../../lib/mongodb";
 import TtsUsage from "../../../models/TtsUsage";
 import User from "../../../models/User";
@@ -183,7 +183,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: tr("app.api.tts.route.maandelijkse-tts-limiet-bereikt"),
-          hint: tr("app.api.tts.route.deze-maand-is-het-veilige-limiet", { mONTHLY_CAP: MONTHLY_CAP.toLocaleString("nl-NL"), used: used.toLocaleString("nl-NL") }),
+          hint: tr("app.api.tts.route.deze-maand-is-het-veilige-limiet", { mONTHLY_CAP: MONTHLY_CAP.toLocaleString(VOICE_LANG), used: used.toLocaleString(VOICE_LANG) }),
           monthlyCap: MONTHLY_CAP,
           used,
         },
@@ -201,7 +201,7 @@ export async function POST(req: NextRequest) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             input: { text },
-            voice: { languageCode: "nl-NL", name: voice.googleId },
+            voice: { languageCode: VOICE_LANG, name: voice.googleId },
             audioConfig: {
               audioEncoding: "MP3",
               speakingRate: rate,

@@ -13,6 +13,7 @@ import { cn } from '../../lib/utils';
 import { openProOffer } from '../../lib/proOffer';
 import { btn } from '../kit/Btn';
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription, DialogClose } from '../ui/dialog';
+import { CONTENT_LANG } from "../../lib/i18n/locale";
 
 export type SpeakStatus = 'unsupported' | 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -53,7 +54,7 @@ export function useSpeaker() {
     if (!tts.proRequired) return;
     tts.clearProRequired();
     const fallback =
-      tts.browserVoices.find(v => v.lang.toLowerCase().startsWith('nl')) ?? tts.browserVoices[0];
+      tts.browserVoices.find(v => v.lang.toLowerCase().startsWith(CONTENT_LANG)) ?? tts.browserVoices[0];
     if (fallback) tts.setSelected({ kind: 'browser', voice: fallback });
     openProOffer({ surface: 'tts', reason: tts.proRequiredReason ?? TTS_PRO_REASON });
   }, [tts]);
@@ -94,7 +95,7 @@ export function useSpeaker() {
             ? 'paused'
             : 'idle';
 
-  const browserDutch = tts.browserVoices.filter(v => v.lang.toLowerCase().startsWith('nl'));
+  const browserDutch = tts.browserVoices.filter(v => v.lang.toLowerCase().startsWith(CONTENT_LANG));
   const fallbackToBrowser = () => {
     const fallback = browserDutch[0] ?? tts.browserVoices[0];
     if (fallback) tts.setSelected({ kind: 'browser', voice: fallback });

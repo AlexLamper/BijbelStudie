@@ -16,7 +16,8 @@ in de tekst: "[32:1]". Zo worden die gelezen:
    worden ze samengevoegd (Apg 19,40; "[1b]" in Jes 64). Dat mag alleen op de
    plaatsen in SAMEN, anders stopt het script.
 
-Waar de bron zwijgt of een tikfout heeft, staat het merkteken in EXTRA. Psalmen
+Waar de bron zwijgt of een tikfout heeft, staat het merkteken in EXTRA.
+Tikfouten in de tekst zelf staan in VERBETERINGEN. Psalmen
 hebben in de bron geen merktekens: het opschrift wordt daar van vers 1 gesplitst
 volgens TITLE_ONE en TITLE_TWO uit lib/leerpad/verseNumbering.ts.
 
@@ -167,7 +168,7 @@ STEEKPROEF = [
     ('2CHR', 1, 18, 2, 1, 'Salomo'), ('2CHR', 2, 1, 2, 2, 'siebzigtausend'), ('2CHR', 13, 23, 14, 1, 'Abia'),
     ('2CHR', 14, 1, 14, 2, 'Asa'),
     ('NEH', 3, 33, 4, 1, 'Saneballat'), ('NEH', 4, 1, 4, 7, 'Saneballat'), ('NEH', 10, 1, 9, 38, 'Bund'),
-    ('NEH', 10, 2, 10, 1, 'Nehemia'), ('NEH', 10, 40, 10, 39, 'Hauses'),
+    ('NEH', 10, 2, 10, 1, 'Nehemia'), ('NEH', 10, 40, 10, 39, 'Haus unsres'),
     ('JOB', 38, 41, 38, 41, 'Raben'), ('JOB', 39, 1, 39, 1, 'Gemsen'), ('JOB', 40, 1, 40, 1, 'Hiob'),
     ('JOB', 40, 25, 41, 1, 'Leviathan'), ('JOB', 41, 1, 41, 9, 'Hoffnung'), ('JOB', 41, 26, 41, 34, 'König'),
     ('PS', 23, 1, 23, 1, 'Hirte'), ('PS', 51, 4, 51, 2, 'Wasche'), ('PS', 51, 12, 51, 10, 'Herz'),
@@ -208,6 +209,18 @@ DEELS = [
 ]
 
 MERK = re.compile(r'\[(?:(\d+):(\d+)|1b)\]')
+
+K = 'https://www.bibelkommentare.de/bibel/luther1912/export/'
+# Alleen verbeteringen waarvan een andere weergave van Luther 1912 de nieuwe lezing letterlijk heeft.
+# (boek, hoofdstuk, vers in Duitse telling, oud, nieuw, bron)
+VERBETERINGEN = [
+    ('JOSH', 13, 30, 'nämlich Städte', 'nämlich sechzig Städte', 'https://gratis.bible/de/luth1912/josh/13/'),
+    ('JUDG', 11, 25, 'gerechtet 518heeft oder', 'gerechtet oder', 'https://gratis.bible/de/luth1912/judg/11/'),
+    ('RUTH', 1, 14, 'Opra', 'Orpa', K + 'ruth/1'),
+    ('1SAM', 7, 11, 'Beht-Kar', 'Beth-Kar', K + '1-samuel/7'),
+    ('MARK', 1, 13, 'Wüste Tage', 'Wüste vierzig Tage', K + 'markus/1'),
+    ('JOHN', 2, 20, 'in 46 Jahren', 'in sechsundvierzig Jahren', K + 'johannes/2'),
+]
 
 
 def boekcodes(pad):
@@ -314,15 +327,27 @@ def main():
     if samen != SAMEN:
         fout[2].append(f'samengevoegd {samen}, verwacht {SAMEN}')
 
+    for code, c, v, oud, nieuw, _ in VERBETERINGEN:
+        t = boeken[code][str(c)][str(v)]
+        if t.count(oud) != 1:
+            fout[1].append(f'{code} {c},{v}: "{oud}" staat er {t.count(oud)} keer')
+        boeken[code][str(c)][str(v)] = t.replace(oud, nieuw)
+
     # Controle 1: niets weg, niets dubbel, geen resten van merktekens.
+    # Vergeleken met de bron nadat de verbeteringen uit de tabel zijn teruggedraaid.
     def plat(teksten):
         return re.sub(r'\s+', '', ''.join(teksten))
     for code, hoofdstukken in bron.items():
         was = plat(MERK.sub('', t) for hs in hoofdstukken.values() for t in hs['verses'].values())
-        nu = plat(t for hs in boeken[code].values() for t in hs.values())
+        terug = {c: dict(vs) for c, vs in boeken[code].items()}
+        for b, c, v, oud, nieuw, _ in VERBETERINGEN:
+            if b == code:
+                terug[str(c)][str(v)] = terug[str(c)][str(v)].replace(nieuw, oud)
+        nu = plat(t for hs in terug.values() for t in hs.values())
+        rest = plat(t for hs in boeken[code].values() for t in hs.values())
         if was != nu:
             fout[1].append(f'{code}: tekst verschilt van de bron')
-        if re.search(r'[\[\]\d]', nu):
+        if re.search(r'[\[\]\d]', rest):
             fout[1].append(f'{code}: rest van een merkteken')
 
     # Controle 3: aantallen naast de Statenvertaling (lege opvulverzen tellen daar niet mee).
@@ -342,6 +367,9 @@ def main():
         return boeken[code].get(str(c), {}).get(str(v), '')
     for code, c, v, bc, bv, woord in STEEKPROEF:
         moet = ' '.join(MERK.sub('', bron[code][str(bc)]['verses'][str(bv)]).split())
+        for b, vc, vv, oud, nieuw, _ in VERBETERINGEN:
+            if (b, vc, vv) == (code, c, v):
+                moet = moet.replace(oud, nieuw)
         if vers(code, c, v) != moet or woord not in moet:
             fout[4].append(f'{code} {c},{v} is niet {bc}:{bv} van de bron met "{woord}": {vers(code, c, v)[:60]}')
     for code, c, v, begin, eind in DEELS:
@@ -351,7 +379,7 @@ def main():
 
     verzen = sum(de.values())
     for nr, tekst in {
-        1: f'tekst per boek gelijk aan de bron ({len(boeken)} boeken)',
+        1: f'tekst per boek gelijk aan de bron op {len(VERBETERINGEN)} verbeteringen na ({len(boeken)} boeken)',
         2: f'geen gaten of dubbele nummers ({len(de)} hoofdstukken, {verzen} verzen, {len(SAMEN)} samengevoegde plaatsen)',
         3: f'aantallen naast de Statenvertaling ({len(AFWIJKING)} verklaarde afwijkingen)',
         4: f'steekproef ({len(STEEKPROEF) + len(DEELS)} verwijzingen)',

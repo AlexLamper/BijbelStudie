@@ -4,6 +4,7 @@ import { BrandIcon } from "../ui/BrandIcon"
 import CookieSettingsButton from "../ui/CookieSettingsButton"
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
 import { AL_DESIGN, FAMILY_PRODUCTS } from "../../lib/family"
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * Labels are inline rather than pulled through i18next. The site ships one
@@ -51,7 +52,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 size={26}
                 className="h-[26px] w-[26px]"
               />
-              <span className="text-base font-bold tracking-tight text-white">{rich(tr("components.landing.footer.bijbel"), { span: <span style={{ color: "#2DD4BF" }}>{tr("components.landing.footer.studie")}</span> })}
+              <span className="text-base font-bold tracking-tight text-white">{BRAND.mark[0]}<span style={{ color: "#2DD4BF" }}>{BRAND.mark[1]}</span>
               </span>
             </Link>
             <p className="max-w-xs text-sm leading-relaxed" style={{ color: FOOTER_MUTED }}>{tr("components.landing.footer.bijbelstudie-bijbelstudie-online-en-in-de")}</p>

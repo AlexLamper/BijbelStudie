@@ -240,7 +240,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
     ],
     keyVerses: ["2 Corinthiërs 1:3-4", "2 Corinthiërs 4:7", "2 Corinthiërs 5:17", "2 Corinthiërs 12:9"],
     studyQuestions: [
-      "Was meint Paulus mit dem „Schatz in irdenen Gefäßen“, und wie wirkt dieses Bild im restlichen Brief weiter?",
+      "Was meint Paulus mit dem „Schatz in irdischen Gefäßen“, und wie wirkt dieses Bild im restlichen Brief weiter?",
       "Mit welchen Argumenten will er die Gemeinde in Kapitel 8-9 zum Geben bewegen?",
       "Warum rühmt sich Paulus gerade seiner Schwachheit statt seiner Leistungen?",
     ],
@@ -728,7 +728,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
       "3. Johannes: das kürzeste Buch des Neuen Testaments, über Gajus, Diotrephes und Demetrius. Aufbau und Fragen zum Studium.",
     summary: [
       "Der 3. Johannesbrief ist das kürzeste Buch des Neuen Testaments und handelt von einem ganz konkreten Konflikt in einer Gemeinde. Drei Menschen kommen darin vor.",
-      "Gajus wird gelobt: Er nimmt reisende Brüder auf, auch unbekannte, und hilft ihnen weiter. Diotrephes tut das Gegenteil: Er „will hochgehalten sein“, erkennt die Autorität des Ältesten nicht an, redet schlecht, nimmt die Brüder nicht auf und stößt sogar Leute aus der Gemeinde, die es tun wollen. Demetrius bekommt von allen ein gutes Zeugnis.",
+      "Gajus wird gelobt: Er nimmt reisende Brüder auf, auch unbekannte, und hilft ihnen weiter. Diotrephes tut das Gegenteil: Er will „hochgehalten sein“, erkennt die Autorität des Ältesten nicht an, redet schlecht, nimmt die Brüder nicht auf und stößt sogar Leute aus der Gemeinde, die es tun wollen. Demetrius bekommt von allen ein gutes Zeugnis.",
       "Der Brief zeigt, dass Machtkämpfe so alt sind wie die Kirche selbst und dass das Neue Testament sie nicht verschweigt. Der Maßstab des Verfassers ist einfach: „Wer Gutes tut, der ist von Gott; wer Böses tut, der sieht Gott nicht“.",
     ],
     outline: [
