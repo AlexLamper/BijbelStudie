@@ -6,6 +6,7 @@ import connectMongoDB from '../../../../lib/mongodb';
 import User from '../../../../models/User';
 import StudyLessonState from '../../../../models/StudyLessonState.js';
 import StudyProgress from '../../../../models/StudyProgress.js';
+import { siteBible } from '../../../../lib/i18n/content';
 import { getVersions } from '../../../../lib/local-data';
 import {
   findLesson,
@@ -109,7 +110,7 @@ export default async function StudyLessonPage({ params, searchParams }: PageProp
   const payload: LessonPayload = buildLessonPayload({
     study,
     lesson,
-    translation: enrollment.translation ?? study.startVersion,
+    translation: siteBible(enrollment.translation ?? study.startVersion),
     translations: versions,
     commentaryId: resolveCommentaryId({
       enrollmentCommentary: enrollment.commentary,

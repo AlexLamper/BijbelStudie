@@ -30,6 +30,7 @@ import AnnualDealLine from "../../components/pricing/AnnualDealLine"
 import { PathArt } from "../../components/learn/art/PathArt"
 import { signupForCheckoutHref, startCheckout as requestCheckout } from "../../lib/startCheckout"
 import { track, trackNow } from "../../lib/analytics"
+import { INTL_LOCALE } from "../../lib/i18n/locale"
 import { Skeleton } from "../../components/kit/primitives"
 
 /** What /api/trial answers. */
@@ -42,7 +43,7 @@ interface TrialStatus {
 
 /** "€ 89,99": this page sets the amounts large, with the space Dutch typography puts after the sign. */
 function spaced(amount: string): string {
-  return amount.replace("€", "€ ")
+  return INTL_LOCALE === "nl-NL" ? amount.replace("€", "€ ") : amount
 }
 
 const PLAN_COPY: Record<BillingInterval, { name: string; period: string }> = {

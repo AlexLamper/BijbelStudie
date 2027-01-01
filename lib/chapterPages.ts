@@ -2,10 +2,10 @@ import { refLabel } from "./i18n/books";
 import { tr } from "./i18n";
 import { TITLE_BRAND_PREFIX } from "./seo/constants";
 import type { MetadataRoute } from "next";
-import { BIBLE_BOOKS, getBibleBook, type BibleBook, type OutlineSection } from "./content/bibleBooks";
+import { BIBLE_BOOKS, getBibleBook, type BibleBook, type BookGenre, type OutlineSection } from "./content/bibleBooks";
 import { formatCrossRefRange } from "./crossRefs/format";
 import type { CrossRef, DecodedCrossRefShard } from "./crossRefs/types";
-import { DEFAULT_BIBLE } from './i18n/content';
+import { DEFAULT_BIBLE, DEFAULT_BIBLE_CODE, DEFAULT_BIBLE_NAME, chaptersInDefaultBible } from './i18n/content';
 
 /**
  * The public chapter pages, /bijbel/<slug>/<chapter>: one indexable page per
@@ -44,10 +44,23 @@ export function chapterPagePath(slug: string, chapter: number): string {
   return `/bijbel/${slug}/${chapter}`;
 }
 
+/** Chapters of this book that have a page: what the default Bible counts (Joel has 4 in German). */
+export function chapterPageCount(book: BibleBook): number {
+  return chaptersInDefaultBible(book.slug, book.chapters);
+}
+
+/** The chapter page before (-1) or after (1) this one, across books. */
+export function adjacentChapterPage(book: BibleBook, chapter: number, step: 1 | -1): { book: BibleBook; chapter: number } | null {
+  const target = chapter + step;
+  if (target >= 1 && target <= chapterPageCount(book)) return { book, chapter: target };
+  const neighbour = BIBLE_BOOKS[book.position - 1 + step];
+  return neighbour ? { book: neighbour, chapter: step === 1 ? 1 : chapterPageCount(neighbour) } : null;
+}
+
 /** Every page, for generateStaticParams. 1,189 entries in canonical order. */
 export function chapterPageParams(): { slug: string; chapter: string }[] {
   return BIBLE_BOOKS.flatMap(book =>
-    Array.from({ length: book.chapters }, (_, i) => ({
+    Array.from({ length: chapterPageCount(book) }, (_, i) => ({
       slug: book.slug,
       chapter: String(i + 1),
     }))
@@ -65,7 +78,7 @@ export function resolveChapterPage(
   const book = getBibleBook(slug);
   if (!book || !/^[1-9]\d{0,2}$/.test(chapter)) return null;
   const n = Number(chapter);
-  return n <= book.chapters ? { book, chapter: n } : null;
+  return n <= chapterPageCount(book) ? { book, chapter: n } : null;
 }
 
 /**
@@ -98,13 +111,13 @@ export function chapterLabel(book: BibleBook, chapter: number): string {
 
 /** The page title without the brand: "Genesis 1 - Statenvertaling". */
 export function chapterPageTitle(book: BibleBook, chapter: number): string {
-  const full = `${chapterLabel(book, chapter)} - Statenvertaling`;
+  const full = `${chapterLabel(book, chapter)} - ${DEFAULT_BIBLE_NAME}`;
   // Every book fits today (the longest, "1 Thessalonicenzen 5", comes to 53
   // with the brand); the short form only exists so a future rename cannot
   // push a title past what Google shows.
   return `${TITLE_BRAND_PREFIX}${full}`.length <= MAX_TITLE
     ? full
-    : `${chapterLabel(book, chapter)} (SV)`;
+    : `${chapterLabel(book, chapter)} (${DEFAULT_BIBLE_CODE})`;
 }
 
 /** The name a cross-reference target is printed with ("Psalm 51:3"). */
@@ -275,6 +288,22 @@ export function testamentLabel(book: BibleBook): string {
   return book.testament === "oude-testament" ? tr("lib.chapterPages.oude-testament") : tr("lib.chapterPages.nieuwe-testament");
 }
 
+/** The genre as shown to the reader; the Dutch word stays the key in the book data. */
+const GENRE_LABELS: Record<BookGenre, string> = {
+  "Wet": tr("lib.chapterPages.wet"),
+  "Geschiedenis": tr("lib.chapterPages.geschiedenis"),
+  "Poëzie en wijsheid": tr("lib.chapterPages.poezie-en-wijsheid"),
+  "Grote profeten": tr("lib.chapterPages.grote-profeten"),
+  "Kleine profeten": tr("lib.chapterPages.kleine-profeten"),
+  "Evangelie": tr("lib.chapterPages.evangelie"),
+  "Brief": tr("lib.chapterPages.brief"),
+  "Apocalyptiek": tr("lib.chapterPages.apocalyptiek"),
+};
+
+export function genreLabel(genre: BookGenre): string {
+  return GENRE_LABELS[genre] ?? genre;
+}
+
 // ---------------------------------------------------------------------------
 // Description
 // ---------------------------------------------------------------------------
@@ -306,7 +335,7 @@ export function chapterDescription(
   hasCrossRefs: boolean
 ): string {
   const label = chapterLabel(book, chapter);
-  const head = `${label} (Statenvertaling): `;
+  const head = `${label} (${DEFAULT_BIBLE_NAME}): `;
   const opening = (verses[0]?.text ?? "").replace(/\s+/g, " ").trim();
   // Two quotes and one space around the opening.
   const budgetWith = (tail: string) => MAX_DESCRIPTION - head.length - tail.length - 3;
@@ -359,7 +388,7 @@ export function selectChapterCrossRefs(
     for (const ref of verse.refs) {
       if (ref.b === book.position && ref.c === chapter) continue;
       const target = BIBLE_BOOKS[ref.b - 1];
-      if (!target || ref.c < 1 || ref.c > target.chapters || ref.v < 1) continue;
+      if (!target || ref.c < 1 || ref.c > chapterPageCount(target) || ref.v < 1) continue;
       const key = `${ref.b}.${ref.c}.${ref.v}`;
       const seen = best.get(key);
       if (!seen || ref.w > seen.ref.w) best.set(key, { fromVerse: verse.n, ref });

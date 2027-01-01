@@ -1,10 +1,11 @@
 {
   "nu": [
-    "Alle overige Duitse lessen: de rest van het Oude Testament (ongeveer 20 schrijvers)",
-    "Geschreven lessen nakijken door andere agents: Psalmen, brieven, Openbaring, Exodus",
-    "Site: onderdelen die in Duitsland niet bestaan netjes weglaten (Nederlandse commentaren, belijdenisgeschriften)",
-    "Engelse, Spaanse, Portugese en Franse bijbel klaarzetten, met de juiste versnummers",
-    "App klaarmaken voor andere talen"
+    "Laatste Duitse lessen nakijken: Ezechiël, Hosea, Klaagliederen, Nehemia, Kronieken",
+    "Versnummers per taal: een verwijzing wijst in elke bijbel naar het goede vers",
+    "Site: wat in Duitsland niet bestaat netjes weglaten",
+    "App klaarmaken voor andere talen",
+    "Frans nakijken",
+    "Engelse bijbel klaarzetten, daarna de Engelse lessen"
   ],
   "stappen": [
     [
@@ -47,6 +48,14 @@
     ]
   ],
   "log": [
+    [
+      "1 jan 21:10",
+      "Alle 1.189 Duitse lessen geschreven. Frans: alle schermteksten geschreven"
+    ],
+    [
+      "1 jan 21:10",
+      "Logo-opties getekend; advies: huidig icoon houden"
+    ],
     [
       "1 jan 20:58",
       "Wet, Jozua, Richteren, 1 Samuel, alle Psalmen en vijf kleine profeten geschreven in het Duits"

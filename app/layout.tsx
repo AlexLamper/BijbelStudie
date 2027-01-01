@@ -94,7 +94,7 @@ export const viewport: Viewport = {
  */
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  manifest: "/site.webmanifest",
+  manifest: BRAND.manifest,
   applicationName: SITE_NAME,
   // Every icon, declared here and only here: there is deliberately no
   // app/favicon.ico / app/icon.* / app/apple-icon.* file convention (it adds a

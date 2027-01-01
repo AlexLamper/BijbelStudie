@@ -1,4 +1,5 @@
 import { tr, rich } from "../../lib/i18n";
+import { HAS_SISTER_PRODUCTS } from "../../lib/i18n/content";
 import { AL_DESIGN, BIJBELAPI_URL, FAMILY_PRODUCTS } from "../../lib/family";
 
 const LINK = "font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400";
@@ -10,6 +11,7 @@ const LINK = "font-semibold text-teal-dark no-underline hover:underline dark:tex
  * are for, and the maker. Plain <a> links, no nofollow (lib/family.ts).
  */
 export function FamilyStrip({ className = "" }: { className?: string }) {
+  if (!HAS_SISTER_PRODUCTS) return null;
   return (
     <aside
       aria-label={tr("components.family.FamilyLinks.meer-van-al-design")}
@@ -57,6 +59,7 @@ const IN_BIJBELAPI = new Set([
  * whole; with one it only renders for a work BijbelAPI actually carries.
  */
 export function BijbelApiNote({ slug, className = "" }: { slug?: string; className?: string }) {
+  if (!HAS_SISTER_PRODUCTS) return null;
   if (slug && !IN_BIJBELAPI.has(slug)) return null;
   return (
     <p className={`max-w-[60rem] text-[13px] leading-[1.6] text-ink-muted ${className}`}>

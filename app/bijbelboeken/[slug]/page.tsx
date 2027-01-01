@@ -18,6 +18,8 @@ import {
 } from "../../../lib/content/bibleBooks/detail";
 import { bookStudyId } from "../../../lib/bookStudies";
 import { bijbelquizBookUrl } from "../../../lib/family";
+import { chapterPageCount, genreLabel } from "../../../lib/chapterPages";
+import { HAS_SISTER_PRODUCTS } from "../../../lib/i18n/content";
 import { chapterStudyPath } from "../../../lib/chapterStudyRef";
 import {
   CONTENT_CARD,
@@ -161,7 +163,7 @@ export default async function BijbelboekPage({ params }: PageProps) {
       name: bookLabel(book.name),
       path,
       description: book.blurb,
-      genre: book.genre,
+      genre: genreLabel(book.genre),
       position: book.position,
     })
   );
@@ -209,8 +211,8 @@ export default async function BijbelboekPage({ params }: PageProps) {
               article, each under its own question, so they are not repeated
               here. */}
           <dl className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-3 lg:grid-cols-1 lg:[grid-area:facts]">
-            <Fact label={tr("app.bijbelboeken.slug.page.genre")} value={book.genre} />
-            <Fact label={tr("app.bijbelboeken.slug.page.omvang")} value={chapterCount(book.chapters)} />
+            <Fact label={tr("app.bijbelboeken.slug.page.genre")} value={genreLabel(book.genre)} />
+            <Fact label={tr("app.bijbelboeken.slug.page.omvang")} value={chapterCount(chapterPageCount(book))} />
             <Fact label={tr("app.bijbelboeken.slug.page.kernverzen")} value={book.keyVerses.map(refLabel).join(" · ")} />
           </dl>
 
@@ -450,7 +452,7 @@ function ChapterSection({
   detail?: BookDetail;
   className?: string;
 }) {
-  const chapters = Array.from({ length: book.chapters }, (_, i) => i + 1);
+  const chapters = Array.from({ length: chapterPageCount(book) }, (_, i) => i + 1);
   return (
     <section className={`min-w-0 rounded-card border border-line bg-surface p-5 ${className}`}>
       <h2 className={`${CONTENT_H2} lg:text-[16.5px]`}>{rich(tr("app.bijbelboeken.slug.page.lezen"), { name: bookLabel(book.name) })}</h2>
@@ -460,7 +462,7 @@ function ChapterSection({
       <h3 className="mb-2.5 mt-5 text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
         {book.chapters === 1
           ? tr("app.bijbelboeken.slug.page.heeft-een-hoofdstuk", { name: bookLabel(book.name) })
-          : tr("app.bijbelboeken.slug.page.de-hoofdstukken-van", { chapters: book.chapters, name: bookLabel(book.name) })}
+          : tr("app.bijbelboeken.slug.page.de-hoofdstukken-van", { chapters: chapters.length, name: bookLabel(book.name) })}
       </h3>
       {/* prefetch={false}: Psalmen alone would otherwise prefetch 150 chapter
           payloads as soon as the grid scrolls into view. */}
@@ -506,13 +508,13 @@ function ChapterSection({
         >{rich(tr("app.bijbelboeken.slug.page.of-bestudeer-alleen-1"), { name: bookLabel(book.name) })}</Link>
       </p>
       {/* Sister product (lib/family.ts): the quizzes about this book. */}
-      <p className="mt-2 text-[13px] text-ink-muted">
+      {HAS_SISTER_PRODUCTS && <p className="mt-2 text-[13px] text-ink-muted">
         <a
           href={bijbelquizBookUrl(book.position)}
           rel="noopener"
           className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
         >{rich(tr("app.bijbelboeken.slug.page.test-je-kennis-van-in-bijbelquiz"), { name: bookLabel(book.name) })}</a>
-      </p>
+      </p>}
     </section>
   );
 }

@@ -6,6 +6,7 @@
  */
 import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
+import { placeLabel } from "../../lib/i18n/places";
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, CircleCheck, CircleX, X } from 'lucide-react';
@@ -184,7 +185,7 @@ function PlacePhoto({ place, chapter, height, orElse }: { place: string; chapter
   if (!image || broken) return <>{orElse}</>;
   const src = image.thumbnailUrl || image.url;
   const large = src.replace('/640px-', '/1280px-');
-  const caption = `${image.placeName} · foto: ${image.credit} (${image.license})`;
+  const caption = tr("components.leerpad.Journey.foto", { plaats: placeLabel(image.placeName), maker: image.credit, licentie: image.license });
   return (
     <figure>
       {/* A plain img: remote pictures never go through the image optimizer (next.config.ts). */}
@@ -193,7 +194,7 @@ function PlacePhoto({ place, chapter, height, orElse }: { place: string; chapter
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
-          alt={image.placeName}
+          alt={placeLabel(image.placeName)}
           onError={() => {
             // Not every original is large enough for the big size: fall back to the thumbnail.
             if (sharp && large !== src && window.matchMedia(WIDE).matches) setSharp(false);

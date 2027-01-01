@@ -12,6 +12,8 @@ import {
   streakHeldByFreeze,
   type StreakLoss,
 } from "../lib/streak"
+import { DEFAULT_BIBLE } from "../lib/i18n/content"
+import { INTL_LOCALE } from "../lib/i18n/locale"
 import { DAYTEXT_DEFAULT_VERSION, pickDashboardVersion } from "../lib/dailyVerseTranslation"
 import { READER_VERSION_KEY, readReaderVersion } from "../lib/dailyVerseStore"
 
@@ -89,11 +91,11 @@ export function getGreeting(name: string, date = new Date()): string {
 
 /** "Dinsdag 8 september" - only the first letter raised, unlike CSS `capitalize`. */
 export function formatDate(date = new Date()): string {
-  const label = date.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" })
+  const label = date.toLocaleDateString(INTL_LOCALE, { weekday: "long", day: "numeric", month: "long" })
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
-export function readHref(book: string, chapter: number, version = "statenvertaling"): string {
+export function readHref(book: string, chapter: number, version: string = DEFAULT_BIBLE): string {
   return `/lezen?book=${encodeURIComponent(book)}&chapter=${chapter}&version=${encodeURIComponent(version)}`
 }
 

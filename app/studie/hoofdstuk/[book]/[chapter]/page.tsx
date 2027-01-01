@@ -6,6 +6,7 @@ import connectMongoDB from '../../../../../lib/mongodb';
 import User from '../../../../../models/User';
 import StudyLessonState from '../../../../../models/StudyLessonState.js';
 import StudyProgress from '../../../../../models/StudyProgress.js';
+import { siteBible } from '../../../../../lib/i18n/content';
 import { getVersions } from '../../../../../lib/local-data';
 import { isStepKey, resolveCommentaryId, type StepKey } from '../../../../../lib/studyFlow';
 import { getEnrollment } from '../../../../../lib/studyEnrollmentService';
@@ -116,7 +117,7 @@ export default async function ChapterStudyPage({ params, searchParams }: PagePro
       : null;
   const initialStep: StepKey = urlStep ?? fromState ?? steps[0];
 
-  const translation = fromUrlVersion ?? settings?.translation ?? study.startVersion;
+  const translation = siteBible(fromUrlVersion ?? settings?.translation ?? study.startVersion);
 
   const exitHref = safeReturnPath(van) ?? readerChapterHref(target.book, target.chapter, translation);
   const payload = buildLessonPayload({

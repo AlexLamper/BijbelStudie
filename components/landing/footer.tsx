@@ -5,6 +5,7 @@ import CookieSettingsButton from "../ui/CookieSettingsButton"
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
 import { AL_DESIGN, FAMILY_PRODUCTS } from "../../lib/family"
 import { BRAND } from "../../lib/i18n/brand";
+import { HAS_SISTER_PRODUCTS } from "../../lib/i18n/content";
 
 /**
  * Labels are inline rather than pulled through i18next. The site ships one
@@ -166,7 +167,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
             and the maker. Plain crawlable <a> links without nofollow, so the
             sites read as one publisher (lib/family.ts holds the shared copy). */}
         <div className="mt-14 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">{tr("components.landing.footer.meer-van-al-design")}</h3>
+          {HAS_SISTER_PRODUCTS && <><h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">{tr("components.landing.footer.meer-van-al-design")}</h3>
           <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-3xl">
             {FAMILY_PRODUCTS.map(({ name, url, description }) => (
               <li key={url}>
@@ -179,7 +180,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 </p>
               </li>
             ))}
-          </ul>
+          </ul></>}
           <p className="mt-5 text-xs" style={{ color: FOOTER_MUTED }}>{rich(tr("components.landing.footer.een-product-van"), { a: <a href={AL_DESIGN.url} rel="noopener"
               className="font-semibold transition-colors hover:text-white" style={{ color: FOOTER_MUTED }}>
               {AL_DESIGN.name}

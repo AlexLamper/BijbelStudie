@@ -10,7 +10,11 @@ import { useCrossRefCopy } from './crossrefs/copy';
 import { ReadingPreferences } from '../../hooks/useReadingPreferences';
 import { useIsPro } from '../../hooks/useIsPro';
 import { cn } from '../../lib/utils';
+import { HAS_COMMENTARIES } from '../../lib/i18n/content';
 import s from './reader.module.css';
+
+/** The tab that is open at first. */
+export const FIRST_MATERIALS_TAB = HAS_COMMENTARIES ? 'commentary' : 'crossrefs';
 
 interface StudyMaterialsSectionProps {
   selectedBook: string;
@@ -59,7 +63,7 @@ export default function StudyMaterialsSection({
   onCrossRefNavigate,
 }: StudyMaterialsSectionProps) {
   const c = useCrossRefCopy();
-  const [internalTab, setInternalTab] = useState('commentary');
+  const [internalTab, setInternalTab] = useState(FIRST_MATERIALS_TAB);
   const activeTab = activeTabProp ?? internalTab;
   const setActiveTab = onActiveTabChange ?? setInternalTab;
 
@@ -71,9 +75,9 @@ export default function StudyMaterialsSection({
   const isPro = useIsPro();
   const showProMark = sessionStatus !== 'loading' && !isPro;
 
-  /** The six tabs. "Verwijzingen" is the short label on purpose: the row is tight. */
-  const tabs = [
-    { id: 'commentary', label: t('tabs.commentary') },
+  /** The six tabs (five without commentaries). "Verwijzingen" is the short label on purpose: the row is tight. */
+  const tabs: { id: string; label: string; pro?: boolean }[] = [
+    ...(HAS_COMMENTARIES ? [{ id: 'commentary', label: t('tabs.commentary') }] : []),
     { id: 'crossrefs',  label: c('tab') },
     { id: 'original',   label: t('tabs.original'), pro: showProMark },
     { id: 'historical', label: tr("components.study.StudyMaterialsSection.algemene-info") },

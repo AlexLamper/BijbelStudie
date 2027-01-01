@@ -30,7 +30,7 @@ export const HERO_SCENES: HeroScene[] = [
     book: 'Markus',
     chapter: 2,
     focus: 5,
-    words: 'hun geloof',
+    words: tr("components.landing.heroDemo.shared.hun-geloof"),
     verses: [
       {
         n: 4,
@@ -47,7 +47,7 @@ export const HERO_SCENES: HeroScene[] = [
     book: 'Psalmen',
     chapter: 23,
     focus: 1,
-    words: 'mijn Herder',
+    words: tr("components.landing.heroDemo.shared.mijn-herder"),
     verses: [
       { n: 1, text: tr("components.landing.heroDemo.shared.een-psalm-van-david-de-heere") },
       { n: 2, text: tr("components.landing.heroDemo.shared.hij-doet-mij-nederliggen-in-grazige") },

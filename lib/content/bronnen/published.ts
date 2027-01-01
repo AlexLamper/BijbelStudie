@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { readFileSync } from "fs";
 import path from "path";
+import { HAS_LIBRARY } from "../../i18n/content";
 import { BRONNEN } from "./catalog";
 import type { BronMeta, RawWork, WorkSummary } from "./types";
 
@@ -37,6 +38,8 @@ export interface PublishedWork {
 let cached: PublishedWork[] | null = null;
 
 export function publishedWorks(): PublishedWork[] {
+  // The library is Dutch. Without works there are no pages, no API answers and nothing in the sitemap.
+  if (!HAS_LIBRARY) return [];
   if (cached) return cached;
   const out: PublishedWork[] = [];
   for (const meta of BRONNEN) {

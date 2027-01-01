@@ -1,6 +1,7 @@
 "use client"
 
 import { tr, rich } from "../../lib/i18n";
+import { placeLabel } from "../../lib/i18n/places";
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MapPin, ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -96,12 +97,12 @@ function LightboxContent({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={selected.placeName}
+        aria-label={placeLabel(selected.placeName)}
         className="bs-modal max-h-full w-full max-w-[640px] overflow-y-auto p-5"
         onClick={e => e.stopPropagation()}
       >
         <div className="bs-row mb-3">
-          <h2 className="bs-h2 min-w-0 flex-1 text-ink">{selected.placeName}</h2>
+          <h2 className="bs-h2 min-w-0 flex-1 text-ink">{placeLabel(selected.placeName)}</h2>
           {hasMultiple && <span className="bs-small bs-num flex-none">{rich(tr("components.study.GeoImages.van"), { index: index + 1, images: images.length })}</span>}
           <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("components.study.GeoImages.sluiten")} className="bs-icon-btn flex-none">
             <X size={20} aria-hidden />
@@ -115,7 +116,7 @@ function LightboxContent({
             /* 1080px into a 600px modal: sharp on a retina screen, without
                decoding the 5000px original the way this used to. */
             src={thumbSrc(selected, 1080)}
-            alt={selected.placeName}
+            alt={placeLabel(selected.placeName)}
             loading="eager"
             decoding="async"
             className="block h-full w-full object-cover"
@@ -156,7 +157,7 @@ function LightboxContent({
                 key={`${img.id}-${i}`}
                 type="button"
                 onClick={() => onSelect(i)}
-                aria-label={tr("components.study.GeoImages.toon", { placeName: img.placeName })}
+                aria-label={tr("components.study.GeoImages.toon", { placeName: placeLabel(img.placeName) })}
                 aria-current={i === index}
                 className={cn('h-[42px] w-14 flex-none overflow-hidden rounded-[8px] border-2 bg-line-soft', i === index ? 'border-teal' : 'border-transparent hover:border-line-strong')}
               >
@@ -315,7 +316,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={thumbSrc(image, 384)}
-                  alt={image.placeName}
+                  alt={placeLabel(image.placeName)}
                   width={320}
                   height={156}
                   loading="lazy"
@@ -326,7 +327,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
                 />
               </div>
               <div className="px-[13px] py-[10px]">
-                <p className="truncate text-[13px] font-bold text-les-ink">{image.placeName}</p>
+                <p className="truncate text-[13px] font-bold text-les-ink">{placeLabel(image.placeName)}</p>
                 {image.verses?.[0] && (
                   <p className="truncate text-[11.5px] text-les-faint">{image.verses[0]}</p>
                 )}
@@ -356,7 +357,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
       <>
         <div className={cn(STRIP, s.in)}>
           {images.map((image, index) => (
-            <button key={`${image.id}-${index}`} type="button" onClick={() => setActiveIndex(index)} aria-label={image.placeName} className={s.pic}>
+            <button key={`${image.id}-${index}`} type="button" onClick={() => setActiveIndex(index)} aria-label={placeLabel(image.placeName)} className={s.pic}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={thumbSrc(image, 256)}
@@ -368,7 +369,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
                 className="block h-[58px] w-full bg-line-soft object-cover"
                 onError={e => { (e.currentTarget as HTMLImageElement).src = imgSrc(image); }}
               />
-              <span className="bs-trunc block px-2 pb-1.5 pt-[5px] text-[12px] font-semibold text-ink">{image.placeName}</span>
+              <span className="bs-trunc block px-2 pb-1.5 pt-[5px] text-[12px] font-semibold text-ink">{placeLabel(image.placeName)}</span>
             </button>
           ))}
         </div>
@@ -426,7 +427,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={thumbSrc(image, 384)}
-                  alt={image.placeName}
+                  alt={placeLabel(image.placeName)}
                   width={480}
                   height={220}
                   loading="lazy"
@@ -445,7 +446,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
               {/* Caption */}
               <div style={{ padding: '8px 12px 10px' }}>
                 <p className="text-[#111827] dark:text-foreground" style={{ fontSize: 12, fontWeight: 600, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', margin: 0 }}>
-                  {image.placeName}
+                  {placeLabel(image.placeName)}
                 </p>
                 {image.description && (
                   <p className="text-[#9CA3AF] dark:text-muted-foreground" style={{ fontSize: 11, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', marginTop: 2 }}>

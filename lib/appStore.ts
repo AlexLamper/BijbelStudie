@@ -1,3 +1,5 @@
+import { BRAND } from './i18n/brand';
+
 /**
  * Where the mobile app lives, once, for every surface that links to it.
  *
@@ -13,13 +15,13 @@
 /**
  * Live on the App Store since August 2026.
  *
- * The Dutch storefront (/nl/): the audience is Dutch, and this exact URL is
+ * In Dutch the Dutch storefront (/nl/), elsewhere without a country: the audience is Dutch, and this exact URL is
  * also the App Store entry in the Organization's `sameAs` (lib/seo/constants),
  * so it should be the listing a Dutch searcher actually sees. Apple still
  * sends a visitor from another country to their own storefront.
  */
 export const APP_STORE_URL =
-  'https://apps.apple.com/nl/app/bijbelstudie-lees-leer/id6800668187';
+  BRAND.appStoreUrl;
 
 /**
  * Live in Google Play since 17 October 2026.

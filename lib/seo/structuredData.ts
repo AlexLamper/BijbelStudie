@@ -28,6 +28,7 @@ import {
 import { APP_STORE_URL, PLAY_STORE_URL } from "../appStore";
 import { AL_DESIGN } from "../family";
 import { BRAND } from "../i18n/brand";
+import { HAS_COMMENTARIES } from "../i18n/content";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Node = Record<string, any>;
@@ -78,17 +79,16 @@ export function organizationNode(): Node {
     },
     foundingDate: "2025",
     knowsLanguage: [INTL_LOCALE],
-    areaServed: [
-      { "@type": tr("lib.seo.structuredData.country"), name: tr("lib.seo.structuredData.nederland") },
-      { "@type": tr("lib.seo.structuredData.country"), name: tr("lib.seo.structuredData.belgie") },
-    ],
+    ...(BRAND.countries.length > 0
+      ? { areaServed: BRAND.countries.map((name) => ({ "@type": tr("lib.seo.structuredData.country"), name })) }
+      : {}),
     contactPoint: [
       {
         "@type": "ContactPoint",
         contactType: "customer support",
         email: CONTACT_EMAIL,
         url: `${BASE_URL}/contact`,
-        availableLanguage: [tr("lib.seo.structuredData.dutch"), "nl"],
+        availableLanguage: [tr("lib.seo.structuredData.dutch"), HTML_LANG],
       },
     ],
   };
@@ -141,7 +141,7 @@ export function softwareApplicationNode(opts: {
       tr("lib.seo.structuredData.bestudeer-de-bijbel-online-met-meerdere"),
     featureList: [
       tr("lib.seo.structuredData.bijbel-lezen-in-meerdere-nederlandse-en"),
-      tr("lib.seo.structuredData.bijbelcommentaren-per-vers"),
+      ...(HAS_COMMENTARIES ? [tr("lib.seo.structuredData.bijbelcommentaren-per-vers")] : []),
       tr("lib.seo.structuredData.hebreeuwse-en-griekse-grondtekst-met-woordstudie"),
       tr("lib.seo.structuredData.begeleide-studies-met-voortgang-en-streak"),
       tr("lib.seo.structuredData.persoonlijke-notities-en-markeringen"),

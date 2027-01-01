@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { DEFAULT_BIBLE, DEFAULT_COMMENTARY } from "../lib/i18n/content"
 
 const UserSchema = new mongoose.Schema(
   {
@@ -292,8 +293,8 @@ const UserSchema = new mongoose.Schema(
     },
     preferences: {
       language: { type: String },
-      translation: { type: String, default: "statenvertaling" },
-      commentary: { type: String, default: "kingcomments_nl" },
+      translation: { type: String, default: DEFAULT_BIBLE },
+      commentary: { type: String, default: DEFAULT_COMMENTARY },
       intent: { type: String },
       // How the user answered onboarding's "Hoe studeer je het liefst?"
       // question: "guided" (begeleide studies) or "self" (zelf lezen). It

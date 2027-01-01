@@ -6,6 +6,7 @@ import React, { useCallback, useState, useEffect, Suspense, useMemo, useRef } fr
 import { useTranslation } from '../i18n/client';
 import { useSearchParams } from 'next/navigation';
 import { useBibleData } from '../../hooks/useBibleData';
+import { FIRST_MATERIALS_TAB } from '../../components/study/StudyMaterialsSection';
 import { useReadingPreferences } from '../../hooks/useReadingPreferences';
 import BibleViewerSection from '../../components/study/BibleViewerSection';
 import StudyMaterialsSection from '../../components/study/StudyMaterialsSection';
@@ -199,7 +200,7 @@ function StudyPageInner() {
   const [studyCompleted, setStudyCompleted]         = useState(false);
   const [showCompletionOverlay, setShowCompletionOverlay] = useState(false);
   const [mobileView, setMobileView]                 = useState<'bible' | 'materials'>('bible');
-  const [materialsTab, setMaterialsTab]             = useState('commentary');
+  const [materialsTab, setMaterialsTab]             = useState(FIRST_MATERIALS_TAB);
   const [aiQuestion, setAiQuestion]                 = useState<string | null>(null);
   /**
    * Where a cross-reference (or a verse heading in the Verwijzingen tab) sent

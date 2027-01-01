@@ -6,6 +6,8 @@ import { generatePageMetadata } from "../../lib/pageMetadata";
 import { absoluteUrl } from "../../lib/seo/constants";
 import { graph, webPageNode, itemListNode } from "../../lib/seo/structuredData";
 import { BRON_GROUPS, BRONNEN_PATH, workPath } from "../../lib/content/bronnen/catalog";
+import { notFound } from "next/navigation";
+import { HAS_LIBRARY } from "../../lib/i18n/content";
 import { loadWorks } from "../../lib/content/bronnen/load";
 import type { BronGroup } from "../../lib/content/bronnen/types";
 import { workCard } from "../../lib/content/bronnen/view";
@@ -33,6 +35,7 @@ const CHIP_LABEL: Record<BronGroup, string> = {
 };
 
 export default async function BronnenPage() {
+  if (!HAS_LIBRARY) notFound();
   const works = await loadWorks();
 
   const pageGraph = graph(

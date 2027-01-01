@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { START_BOOK } from '../../lib/book-mapping';
+import { DEFAULT_BIBLE } from '../../lib/i18n/content';
 
 /** Routes where the Bible reader is the likely next screen. */
 const READER_ROUTES = ['/dashboard', '/studie', '/lezen', '/studies'];
@@ -32,8 +33,8 @@ export function PrefetchProvider({ children }: { children: React.ReactNode }) {
       if (cancelled) return;
       Promise.all([
         fetch('/api/bible/versions'),
-        fetch('/api/bible/books?version=statenvertaling'),
-        fetch(`/api/bible/chapter?version=statenvertaling&book=${START_BOOK}&chapter=1`),
+        fetch(`/api/bible/books?version=${DEFAULT_BIBLE}`),
+        fetch(`/api/bible/chapter?version=${DEFAULT_BIBLE}&book=${START_BOOK}&chapter=1`),
       ]).catch(() => {
         // Warming the cache is best-effort; a failure changes nothing.
       });

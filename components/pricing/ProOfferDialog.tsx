@@ -11,6 +11,8 @@ import { Check, Loader2, X } from "lucide-react"
 import {
   PLANS,
   PRO_FEATURES,
+  proLine,
+  type ProLine,
   RECOMMENDED,
   annualDeal,
   euro,
@@ -89,12 +91,12 @@ const SURFACE_FEATURE: Partial<Record<ProOfferSurface, ProFeature>> = {
  * The PRO_FEATURES lines that belong to a feature, so a reader whose top
  * feature is the AI sees the AI line first, not a generic list.
  */
-const FEATURE_LINES: Record<ProFeature, number[]> = {
+const FEATURE_LINES: Record<ProFeature, ProLine[]> = {
   studies: [],
-  ai: [2],
-  notes: [3],
-  study: [0, 1, 4],
-  audio: [6],
+  ai: ["ai"],
+  notes: ["notes"],
+  study: ["commentaries", "original", "crossrefs"],
+  audio: ["audio"],
 }
 
 /** Energy is what a free account runs out of on the path, so it leads there. */
@@ -104,7 +106,7 @@ function featuresFirst(feature: ProFeature | null): string[] {
   if (!feature) return PRO_FEATURES.slice(0, 4)
   const lead = [
     ...(feature === "studies" ? [STUDIES_LINE] : []),
-    ...FEATURE_LINES[feature].map((i) => PRO_FEATURES[i]),
+    ...FEATURE_LINES[feature].flatMap((id) => proLine(id) ?? []),
   ]
   return [...lead, ...PRO_FEATURES.filter((line) => !lead.includes(line))].slice(0, 4)
 }

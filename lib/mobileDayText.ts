@@ -9,6 +9,7 @@
 import { SITE_TIME_ZONE } from "./i18n/locale";
 import { unstable_cache } from 'next/cache';
 import { feastDayVerse } from './christianFeastDays';
+import { DEFAULT_BIBLE_NAME, IS_DUTCH_BIBLE } from './i18n/content';
 import {
   DAYTEXT_DEFAULT_VERSION,
   dayTextReference,
@@ -217,7 +218,7 @@ async function feastDayText(date: string): Promise<DayText | null> {
     return {
       text,
       reference: dayTextReference(book, chapter, verse, verseEnd),
-      version: 'Statenvertaling',
+      version: DEFAULT_BIBLE_NAME,
       book,
       chapter,
       verse,
@@ -248,7 +249,66 @@ export async function fetchUpstreamDayText(date = dayKeyNL()): Promise<DayText |
   );
   if (!res.ok) return null;
   const verse = parseUpstreamDayText(await res.json());
-  return verse ? await withCorpusText(verse) : null;
+  if (!verse) return null;
+  return IS_DUTCH_BIBLE ? withCorpusText(verse) : inOwnBible(verse);
+}
+
+/** Shown when our own Bible does not have the verse of the day. Same number in every Bible. */
+const ALWAYS_THERE = { book: 'John', chapter: 3, verse: 16 };
+
+/**
+ * For a build in another language. The Dutch service only says WHICH verse the
+ * day is, in the numbering of the Statenvertaling; the number and every word
+ * come from this language's own Bible, never from the Dutch text.
+ */
+async function inOwnBible(upstream: DayText): Promise<DayText | null> {
+  const [{ CANONICAL_NL }, { findBook }, { readerBookName }] = await Promise.all([
+    import('./book-mapping'),
+    import('./chapterStudyRef'),
+    import('./content/bibleBooks'),
+  ]);
+  // The name of the folder on disk: "1 Corinthians" -> "1 Corinthiërs".
+  const folder = (name: string) => {
+    const found = findBook(CANONICAL_NL[name] ?? name);
+    return found ? readerBookName(found) : name;
+  };
+  for (const at of [await inOwnNumbering(upstream), ALWAYS_THERE]) {
+    const { book, chapter, verse, verseEnd } = at as Pick<DayText, 'book' | 'chapter' | 'verse' | 'verseEnd'>;
+    try {
+      const text = await cachedVerseText(DAYTEXT_DEFAULT_VERSION, folder(book), chapter, verse, verseEnd);
+      return {
+        text,
+        reference: dayTextReference(book, chapter, verse, verseEnd),
+        version: DEFAULT_BIBLE_NAME,
+        book,
+        chapter,
+        verse,
+        ...(verseEnd !== undefined ? { verseEnd } : {}),
+      };
+    } catch {
+      // Not in this Bible: try the next one.
+    }
+  }
+  return null;
+}
+
+/** lib/i18n/telling/<bible>.json lists the verses that carry another number than in the Statenvertaling. */
+async function inOwnNumbering(at: DayText): Promise<Pick<DayText, 'book' | 'chapter' | 'verse' | 'verseEnd'>> {
+  const [{ CANONICAL_NL }, { toBookCode }, moved] = await Promise.all([
+    import('./book-mapping'),
+    import('./bookCanon'),
+    import(`./i18n/telling/${DAYTEXT_DEFAULT_VERSION}.json`)
+      .then((file) => file.default as Record<string, Record<string, string>>)
+      .catch((): Record<string, Record<string, string>> => ({})),
+  ]);
+  const code = toBookCode(CANONICAL_NL[at.book] ?? at.book);
+  const numbers = (verse: number) => {
+    const to = (code && moved[code]?.[`${at.chapter}:${verse}`]) || `${at.chapter}:${verse}`;
+    return to.split(':').map(Number);
+  };
+  const [chapter, verse] = numbers(at.verse);
+  const [endChapter, end] = numbers(at.verseEnd ?? at.verse);
+  return { book: at.book, chapter, verse, ...(endChapter === chapter && end > verse ? { verseEnd: end } : {}) };
 }
 
 /**

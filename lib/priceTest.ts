@@ -37,6 +37,7 @@
  * its billing period. Nothing here is a "was" price or a reduction claim.
  */
 
+import { tr } from "./i18n"
 import { euro, type BillingInterval, type Plan } from "./pricing"
 
 /** Changing this starts a new test: everybody is assigned again. */
@@ -303,13 +304,13 @@ export function plansForArm(arm: PriceArmId, live?: Partial<Record<BillingInterv
     annual: {
       interval: "annual",
       amountCents: annual,
-      billedLabel: `${euro(annual)} per jaar, in één keer gefactureerd`,
+      billedLabel: tr("lib.pricing.per-jaar-in-een-keer-gefactureerd", { bedrag: euro(annual) }),
       priceIdEnv: PRICE_ARMS[arm].stripeEnv.annual[PRICE_ARMS[arm].stripeEnv.annual.length - 1],
     },
     weekly: {
       interval: "weekly",
       amountCents: weekly,
-      billedLabel: `${euro(weekly)} per week, wekelijks gefactureerd`,
+      billedLabel: tr("lib.pricing.per-week-wekelijks-gefactureerd", { bedrag: euro(weekly) }),
       priceIdEnv: PRICE_ARMS[arm].stripeEnv.weekly[PRICE_ARMS[arm].stripeEnv.weekly.length - 1],
     },
   }

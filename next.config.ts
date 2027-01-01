@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import fs from "fs";
 import path from "path";
 import { vervang } from "./scripts/i18n/vervang";
 
@@ -13,6 +14,9 @@ const nextConfig: NextConfig = {
         /i18n[\\/]dict[\\/]nl\.json$|^\.\/dict\/nl\.json$/,
         path.join(__dirname, `lib/i18n/dict/${LOCALE}.json`),
       ));
+      // Place names, if this language has a file; otherwise nl.json stays, which is empty.
+      const plaatsen = path.join(__dirname, `lib/i18n/places/${LOCALE}.json`);
+      if (fs.existsSync(plaatsen)) config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^\.\/places\/nl\.json$/, plaatsen));
       // Long texts: lib/content.<taal> and lib/data.<taal> take the place of the Dutch files.
       config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^(\.{1,2}(\/|$)|@\/)/, vervang(__dirname, LOCALE)));
       return config;

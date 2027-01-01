@@ -25,7 +25,8 @@ import { Skeleton } from "../../components/kit/primitives"
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog"
 import RankingToggle from "../../components/ranking/RankingToggle"
 import { APP_STORE_URL } from "../../lib/appStore"
-import { siteBibleChoices } from "../../lib/i18n/content"
+import { DEFAULT_BIBLE, HAS_COMMENTARIES, siteBibleChoices } from "../../lib/i18n/content"
+import { CONTENT_LANG } from "../../lib/i18n/locale"
 
 interface OptionItem { id: string; name: string; language?: string }
 
@@ -199,7 +200,7 @@ export default function SettingsPage() {
   const reminderTime = `${String(Math.floor(reminderMinutes / 60)).padStart(2, "0")}:${String(reminderMinutes % 60).padStart(2, "0")}`
 
   useEffect(() => {
-    fetch("/api/commentaries")
+    if (HAS_COMMENTARIES) fetch("/api/commentaries")
       .then(r => r.ok ? r.json() : [])
       .then((c) => setCommentaries(c))
       .catch(() => {})
@@ -326,7 +327,7 @@ export default function SettingsPage() {
                           if (!byLang.has(lang)) byLang.set(lang, [])
                           byLang.get(lang)!.push(v)
                         }
-                        const order = ['nl', 'en', 'de', 'af']
+                        const order = [...new Set([CONTENT_LANG, 'nl', 'en', 'de', 'af'])]
                         return [...byLang.keys()]
                           .sort((a, b) => order.indexOf(a) - order.indexOf(b))
                           .map(lang => ({
@@ -335,11 +336,11 @@ export default function SettingsPage() {
                           }))
                       })()}
                       fallbackLabel={settingsLoading ? tr("app.instellingen.page.laden") : tr("app.instellingen.page.selecteer-vertaling")}
-                      ariaLabel="Standaard bijbelvertaling"
+                      ariaLabel={tr("app.instellingen.page.standaard-bijbelvertaling")}
                     />
                   </Row>
 
-                  <Row
+                  {HAS_COMMENTARIES && <Row
                     id="instelling-commentaar"
                     label={tr("app.instellingen.page.standaard-commentaar")}
                     hint={tr("app.instellingen.page.wordt-geladen-naast-de-tekst-voor")}
@@ -350,11 +351,11 @@ export default function SettingsPage() {
                       disabled={settingsLoading || commentariesLoading}
                       options={commentaries.map(c => ({ value: c.id, label: c.name }))}
                       fallbackLabel={settingsLoading || commentariesLoading ? tr("app.instellingen.page.laden") : tr("app.instellingen.page.selecteer-commentaar")}
-                      ariaLabel="Standaard commentaar"
+                      ariaLabel={tr("app.instellingen.page.standaard-commentaar")}
                     />
-                  </Row>
+                  </Row>}
 
-                  {settings.translation === "statenvertaling" && !settingsLoading && (
+                  {settings.translation === DEFAULT_BIBLE && !settingsLoading && (
                     <p className={FOOTNOTE}>{rich(tr("app.instellingen.page.de-is-de-standaard-vertaling-hierin"), { strong: <strong className="font-semibold text-ink">{tr("app.instellingen.page.statenvertaling")}</strong> })}</p>
                   )}
                 </SectionCard>
@@ -595,7 +596,7 @@ export default function SettingsPage() {
                 <>
                   <div className="bs-divider my-3" />
                   <p className="bs-meta truncate">{rich(tr("app.instellingen.page.vertaling"), { b: <b className="text-ink">{activeVersion?.name || settings.translation}</b> })}</p>
-                  <p className="bs-meta mt-0.5 truncate">{rich(tr("app.instellingen.page.commentaar"), { b: <b className="text-ink">{activeCommentary?.name || settings.commentary}</b> })}</p>
+                  {HAS_COMMENTARIES && <p className="bs-meta mt-0.5 truncate">{rich(tr("app.instellingen.page.commentaar"), { b: <b className="text-ink">{activeCommentary?.name || settings.commentary}</b> })}</p>}
                 </>
               )}
             </div>

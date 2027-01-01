@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
 import { BRAND } from "../../lib/i18n/brand";
+import { HAS_LIBRARY } from "../../lib/i18n/content";
 
 /**
  * The three buttons in the corner of the profile card: share the app, settings
@@ -30,7 +31,7 @@ const PLACES: Entry[] = [
   { label: tr("components.profile.ProfileMenu.bijbelstudies"), href: "/studies", icon: GraduationCap },
   { label: tr("components.profile.ProfileMenu.notities-en-markeringen"), href: "/notities", icon: NotebookPen },
   { label: tr("components.profile.ProfileMenu.je-boekenkast"), href: "/profiel/bijbel", icon: BookMarked },
-  { label: tr("components.profile.ProfileMenu.bibliotheek"), href: "/bronnen", icon: LibraryBig },
+  ...(HAS_LIBRARY ? [{ label: tr("components.profile.ProfileMenu.bibliotheek"), href: "/bronnen", icon: LibraryBig }] : []),
   { label: `${BRAND.name} Pro`, href: "/abonnement", icon: Crown },
 ]
 

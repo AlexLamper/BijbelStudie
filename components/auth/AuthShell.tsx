@@ -8,6 +8,7 @@ import { getProviders, signIn, ClientSafeProvider } from "next-auth/react"
 import { ArrowLeft, CircleAlert, Eye, EyeOff, Loader2 } from "lucide-react"
 import { BrandIcon } from "../ui/BrandIcon"
 import { BRAND } from "../../lib/i18n/brand";
+import { HAS_COMMENTARIES } from "../../lib/i18n/content";
 
 /**
  * The frame the sign-in, sign-up and password screens share: the form on the app's own surface
@@ -100,7 +101,7 @@ export function SubmitButton({
   )
 }
 
-const FEATURES = ["5 commentaren", tr("components.auth.AuthShell.grondtekst"), tr("components.auth.AuthShell.begeleide-studies")]
+const FEATURES = [...(HAS_COMMENTARIES ? [tr("components.auth.AuthShell.5-commentaren")] : []), tr("components.auth.AuthShell.grondtekst"), tr("components.auth.AuthShell.begeleide-studies")]
 
 const GOOGLE_SVG = (
   <svg width="18" height="18" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

@@ -2,7 +2,8 @@ import { tr } from "./i18n";
 import type { CuratedStudy, Lesson } from './data/curated-studies';
 import { normaliseDashes } from './textFormat';
 import type { LessonContent } from './data/study-lessons/types';
-import { DEFAULT_COMMENTARY } from './i18n/content';
+import { INTL_LOCALE } from './i18n/locale';
+import { DEFAULT_COMMENTARY, HAS_COMMENTARIES } from './i18n/content';
 
 /**
  * Pure resolution helpers for the guided study flow.
@@ -174,6 +175,8 @@ export function resolveCommentaryId(options: {
   userPreference?: string | null;
   available?: string[];
 }): string {
+  // A language without commentaries: no id at all, so nothing is asked for.
+  if (!HAS_COMMENTARIES) return '';
   const available = options.available;
   const isAvailable = (id: string) => !available || available.includes(id);
 
@@ -206,7 +209,7 @@ export function estimateStudyMinutes(study: CuratedStudy): number {
 export function formatStudyMinutes(minutes: number): string {
   if (minutes < 90) return `${minutes} min`;
   const hours = Math.round(minutes / 30) / 2;
-  return tr("lib.studyFlow.uur", { uren: hours.toString().replace('.', ',') });
+  return tr("lib.studyFlow.uur", { uren: hours.toLocaleString(INTL_LOCALE) });
 }
 
 export function findLesson(study: CuratedStudy, day: number): Lesson | undefined {

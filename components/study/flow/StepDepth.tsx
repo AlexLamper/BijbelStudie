@@ -6,6 +6,7 @@ import ProBadge from '../../ui/ProBadge';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, Images, Landmark, Languages, Link2, Send, StickyNote } from 'lucide-react';
 
+import { HAS_COMMENTARIES } from '../../../lib/i18n/content';
 import CommentaryComponent from '../CommentaryComponent';
 import GeoImages from '../GeoImages';
 import OriginalText from '../OriginalText';
@@ -158,8 +159,8 @@ export default function StepDepth({
     /* Below lg this is one ordinary scrolling column: two half-height panes on
        a phone would give each of them about 200px, which is worse than either. */
     <div className="h-full overflow-y-auto lg:overflow-hidden lg:flex lg:flex-row lg:min-h-0">
-      {/* Left: the commentary, edge to edge. */}
-      <div
+      {/* Left: the commentary, edge to edge. Without one the supporting column takes the whole width. */}
+      {HAS_COMMENTARIES && <div
         className={`relative min-w-0 border-b lg:min-h-0 lg:flex-1 lg:border-b-0 lg:border-r ${RULE}`}
       >
         <div className="lg:h-full lg:min-h-0">
@@ -180,13 +181,13 @@ export default function StepDepth({
           className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[88px] lg:block"
           style={{ background: 'var(--les-fade)' }}
         />
-      </div>
+      </div>}
 
       {/* Right: everything that supports the reading. A 2% lift rather than the
           `bg-black/25` it used to carry: the divider already says where the
           commentary stops, and a darker rectangle beside a lighter one made the
           step two colours instead of one surface with two halves. */}
-      <aside className="flex min-w-0 flex-col lg:min-h-0 lg:w-[344px] lg:flex-none">
+      <aside className={`flex min-w-0 flex-col lg:min-h-0 ${HAS_COMMENTARIES ? 'lg:w-[344px] lg:flex-none' : 'lg:flex-1'}`}>
         {/* The book's background, as a row rather than a button that looked like
             a form field. It answers "who wrote this, when, and why", so it says
             that instead of "Algemene info". */}

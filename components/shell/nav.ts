@@ -1,4 +1,5 @@
 import { tr } from "../../lib/i18n";
+import { HAS_LIBRARY } from "../../lib/i18n/content";
 import type { ElementType } from "react";
 import {
   House,
@@ -46,7 +47,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[]; adminOnly?: boolean 
       // "Bibliotheek" to the reader; the URL, the endpoint and the code stay
       // `bronnen`, because /bronnen/<werk> pages are indexed and the analytics
       // id is already in the dashboards. Same reasoning as `levensboom`.
-      { title: tr("components.shell.nav.bibliotheek"), url: "/bronnen", icon: Library, trackId: "sidebar_bronnen", noTab: true },
+      ...(HAS_LIBRARY ? [{ title: tr("components.shell.nav.bibliotheek"), url: "/bronnen", icon: Library, trackId: "sidebar_bronnen", noTab: true }] : []),
       { title: tr("components.shell.nav.ranglijst"), url: "/ranglijst", icon: Trophy, trackId: "sidebar_ranglijst", noTab: true },
       // The phone tab bar has room for five tabs and no more, so Vriendenkring
       // is sidebar-only there; the dashboard's "Bij je vrienden" block is the

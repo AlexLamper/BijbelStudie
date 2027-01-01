@@ -19,6 +19,7 @@ import {
 } from "../../components/content/ContentShell";
 import { Card } from "../../components/kit/primitives";
 import { JsonLd } from "../../components/seo/JsonLd";
+import { chapterPageCount, genreLabel } from "../../lib/chapterPages";
 import { absoluteUrl } from "../../lib/seo/constants";
 import {
   graph,
@@ -294,7 +295,7 @@ function GenreGroup({ genre, books }: { genre: BookGenre; books: BibleBook[] }) 
   return (
     <div>
       <h3 className="mb-2.5 text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
-        {genre}
+        {genreLabel(genre)}
         <span className="ml-2 font-medium normal-case tracking-normal">
           ({books.length})
         </span>
@@ -317,7 +318,7 @@ function GenreGroup({ genre, books }: { genre: BookGenre; books: BibleBook[] }) 
                   {bookLabel(book.name)}
                 </span>
                 <span className="mt-0.5 block text-[12px] leading-[1.5] text-ink-muted">
-                  {book.chapters} {book.chapters === 1 ? tr("app.bijbelboeken.page.hoofdstuk") : tr("app.bijbelboeken.page.hoofdstukken")} · {book.theme}
+                  {chapterPageCount(book)} {chapterPageCount(book) === 1 ? tr("app.bijbelboeken.page.hoofdstuk") : tr("app.bijbelboeken.page.hoofdstukken")} · {book.theme}
                 </span>
               </span>
             </Link>

@@ -503,6 +503,8 @@ export async function getChapter(version: string, bookName: string, chapterNumbe
 }
 
 export async function getCommentary(source: string, bookName: string, chapterNumber: number) {
+    // Before the remote read below, which does not pass the filtered manifest.
+    if (!isSiteCommentary(source)) return null;
     // Pro commentaries live in BijbelAPI, not in this deployment (see
     // lib/commentaryRemote.ts). A local file is only a fallback when BijbelAPI
     // is unreachable, which in practice means a dev machine with ./private data.

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CLOUD_VOICES, type CloudVoice } from '../lib/cloudVoices';
+import { CONTENT_LANG, INTL_LOCALE } from '../lib/i18n/locale';
 
 export type SelectedVoice =
   | { kind: 'browser'; voice: SpeechSynthesisVoice }
@@ -68,7 +69,8 @@ export interface UseTTSReturn {
   clearProRequired: () => void;
 }
 
-const PREFERRED_VOICE_KEYWORDS = [
+/** The best browser voices by name, per language. Without a list the first voice of the language is taken. */
+const PREFERRED_VOICES: Partial<Record<string, string[]>> = { nl: [
   'Google Nederlands',
   'Microsoft Colette',
   'Microsoft Maarten',
@@ -78,7 +80,7 @@ const PREFERRED_VOICE_KEYWORDS = [
   'Xander',
   'Claire',
   'Ellen',
-];
+] };
 
 const RATE_STORAGE_KEY = 'bijbelstudie_tts_rate';
 const VOICE_STORAGE_KEY = 'bijbelstudie_tts_voice_v2';
@@ -157,17 +159,15 @@ function fetchAccountVoiceOnce(): Promise<string | null> {
   return _accountVoicePromise;
 }
 
-function pickBestDutchVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+function pickBestVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
-  for (const keyword of PREFERRED_VOICE_KEYWORDS) {
+  for (const keyword of PREFERRED_VOICES[CONTENT_LANG] ?? []) {
     const match = voices.find(v => v.name.toLowerCase().includes(keyword.toLowerCase()));
     if (match) return match;
   }
-  const nlNL = voices.find(v => v.lang === 'nl-NL');
-  if (nlNL) return nlNL;
-  const nl = voices.find(v => v.lang.toLowerCase().startsWith('nl'));
-  if (nl) return nl;
-  return null;
+  return voices.find(v => v.lang === INTL_LOCALE)
+    ?? voices.find(v => v.lang.toLowerCase().startsWith(CONTENT_LANG))
+    ?? null;
 }
 
 interface Span {
@@ -579,7 +579,7 @@ export function useTTS(): UseTTSReturn {
       setSelectedState({ kind: 'cloud', voice: def });
       return;
     }
-    const browserPick = pickBestDutchVoice(browserVoices);
+    const browserPick = pickBestVoice(browserVoices);
     if (browserPick) setSelectedState({ kind: 'browser', voice: browserPick });
   }, [browserVoices, cloudAvailable, selected, accountVoiceId, voicesResolved]);
 
@@ -655,7 +655,7 @@ export function useTTS(): UseTTSReturn {
       return;
     }
     const utter = new SpeechSynthesisUtterance(chunk.text);
-    utter.lang = voice.lang || 'nl-NL';
+    utter.lang = voice.lang || INTL_LOCALE;
     utter.voice = voice;
     utter.rate = rate;
     utter.pitch = 1;

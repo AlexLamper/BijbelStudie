@@ -11,12 +11,13 @@ import { HOME_FAQS } from "../../lib/content/homeFaq"
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
 import StudyFlowDemo, { type DemoLesson } from "./StudyFlowDemo"
 import { LP_THEME_VARS } from "./studyLandingShared"
-import { PLANS, euro } from "../../lib/pricing"
+import { PLANS, euro, proLine } from "../../lib/pricing"
 import { PromoBanner } from "./PromoBanner"
 import HeroDemo from "./heroDemo/HeroDemo"
 import { ReviewsRow, type ReviewsData } from "./ReviewsRow"
 import { FREE_AI_DAILY_CAP, FREE_NOTE_LIMIT, PRO_AI_DAILY_CAP } from "../../lib/entitlements"
 import { BRAND } from "../../lib/i18n/brand";
+import { HAS_COMMENTARIES, OWN_BIBLES, isSiteBible } from "../../lib/i18n/content";
 
 /* ─── Design tokens ──────────────────────────────────────────── */
 /* The neutrals are CSS variables so the page follows dark mode: the global
@@ -410,7 +411,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
  * ships at all, so every source is named and nothing more. The commentaries are
  * named for the same reason - KingComments may not be redistributed.
  */
-const TRANSLATIONS: { name: string; year: string; note: string; tag?: string }[] = [
+const DUTCH_TRANSLATIONS: { name: string; year: string; note: string; tag?: string }[] = [
   { name: tr("components.landing.LandingPage.statenvertaling"),    year: "1637", note: tr("components.landing.LandingPage.de-klassieke-nederlandse-vertaling") },
   { name: tr("components.landing.LandingPage.herziene-statenvertaling"), year: "2010", note: tr("components.landing.LandingPage.de-statenvertaling-in-hedendaags-nederlands") },
   { name: "OpenVertaling",      year: "",     note: tr("components.landing.LandingPage.een-open-nederlandse-vertaling-vrij-voor"), tag: tr("components.landing.LandingPage.nieuw") },
@@ -418,7 +419,11 @@ const TRANSLATIONS: { name: string; year: string; note: string; tag?: string }[]
   { name: tr("components.landing.LandingPage.de-heilige-schrift"), year: "1917", note: tr("components.landing.LandingPage.de-eerste-nbg-vertaling-in-de") },
   { name: tr("components.landing.LandingPage.canisiusbijbel"),     year: "1939", note: tr("components.landing.LandingPage.rooms-katholieke-vertaling-met-deuterocanonieke-") },
 ]
-const ENGLISH_TRANSLATIONS = 6
+/** Another language names its own Bibles (lib/i18n/content.ts). */
+const TRANSLATIONS: typeof DUTCH_TRANSLATIONS = OWN_BIBLES.length > 0
+  ? OWN_BIBLES.map(({ name }) => ({ name, year: "", note: tr("components.landing.LandingPage.de-klassieke-nederlandse-vertaling") }))
+  : DUTCH_TRANSLATIONS
+const ENGLISH_TRANSLATIONS = ["kjv", "asv", "net", "web", "geneva", "coverdale"].filter(isSiteBible).length
 
 /** `free` puts one "Gratis te lezen" tag beside the name - only on the source
  *  that is free, so it is one tag in the section and not an access badge on
@@ -502,13 +507,13 @@ function BibleLibrary() {
         />
 
         <FadeUp className="mx-auto max-w-4xl">
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className={HAS_COMMENTARIES ? "grid gap-6 md:grid-cols-2" : "mx-auto max-w-xl"}>
             <LibraryGroup
               label={tr("components.landing.LandingPage.vertalingen")}
               items={TRANSLATIONS.map(({ name, year, note, tag }) => ({ name, meta: year, note, tag }))}
               footnote={tr("components.landing.LandingPage.plus-engelse-vertalingen-king-james-version", { eNGLISH_TRANSLATIONS: ENGLISH_TRANSLATIONS })}
             />
-            <LibraryGroup
+            {HAS_COMMENTARIES && <LibraryGroup
               label={tr("components.landing.LandingPage.commentaren")}
               items={COMMENTARIES.map(({ name, author, note, free }) => ({
                 name,
@@ -517,12 +522,12 @@ function BibleLibrary() {
                 tag: free ? tr("components.landing.LandingPage.gratis-te-lezen") : undefined,
               }))}
               footnote={tr("components.landing.LandingPage.kingcomments-is-voor-iedereen-gratis-en")}
-            />
+            />}
           </div>
 
           {/* Contractual, and reproduced as agreed with the Nederlands-Vlaams
               Bijbelgenootschap. Do not reword or drop it. */}
-          <p className="mt-8 text-center text-xs leading-relaxed" style={{ color: T.muted }}>{tr("components.landing.LandingPage.de-nbg-vertaling-1951-wordt-gebruikt")}</p>
+          {isSiteBible("nbg51") && <p className="mt-8 text-center text-xs leading-relaxed" style={{ color: T.muted }}>{tr("components.landing.LandingPage.de-nbg-vertaling-1951-wordt-gebruikt")}</p>}
         </FadeUp>
       </div>
     </section>
@@ -636,7 +641,7 @@ function Pricing() {
   // the free one because that is where the code puts it.
   const free = [
     tr("components.landing.LandingPage.bijbel-lezen-vier-nederlandse-vertalingen"),
-    "KingComments commentaar, volledig",
+    ...(HAS_COMMENTARIES ? [tr("components.landing.LandingPage.kingcomments-commentaar-volledig")] : []),
     tr("components.landing.LandingPage.vragen-per-dag-aan-de-ai", { fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }),
     tr("components.landing.LandingPage.markeringen-en-notities-bij-verzen", { fREE_NOTE_LIMIT: FREE_NOTE_LIMIT }),
     tr("components.landing.LandingPage.meedoen-met-studiegroepen"),
@@ -647,8 +652,9 @@ function Pricing() {
     tr("components.landing.LandingPage.alles-in-het-gratis-plan"),
     tr("components.landing.LandingPage.ai-vragen-per-dag-i-p", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }),
     tr("components.landing.LandingPage.onbeperkt-notities-op-de-website-en"),
-    tr("components.landing.LandingPage.matthew-henry-commentaar-nl"),
-    tr("components.landing.LandingPage.calvijn-dachsel-en-de-kanttekeningen"),
+    ...(HAS_COMMENTARIES
+      ? [tr("components.landing.LandingPage.matthew-henry-commentaar-nl"), tr("components.landing.LandingPage.calvijn-dachsel-en-de-kanttekeningen")]
+      : [proLine("crossrefs"), proLine("streak")].filter((line) => line !== null)),
     tr("components.landing.LandingPage.grondtekst-hebreeuws-en-grieks-bij-elk"),
     tr("components.landing.LandingPage.voorlezen-met-natuurlijke-stemmen"),
     tr("components.landing.LandingPage.zoveel-studiegroepen-leiden-als-je-wilt"),

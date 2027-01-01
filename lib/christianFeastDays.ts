@@ -1,4 +1,5 @@
 import { tr } from "./i18n";
+import { HAS_DUTCH_FEAST_DAYS } from "./i18n/content";
 /**
  * The verse of the day on the days of the Protestant church year.
  *
@@ -124,9 +125,11 @@ export function feastDayVerse(date: string): FeastDayVerse | null {
   if (fixed) return fixed;
 
   const weekday = at.getUTCDay();
-  if (month === 3 && weekday === 3 && day >= 8 && day <= 14) return BIDDAG;
-  if (month === 10 && weekday === 0 && day <= 7) return ISRAELZONDAG;
-  if (month === 11 && weekday === 3 && day <= 7) return DANKDAG;
+  if (HAS_DUTCH_FEAST_DAYS) {
+    if (month === 3 && weekday === 3 && day >= 8 && day <= 14) return BIDDAG;
+    if (month === 10 && weekday === 0 && day <= 7) return ISRAELZONDAG;
+    if (month === 11 && weekday === 3 && day <= 7) return DANKDAG;
+  }
 
   return (
     FROM_EASTER[(utc - easterUtc(year)) / DAY_MS] ??

@@ -1,6 +1,7 @@
 import { tr } from "../i18n";
 import { HELP_TOPICS, faqAnchor } from "../content/helpFaq";
 import type { CommandItem } from "./types";
+import { HAS_COMMENTARIES, HAS_LIBRARY } from "../i18n/content";
 
 /**
  * Every command the palette knows, as plain data.
@@ -53,7 +54,7 @@ export const PAGE_COMMANDS: CommandItem[] = [
     pageKey: "studies",
     showWhenEmpty: true,
   },
-  {
+  ...(HAS_LIBRARY ? [{
     id: "pagina-bronnen",
     group: "pagina",
     title: tr("lib.commands.registry.bibliotheek"),
@@ -71,7 +72,7 @@ export const PAGE_COMMANDS: CommandItem[] = [
     visibility: "iedereen",
     target: { type: "link", href: "/bronnen" },
     pageKey: "bronnen",
-  },
+  } satisfies CommandItem] : []),
   {
     id: "pagina-ranglijst",
     group: "pagina",
@@ -408,7 +409,7 @@ export const SETTING_COMMANDS: CommandItem[] = [
     visibility: "ingelogd",
     target: { type: "link", href: setting("lezen", "vertaling") },
   },
-  {
+  ...(HAS_COMMENTARIES ? [{
     id: "instelling-commentaar",
     group: "instelling",
     title: tr("lib.commands.registry.standaard-commentaar"),
@@ -417,7 +418,7 @@ export const SETTING_COMMANDS: CommandItem[] = [
     icon: "book",
     visibility: "ingelogd",
     target: { type: "link", href: setting("lezen", "commentaar") },
-  },
+  } satisfies CommandItem] : []),
   {
     id: "instelling-tekstgrootte",
     group: "instelling",

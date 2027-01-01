@@ -4,19 +4,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "../../../../lib/pageMetadata";
-import { adjacentChapter, chapterStudyPath, readerChapterHref } from "../../../../lib/chapterStudyRef";
+import { chapterStudyPath, readerChapterHref } from "../../../../lib/chapterStudyRef";
 import { bookStudyId } from "../../../../lib/bookStudies";
 import { APP_STORE_URL } from "../../../../lib/appStore";
 import { bijbelquizBookUrl } from "../../../../lib/family";
 import { OPENBIBLE_CROSSREF_ATTRIBUTION } from "../../../../lib/mobileLicensing";
+import { DEFAULT_BIBLE_NAME, HAS_SISTER_PRODUCTS } from "../../../../lib/i18n/content";
 import {
+  adjacentChapterPage,
   CHAPTER_PAGE_VERSION,
   CHAPTER_PAGES_UPDATED,
   chapterDescription,
   chapterLabel,
+  chapterPageCount,
   chapterPageParams,
   chapterPagePath,
   chapterPageTitle,
+  genreLabel,
   keyVersesIn,
   outlineSectionsFor,
   resolveChapterPage,
@@ -112,8 +116,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ogEyebrow: testamentLabel(book),
     keywords: [
       label.toLowerCase(),
-      `${label.toLowerCase()} statenvertaling`,
-      `${bookLabel(book.name).toLowerCase()} ${n} bijbel`,
+      `${label.toLowerCase()} ${DEFAULT_BIBLE_NAME.toLowerCase()}`,
+      tr("app.bijbel.slug.chapter.page.zoekwoord-bijbel", { name: bookLabel(book.name).toLowerCase(), n: n }),
     ],
   });
 
@@ -121,7 +125,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // the title and description, which would make 1,189 distinct /og URLs, each
   // rendered on its first fetch. 66 cards cover the same ground.
   const card = ogImageUrl({
-    title: `${bookLabel(book.name)} - Statenvertaling`,
+    title: `${bookLabel(book.name)} - ${DEFAULT_BIBLE_NAME}`,
     subtitle: tr("app.bijbel.slug.chapter.page.de-volledige-tekst-hoofdstuk-voor-hoofdstuk"),
     eyebrow: testamentLabel(book),
   });
@@ -165,14 +169,15 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
   const path = chapterPagePath(book.slug, n);
   const url = absoluteUrl(path);
   const bookPath = `/bijbelboeken/${book.slug}`;
-  const previous = adjacentChapter(book.slug, n, -1);
-  const next = adjacentChapter(book.slug, n, 1);
+  const previous = adjacentChapterPage(book, n, -1);
+  const next = adjacentChapterPage(book, n, 1);
   const sections = outlineSectionsFor(book, n);
   /** Topic pages that read this very chapter. */
   const citingTopics = topicsCiting(book.slug, n);
   const keyVerses = keyVersesIn(book, n);
   const isKeyVerse = (v: number) => keyVerses.some(k => v >= k.from && v <= k.to);
   const isPsalm = book.slug === "psalmen";
+  const chapterCount = chapterPageCount(book);
 
   const crumbs = [
     { name: tr("app.bijbel.slug.chapter.page.home"), path: "/" },
@@ -194,9 +199,9 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
 
   const verseCount = verses.length === 1 ? tr("app.bijbel.slug.chapter.page.1-vers") : tr("app.bijbel.slug.chapter.page.verzen", { count: verses.length });
   const position =
-    book.chapters === 1
+    chapterCount === 1
       ? tr("app.bijbel.slug.chapter.page.het-enige-hoofdstuk-van", { name: bookLabel(book.name), verseCount: verseCount })
-      : tr("app.bijbel.slug.chapter.page.van-in", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: book.chapters, name: bookLabel(book.name), verseCount: verseCount });
+      : tr("app.bijbel.slug.chapter.page.van-in", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: chapterCount, name: bookLabel(book.name), verseCount: verseCount });
 
   return (
     <ContentShell crumbs={crumbs}>
@@ -205,7 +210,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
         <ContentHeader
           eyebrow={
             <>
-              {testamentLabel(book)} · {book.genre}
+              {testamentLabel(book)} · {genreLabel(book.genre)}
             </>
           }
           title={
@@ -267,7 +272,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                 {/* `?van=` makes the lesson's close button come back here rather
                     than drop the visitor into the reader. */}
                 <Link
-                  href={`${chapterStudyPath(book.slug, n)}?van=${encodeURIComponent(path)}`}
+                  href={`${chapterStudyPath(book.slug, Math.min(n, book.chapters))}?van=${encodeURIComponent(path)}`}
                   prefetch={false}
                   rel="nofollow"
                   data-track="chapter_study_chapter_page"
@@ -289,13 +294,13 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                 >{tr("app.bijbel.slug.chapter.page.of-lees-en-studeer-in-de")}</a>
               </p>
               {/* Sister product (lib/family.ts): the quizzes about this book. */}
-              <p className="mt-2 text-[13px] text-ink-muted">
+              {HAS_SISTER_PRODUCTS && <p className="mt-2 text-[13px] text-ink-muted">
                 <a
                   href={bijbelquizBookUrl(book.position)}
                   rel="noopener"
                   className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
                 >{rich(tr("app.bijbel.slug.chapter.page.test-je-kennis-van-in-bijbelquiz"), { name: bookLabel(book.name) })}</a>
-              </p>
+              </p>}
             </section>
 
             {/* Prev/next across book boundaries keeps all 1,189 pages in one
@@ -331,11 +336,11 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                     {bookLabel(book.name)}
                   </Link>, position: book.position })}</Fact>
                 <Fact label={tr("app.bijbel.slug.chapter.page.testament")}>{testamentLabel(book)}</Fact>
-                <Fact label={tr("app.bijbel.slug.chapter.page.genre")}>{book.genre}</Fact>
+                <Fact label={tr("app.bijbel.slug.chapter.page.genre")}>{genreLabel(book.genre)}</Fact>
                 <Fact label={tr("app.bijbel.slug.chapter.page.plaats-in-het-boek")}>
-                  {book.chapters === 1
+                  {chapterCount === 1
                     ? tr("app.bijbel.slug.chapter.page.het-enige-hoofdstuk")
-                    : tr("app.bijbel.slug.chapter.page.van", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: book.chapters, laatste: n === book.chapters ? (isPsalm ? tr("app.bijbel.slug.chapter.page.de-laatste") : tr("app.bijbel.slug.chapter.page.het-laatste")) : "" })}
+                    : tr("app.bijbel.slug.chapter.page.van", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: chapterCount, laatste: n === chapterCount ? (isPsalm ? tr("app.bijbel.slug.chapter.page.de-laatste") : tr("app.bijbel.slug.chapter.page.het-laatste")) : "" })}
                 </Fact>
               </dl>
 
@@ -348,7 +353,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                       </span>
                       <span className="min-w-0">
                         <strong className="block text-[14px] font-bold text-ink">
-                          {book.chapters === 1
+                          {chapterCount === 1
                             ? `${bookLabel(book.name)}: ${section.title}`
                             : tr("app.bijbel.slug.chapter.page.hoort-bij", { hoofdstuk: isPsalm ? tr("app.bijbel.slug.chapter.page.deze-psalm") : tr("app.bijbel.slug.chapter.page.dit-hoofdstuk"), title: section.title })}
                         </strong>

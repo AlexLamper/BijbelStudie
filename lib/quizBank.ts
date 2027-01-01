@@ -12,6 +12,7 @@
  */
 
 import { BIJBELQUIZ_URL } from './family';
+import { HAS_SISTER_PRODUCTS } from './i18n/content';
 import {
   fetchQuestionsFromPublicCatalogue,
   gradeWithPublicCatalogue,
@@ -52,6 +53,8 @@ export interface GradeResult {
 }
 
 function baseUrl(): string | null {
+  // BijbelQuiz asks its questions in Dutch.
+  if (!HAS_SISTER_PRODUCTS) return null;
   // Preview deploys have no setting of their own: they read the public site, so a
   // test build shows the same questions as the live one.
   const configured =

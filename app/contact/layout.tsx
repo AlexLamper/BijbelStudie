@@ -1,4 +1,5 @@
 import { tr } from "../../lib/i18n";
+import { HTML_LANG } from "../../lib/i18n/locale";
 import type { Metadata } from "next";
 import { generatePageMetadata } from "../../lib/pageMetadata";
 import { JsonLd } from "../../components/seo/JsonLd";
@@ -37,7 +38,7 @@ export default function ContactLayout({
         "@type": "ContactPoint",
         contactType: "customer support",
         email: CONTACT_EMAIL,
-        availableLanguage: [tr("app.contact.layout.dutch"), "nl"],
+        availableLanguage: [tr("app.contact.layout.dutch"), HTML_LANG],
       },
     },
     breadcrumbNode(CRUMBS, url)

@@ -12,11 +12,12 @@ import AppShell from "../../components/shell/AppShell"
 import { Skeleton } from "../../components/kit/primitives"
 import { Btn } from "../../components/kit/Btn"
 import WelcomeBurst from "../../components/pricing/WelcomeBurst"
+import { HAS_COMMENTARIES } from "../../lib/i18n/content"
 import { FREE_AI_DAILY_CAP, FREE_NOTE_LIMIT, PRO_AI_DAILY_CAP } from "../../lib/entitlements"
 
 /** What the purchase opens on the website. */
 const UNLOCKED = [
-  { icon: MessageSquareText, title: tr("app.succes.page.alle-commentaren"), text: tr("app.succes.page.matthew-henry-calvijn-dachsel-en-de") },
+  ...(HAS_COMMENTARIES ? [{ icon: MessageSquareText, title: tr("app.succes.page.alle-commentaren"), text: tr("app.succes.page.matthew-henry-calvijn-dachsel-en-de") }] : []),
   { icon: Languages, title: tr("app.succes.page.grondtekst"), text: tr("app.succes.page.de-originele-tekst-in-het-hebreeuws") },
   { icon: Bot, title: tr("app.succes.page.meer-ai-vragen"), text: tr("app.succes.page.tot-vragen-per-dag-in-plaats", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }) },
   { icon: NotebookPen, title: tr("app.succes.page.onbeperkt-notities"), text: tr("app.succes.page.schrijf-er-zoveel-als-je-wilt", { fREE_NOTE_LIMIT: FREE_NOTE_LIMIT }) },

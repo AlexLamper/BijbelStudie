@@ -1,16 +1,19 @@
 import { tr } from "./i18n";
 import { getBibleAttribution } from './bible-attribution';
 import { isCopyRestricted } from './bibleCopyPolicy';
+import { DEFAULT_BIBLE, DEFAULT_BIBLE_CODE } from './i18n/content';
+import { CONTENT_LANG } from './i18n/locale';
 
 /** Order, short codes and one-liners of the translations. Mirrors the app's version_catalog.dart. */
 export type BibleVersion = { id: string; name: string; language?: string };
 
-const LANGUAGES = ['nl', 'en'];
+const LANGUAGES = [CONTENT_LANG, 'en'];
 const RANK = [
   'statenvertaling', 'hsv', 'openvertaling', 'nbg51', 'canisiusbijbel', 'heilige_schrift_1917',
   'kjv', 'asv', 'web', 'geneva', 'coverdale',
 ];
 const CODES: Record<string, string> = {
+  [DEFAULT_BIBLE]: DEFAULT_BIBLE_CODE,
   statenvertaling: 'SV', nbg51: 'NBG51', canisiusbijbel: 'CANIS', heilige_schrift_1917: 'HS1917', hsv: 'HSV',
   openvertaling: 'OV', bgt: 'BGT', nbv: 'NBV', kjv: 'KJV', asv: 'ASV', web: 'WEB', geneva: 'GNV', coverdale: 'CVD',
   net: 'NET',

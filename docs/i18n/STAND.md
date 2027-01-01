@@ -33,7 +33,9 @@ de Nederlandse app veranderen niet. Voortgang voor Alex: https://claude.ai/artif
 | Schermteksten | `lib/i18n/dict/<taal>.json`, controle `scripts/i18n/check.mjs <taal>` |
 | Schrijfregels per taal | `docs/i18n/<taal>.md` |
 | Bijbel per taal | `lib/i18n/content.ts`, `data-intl/<taal>/`, `scripts/i18n/voorbereid.mjs`, `scripts/i18n/bijbels/` |
-| Merk en adres | `lib/i18n/brand.ts` |
+| Wat een taal niet heeft (commentaren, bibliotheek, BijbelQuiz, Nederlandse dagen) | schakelaars `HAS_...` in `lib/i18n/content.ts` |
+| Plaatsnamen | `lib/i18n/places.ts`, `lib/i18n/places/<taal>.json` |
+| Merk en adres | `lib/i18n/brand.ts`, webmanifest `app/app.webmanifest/route.ts` |
 | Lessen | `docs/i18n/lessen.md`, `scripts/i18n/lessen.py`, resultaat in `lib/leerpad/lessons.<taal>/` |
 | Lange teksten | `lib/content.<taal>/`, `lib/data.<taal>/`, controle `scripts/i18n/inhoud.mjs <taal>` |
 | App | repo bijbelstudie-app, branch `i18n/bibleleap`, `docs/i18n/STAND.md` |

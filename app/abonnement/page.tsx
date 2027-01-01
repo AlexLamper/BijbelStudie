@@ -2,7 +2,7 @@ import { tr } from "../../lib/i18n";
 import { Suspense } from "react"
 import { Check } from "lucide-react"
 import AppShell from "../../components/shell/AppShell"
-import { PRO_FEATURES, PRO_FEATURES_SHORT } from "../../lib/pricing"
+import { proLine } from "../../lib/pricing"
 import PricingPlans, { PricingSkeleton } from "./PricingPlans"
 import FaqAccordion from "./FaqAccordion"
 import { ABONNEMENT_FAQ } from "./content"
@@ -23,12 +23,12 @@ import { ABONNEMENT_FAQ } from "./content"
 
 /** The five lines that say most, taken from lib/pricing.ts and never reworded here. */
 const POINTS = [
-  PRO_FEATURES_SHORT[0],
-  PRO_FEATURES[1],
-  PRO_FEATURES[2],
-  PRO_FEATURES_SHORT[3],
-  PRO_FEATURES_SHORT[8],
-]
+  proLine("commentaries", "short") ?? proLine("crossrefs", "short"),
+  proLine("original"),
+  proLine("ai"),
+  proLine("notes", "short"),
+  proLine("energy", "short"),
+].filter((line) => line !== null)
 
 function AboutPro() {
   return (

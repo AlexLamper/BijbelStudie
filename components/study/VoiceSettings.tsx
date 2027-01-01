@@ -1,6 +1,7 @@
 'use client';
 
 import { tr } from "../../lib/i18n";
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 import React from 'react';
 import { Check, Lock, Play } from 'lucide-react';
 import type { SelectedVoice } from '../../hooks/useTTS';
@@ -13,7 +14,7 @@ import s from './reader.module.css';
 const RATES = [0.75, 1, 1.25, 1.5];
 
 /** "0,75x": the speed as it is written on the button. */
-export const rateLabel = (rate: number) => `${String(rate).replace('.', ',')}x`;
+export const rateLabel = (rate: number) => `${rate.toLocaleString(INTL_LOCALE)}x`;
 
 /** Speed and voice, for the reader's bar and for the button in a lesson. */
 export default function VoiceSettings({

@@ -15,7 +15,7 @@ export const config = {
     // `.well-known/` holds assetlinks.json, which Android fetches to verify
     // App Links and which must come back as the plain file, no locale hop.
     // `audio/` is the app's background music, streamed as plain files.
-    "/((?!api|og|_next/static|_next/image|assets|favicon.ico|icon.svg|robots.txt|sitemap.xml|sitemap|sw.js|site.webmanifest|data|audio/|images/|\.well-known/).*)",
+    "/((?!api|og|_next/static|_next/image|assets|favicon.ico|icon.svg|robots.txt|sitemap.xml|sitemap|sw.js|site.webmanifest|app.webmanifest|data|audio/|images/|\.well-known/).*)",
   ],
 };
 

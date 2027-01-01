@@ -15,6 +15,7 @@ import { useProgressTree } from "../../hooks/useProgressTree"
 import { useIsPro } from "../../hooks/useIsPro"
 import { INTENT_EVENT, PROFIEL_ACTIES, consumeIntent, readIntent } from "../../lib/commands/deepLink"
 import AccountCard from "../../components/profile/AccountCard"
+import { HAS_LIBRARY } from "../../lib/i18n/content"
 import LibraryCard, { BookcaseCard } from "../../components/profile/LibraryCard"
 import ProfileHeader, { ProfileBio, type SaveStatus } from "../../components/profile/ProfileHeader"
 import ProfileStats from "../../components/profile/ProfileStats"
@@ -301,7 +302,7 @@ export default function ProfilePage() {
             <StreakCard streak={streak} freezes={freezes} week={reading?.week ?? []} />
             <RewardsCard earned={earnedBadges} loading={waiting} onOpen={() => setBadgesOpen(true)} />
             <BookcaseCard books={reading?.books ?? null} chapters={reading?.chapters ?? 0} total={reading?.total ?? 1189} />
-            <LibraryCard />
+            {HAS_LIBRARY && <LibraryCard />}
             {waiting ? (
               <Skeleton className="h-[190px] w-full !rounded-card" />
             ) : isPro ? (

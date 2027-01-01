@@ -12,6 +12,7 @@ import LessonLayout, {
   Marginal,
   READING_SURFACE,
 } from './lesson-layout';
+import { CONTENT_LANG } from '../../../lib/i18n/locale';
 import { ReadingPreferencesMenu } from '../ReadingPreferencesMenu';
 import SpeakButton from '../SpeakButton';
 import { SpokenTextScope } from '../SpokenText';
@@ -54,7 +55,7 @@ function TranslationPicker({
     groups.get(key)!.push(option);
   }
   const languages = [...groups.keys()].sort((a, b) =>
-    a === 'nl' ? -1 : b === 'nl' ? 1 : a.localeCompare(b),
+    a === CONTENT_LANG ? -1 : b === CONTENT_LANG ? 1 : a.localeCompare(b),
   );
 
   return (

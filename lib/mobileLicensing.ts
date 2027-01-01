@@ -1,4 +1,5 @@
 import { tr } from "./i18n";
+import { OWN_BIBLES } from "./i18n/content";
 /**
  * Single source of truth for what content may be served to the mobile apps.
  *
@@ -50,6 +51,8 @@ export const MOBILE_ALLOWED_BIBLES: ReadonlySet<string> = new Set([
   'web', // Public domain
   'geneva', // Public domain (1599)
   'coverdale', // Public domain (1535)
+  // The own Bibles of a build in another language (lib/i18n/content.ts). None in Dutch.
+  ...OWN_BIBLES.map((b) => b.id),
 ]);
 
 /**

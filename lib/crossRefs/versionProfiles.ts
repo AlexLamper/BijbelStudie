@@ -93,6 +93,12 @@ export const VERSION_PROFILES: Readonly<Record<string, VersificationProfile>> = 
   schlachter: 'eng',
   net: 'eng',
 
+  // --- heb: Hebrew chapter cuts and numbered psalm titles ---------------------
+  // The German build's own Luther 1912 (data-intl/de), in German numbering:
+  // every verse in the `heb` shards exists in it, apart from the last verses of
+  // Deut 5, Acts 19 and 2 Cor 13.
+  luther1912: 'heb',
+
   // --- sv: the Dutch tradition (numbered psalm titles + 18 boundary moves) ---
   statenvertaling: 'sv',
   // 65 of 66 books match `statenvertaling` verse for verse. The exception is

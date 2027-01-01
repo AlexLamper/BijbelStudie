@@ -1,4 +1,3 @@
-import { tr } from "../../../lib/i18n";
 import { NextResponse } from 'next/server';
 import { getBibleSummary } from '../../../lib/local-data';
 

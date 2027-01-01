@@ -5,6 +5,7 @@ import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
 import StudyLessonState from '../../../../models/StudyLessonState.js';
+import { siteBible } from '../../../../lib/i18n/content';
 import { getLessonContent } from '../../../../lib/data/study-lessons';
 import {
   findLesson,
@@ -376,7 +377,7 @@ export async function PATCH(req: Request) {
             lessonTitle: lesson.title,
             question: resolveReflectionQuestion(lesson, content),
             reflection: current?.reflection?.text ?? '',
-            translation: enrollment?.translation ?? study.startVersion,
+            translation: siteBible(enrollment?.translation ?? study.startVersion),
             book: passage.book,
             chapter: passage.chapter,
             verseStart: passage.verseStart,

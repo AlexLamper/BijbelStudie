@@ -167,7 +167,7 @@ export default function PathScreen({
   const count = study.lessonCount;
   const pct = Math.round((state.lessonsDone / count) * 100);
   const nextNumber = Math.min(state.lessonsDone + 1, count);
-  const hours = study.totalMinutes >= 60 ? tr("components.learn.PathScreen.uur", { uren: (study.totalMinutes / 60).toFixed(1).replace('.', ',').replace(',0', '') }) : `${study.totalMinutes} min`;
+  const hours = study.totalMinutes >= 60 ? tr("components.learn.PathScreen.uur", { uren: Number((study.totalMinutes / 60).toFixed(1)).toLocaleString(INTL_LOCALE) }) : `${study.totalMinutes} min`;
 
   const overlays = (
     <>

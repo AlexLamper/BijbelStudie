@@ -1,5 +1,6 @@
 import { tr } from "./i18n";
 import { BIBLE_ATTRIBUTIONS } from './bible-attribution';
+import { OWN_BIBLES } from './i18n/content';
 import {
   OPENBIBLE_CROSSREF_ATTRIBUTION,
   OPENBIBLE_CROSSREF_ATTRIBUTION_SHORT,
@@ -16,6 +17,7 @@ import {
  * mobile states it for every source, public domain included.
  */
 const MOBILE_BIBLE_ATTRIBUTION: Record<string, string> = {
+  ...Object.fromEntries(OWN_BIBLES.map((b) => [b.id, `${b.name} - ${tr("lib.mobileAttribution.publiek-domein").toLowerCase()}`])),
   statenvertaling: tr("lib.mobileAttribution.statenvertaling-1637-publiek-domein"),
   // Contractually fixed by the Nederlands-Vlaams Bijbelgenootschap and shared
   // with the website so the two can never drift: reproduce EXACTLY, no dash

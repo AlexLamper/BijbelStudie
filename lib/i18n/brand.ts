@@ -25,6 +25,12 @@ interface Brand {
   tiktok: string | null;
   twitter: string | null;
   homeImage: string;
+  /** The app in the App Store; Apple sends a visitor without a country to their own store. */
+  appStoreUrl: string;
+  /** Dutch: the file in public/. Elsewhere app/app.webmanifest/route.ts writes it from this object. */
+  manifest: string;
+  /** Countries we write for, for structured data. Empty: the whole world. */
+  countries: readonly string[];
 }
 
 const NL: Brand = {
@@ -40,9 +46,12 @@ const NL: Brand = {
   tiktok: "https://www.tiktok.com/@bijbelstudie.io",
   twitter: "@BijbelStudieEdu",
   homeImage: "/images/og/home-2026-12-b.jpg",
+  appStoreUrl: "https://apps.apple.com/nl/app/bijbelstudie-lees-leer/id6800668187",
+  manifest: "/site.webmanifest",
+  countries: ["Nederland", "België"],
 };
 
-const leap = (taal: Locale, ogLocale: string): Brand => ({
+const leap = (taal: Locale, ogLocale: string, countries: readonly string[] = []): Brand => ({
   name: "BibleLeap",
   mark: ["Bible", "Leap"],
   origin: `https://${taal}.bibleleap.app`,
@@ -58,12 +67,15 @@ const leap = (taal: Locale, ogLocale: string): Brand => ({
   twitter: null,
   // Drawn by app/og/route.tsx in the language of the build.
   homeImage: "/og?title=BibleLeap&v=2",
+  appStoreUrl: "https://apps.apple.com/app/id6800668187",
+  manifest: "/app.webmanifest",
+  countries,
 });
 
 const BRANDS: Record<Locale, Brand> = {
   nl: NL,
   proef: NL,
-  de: leap("de", "de_DE"),
+  de: leap("de", "de_DE", ["Deutschland", "Österreich", "Schweiz"]),
   en: leap("en", "en_US"),
   es: leap("es", "es_ES"),
   pt: leap("pt", "pt_BR"),

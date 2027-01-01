@@ -1,4 +1,5 @@
 import { corsPreflight, jsonV1 } from '../../../../lib/apiV1';
+import { HAS_LIBRARY } from '../../../../lib/i18n/content';
 import { BRON_GROUPS } from '../../../../lib/content/bronnen/catalog';
 import { publishedWorks, workSummary } from '../../../../lib/content/bronnen/published';
 
@@ -19,7 +20,7 @@ export async function OPTIONS() {
 
 export async function GET() {
   return jsonV1(
-    { groups: BRON_GROUPS, works: publishedWorks().map(workSummary) },
+    { groups: HAS_LIBRARY ? BRON_GROUPS : [], works: publishedWorks().map(workSummary) },
     { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' } },
   );
 }

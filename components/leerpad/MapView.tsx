@@ -2,6 +2,7 @@
 
 /** The maps of a lesson, drawn in SVG from basemap.json. No tile server. */
 import { tr } from "../../lib/i18n";
+import { placeLabel } from "../../lib/i18n/places";
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, MapPin } from 'lucide-react';
@@ -19,9 +20,9 @@ const PIN = '#0F766E';
 const NAMES: [string, number, number][] = [
   [tr("components.leerpad.MapView.middellandse-zee"), 32.55, 34.35],
   [tr("components.leerpad.MapView.dode-zee"), 31.45, 35.49],
-  ['GALILEA', 32.92, 35.32],
-  ['SAMARIA', 32.2, 35.2],
-  ['JUDEA', 31.55, 34.98],
+  [placeLabel('Galilea').toUpperCase(), 32.92, 35.32],
+  [placeLabel('Samaria').toUpperCase(), 32.2, 35.2],
+  [placeLabel('Judea').toUpperCase(), 31.55, 34.98],
 ];
 
 /** Centre in world units (zoom 0) and the zoom level. */
@@ -157,7 +158,7 @@ function Drawing({
             style={{ borderColor: color, background: filled ? color : '#fff', color: filled ? '#fff' : color }}
             className="block whitespace-nowrap rounded-[9px] border-[1.5px] px-[9px] py-1 text-[12px] font-bold leading-[16px] shadow-[0_2px_6px_rgba(17,24,39,0.16)]"
           >
-            {place.name}
+            {placeLabel(place.name)}
           </span>
         );
         const position = `absolute left-1/2 -translate-x-1/2 ${hangs ? 'top-[14px]' : 'bottom-[14px]'}`;
@@ -278,7 +279,7 @@ export function JourneyMap({ walked, others, chapter, height }: { walked: string
       ref={ref}
       data-map="journey"
       role="img"
-      aria-label={here ? tr("components.leerpad.MapView.kaart-van", { name: here.name }) : tr("components.leerpad.MapView.kaart")}
+      aria-label={here ? tr("components.leerpad.MapView.kaart-van", { name: placeLabel(here.name) }) : tr("components.leerpad.MapView.kaart")}
       style={{ height, background: SEA }}
       className="relative overflow-hidden rounded-[18px] border border-line"
     >
@@ -360,7 +361,7 @@ export function MapStep({
 
   const tone = (name: string): Tone => (tapped !== name ? 'idle' : !current ? 'active' : solved ? 'right' : 'wrong');
 
-  const message = !tapped ? null : solved ? current.exp : !current ? (step.notes[tapped] ?? tapped) : tr("components.leerpad.MapView.dit-is-probeer-nog-eens-een", { tapped: tapped });
+  const message = !tapped ? null : solved ? current.exp : !current ? (step.notes[tapped] ?? placeLabel(tapped)) : tr("components.leerpad.MapView.dit-is-probeer-nog-eens-een", { tapped: placeLabel(tapped) });
 
   return (
     <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-6">

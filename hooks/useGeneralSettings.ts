@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { DEFAULT_BIBLE, DEFAULT_COMMENTARY } from '../lib/i18n/content';
 
 export interface GeneralSettings {
   translation: string;
@@ -7,8 +8,8 @@ export interface GeneralSettings {
 }
 
 const DEFAULT_SETTINGS: GeneralSettings = {
-  translation: 'statenvertaling',
-  commentary: 'kingcomments_nl',
+  translation: DEFAULT_BIBLE,
+  commentary: DEFAULT_COMMENTARY,
   ttsVoice: 'bram',
 };
 

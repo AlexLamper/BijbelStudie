@@ -12,6 +12,8 @@
  */
 
 import { tr } from "./i18n";
+import { HAS_COMMENTARIES } from "./i18n/content";
+import { INTL_LOCALE } from "./i18n/locale";
 import { FREE_AI_DAILY_CAP, FREE_CROSS_REFS, PRO_AI_DAILY_CAP } from "./entitlements";
 
 export type BillingInterval = "weekly" | "annual";
@@ -37,13 +39,13 @@ export const PLANS: Record<BillingInterval, Plan> = {
   annual: {
     interval: "annual",
     amountCents: 7999,
-    billedLabel: "€79,99 per jaar, in één keer gefactureerd",
+    billedLabel: tr("lib.pricing.per-jaar-in-een-keer-gefactureerd", { bedrag: euro(7999) }),
     priceIdEnv: "STRIPE_ANNUAL_PRICE_ID_V2",
   },
   weekly: {
     interval: "weekly",
     amountCents: 499,
-    billedLabel: "€4,99 per week, wekelijks gefactureerd",
+    billedLabel: tr("lib.pricing.per-week-wekelijks-gefactureerd", { bedrag: euro(499) }),
     priceIdEnv: "STRIPE_WEEKLY_PRICE_ID",
   },
 };
@@ -62,9 +64,10 @@ const MONTHS_PER_YEAR = 12;
 const WEEKS_PER_YEAR = 52;
 const DAYS_PER_YEAR = 365;
 
-/** Dutch formatting: comma decimal separator, always two decimals. */
+/** Two decimals, in the notation of the language. In Dutch without the space Intl puts after the sign. */
 export function euro(cents: number): string {
-  return `€${(cents / 100).toFixed(2).replace(".", ",")}`;
+  if (INTL_LOCALE === "nl-NL") return `€${(cents / 100).toFixed(2).replace(".", ",")}`;
+  return new Intl.NumberFormat(INTL_LOCALE, { style: "currency", currency: "EUR" }).format(cents / 100);
 }
 
 function annualisedCents(plan: Plan): number {
@@ -124,17 +127,23 @@ export function annualDiscountPercent(): number {
  * "onbeperkt"), and "Prioriteit bij ondersteuning" was removed because nothing
  * in the code or the support process gives Pro a queue of its own.
  */
-export const PRO_FEATURES = [
-  tr("lib.pricing.matthew-henry-calvijn-dachsel-en-de"),
-  tr("lib.pricing.grondtekst-hebreeuws-en-grieks-bij-elk"),
-  tr("lib.pricing.ai-vragen-per-dag-i-p", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }),
-  tr("lib.pricing.onbeperkt-notities-op-de-website-en"),
-  tr("lib.pricing.alle-kruisverwijzingen-bij-elk-vers-i", { fREE_CROSS_REFS: FREE_CROSS_REFS }),
-  tr("lib.pricing.zoveel-studiegroepen-leiden-als-je-wilt"),
-  tr("lib.pricing.voorlezen-met-natuurlijke-stemmen"),
-  tr("lib.pricing.streakbescherming-als-je-een-dag-mist"),
-  tr("lib.pricing.onbeperkte-energie-om-te-oefenen"),
-];
+const PRO_LINES = [
+  ["commentaries", tr("lib.pricing.matthew-henry-calvijn-dachsel-en-de"), tr("lib.pricing.alle-vijf-de-commentaren")],
+  ["original", tr("lib.pricing.grondtekst-hebreeuws-en-grieks-bij-elk"), tr("lib.pricing.grondtekst-bij-elk-vers")],
+  ["ai", tr("lib.pricing.ai-vragen-per-dag-i-p", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }), tr("lib.pricing.ai-vragen-per-dag", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP })],
+  ["notes", tr("lib.pricing.onbeperkt-notities-op-de-website-en"), tr("lib.pricing.onbeperkt-notities")],
+  ["crossrefs", tr("lib.pricing.alle-kruisverwijzingen-bij-elk-vers-i", { fREE_CROSS_REFS: FREE_CROSS_REFS }), tr("lib.pricing.alle-kruisverwijzingen")],
+  ["groups", tr("lib.pricing.zoveel-studiegroepen-leiden-als-je-wilt"), tr("lib.pricing.onbeperkt-groepen-leiden")],
+  ["audio", tr("lib.pricing.voorlezen-met-natuurlijke-stemmen"), tr("lib.pricing.voorlezen-met-natuurlijke-stemmen")],
+  ["streak", tr("lib.pricing.streakbescherming-als-je-een-dag-mist"), tr("lib.pricing.streakbescherming")],
+  ["energy", tr("lib.pricing.onbeperkte-energie-om-te-oefenen"), tr("lib.pricing.onbeperkte-energie")],
+] as const;
+export type ProLine = (typeof PRO_LINES)[number][0];
+
+/** What this language really has: no commentaries, no line about them. */
+const SHOWN = PRO_LINES.filter(([id]) => id !== "commentaries" || HAS_COMMENTARIES);
+
+export const PRO_FEATURES: string[] = SHOWN.map(([, long]) => long);
 
 /**
  * The same nine entitlements in the same order, worded for /abonnement's
@@ -143,17 +152,13 @@ export const PRO_FEATURES = [
  * index with the comparison dropped, so the rule above covers it too
  * (tests/abonnementContent.test.ts keeps the two the same length).
  */
-export const PRO_FEATURES_SHORT = [
-  tr("lib.pricing.alle-vijf-de-commentaren"),
-  tr("lib.pricing.grondtekst-bij-elk-vers"),
-  tr("lib.pricing.ai-vragen-per-dag", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
-  tr("lib.pricing.onbeperkt-notities"),
-  tr("lib.pricing.alle-kruisverwijzingen"),
-  tr("lib.pricing.onbeperkt-groepen-leiden"),
-  tr("lib.pricing.voorlezen-met-natuurlijke-stemmen"),
-  tr("lib.pricing.streakbescherming"),
-  tr("lib.pricing.onbeperkte-energie"),
-];
+export const PRO_FEATURES_SHORT: string[] = SHOWN.map(([, , short]) => short);
+
+/** One line by name, or null when this language does not have it. */
+export function proLine(id: ProLine, form: "long" | "short" = "long"): string | null {
+  const line = SHOWN.find(([key]) => key === id);
+  return line ? line[form === "long" ? 1 : 2] : null;
+}
 
 /**
  * The yearly plan as a deal against paying weekly, from two LIVE prices

@@ -3,9 +3,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { bookNameMap, normalizeBookName, BIBLE_BOOKS_ORDER, resolveBookInList, START_BOOK } from '../lib/book-mapping';
 import { rememberReaderVersion } from '../lib/dailyVerseStore';
+import { DEFAULT_BIBLE, DEFAULT_COMMENTARY, OWN_BIBLES, siteBibleChoices } from '../lib/i18n/content';
 
 /* ─── Static data - never changes ───────────────────────────── */
-const VERSIONS = [
+const ALL_VERSIONS: { id: string; name: string; language: string }[] = [
   // Nederlands
   { id: 'statenvertaling',      name: 'Statenvertaling',          language: 'nl' },
   { id: 'nbg51',                name: 'NBG-vertaling 1951',       language: 'nl' },
@@ -20,11 +21,12 @@ const VERSIONS = [
   { id: 'web',       name: 'World English Bible',        language: 'en' },
   { id: 'geneva',    name: 'Geneva Bible (1599)',        language: 'en' },
   { id: 'coverdale', name: 'Coverdale Bible (1535)',     language: 'en' },
-] as const;
+];
+const VERSIONS = siteBibleChoices(ALL_VERSIONS, (b) => b);
 
 // Licensed translations (and the OpenVertaling, synced from the data repo) live in ./private, not /public/data, so their chapter
 // lists come from the API instead of /data/bibles/{version}/{book}/chapters.json.
-const API_CHAPTER_VERSIONS = new Set<string>(['nbg51', 'hsv', 'openvertaling', 'net']);
+const API_CHAPTER_VERSIONS = new Set<string>(['nbg51', 'hsv', 'openvertaling', 'net', ...OWN_BIBLES.map((b) => b.id)]);
 
 // Flat-file translations that store book names in English internally (need Dutch→English mapping)
 const ENGLISH_INTERNAL_VERSIONS = new Set<string>();
@@ -49,7 +51,8 @@ function getBooksIndex(): Promise<Record<string, string[]> | null> {
 /** Returns display-language book list for a version. */
 function resolveBooksFromIndex(index: Record<string, string[]>, version: string): string[] {
   const key = version.replace('.json', '');
-  const raw = index[key];
+  // Our own Bibles in other languages are stored under the Dutch book names (scripts/i18n/voorbereid.mjs).
+  const raw = index[key] ?? (OWN_BIBLES.some((b) => b.id === key) ? index['statenvertaling'] : undefined);
   if (!raw || raw.length === 0) return [];
 
   const books = [...raw];
@@ -148,7 +151,7 @@ export function useBibleData(lng: string, options: UseBibleDataOptions = {}): Us
       const stored = localStorage.getItem('bijbelstudie_commentary');
       if (stored) return stored;
     } catch { /* noop */ }
-    return 'kingcomments_nl';
+    return DEFAULT_COMMENTARY;
   });
   const [maxChapter, setMaxChapter]     = useState<number>(1);
   const [loadingBooks, setLoadingBooks] = useState(true);
@@ -205,7 +208,7 @@ export function useBibleData(lng: string, options: UseBibleDataOptions = {}): Us
 
       if (cancelled) return;
 
-      let version: string = 'statenvertaling';
+      let version: string = DEFAULT_BIBLE;
       let restoredBook = '';
       let restoredChapter = 1;
       let restoredCommentary = '';
@@ -433,7 +436,7 @@ export function useBibleData(lng: string, options: UseBibleDataOptions = {}): Us
   }, [chapters]);
 
   return {
-    versions: VERSIONS as unknown as { id: string; name: string; language: string }[],
+    versions: VERSIONS,
     books,
     chapters,
     selectedVersion,

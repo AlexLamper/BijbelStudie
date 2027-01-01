@@ -17,7 +17,7 @@
  */
 
 import { INTL_LOCALE, SITE_TIME_ZONE } from "./i18n/locale";
-import { DEFAULT_BIBLE } from './i18n/content';
+import { DEFAULT_BIBLE, DEFAULT_BIBLE_CODE, DEFAULT_BIBLE_NAME } from './i18n/content';
 export type StoredVerse = {
   /** `yyyy-mm-dd` of the day it was shown. One entry per day. */
   date: string;
@@ -147,7 +147,7 @@ export function fromArchiveEntry(raw: unknown): StoredVerse | null {
   if (!Number.isInteger(chapter) || chapter < 1) return null;
 
   const abbreviation = versionAbbreviation(typeof row.version === 'string' ? row.version : '');
-  if (abbreviation && abbreviation !== 'SV') return null;
+  if (abbreviation && abbreviation !== DEFAULT_BIBLE_CODE) return null;
 
   const verse = Number(row.verse);
   return {
@@ -157,7 +157,7 @@ export function fromArchiveEntry(raw: unknown): StoredVerse | null {
     book: row.book,
     chapter,
     ...(Number.isInteger(verse) && verse > 0 ? { verse } : {}),
-    version: 'SV',
+    version: DEFAULT_BIBLE_CODE,
     versionId: DEFAULT_BIBLE,
   };
 }
@@ -259,6 +259,8 @@ export function toggleLike(reference: string): string[] {
 export function versionAbbreviation(version: string | null | undefined): string {
   const key = (version ?? '').trim().toLowerCase().replace(/[\s_-]/g, '');
   const map: Record<string, string> = {
+    [DEFAULT_BIBLE]: DEFAULT_BIBLE_CODE,
+    [DEFAULT_BIBLE_NAME.toLowerCase().replace(/[\s_-]/g, '')]: DEFAULT_BIBLE_CODE,
     statenvertaling: 'SV',
     sv: 'SV',
     nbg51: 'NBG51',

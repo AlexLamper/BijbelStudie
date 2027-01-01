@@ -5,6 +5,7 @@ import { ChapterNotes } from './ChapterNotes';
 import HistoricalContext from './HistoricalContext';
 import { useKeyboardShortcuts, KeyboardShortcut } from '../../hooks/useKeyboardShortcuts';
 import CommentaryComponent from './CommentaryComponent';
+import { HAS_COMMENTARIES } from '../../lib/i18n/content';
 import OriginalText from './OriginalText';
 import AiAssistant from './AiAssistant';
 import CrossRefsTab from './crossrefs/CrossRefsTab';
@@ -79,7 +80,7 @@ export default function TabComponent({
   const renderTabContent = () => {
     switch (activeTab) {
       case 'commentary':
-        return (
+        return HAS_COMMENTARIES && (
           <CommentaryComponent
             book={selectedBook}
             chapter={selectedChapter}

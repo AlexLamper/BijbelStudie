@@ -14,7 +14,7 @@ import {
 import { buildLessonCore } from '../../../../../../lib/lessonPayload';
 import { isMobileAllowed } from '../../../../../../lib/mobileLicensing';
 import { lessonAccess, lessonRefusal } from '../../../../../../lib/lessonAllowance';
-import { DEFAULT_BIBLE, DEFAULT_COMMENTARY } from '../../../../../../lib/i18n/content';
+import { DEFAULT_BIBLE, DEFAULT_COMMENTARY, siteBible } from '../../../../../../lib/i18n/content';
 
 export const dynamic = 'force-dynamic';
 
@@ -95,7 +95,7 @@ export async function GET(req: Request, { params }: RouteContext) {
       enrollmentCommentary: settings?.commentary,
       userPreference,
     });
-    let translation = settings?.translation ?? study.startVersion;
+    let translation = siteBible(settings?.translation ?? study.startVersion);
     if (isMobileRequest(req, url)) {
       if (!isMobileAllowed('commentary', commentaryId)) commentaryId = MOBILE_FALLBACK_COMMENTARY;
       if (!isMobileAllowed('bible', translation)) translation = DEFAULT_BIBLE;

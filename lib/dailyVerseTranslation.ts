@@ -16,7 +16,7 @@
 import { tr } from "./i18n";
 import { MOBILE_ALLOWED_BIBLES } from './mobileLicensing';
 import { getBibleAttribution } from './bible-attribution';
-import { DEFAULT_BIBLE } from './i18n/content';
+import { DEFAULT_BIBLE, DEFAULT_BIBLE_NAME, OWN_BIBLES } from './i18n/content';
 
 export const DAYTEXT_DEFAULT_VERSION = DEFAULT_BIBLE;
 
@@ -25,6 +25,7 @@ export const DAYTEXT_DEFAULT_VERSION = DEFAULT_BIBLE;
  * (`VERSIONS` in hooks/useBibleData.ts).
  */
 const VERSION_NAMES: Record<string, string> = {
+  ...Object.fromEntries(OWN_BIBLES.map((b) => [b.id, b.name])),
   statenvertaling: tr("lib.dailyVerseTranslation.statenvertaling"),
   nbg51: tr("lib.dailyVerseTranslation.nbg-vertaling-1951"),
   hsv: tr("lib.dailyVerseTranslation.herziene-statenvertaling"),
@@ -77,7 +78,7 @@ export function parseUpstreamDayText(data: unknown): DayTextBase | null {
   return {
     text: d.text,
     reference: dayTextReference(book, chapter, verse, verseEnd),
-    version: 'Statenvertaling',
+    version: DEFAULT_BIBLE_NAME,
     book,
     chapter,
     verse,
