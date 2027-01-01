@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
 import path from "path";
 
+/** The language of this build, see lib/i18n/locale.ts. Unset = Dutch. "proef" marks every text, to find what is still hard-coded. */
+const LOCALE = process.env.NEXT_PUBLIC_SITE_LOCALE || "nl";
+
 const nextConfig: NextConfig = {
+  // Only a build for another language touches webpack; the Dutch one is configured exactly as before.
+  ...(LOCALE === "nl" ? {} : {
+    webpack(config, { webpack }) {
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(
+        /i18n[\\/]dict[\\/]nl\.json$|^\.\/dict\/nl\.json$/,
+        path.join(__dirname, `lib/i18n/dict/${LOCALE}.json`),
+      ));
+      return config;
+    },
+  }),
   // Lets a build run against its own output directory
   // (`NEXT_DIST_DIR=.next-verify next build`) so a verification build cannot
   // overwrite the chunks a running `next dev` is serving - which corrupts both
