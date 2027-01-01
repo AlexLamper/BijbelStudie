@@ -1,1 +1,9 @@
-[]
+[
+ {
+  "id": "bsb",
+  "title": "Berean Standard Bible",
+  "language": "en",
+  "file": "bsb.json.gz",
+  "license": "Public Domain"
+ }
+]

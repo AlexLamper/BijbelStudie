@@ -27,7 +27,11 @@ VAST = {
         "Begrip": "Verständnis", "Verdieping": "Vertiefung",
         "Meerkeuze": "Auswahl", "Denkvraag": "Denkfrage",
         "Schrijver": "Verfasser", "Tijd": "Zeit", "Eerste lezers": "Erste Leser", "Stijl": "Stil", "Plaats": "Ort",
-    }
+    },
+    "en": {"Context": "Context", "Verhaallijn": "Storyline", "Gedachtegang": "Line of thought", "Lezen": "Reading", "Begrip": "Understanding", "Verdieping": "Going deeper", "Meerkeuze": "Multiple choice", "Denkvraag": "Think it over", "Schrijver": "Author", "Tijd": "Time", "Eerste lezers": "First readers", "Stijl": "Style", "Plaats": "Place"},
+    "es": {"Context": "Contexto", "Verhaallijn": "La historia", "Gedachtegang": "La idea", "Lezen": "Lectura", "Begrip": "Comprensión", "Verdieping": "Profundizar", "Meerkeuze": "Opción múltiple", "Denkvraag": "Para pensar", "Schrijver": "Autor", "Tijd": "Época", "Eerste lezers": "Primeros lectores", "Stijl": "Estilo", "Plaats": "Lugar"},
+    "pt": {"Context": "Contexto", "Verhaallijn": "A história", "Gedachtegang": "A ideia", "Lezen": "Leitura", "Begrip": "Compreensão", "Verdieping": "Aprofundar", "Meerkeuze": "Múltipla escolha", "Denkvraag": "Para pensar", "Schrijver": "Autor", "Tijd": "Época", "Eerste lezers": "Primeiros leitores", "Stijl": "Estilo", "Plaats": "Lugar"},
+    "fr": {"Context": "Contexte", "Verhaallijn": "Le récit", "Gedachtegang": "Le raisonnement", "Lezen": "Lecture", "Begrip": "Compréhension", "Verdieping": "Approfondir", "Meerkeuze": "Choix multiple", "Denkvraag": "À méditer", "Schrijver": "Auteur", "Tijd": "Époque", "Eerste lezers": "Premiers lecteurs", "Stijl": "Style", "Plaats": "Lieu"},
 }
 NEDERLANDS = re.compile(r"\b(het|een|niet|jij|jouw|wordt|geen|naar|deze|zijn|heeft|hoofdstuk|wat|waarom|voor|maar)\b", re.I)
 TAAL = {"de": {"nederlands_ok": {"wat"}, "u": re.compile(r"(?<![.!?:„] )(?<!^)\b(Sie|Ihnen|Ihre[mnrs]?|Ihr)\b")}}
@@ -111,7 +115,7 @@ def keur(boek, taal):
         kaal = lambda s: re.sub(r"[^\wäöüßéèêàâçñáíóú]+", " ", s.lower()).strip()
         tekst = kaal(" ".join(json.loads(bijbel.read_text()).get(data["book"], {"": ""}).values()))
         for k, w in new.items():
-            for q in re.findall(r"„([^“]{12,})“", w):
+            for q in re.findall({"de": r"„([^“]{12,})“", "es": r"«([^»]{12,})»", "fr": r"«\s*([^»]{12,}?)\s*»"}.get(taal, r"“([^”]{12,})”"), w):
                 if kaal(q) not in tekst: let_op.append(f"CITAAT niet letterlijk in {data['book']} {k}: {q[:90]}")
     return fout, let_op, new
 
