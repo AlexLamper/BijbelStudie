@@ -15,5 +15,10 @@
       "path": "/api/internal/winback-emails",
       "schedule": "0 16 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "i18n/*": false
+    }
+  }
 }
