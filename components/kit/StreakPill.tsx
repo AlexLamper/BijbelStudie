@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import { StreakFlame, StreakFrost } from "./StreakIcons";
 import { streakMark } from "../../lib/streak";
 
@@ -45,17 +46,17 @@ export default function StreakPill({
   className?: string;
 }) {
   const days = Math.max(0, Math.floor(streak));
-  const word = days === 1 ? "dag" : "dagen";
+  const word = days === 1 ? tr("components.kit.StreakPill.dag") : tr("components.kit.StreakPill.dagen");
   // Which of the three marks to draw is decided in lib/streak, so this pill and
   // the app's own make the same choice from the same two inputs.
   const mark = streakMark(days, frozen);
   const dormant = mark === "dormant";
   const frost = mark === "frozen";
   const label = dormant
-    ? "Nog geen reeks"
+    ? tr("components.kit.StreakPill.nog-geen-reeks")
     : frost
-      ? `Reeks van ${days} ${word}, bevroren met een vriesdag`
-      : `Reeks van ${days} ${word}`;
+      ? tr("components.kit.StreakPill.reeks-van-bevroren-met-een-vriesdag", { days: days, word: word })
+      : tr("components.kit.StreakPill.reeks-van", { days: days, word: word });
   return (
     <span
       aria-label={label}
@@ -68,7 +69,7 @@ export default function StreakPill({
         <StreakFlame size={18} quiet={dormant} className={dormant ? "text-ink-muted" : ""} />
       )}
       <span className="tabular-nums">{days}</span>
-      {withLabel && <span className="font-semibold text-ink-muted">{word} op rij</span>}
+      {withLabel && <span className="font-semibold text-ink-muted">{rich(tr("components.kit.StreakPill.op-rij"), { word: word })}</span>}
     </span>
   );
 }

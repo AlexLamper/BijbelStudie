@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import { BrandIcon } from "../../components/ui/BrandIcon";
 import Image from "next/image";
@@ -32,12 +33,9 @@ export default function AppDownloadPage() {
           priority
         />
 
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">
-          Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">{rich(tr("app.app.page.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("app.app.page.studie")}</span> })}
         </h1>
-        <p className="mx-auto mt-2 max-w-[26rem] text-sm leading-relaxed text-ink-muted">
-          Bijbelstudie, commentaren en de grondtekst - altijd bij de hand. Download de app en lees verder waar je gebleven was.
-        </p>
+        <p className="mx-auto mt-2 max-w-[26rem] text-sm leading-relaxed text-ink-muted">{tr("app.app.page.bijbelstudie-commentaren-en-de-grondtekst-altijd")}</p>
 
         {/* The two stores' own badges, the same artwork and the same widths as
             the hero on "/" (components/landing/LandingPage.tsx), so the two
@@ -51,13 +49,13 @@ export default function AppDownloadPage() {
             href={APP_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Download BijbelStudie in de App Store"
+            aria-label={tr("app.app.page.download-bijbelstudie-in-de-app-store")}
             data-track="app_page_appstore"
             className="press block no-underline"
           >
             <Image
               src="/images/hero/app-store-badge.png"
-              alt="Download in de App Store"
+              alt={tr("app.app.page.download-in-de-app-store")}
               width={800}
               height={238}
               priority
@@ -73,13 +71,13 @@ export default function AppDownloadPage() {
               href={PLAY_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Download BijbelStudie in Google Play"
+              aria-label={tr("app.app.page.download-bijbelstudie-in-google-play")}
               data-track="app_page_playstore"
               className="press block no-underline"
             >
               <Image
                 src="/images/hero/play-store-badge.png"
-                alt="Ontdek het op Google Play"
+                alt={tr("app.app.page.ontdek-het-op-google-play")}
                 width={646}
                 height={192}
                 priority
@@ -93,9 +91,7 @@ export default function AppDownloadPage() {
           href="/"
           className="mt-10 inline-block text-sm font-semibold no-underline"
           style={{ color: "#0D9488" }}
-        >
-          Liever eerst rondkijken op bijbelstudie.io
-        </Link>
+        >{tr("app.app.page.liever-eerst-rondkijken-op-bijbelstudie-io")}</Link>
       </div>
     </div>
   );

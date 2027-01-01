@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { signOut } from "next-auth/react"
 import { LogOut } from "lucide-react"
 import { Btn } from "../kit/Btn"
@@ -13,8 +14,8 @@ export default function AccountCard({
   level: { level: number; percent: number; xpInto: number; xpFor: number } | null
 }) {
   return (
-    <section aria-label="Account" className="bs-card">
-      <h2 className="bs-h3 text-ink">Account</h2>
+    <section aria-label={tr("components.profile.AccountCard.account")} className="bs-card">
+      <h2 className="bs-h3 text-ink">{tr("components.profile.AccountCard.account")}</h2>
       <dl className="bs-rows mt-1">
         {rows.map(row => (
           <div key={row.label} className="flex gap-3 py-[9px]">
@@ -26,13 +27,13 @@ export default function AccountCard({
       {level && (
         <>
           <div className="flex items-baseline border-t border-line pt-3">
-            <span className="bs-meta flex-1 font-bold !text-ink">Niveau {level.level}</span>
-            <span className="bs-small bs-num">{level.xpInto} / {level.xpFor} XP</span>
+            <span className="bs-meta flex-1 font-bold !text-ink">{rich(tr("components.profile.AccountCard.niveau"), { level: level.level })}</span>
+            <span className="bs-small bs-num">{rich(tr("components.profile.AccountCard.xp"), { xpInto: level.xpInto, xpFor: level.xpFor })}</span>
           </div>
           <div
             className="bs-bar bs-sm mt-2"
             role="progressbar"
-            aria-label={`Niveau ${level.level}`}
+            aria-label={tr("components.profile.AccountCard.niveau", { level: level.level })}
             aria-valuenow={Math.round(level.percent)}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -42,8 +43,7 @@ export default function AccountCard({
         </>
       )}
       <Btn kind="d" full className="mt-4" onClick={() => signOut({ callbackUrl: "/" })}>
-        <LogOut size={17} aria-hidden /> Uitloggen
-      </Btn>
+        <LogOut size={17} aria-hidden />{tr("components.profile.AccountCard.uitloggen")}</Btn>
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { tr, rich } from "../../../lib/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AppShell from "../../../components/shell/AppShell";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: work.seoDescription,
     path: workPath(work.slug),
     type: "article",
-    ogEyebrow: "Bibliotheek",
+    ogEyebrow: tr("app.bronnen.werk.page.bibliotheek"),
   });
 }
 
@@ -48,7 +49,7 @@ export default async function WorkPage({ params }: PageProps) {
 
   const path = workPath(work.slug);
   const trail = [
-    { name: "Bibliotheek", path: BRONNEN_PATH },
+    { name: tr("app.bronnen.werk.page.bibliotheek"), path: BRONNEN_PATH },
     { name: work.title, path },
   ];
   const pageGraph = graph(
@@ -57,23 +58,20 @@ export default async function WorkPage({ params }: PageProps) {
   );
 
   return (
-    <AppShell title="Bibliotheek" ownHeading>
+    <AppShell title={tr("app.bronnen.werk.page.bibliotheek")} ownHeading>
       <JsonLd data={pageGraph} />
       <div className="w-full">
-        <BackLink href={BRONNEN_PATH} label="Bibliotheek" />
+        <BackLink href={BRONNEN_PATH} label={tr("app.bronnen.werk.page.bibliotheek")} />
         <WorkView work={workCard(work)} themes={workThemes(work)} />
         <p className="bs-small mt-7 max-w-[960px] !leading-[1.6]">
-          {work.rights} Tekst: {work.source.edition ? `${work.source.edition}, ` : ""}via{" "}
-          <a
+          {rich(tr("app.bronnen.werk.page.tekst-via-schriftteksten-uit-de-statenvertaling"), { rights: work.rights, edition: work.source.edition ? `${work.source.edition}, ` : "", a: <a
             href={work.source.url}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold underline underline-offset-2"
           >
             {work.source.name}
-          </a>
-          . Schriftteksten uit de Statenvertaling.
-        </p>
+          </a> })}</p>
         <BijbelApiNote slug={work.slug} className="mt-3" />
         <FamilyStrip className="mt-6" />
       </div>

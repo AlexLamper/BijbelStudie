@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { Check } from 'lucide-react';
 import { PathArt } from './art/PathArt';
 
@@ -113,14 +114,14 @@ export const BOOK_SLUGS: readonly string[] = Object.keys(BOOK_ART);
 
 /** The groups under a testament, by canonical position (1-66). */
 export const BOOK_GROUPS: { testament: 'oude-testament' | 'nieuwe-testament'; name: string; from: number; to: number }[] = [
-  { testament: 'oude-testament', name: 'De Wet', from: 1, to: 5 },
-  { testament: 'oude-testament', name: 'Geschiedenis', from: 6, to: 17 },
-  { testament: 'oude-testament', name: 'Poëzie en wijsheid', from: 18, to: 22 },
-  { testament: 'oude-testament', name: 'Grote profeten', from: 23, to: 27 },
-  { testament: 'oude-testament', name: 'Kleine profeten', from: 28, to: 39 },
-  { testament: 'nieuwe-testament', name: 'Evangeliën en Handelingen', from: 40, to: 44 },
-  { testament: 'nieuwe-testament', name: 'Brieven van Paulus', from: 45, to: 57 },
-  { testament: 'nieuwe-testament', name: 'Andere brieven en Openbaring', from: 58, to: 66 },
+  { testament: 'oude-testament', name: tr("components.learn.BookGrid.de-wet"), from: 1, to: 5 },
+  { testament: 'oude-testament', name: tr("components.learn.BookGrid.geschiedenis"), from: 6, to: 17 },
+  { testament: 'oude-testament', name: tr("components.learn.BookGrid.poezie-en-wijsheid"), from: 18, to: 22 },
+  { testament: 'oude-testament', name: tr("components.learn.BookGrid.grote-profeten"), from: 23, to: 27 },
+  { testament: 'oude-testament', name: tr("components.learn.BookGrid.kleine-profeten"), from: 28, to: 39 },
+  { testament: 'nieuwe-testament', name: tr("components.learn.BookGrid.evangelien-en-handelingen"), from: 40, to: 44 },
+  { testament: 'nieuwe-testament', name: tr("components.learn.BookGrid.brieven-van-paulus"), from: 45, to: 57 },
+  { testament: 'nieuwe-testament', name: tr("components.learn.BookGrid.andere-brieven-en-openbaring"), from: 58, to: 66 },
 ];
 
 /** A started book never shows an empty bar, an unfinished one never a full one. */

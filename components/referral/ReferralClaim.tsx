@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useContext, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { SessionContext } from 'next-auth/react';
@@ -47,7 +48,7 @@ export default function ReferralClaim() {
 
         if (res.ok && data?.granted === false) {
           // Linked to the friend who invited them, but this account already pays.
-          toast({ title: 'Uitnodiging gebruikt', description: data.message ?? '' });
+          toast({ title: tr("components.referral.ReferralClaim.uitnodiging-gebruikt"), description: data.message ?? '' });
           await update?.();
           router.refresh();
         } else if (res.ok) {
@@ -61,7 +62,7 @@ export default function ReferralClaim() {
           await update?.();
           router.refresh();
         } else if (data?.message) {
-          toast({ title: 'Uitnodiging niet gebruikt', description: data.message });
+          toast({ title: tr("components.referral.ReferralClaim.uitnodiging-niet-gebruikt"), description: data.message });
         }
       } catch {
         // Offline: keep the code for the next page load.

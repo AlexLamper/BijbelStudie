@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useState } from 'react';
 import { Switch } from '../ui/switch';
 import { useProgressTree } from '../../hooks/useProgressTree';
@@ -40,17 +41,15 @@ export default function PublicProfileSection() {
     <div className="bs-rows">
       <div id="instelling-openbaar-profiel" className={`${ROW} scroll-mt-6`}>
         <div className="min-w-0 max-w-[620px] flex-1">
-          <p className="font-semibold text-ink">Openbaar profiel</p>
-          <p className="bs-meta mt-0.5">
-            Een pagina met je voornaam, je niveau en je badges. Nooit je e-mail, reeks of leesgeschiedenis.
-          </p>
+          <p className="font-semibold text-ink">{tr("components.settings.PublicProfileSection.openbaar-profiel")}</p>
+          <p className="bs-meta mt-0.5">{tr("components.settings.PublicProfileSection.een-pagina-met-je-voornaam-je")}</p>
         </div>
         <div className="flex flex-shrink-0 items-center sm:justify-end">
           <Switch
             checked={isPublic}
             disabled={loading || !prefs}
             onCheckedChange={(value) => void setPublicProfile(value)}
-            aria-label="Openbaar profiel"
+            aria-label={tr("components.settings.PublicProfileSection.openbaar-profiel")}
           />
         </div>
       </div>
@@ -59,21 +58,18 @@ export default function PublicProfileSection() {
       {isPublic && prefs && (
         <div className={ROW}>
           <div className="min-w-0 max-w-[620px] flex-1">
-            <p className="font-semibold text-ink">Je openbare adres</p>
-            <p className="bs-meta mt-0.5">
-              Alleen wie deze link heeft, vindt de pagina.
-            </p>
+            <p className="font-semibold text-ink">{tr("components.settings.PublicProfileSection.je-openbare-adres")}</p>
+            <p className="bs-meta mt-0.5">{tr("components.settings.PublicProfileSection.alleen-wie-deze-link-heeft-vindt")}</p>
           </div>
           <div className="flex min-w-0 flex-shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 sm:justify-end">
-            <code className="bs-meta truncate font-sans !font-semibold tabular-nums !text-ink-body">
-              /gebruiker/{prefs.seed}
+            <code className="bs-meta truncate font-sans !font-semibold tabular-nums !text-ink-body">{rich(tr("components.settings.PublicProfileSection.gebruiker"), { seed: prefs.seed })}
             </code>
             <button
               type="button"
               onClick={() => void share()}
               className="bs-btn bs-btn-s bs-btn-sm min-w-[122px]"
             >
-              {copied ? 'Gekopieerd' : 'Kopieer link'}
+              {copied ? tr("components.settings.PublicProfileSection.gekopieerd") : tr("components.settings.PublicProfileSection.kopieer-link")}
             </button>
           </div>
         </div>

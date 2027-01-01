@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import AppShell from "../../components/shell/AppShell"
 import { Skeleton } from "../../components/kit/primitives"
 
@@ -15,8 +16,8 @@ export default function StudiesLoading() {
   // study's own - two h1s in the HTML a crawler reads. The real pages bring
   // their own heading.
   return (
-    <AppShell title="Studie" ownHeading>
-      <div role="status" aria-label="Studies laden" className="flex gap-[22px] max-lg:flex-col">
+    <AppShell title={tr("app.studies.loading.studie")} ownHeading>
+      <div role="status" aria-label={tr("app.studies.loading.studies-laden")} className="flex gap-[22px] max-lg:flex-col">
         <div className="min-w-0 flex-1">
           <Skeleton className="h-[121px] rounded-[18px] max-md:h-[84px]" />
           <div className="mx-auto mt-[88px] flex w-[330px] max-w-full flex-col items-center gap-[30px]">

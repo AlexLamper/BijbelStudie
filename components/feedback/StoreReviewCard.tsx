@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useState } from 'react';
 
 /**
@@ -48,15 +49,12 @@ export default function StoreReviewCard({
 
   return (
     <section
-      aria-label={`Beoordeling in de ${storeName}`}
+      aria-label={tr("components.feedback.StoreReviewCard.beoordeling-in-de", { storeName: storeName })}
       className="mt-4 rounded-xl border px-3.5 py-3"
       style={{ borderColor: border }}
     >
-      <p className={`text-[13.5px] font-semibold leading-snug ${ink}`}>Dank je.</p>
-      <p className={`mt-1 text-[12.5px] leading-snug ${inkMuted}`}>
-        Wil je dit ook als openbare beoordeling in de {storeName} zetten? Dat helpt anderen de app te
-        vinden. Het hoeft niet.
-      </p>
+      <p className={`text-[13.5px] font-semibold leading-snug ${ink}`}>{tr("components.feedback.StoreReviewCard.dank-je")}</p>
+      <p className={`mt-1 text-[12.5px] leading-snug ${inkMuted}`}>{rich(tr("components.feedback.StoreReviewCard.wil-je-dit-ook-als-openbare"), { storeName: storeName })}</p>
 
       <div className="mt-3 flex items-center gap-4">
         <a
@@ -68,16 +66,12 @@ export default function StoreReviewCard({
             dark ? 'text-gray-900' : 'text-white'
           }`}
           style={{ backgroundColor: dark ? '#FFFFFF' : '#0D9488' }}
-        >
-          Beoordeling schrijven
-        </a>
+        >{tr("components.feedback.StoreReviewCard.beoordeling-schrijven")}</a>
         <button
           type="button"
           onClick={close}
           className={`text-[12.5px] font-semibold ${inkMuted} hover:underline`}
-        >
-          Nee, dank je
-        </button>
+        >{tr("components.feedback.StoreReviewCard.nee-dank-je")}</button>
       </div>
     </section>
   );

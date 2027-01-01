@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React from 'react';
 import { Check, Lock, Play } from 'lucide-react';
 import type { SelectedVoice } from '../../hooks/useTTS';
@@ -35,8 +36,8 @@ export default function VoiceSettings({
 
   return (
     <>
-      <div className="bs-small mb-[7px] font-semibold">Snelheid</div>
-      <div className={cn('bs-seg', s.seg)} role="group" aria-label="Snelheid">
+      <div className="bs-small mb-[7px] font-semibold">{tr("components.study.VoiceSettings.snelheid")}</div>
+      <div className={cn('bs-seg', s.seg)} role="group" aria-label={tr("components.study.VoiceSettings.snelheid")}>
         {RATES.map(rate => (
           <button key={rate} type="button" aria-pressed={tts.rate === rate} onClick={() => onRate(rate)} className={tts.rate === rate ? 'bs-on' : undefined}>
             {rateLabel(rate)}
@@ -49,8 +50,8 @@ export default function VoiceSettings({
       {natural && (
         <>
           <div className="bs-row mb-1 mt-4">
-            <span className="bs-small flex-1 font-semibold">Natuurlijke stemmen</span>
-            <span className={tts.cloudLocked ? 'bs-tag bs-pro' : 'bs-tag bs-teal'}>{tts.cloudLocked ? 'Pro' : 'Hoge kwaliteit'}</span>
+            <span className="bs-small flex-1 font-semibold">{tr("components.study.VoiceSettings.natuurlijke-stemmen")}</span>
+            <span className={tts.cloudLocked ? 'bs-tag bs-pro' : 'bs-tag bs-teal'}>{tts.cloudLocked ? tr("components.study.VoiceSettings.pro") : tr("components.study.VoiceSettings.hoge-kwaliteit")}</span>
           </div>
           {tts.cloudVoices.map(voice => {
             const on = cloudId === voice.id;
@@ -70,7 +71,7 @@ export default function VoiceSettings({
                   {tts.cloudLocked && <Lock size={16} className="flex-none text-[var(--accent-ink)]" aria-hidden />}
                 </button>
                 {!tts.cloudLocked && (
-                  <button type="button" onClick={() => onPreview(voice)} aria-label={`Probeer ${voice.name}`} title={`Probeer ${voice.name}`} className="bs-icon-btn h-9 w-9 flex-none">
+                  <button type="button" onClick={() => onPreview(voice)} aria-label={tr("components.study.VoiceSettings.probeer", { name: voice.name })} title={tr("components.study.VoiceSettings.probeer", { name: voice.name })} className="bs-icon-btn h-9 w-9 flex-none">
                     <Play size={16} aria-hidden />
                   </button>
                 )}
@@ -82,7 +83,7 @@ export default function VoiceSettings({
 
       {browserDutch.length > 0 && (
         <>
-          <div className="bs-small mb-0.5 mt-2.5 font-semibold">Browser-stemmen</div>
+          <div className="bs-small mb-0.5 mt-2.5 font-semibold">{tr("components.study.VoiceSettings.browser-stemmen")}</div>
           {browserDutch.map(voice => {
             const on = browserName === voice.name;
             return (
@@ -96,7 +97,7 @@ export default function VoiceSettings({
       )}
 
       {!natural && browserDutch.length === 0 && (
-        <p className="bs-meta mt-3">Geen Nederlandse stem gevonden. Probeer Chrome of Edge.</p>
+        <p className="bs-meta mt-3">{tr("components.study.VoiceSettings.geen-nederlandse-stem-gevonden-probeer-chrome")}</p>
       )}
     </>
   );
@@ -104,4 +105,4 @@ export default function VoiceSettings({
 
 /** The sentence a voice introduces itself with. */
 export const previewSentence = (voice: CloudVoice) =>
-  `Hallo, ik ben ${voice.name}. Zo klink ik wanneer ik de Bijbel voorlees.`;
+  tr("components.study.VoiceSettings.hallo-ik-ben-zo-klink-ik", { name: voice.name });

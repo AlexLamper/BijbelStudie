@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { PLANS, euro, type BillingInterval } from '../../lib/pricing';
@@ -10,11 +11,11 @@ import { PathArt } from './art/PathArt';
 import SandGround from './SandGround';
 
 const LINES = [
-  'Onbeperkte energie',
-  'Alle commentaren met achtergrond',
-  'De hele grondtekst',
-  'Alle kruisverwijzingen',
-  '200 AI-vragen per dag in plaats van 3',
+  tr("components.learn.EnergyOffer.onbeperkte-energie"),
+  tr("components.learn.EnergyOffer.alle-commentaren-met-achtergrond"),
+  tr("components.learn.EnergyOffer.de-hele-grondtekst"),
+  tr("components.learn.EnergyOffer.alle-kruisverwijzingen"),
+  tr("components.learn.EnergyOffer.200-ai-vragen-per-dag-in"),
 ];
 
 /** "Je energie is op", with the two plans. Used as a page and as an overlay. */
@@ -33,7 +34,7 @@ export default function EnergyOffer({ onClose }: { onClose: () => void }) {
       trackNow('checkout_started', { interval });
       await startCheckout(interval);
     } catch (err) {
-      setError(err instanceof Error && !(err instanceof TypeError) ? err.message : 'Afrekenen mislukt. Probeer het opnieuw.');
+      setError(err instanceof Error && !(err instanceof TypeError) ? err.message : tr("components.learn.EnergyOffer.afrekenen-mislukt-probeer-het-opnieuw"));
       setBusy(false);
     }
   }
@@ -65,20 +66,18 @@ export default function EnergyOffer({ onClose }: { onClose: () => void }) {
       <SandGround height={104} />
       <div className="relative flex h-full flex-col overflow-y-auto">
         <div className="flex-none px-4 py-3">
-          <button type="button" onClick={onClose} aria-label="Sluiten" className="bs-icon-btn">
+          <button type="button" onClick={onClose} aria-label={tr("components.learn.EnergyOffer.sluiten")} className="bs-icon-btn">
             <X size={22} />
           </button>
         </div>
         <main className="mx-auto flex w-full max-w-[460px] flex-[1_0_auto] flex-col justify-center gap-3.5 px-5 pb-12">
           <PathArt name="bolt" size={120} awake={false} className="mx-auto" />
           <div className="text-center">
-            <p className="bs-eyebrow">Je energie is op</p>
-            <h1 className="bs-h1 mt-0.5">Morgen is je energie weer vol</h1>
-            <p className="bs-body mt-1.5">
-              Bijbellezen blijft altijd gratis, en een les die je al begonnen bent maak je gewoon af.
-            </p>
+            <p className="bs-eyebrow">{tr("components.learn.EnergyOffer.je-energie-is-op")}</p>
+            <h1 className="bs-h1 mt-0.5">{tr("components.learn.EnergyOffer.morgen-is-je-energie-weer-vol")}</h1>
+            <p className="bs-body mt-1.5">{tr("components.learn.EnergyOffer.bijbellezen-blijft-altijd-gratis-en-een")}</p>
           </div>
-          <ul className="bs-card" aria-label="Wat je krijgt met Pro">
+          <ul className="bs-card" aria-label={tr("components.learn.EnergyOffer.wat-je-krijgt-met-pro")}>
             {LINES.map((line) => (
               <li key={line} className="bs-row py-[5px]">
                 <Check size={18} strokeWidth={2.6} className="flex-none text-link" aria-hidden />
@@ -86,14 +85,14 @@ export default function EnergyOffer({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
-          {option('annual', `Per jaar - ${price('annual')}`, `${euro(Math.round(PLANS.annual.amountCents / 12))} per maand`)}
-          {option('weekly', `Per week - ${price('weekly')}`)}
+          {option('annual', tr("components.learn.EnergyOffer.per-jaar", { annual: price('annual') }), tr("components.learn.EnergyOffer.per-maand", { amountCents: euro(Math.round(PLANS.annual.amountCents / 12)) }))}
+          {option('weekly', tr("components.learn.EnergyOffer.per-week", { weekly: price('weekly') }))}
           {error ? <p role="alert" className="bs-meta text-center !text-danger-ink">{error}</p> : null}
           <div className="flex flex-col gap-1">
             <Btn full kind={busy ? 'off' : 'p'} aria-busy={busy} onClick={() => !busy && void take()}>
-              {busy ? 'Even geduld...' : 'Neem Pro'}
+              {busy ? tr("components.learn.EnergyOffer.even-geduld") : tr("components.learn.EnergyOffer.neem-pro")}
             </Btn>
-            <Btn full kind="t" onClick={onClose}>Morgen verder</Btn>
+            <Btn full kind="t" onClick={onClose}>{tr("components.learn.EnergyOffer.morgen-verder")}</Btn>
           </div>
         </main>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../../lib/i18n";
 import React from 'react';
 import Link from 'next/link';
 
@@ -42,25 +43,21 @@ export default function StepContext({
   chapter: number;
   eyebrow?: string;
 }) {
-  const heading = context.book ? `De wereld van ${context.book.name}` : 'Bijbelse context';
+  const heading = context.book ? tr("components.study.flow.StepContext.de-wereld-van", { name: context.book.name }) : tr("components.study.flow.StepContext.bijbelse-context");
 
   return (
     <LessonLayout
-      eyebrow={eyebrow ?? 'Bijbelse context'}
+      eyebrow={eyebrow ?? tr("components.study.flow.StepContext.bijbelse-context")}
       heading={heading}
       lead={
         context.placement ? (
-          <p className="text-[14px] leading-[1.6]">
-            Dit hoofdstuk hoort bij{' '}
-            <span className={`font-semibold ${INK}`}>{context.placement.title}</span>{' '}
-            <span className="tabular-nums">({context.placement.range})</span>.
-          </p>
+          <p className="text-[14px] leading-[1.6]">{rich(tr("components.study.flow.StepContext.dit-hoofdstuk-hoort-bij"), { span: <span className={`font-semibold ${INK}`}>{context.placement.title}</span>, span2: <span className="tabular-nums">({context.placement.range})</span> })}</p>
         ) : null
       }
       aside={
         <>
           {context.facts.length > 0 ? (
-            <Marginal label="In het kort">
+            <Marginal label={tr("components.study.flow.StepContext.in-het-kort")}>
               <dl className="space-y-[10px]">
                 {context.facts.map((fact) => (
                   <div key={fact.label}>
@@ -73,7 +70,7 @@ export default function StepContext({
           ) : null}
 
           {context.terms.length > 0 ? (
-            <Marginal label="Woorden om te kennen">
+            <Marginal label={tr("components.study.flow.StepContext.woorden-om-te-kennen")}>
               <dl className="space-y-2">
                 {context.terms.map((term) => (
                   <div key={term.term}>
@@ -93,10 +90,8 @@ export default function StepContext({
               {/* Neutral on purpose: a guest lands on /bijbelboeken/<slug>, a
                   member is redirected to the book's study (lib/memberRedirects.ts).
                   Both show how the whole book is built. */}
-              <span className={`font-semibold ${INK}`}>Meer over {context.book.name}</span>
-              <span className="mt-[2px] block">
-                De opbouw en hoofdlijn van het hele boek.
-              </span>
+              <span className={`font-semibold ${INK}`}>{rich(tr("components.study.flow.StepContext.meer-over"), { name: context.book.name })}</span>
+              <span className="mt-[2px] block">{tr("components.study.flow.StepContext.de-opbouw-en-hoofdlijn-van-het")}</span>
             </Link>
           ) : null}
         </>
@@ -115,9 +110,7 @@ export default function StepContext({
           that says how much of the book is still ahead. */}
       {context.outline.length > 0 ? (
         <section className="mt-8 border-t border-les-line pt-6">
-          <h2 className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${INK_FAINT}`}>
-            Waar je bent in het boek
-          </h2>
+          <h2 className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${INK_FAINT}`}>{tr("components.study.flow.StepContext.waar-je-bent-in-het-boek")}</h2>
           <ol className="mt-3">
             {context.outline.map((section) => (
               <li
@@ -149,9 +142,7 @@ export default function StepContext({
           when the API has none, so there is no empty state to design. */}
       {context.showMedia ? (
         <section className="mt-8 border-t border-les-line pt-6">
-          <h2 className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${INK_FAINT}`}>
-            Waar het gebeurde
-          </h2>
+          <h2 className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${INK_FAINT}`}>{tr("components.study.flow.StepContext.waar-het-gebeurde")}</h2>
           <div className="mt-3">
             <GeoImages book={book} chapter={chapter} variant="panel" fallbackToBook />
           </div>

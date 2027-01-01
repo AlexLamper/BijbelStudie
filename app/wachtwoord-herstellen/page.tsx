@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -16,23 +17,23 @@ import AuthShell, { AuthField, ErrorBox, LINK, SubmitButton } from "../../compon
  * ships (CLAUDE.md: "UI is Dutch-only").
  */
 const COPY = {
-  title: "Nieuw wachtwoord instellen",
-  subtitle: "Voer hieronder je nieuwe wachtwoord in.",
-  backButton: "Terug naar inloggen",
-  newPassword: "Nieuw wachtwoord",
-  confirmNewPassword: "Bevestig nieuw wachtwoord",
-  resetPassword: "Wachtwoord resetten",
-  resettingPassword: "Wachtwoord resetten...",
-  rememberPassword: "Weet je je wachtwoord weer?",
-  signIn: "Inloggen",
-  passwordRequirements: "Wachtwoord moet minimaal 8 tekens lang zijn",
-  resetSuccessful: "Wachtwoord succesvol gereset! Je wordt doorgestuurd naar inloggen...",
+  title: tr("app.wachtwoord-herstellen.page.nieuw-wachtwoord-instellen"),
+  subtitle: tr("app.wachtwoord-herstellen.page.voer-hieronder-je-nieuwe-wachtwoord-in"),
+  backButton: tr("app.wachtwoord-herstellen.page.terug-naar-inloggen"),
+  newPassword: tr("app.wachtwoord-herstellen.page.nieuw-wachtwoord"),
+  confirmNewPassword: tr("app.wachtwoord-herstellen.page.bevestig-nieuw-wachtwoord"),
+  resetPassword: tr("app.wachtwoord-herstellen.page.wachtwoord-resetten"),
+  resettingPassword: tr("app.wachtwoord-herstellen.page.wachtwoord-resetten-2"),
+  rememberPassword: tr("app.wachtwoord-herstellen.page.weet-je-je-wachtwoord-weer"),
+  signIn: tr("app.wachtwoord-herstellen.page.inloggen"),
+  passwordRequirements: tr("app.wachtwoord-herstellen.page.wachtwoord-moet-minimaal-8-tekens-lang"),
+  resetSuccessful: tr("app.wachtwoord-herstellen.page.wachtwoord-succesvol-gereset-je-wordt-doorgestuu"),
   errors: {
-    allFieldsRequired: "Alle velden zijn verplicht",
-    passwordTooShort: "Wachtwoord moet minimaal 8 tekens lang zijn",
-    passwordMismatch: "Wachtwoorden komen niet overeen",
-    invalidResetLink: "Ongeldige reset link. Vraag een nieuwe wachtwoord reset aan.",
-    resetFailed: "Wachtwoord reset mislukt. Probeer opnieuw.",
+    allFieldsRequired: tr("app.wachtwoord-herstellen.page.alle-velden-zijn-verplicht"),
+    passwordTooShort: tr("app.wachtwoord-herstellen.page.wachtwoord-moet-minimaal-8-tekens-lang"),
+    passwordMismatch: tr("app.wachtwoord-herstellen.page.wachtwoorden-komen-niet-overeen"),
+    invalidResetLink: tr("app.wachtwoord-herstellen.page.ongeldige-reset-link-vraag-een-nieuwe"),
+    resetFailed: tr("app.wachtwoord-herstellen.page.wachtwoord-reset-mislukt-probeer-opnieuw"),
   },
 };
 
@@ -167,7 +168,7 @@ function ResetPasswordForm() {
           required
           value={formData.password}
           onChange={handleInputChange}
-          placeholder="Minimaal 8 tekens"
+          placeholder={tr("app.wachtwoord-herstellen.page.minimaal-8-tekens")}
         />
         <p className="bs-small mt-1.5">{COPY.passwordRequirements}</p>
         <AuthField
@@ -179,7 +180,7 @@ function ResetPasswordForm() {
           required
           value={formData.confirmPassword}
           onChange={handleInputChange}
-          placeholder="Herhaal wachtwoord"
+          placeholder={tr("app.wachtwoord-herstellen.page.herhaal-wachtwoord")}
         />
         <SubmitButton busy={isLoading} busyLabel={COPY.resettingPassword} disabled={!token}>
           {COPY.resetPassword}
@@ -201,7 +202,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface" role="status" aria-label="Laden" />
+        <div className="min-h-screen bg-surface" role="status" aria-label={tr("app.wachtwoord-herstellen.page.laden")} />
       }
     >
       <ResetPasswordForm />

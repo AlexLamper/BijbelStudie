@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 /**
  * The Dutch copy of the Vriendenkring settings panel, in one place.
  *
@@ -27,73 +28,73 @@
  */
 
 export const VRIENDENKRING_SECTION = {
-  title: 'Vriendenkring',
-  subtitle: 'Wie je kan vinden, en wat er in je kring terechtkomt',
+  title: tr("components.settings.vriendenkringCopy.vriendenkring"),
+  subtitle: tr("components.settings.vriendenkringCopy.wie-je-kan-vinden-en-wat"),
 } as const;
 
 export const DISCOVERABLE_COPY = {
-  label: 'Vindbaar voor andere lezers',
+  label: tr("components.settings.vriendenkringCopy.vindbaar-voor-andere-lezers"),
   hint:
-    'Hiermee kunnen andere BijbelStudie-lezers je vinden door op je naam te zoeken, en kan ' +
-    'iemand die je telefoonnummer of e-mailadres al heeft je vinden. Ze zien je naam en ' +
-    'profielfoto en kunnen je een vriendschapsverzoek sturen, meer niet. Staat dit uit, dan ' +
-    'vindt niemand je zo; via een uitnodigingslink of een code kun je altijd vrienden worden. ' +
-    'Dit staat los van het lezen van je contacten: een browser kan geen adresboek lezen, ' +
-    'contacten zoeken kan alleen in de app.',
+    tr("components.settings.vriendenkringCopy.hiermee-kunnen-andere-bijbelstudie-lezers-je") +
+    tr("components.settings.vriendenkringCopy.iemand-die-je-telefoonnummer-of-e") +
+    tr("components.settings.vriendenkringCopy.profielfoto-en-kunnen-je-een-vriendschapsverzoek") +
+    tr("components.settings.vriendenkringCopy.vindt-niemand-je-zo-via-een") +
+    tr("components.settings.vriendenkringCopy.dit-staat-los-van-het-lezen") +
+    tr("components.settings.vriendenkringCopy.contacten-zoeken-kan-alleen-in-de"),
 } as const;
 
 export const PUBLIC_POSTS_COPY = {
-  label: 'Openbaar delen',
+  label: tr("components.settings.vriendenkringCopy.openbaar-delen"),
   hint:
-    'Hiermee komt wat je deelt ook op het tabblad Ontdek te staan, waar lezers die niet in je ' +
-    'kring zitten het kunnen zien, liken en erop reageren. Staat dit uit, dan blijft alles wat ' +
-    'je deelt alleen voor je vrienden. Dit staat los van vindbaar voor je contacten: dat gaat ' +
-    'over wie jou kan vinden, dit over wie je berichten ziet. Je kunt het altijd weer uitzetten; ' +
-    'berichten die er al staan verdwijnen dan ook van Ontdek.',
+    tr("components.settings.vriendenkringCopy.hiermee-komt-wat-je-deelt-ook") +
+    tr("components.settings.vriendenkringCopy.kring-zitten-het-kunnen-zien-liken") +
+    tr("components.settings.vriendenkringCopy.je-deelt-alleen-voor-je-vrienden") +
+    tr("components.settings.vriendenkringCopy.over-wie-jou-kan-vinden-dit") +
+    tr("components.settings.vriendenkringCopy.berichten-die-er-al-staan-verdwijnen"),
 } as const;
 
 export const AUTO_SHARE_COPY = {
   milestones: {
-    label: 'Mijlpalen',
+    label: tr("components.settings.vriendenkringCopy.mijlpalen"),
     hint:
-      'Maak je een studie af, haal je een badge of lees je 7, 30 of 100 dagen op rij? Dan komt ' +
-      'dat als bericht in je kring. Dit is het enige wat vanzelf geplaatst wordt.',
+      tr("components.settings.vriendenkringCopy.maak-je-een-studie-af-haal") +
+      tr("components.settings.vriendenkringCopy.dat-als-bericht-in-je-kring"),
   },
   verses: {
-    label: 'Tekst van de dag',
+    label: tr("components.settings.vriendenkringCopy.tekst-van-de-dag"),
     hint:
-      'Je toestemming om de tekst van de dag namens jou in je kring te plaatsen: de verwijzing ' +
-      'en de tekst zelf, nooit wat je erbij bewaart of onderstreept.',
+      tr("components.settings.vriendenkringCopy.je-toestemming-om-de-tekst-van") +
+      tr("components.settings.vriendenkringCopy.en-de-tekst-zelf-nooit-wat"),
   },
   notes: {
-    label: 'Notities',
+    label: tr("components.settings.vriendenkringCopy.notities"),
     hint:
-      'Je toestemming om een notitie namens jou in je kring te plaatsen. Je notitieboek blijft ' +
-      'privé: alleen een notitie die je zelf deelt komt ooit in je kring, en wat je kring dan ' +
+      tr("components.settings.vriendenkringCopy.je-toestemming-om-een-notitie-namens") +
+      tr("components.settings.vriendenkringCopy.prive-alleen-een-notitie-die-je") +
       'ziet is een kopie - pas je de notitie later aan, dan verandert dat bericht niet mee.',
   },
 } as const;
 
 export const AUTO_SHARE_FOOTNOTE =
-  'Vandaag plaatst alleen Mijlpalen vanzelf iets in je kring. Een tekst van de dag of een ' +
-  'notitie komt er alleen in als je er zelf "Deel met je vrienden" bij kiest, ook met deze ' +
-  'schakelaars aan.';
+  tr("components.settings.vriendenkringCopy.vandaag-plaatst-alleen-mijlpalen-vanzelf-iets") +
+  tr("components.settings.vriendenkringCopy.notitie-komt-er-alleen-in-als") +
+  tr("components.settings.vriendenkringCopy.schakelaars-aan");
 
 export const FORGET_CONTACTS_COPY = {
-  label: 'Vergeet mijn contactgegevens',
+  label: tr("components.settings.vriendenkringCopy.vergeet-mijn-contactgegevens"),
   hint:
-    'De app bewaart een versleutelde afdruk van je telefoonnummer en e-mailadres, zodat ' +
-    'mensen die je al kennen je kunnen vinden, en versleutelde codes uit je contacten voor ' +
-    'meldingen als iemand lid wordt. Hiermee gooi je alles weg. Je vriendschappen blijven; ' +
-    'vinden via contacten werkt daarna niet meer tot je het in de app opnieuw aanzet.',
-  action: 'Vergeten',
-  confirmTitle: 'Je contactgegevens vergeten?',
+    tr("components.settings.vriendenkringCopy.de-app-bewaart-een-versleutelde-afdruk") +
+    tr("components.settings.vriendenkringCopy.mensen-die-je-al-kennen-je") +
+    tr("components.settings.vriendenkringCopy.meldingen-als-iemand-lid-wordt-hiermee") +
+    tr("components.settings.vriendenkringCopy.vinden-via-contacten-werkt-daarna-niet"),
+  action: tr("components.settings.vriendenkringCopy.vergeten"),
+  confirmTitle: tr("components.settings.vriendenkringCopy.je-contactgegevens-vergeten"),
   confirmBody:
-    'We verwijderen de versleutelde afdruk van je telefoonnummer en e-mailadres en de codes ' +
-    'uit je contacten. Je vrienden en je berichten blijven staan. Mensen die je nummer hebben, ' +
-    'vinden je hierna niet meer in BijbelStudie.',
-  confirmAction: 'Ja, vergeet ze',
-  done: 'Je contactgegevens zijn verwijderd.',
+    tr("components.settings.vriendenkringCopy.we-verwijderen-de-versleutelde-afdruk-van") +
+    tr("components.settings.vriendenkringCopy.uit-je-contacten-je-vrienden-en") +
+    tr("components.settings.vriendenkringCopy.vinden-je-hierna-niet-meer-in"),
+  confirmAction: tr("components.settings.vriendenkringCopy.ja-vergeet-ze"),
+  done: tr("components.settings.vriendenkringCopy.je-contactgegevens-zijn-verwijderd"),
 } as const;
 
 /**
@@ -104,34 +105,34 @@ export const FORGET_CONTACTS_COPY = {
  * honest description of what is kept.
  */
 export const CONTACT_ALERTS_COPY = {
-  label: 'Melding als een contact lid wordt',
+  label: tr("components.settings.vriendenkringCopy.melding-als-een-contact-lid-wordt"),
   hint:
-    'De app bewaart dan versleutelde codes van de nummers en e-mailadressen in je contacten, ' +
-    'nooit de namen of nummers zelf. Wordt iemand uit je contacten lid en is diegene vindbaar, ' +
-    'dan krijg je een melding, hooguit één per dag. Zet je dit uit, dan gooien we die codes ' +
+    tr("components.settings.vriendenkringCopy.de-app-bewaart-dan-versleutelde-codes") +
+    tr("components.settings.vriendenkringCopy.nooit-de-namen-of-nummers-zelf") +
+    tr("components.settings.vriendenkringCopy.dan-krijg-je-een-melding-hooguit") +
     'meteen weg.',
 } as const;
 
 export const BLOCKED_COPY = {
-  heading: 'Geblokkeerd',
+  heading: tr("components.settings.vriendenkringCopy.geblokkeerd"),
   hint:
-    'Wie je blokkeert, verdwijnt uit je kring en jullie zien elkaars berichten niet meer. ' +
-    'Niemand krijgt bericht dat je dit gedaan hebt. Hef je de blokkade op, dan zijn jullie nog ' +
-    'geen vrienden; daarvoor nodigen jullie elkaar opnieuw uit.',
-  empty: 'Je hebt niemand geblokkeerd.',
-  unblock: 'Blokkade opheffen',
+    tr("components.settings.vriendenkringCopy.wie-je-blokkeert-verdwijnt-uit-je") +
+    tr("components.settings.vriendenkringCopy.niemand-krijgt-bericht-dat-je-dit") +
+    tr("components.settings.vriendenkringCopy.geen-vrienden-daarvoor-nodigen-jullie-elkaar"),
+  empty: tr("components.settings.vriendenkringCopy.je-hebt-niemand-geblokkeerd"),
+  unblock: tr("components.settings.vriendenkringCopy.blokkade-opheffen"),
 } as const;
 
 /** The same sentence on both clients, so a block reads the same everywhere. */
 export const BLOCK_CONFIRM_COPY = {
   body:
-    'Jullie verdwijnen uit elkaars kring en zien elkaars berichten en reacties niet meer. ' +
-    'Je kunt de blokkade later opheffen bij Instellingen, onder Vriendenkring; de vriendschap ' +
-    'komt daar niet mee terug, daarvoor nodigen jullie elkaar opnieuw uit.',
-  action: 'Blokkeren',
+    tr("components.settings.vriendenkringCopy.jullie-verdwijnen-uit-elkaars-kring-en") +
+    tr("components.settings.vriendenkringCopy.je-kunt-de-blokkade-later-opheffen") +
+    tr("components.settings.vriendenkringCopy.komt-daar-niet-mee-terug-daarvoor"),
+  action: tr("components.settings.vriendenkringCopy.blokkeren"),
 } as const;
 
 /** Names the person, because "deze persoon" in a dialog is one guess too many. */
 export function blockConfirmTitle(name: string): string {
-  return `${name || 'Deze persoon'} blokkeren?`;
+  return `${name || tr("components.settings.vriendenkringCopy.deze-persoon")} blokkeren?`;
 }

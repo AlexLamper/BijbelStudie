@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -110,7 +111,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
 
   if (status === "loading" || !view) {
     return (
-      <div className="grid gap-[22px] min-[1101px]:grid-cols-[360px_minmax(0,1fr)]" role="status" aria-label="Profiel laden">
+      <div className="grid gap-[22px] min-[1101px]:grid-cols-[360px_minmax(0,1fr)]" role="status" aria-label={tr("components.friends.FriendProfilePanel.profiel-laden")}>
         <div className="skeleton-pulse h-40 rounded-card bg-line" />
         <div className="skeleton-pulse h-40 rounded-card bg-line" />
       </div>
@@ -118,7 +119,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
   }
 
   const person = view.user
-  const name = person.name || "Een lezer"
+  const name = person.name || tr("components.friends.FriendProfilePanel.een-lezer")
   const since = view.isFriend ? friendsSinceLabel(person.friendsSince) : null
   const mutual = mutualLabel({ mutualCount: view.mutualCount })
   const hiddenMutuals = moreMutualsLabel(view.mutualCount - view.mutuals.length)
@@ -140,7 +141,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
               <p className="bs-meta mt-0.5 flex items-center gap-2.5">
                 {PROFILE_COPY.readsAlong}
                 {person.streak > 0 && (
-                  <span aria-label={`Reeks van ${person.streak} dagen`} className="inline-flex items-center gap-1 font-bold tabular-nums text-ink">
+                  <span aria-label={tr("components.friends.FriendProfilePanel.reeks-van-dagen", { streak: person.streak })} className="inline-flex items-center gap-1 font-bold tabular-nums text-ink">
                     <StreakFlame size={18} />
                     {person.streak}
                   </span>
@@ -159,7 +160,7 @@ export function FriendProfilePanel({ userId }: { userId: string }) {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label={`Acties voor ${name}`}
+                  aria-label={tr("components.friends.FriendProfilePanel.acties-voor", { name: name })}
                   className="-mr-1.5 -mt-1.5 grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-ink-muted outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                 >
                   <MoreHorizontal size={20} />

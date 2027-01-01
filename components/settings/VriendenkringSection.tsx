@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
@@ -136,9 +137,7 @@ export default function VriendenkringSection() {
 
   if (signedOut) {
     return (
-      <p className="py-[14px] text-[13px] leading-relaxed text-ink-muted">
-        Log in om je vriendenkring in te stellen.
-      </p>
+      <p className="py-[14px] text-[13px] leading-relaxed text-ink-muted">{tr("components.settings.VriendenkringSection.log-in-om-je-vriendenkring-in")}</p>
     );
   }
 
@@ -244,7 +243,7 @@ export default function VriendenkringSection() {
             {blocked.map((person) => (
               <li key={person.userId} className="flex items-center gap-3 py-[10px]">
                 <FriendAvatar name={person.name} image={person.image} size={32} />
-                <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{person.name || 'Iemand'}</span>
+                <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{person.name || tr("components.settings.VriendenkringSection.iemand")}</span>
                 <button
                   type="button"
                   onClick={() => void unblock(person.userId)}
@@ -268,8 +267,7 @@ export default function VriendenkringSection() {
         <Link
           href="/vriendenkring"
           className="bs-link inline-flex items-center gap-1 no-underline"
-        >
-          Naar je vriendenkring <ChevronRight size={16} strokeWidth={2.4} aria-hidden />
+        >{tr("components.settings.VriendenkringSection.naar-je-vriendenkring")}<ChevronRight size={16} strokeWidth={2.4} aria-hidden />
         </Link>
       </div>
 

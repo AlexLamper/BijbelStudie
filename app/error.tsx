@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../lib/i18n";
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
@@ -45,11 +46,8 @@ export default function AppError({
           <AlertTriangle size={22} className="text-amber-600 dark:text-amber-400" />
         </span>
 
-        <h1 className="text-xl font-bold text-foreground mb-1.5">Er ging iets mis</h1>
-        <p className="text-sm text-gray-500 dark:text-muted-foreground leading-relaxed">
-          Deze pagina kon even niet worden geladen. Meestal is dit tijdelijk - probeer het
-          opnieuw. Je voortgang is bewaard.
-        </p>
+        <h1 className="text-xl font-bold text-foreground mb-1.5">{tr("app.error.er-ging-iets-mis")}</h1>
+        <p className="text-sm text-gray-500 dark:text-muted-foreground leading-relaxed">{tr("app.error.deze-pagina-kon-even-niet-worden")}</p>
 
         <div className="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
           <button
@@ -58,19 +56,15 @@ export default function AppError({
             className="press inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
             style={{ backgroundColor: TEAL }}
           >
-            <RotateCcw size={15} /> Opnieuw proberen
-          </button>
+            <RotateCcw size={15} />{tr("app.error.opnieuw-proberen")}</button>
           <Link
             href="/dashboard"
             className="press inline-flex items-center justify-center h-11 px-5 rounded-xl text-sm font-medium border border-gray-200 dark:border-border bg-white dark:bg-card text-foreground no-underline hover:bg-gray-50 dark:hover:bg-secondary"
-          >
-            Naar het dashboard
-          </Link>
+          >{tr("app.error.naar-het-dashboard")}</Link>
         </div>
 
         {error.digest && (
-          <p className="mt-6 text-[11px] text-gray-400 dark:text-muted-foreground">
-            Foutcode: {error.digest}
+          <p className="mt-6 text-[11px] text-gray-400 dark:text-muted-foreground">{rich(tr("app.error.foutcode"), { digest: error.digest })}
           </p>
         )}
       </div>

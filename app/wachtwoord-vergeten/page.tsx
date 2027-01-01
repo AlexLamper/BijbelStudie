@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import { PathArt } from "../../components/learn/art/PathArt";
@@ -15,18 +16,18 @@ import AuthShell, { AuthField, ErrorBox, LINK, SubmitButton } from "../../compon
  * ships (CLAUDE.md: "UI is Dutch-only").
  */
 const COPY = {
-  title: "Wachtwoord resetten",
-  subtitle: "Voer je e-mailadres in en we sturen je een link om je wachtwoord te resetten.",
-  backButton: "Terug naar inloggen",
-  email: "E-mailadres",
-  sendResetLink: "Reset link versturen",
-  sending: "Versturen...",
-  rememberPassword: "Weet je je wachtwoord weer?",
-  signIn: "Inloggen",
+  title: tr("app.wachtwoord-vergeten.page.wachtwoord-resetten"),
+  subtitle: tr("app.wachtwoord-vergeten.page.voer-je-e-mailadres-in-en"),
+  backButton: tr("app.wachtwoord-vergeten.page.terug-naar-inloggen"),
+  email: tr("app.wachtwoord-vergeten.page.e-mailadres"),
+  sendResetLink: tr("app.wachtwoord-vergeten.page.reset-link-versturen"),
+  sending: tr("app.wachtwoord-vergeten.page.versturen"),
+  rememberPassword: tr("app.wachtwoord-vergeten.page.weet-je-je-wachtwoord-weer"),
+  signIn: tr("app.wachtwoord-vergeten.page.inloggen"),
   errors: {
-    emailRequired: "Voer je e-mailadres in",
-    invalidEmail: "Voer een geldig e-mailadres in",
-    somethingWrong: "Er ging iets mis. Probeer opnieuw.",
+    emailRequired: tr("app.wachtwoord-vergeten.page.voer-je-e-mailadres-in"),
+    invalidEmail: tr("app.wachtwoord-vergeten.page.voer-een-geldig-e-mailadres-in"),
+    somethingWrong: tr("app.wachtwoord-vergeten.page.er-ging-iets-mis-probeer-opnieuw"),
   },
 };
 
@@ -106,7 +107,7 @@ export default function ForgotPasswordPage() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="jouw@email.nl"
+          placeholder={tr("app.wachtwoord-vergeten.page.jouw-email-nl")}
         />
         <SubmitButton busy={isLoading} busyLabel={COPY.sending}>{COPY.sendResetLink}</SubmitButton>
       </form>

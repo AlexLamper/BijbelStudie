@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useSyncExternalStore } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from '../ui/dialog';
@@ -61,12 +62,9 @@ export default function AiDisclaimerDialog({ open }: { open: boolean }) {
           className="bs-modal fixed left-1/2 top-1/2 z-[101] w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 text-center outline-none"
         >
           <PathArt name="lamp" size={84} ground={false} className="mx-auto mb-2" />
-          <DialogTitle className="bs-h2 text-ink">Let op: AI kan fouten maken</DialogTitle>
-          <DialogDescription className="bs-body mb-[18px] mt-2">
-            Gebruik de AI-assistent nooit als bron van theologische informatie. Ga daarvoor altijd naar de
-            Bijbel zelf en toets elk antwoord daaraan.
-          </DialogDescription>
-          <button type="button" onClick={accept} className={btn('p', 'md', true)}>Ik begrijp het</button>
+          <DialogTitle className="bs-h2 text-ink">{tr("components.study.AiDisclaimerDialog.let-op-ai-kan-fouten-maken")}</DialogTitle>
+          <DialogDescription className="bs-body mb-[18px] mt-2">{tr("components.study.AiDisclaimerDialog.gebruik-de-ai-assistent-nooit-als")}</DialogDescription>
+          <button type="button" onClick={accept} className={btn('p', 'md', true)}>{tr("components.study.AiDisclaimerDialog.ik-begrijp-het")}</button>
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>

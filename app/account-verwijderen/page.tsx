@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { generatePageMetadata } from "../../lib/pageMetadata";
@@ -19,39 +20,39 @@ export const dynamic = "force-static";
 const SUPPORT_EMAIL = "info@bijbelstudie.io";
 const MAILTO =
   `mailto:${SUPPORT_EMAIL}` +
-  `?subject=${encodeURIComponent("Account verwijderen")}` +
+  `?subject=${encodeURIComponent(tr("app.account-verwijderen.page.account-verwijderen"))}` +
   `&body=${encodeURIComponent(
-    "Verwijder alstublieft mijn BijbelStudie-account en alle bijbehorende gegevens.\n\n" +
-      "E-mailadres van mijn account: \n" +
-      "Ingelogd met (e-mail, Google of Apple): \n",
+    tr("app.account-verwijderen.page.verwijder-alstublieft-mijn-bijbelstudie-account-") +
+      tr("app.account-verwijderen.page.e-mailadres-van-mijn-account") +
+      tr("app.account-verwijderen.page.ingelogd-met-e-mail-google-of"),
   )}`;
 
 const DELETED = [
-  "Je account en profiel: naam, e-mailadres en profielfoto",
-  "Notities, markeringen en bladwijzers",
-  "Leesgeschiedenis, voortgang, reeksen, XP en badges",
-  "Voortgang in studies en leesplannen",
-  "Het aantal vragen dat je aan de AI-assistent stelde (gesprekken bewaren we niet bij je account)",
-  "Berichten in groepen; je lidmaatschap van groepen en leesplannen vervalt",
-  "Alle inlogsessies, op elk apparaat",
+  tr("app.account-verwijderen.page.je-account-en-profiel-naam-e"),
+  tr("app.account-verwijderen.page.notities-markeringen-en-bladwijzers"),
+  tr("app.account-verwijderen.page.leesgeschiedenis-voortgang-reeksen-xp-en-badges"),
+  tr("app.account-verwijderen.page.voortgang-in-studies-en-leesplannen"),
+  tr("app.account-verwijderen.page.het-aantal-vragen-dat-je-aan"),
+  tr("app.account-verwijderen.page.berichten-in-groepen-je-lidmaatschap-van"),
+  tr("app.account-verwijderen.page.alle-inlogsessies-op-elk-apparaat"),
 ];
 
 const KEPT = [
   {
-    title: "Beveiligingskopie: 90 dagen",
-    body: "Voordat we iets verwijderen maken we een kopie, zodat een onterechte verwijdering hersteld kan worden. Die kopie is niet in gebruik en wordt na 90 dagen automatisch en definitief gewist.",
+    title: tr("app.account-verwijderen.page.beveiligingskopie-90-dagen"),
+    body: tr("app.account-verwijderen.page.voordat-we-iets-verwijderen-maken-we"),
   },
   {
-    title: "Feedback en app-statistieken: zonder je gegevens",
-    body: "Feedback die je hebt gegeven en gebruiksstatistieken blijven bestaan, maar zonder je account, naam, e-mailadres of browser- en apptype. Bij meldingen over AI-antwoorden wissen we ook je vraag en toelichting; alleen de reden en het AI-antwoord blijven. Wat je zelf in gewone feedback schreef blijft staan: wil je dat ook kwijt, mail ons dan. Gebruiksstatistieken worden na 400 dagen automatisch gewist.",
+    title: tr("app.account-verwijderen.page.feedback-en-app-statistieken-zonder-je"),
+    body: tr("app.account-verwijderen.page.feedback-die-je-hebt-gegeven-en"),
   },
   {
-    title: "Groepen van anderen",
-    body: "Groepen en leesplannen blijven bestaan voor de andere deelnemers. Jij wordt eruit verwijderd.",
+    title: tr("app.account-verwijderen.page.groepen-van-anderen"),
+    body: tr("app.account-verwijderen.page.groepen-en-leesplannen-blijven-bestaan-voor"),
   },
   {
-    title: "Betaalgegevens",
-    body: "Aankopen in de app verwerken Apple en Google, samen met RevenueCat; betalingen via de website verwerkt Stripe. Die administratie blijft bewaard volgens de wettelijke bewaartermijnen, voor betalingen via de website 7 jaar (fiscale bewaarplicht).",
+    title: tr("app.account-verwijderen.page.betaalgegevens"),
+    body: tr("app.account-verwijderen.page.aankopen-in-de-app-verwerken-apple"),
   },
 ];
 
@@ -73,64 +74,47 @@ const linkClass = "font-semibold text-teal hover:text-teal-dark dark:text-teal-4
 export default function AccountDeletionPage() {
   return (
     <PublicFrame
-      eyebrow="Account"
-      title="Account verwijderen"
-      lead="Zo verwijder je je BijbelStudie-account en de gegevens die erbij horen. De app (iPhone, iPad en Android) en de website delen één account: verwijderen geldt overal."
+      eyebrow={tr("app.account-verwijderen.page.account")}
+      title={tr("app.account-verwijderen.page.account-verwijderen")}
+      lead={tr("app.account-verwijderen.page.zo-verwijder-je-je-bijbelstudie-account")}
     >
       <Card>
-        <CardTitle>1. In de app (direct)</CardTitle>
+        <CardTitle>{tr("app.account-verwijderen.page.1-in-de-app-direct")}</CardTitle>
         <ol className={`${bodyClass} mt-2 list-decimal space-y-1 pl-5`}>
-          <li>Open de BijbelStudie-app en log in.</li>
-          <li>Ga naar het tabblad <strong>Profiel</strong> en scrol naar beneden.</li>
-          <li>Tik op <strong>Account verwijderen</strong> en bevestig.</li>
+          <li>{tr("app.account-verwijderen.page.open-de-bijbelstudie-app-en-log")}</li>
+          <li>{rich(tr("app.account-verwijderen.page.ga-naar-het-tabblad-en-scrol"), { strong: <strong>{tr("app.account-verwijderen.page.profiel")}</strong> })}</li>
+          <li>{rich(tr("app.account-verwijderen.page.tik-op-en-bevestig"), { strong: <strong>{tr("app.account-verwijderen.page.account-verwijderen")}</strong> })}</li>
         </ol>
-        <p className={`${bodyClass} mt-2`}>Je account en gegevens worden meteen verwijderd.</p>
+        <p className={`${bodyClass} mt-2`}>{tr("app.account-verwijderen.page.je-account-en-gegevens-worden-meteen")}</p>
       </Card>
 
       <Card>
-        <CardTitle>2. Zonder de app (per e-mail)</CardTitle>
-        <p className={`${bodyClass} mt-1`}>
-          Heb je de app niet meer? Stuur een e-mail naar{" "}
-          <a href={MAILTO} className={linkClass}>
+        <CardTitle>{tr("app.account-verwijderen.page.2-zonder-de-app-per-e")}</CardTitle>
+        <p className={`${bodyClass} mt-1`}>{rich(tr("app.account-verwijderen.page.heb-je-de-app-niet-meer"), { a: <a href={MAILTO} className={linkClass}>
             {SUPPORT_EMAIL}
-          </a>{" "}
-          met als onderwerp <strong>Account verwijderen</strong>. Stuur hem bij voorkeur vanaf het e-mailadres van je
-          account en vermeld hoe je inlogt (e-mail, Google of Apple). Log je in met Apple en heb je je e-mailadres
-          verborgen, noem dan het privé-relay-adres dat Apple voor BijbelStudie heeft aangemaakt.
-        </p>
-        <p className={`${bodyClass} mt-2`}>
-          We kunnen je vragen te bevestigen dat het account van jou is. Daarna verwijderen we het binnen 30 dagen en laten
-          we het je per e-mail weten.
-        </p>
+          </a>, strong: <strong>{tr("app.account-verwijderen.page.account-verwijderen")}</strong> })}</p>
+        <p className={`${bodyClass} mt-2`}>{tr("app.account-verwijderen.page.we-kunnen-je-vragen-te-bevestigen")}</p>
         <a
           href={MAILTO}
           className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-btn bg-teal px-5 text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90 sm:w-auto"
-        >
-          Verwijderverzoek e-mailen
-        </a>
+        >{tr("app.account-verwijderen.page.verwijderverzoek-e-mailen")}</a>
       </Card>
 
       <Card>
-        <CardTitle>Heb je een abonnement? Zeg dat apart op</CardTitle>
-        <p className={`${bodyClass} mt-1`}>
-          Een account verwijderen stopt een lopend abonnement niet. Zeg het op waar je het hebt afgesloten:
-        </p>
+        <CardTitle>{tr("app.account-verwijderen.page.heb-je-een-abonnement-zeg-dat")}</CardTitle>
+        <p className={`${bodyClass} mt-1`}>{tr("app.account-verwijderen.page.een-account-verwijderen-stopt-een-lopend")}</p>
         <ul className={`${bodyClass} mt-2 list-disc space-y-1 pl-5`}>
           <li>
-            <strong>iPhone of iPad:</strong> Instellingen &gt; je naam &gt; Abonnementen &gt; BijbelStudie.
-          </li>
+            {rich(tr("app.account-verwijderen.page.instellingen-je-naam-abonnementen-bijbelstudie"), { strong: <strong>{tr("app.account-verwijderen.page.iphone-of-ipad")}</strong> })}</li>
           <li>
-            <strong>Android:</strong> Google Play Store &gt; je profielfoto &gt; Betalingen en abonnementen &gt;
-            Abonnementen &gt; BijbelStudie.
-          </li>
+            {rich(tr("app.account-verwijderen.page.google-play-store-je-profielfoto-betalingen"), { strong: <strong>{tr("app.account-verwijderen.page.android")}</strong> })}</li>
           <li>
-            <strong>Via de website betaald:</strong> vermeld het in je e-mail, dan zeggen wij het voor je op.
-          </li>
+            {rich(tr("app.account-verwijderen.page.vermeld-het-in-je-e-mail"), { strong: <strong>{tr("app.account-verwijderen.page.via-de-website-betaald")}</strong> })}</li>
         </ul>
       </Card>
 
       <Card>
-        <CardTitle>Wat we verwijderen</CardTitle>
+        <CardTitle>{tr("app.account-verwijderen.page.wat-we-verwijderen")}</CardTitle>
         <ul className={`${bodyClass} mt-2 list-disc space-y-1 pl-5`}>
           {DELETED.map((item) => (
             <li key={item}>{item}</li>
@@ -139,7 +123,7 @@ export default function AccountDeletionPage() {
       </Card>
 
       <Card>
-        <CardTitle>Wat blijft, en hoe lang</CardTitle>
+        <CardTitle>{tr("app.account-verwijderen.page.wat-blijft-en-hoe-lang")}</CardTitle>
         <div className="mt-1 space-y-3">
           {KEPT.map((item) => (
             <div key={item.title}>
@@ -150,17 +134,9 @@ export default function AccountDeletionPage() {
         </div>
       </Card>
 
-      <p className="px-1 text-[12.5px] leading-[1.6] text-ink-muted">
-        Vragen? Mail{" "}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
+      <p className="px-1 text-[12.5px] leading-[1.6] text-ink-muted">{rich(tr("app.account-verwijderen.page.vragen-mail-of-lees-ons"), { a: <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
           {SUPPORT_EMAIL}
-        </a>{" "}
-        of lees ons{" "}
-        <Link href="/privacybeleid" className={linkClass}>
-          privacybeleid
-        </Link>
-        .
-      </p>
+        </a>, link: <Link href="/privacybeleid" className={linkClass}>{tr("app.account-verwijderen.page.privacybeleid")}</Link> })}</p>
     </PublicFrame>
   );
 }

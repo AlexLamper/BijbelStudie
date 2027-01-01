@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import type { ElementType } from "react";
 import {
   House,
@@ -36,35 +37,35 @@ export type NavItem = {
 
 export const NAV_GROUPS: { label: string; items: NavItem[]; adminOnly?: boolean }[] = [
   {
-    label: "Studeren",
+    label: tr("components.shell.nav.studeren"),
     items: [
-      { title: "Dashboard", url: "/dashboard", icon: House, trackId: "sidebar_dashboard" },
-      { title: "Lezen", url: "/lezen", icon: BookMarked, trackId: "sidebar_lezen" },
-      { title: "Studie", url: "/studies", icon: GraduationCap, trackId: "sidebar_studies" },
-      { title: "Notities", url: "/notities", icon: NotebookPen, trackId: "sidebar_notities" },
+      { title: tr("components.shell.nav.dashboard"), url: "/dashboard", icon: House, trackId: "sidebar_dashboard" },
+      { title: tr("components.shell.nav.lezen"), url: "/lezen", icon: BookMarked, trackId: "sidebar_lezen" },
+      { title: tr("components.shell.nav.studie"), url: "/studies", icon: GraduationCap, trackId: "sidebar_studies" },
+      { title: tr("components.shell.nav.notities"), url: "/notities", icon: NotebookPen, trackId: "sidebar_notities" },
       // "Bibliotheek" to the reader; the URL, the endpoint and the code stay
       // `bronnen`, because /bronnen/<werk> pages are indexed and the analytics
       // id is already in the dashboards. Same reasoning as `levensboom`.
-      { title: "Bibliotheek", url: "/bronnen", icon: Library, trackId: "sidebar_bronnen", noTab: true },
-      { title: "Ranglijst", url: "/ranglijst", icon: Trophy, trackId: "sidebar_ranglijst", noTab: true },
+      { title: tr("components.shell.nav.bibliotheek"), url: "/bronnen", icon: Library, trackId: "sidebar_bronnen", noTab: true },
+      { title: tr("components.shell.nav.ranglijst"), url: "/ranglijst", icon: Trophy, trackId: "sidebar_ranglijst", noTab: true },
       // The phone tab bar has room for five tabs and no more, so Vriendenkring
       // is sidebar-only there; the dashboard's "Bij je vrienden" block is the
       // way in on a phone.
-      { title: "Vriendenkring", url: "/vriendenkring", icon: Users, noTab: true },
+      { title: tr("components.shell.nav.vriendenkring"), url: "/vriendenkring", icon: Users, noTab: true },
     ],
   },
   {
-    label: "Account",
+    label: tr("components.shell.nav.account"),
     items: [
-      { title: "Profiel", url: "/profiel", icon: User, trackId: "sidebar_profiel" },
-      { title: "Instellingen", url: "/instellingen", icon: Settings, trackId: "sidebar_instellingen" },
-      { title: "Feedback", url: "/feedback", icon: MessageSquare, trackId: "sidebar_feedback" },
+      { title: tr("components.shell.nav.profiel"), url: "/profiel", icon: User, trackId: "sidebar_profiel" },
+      { title: tr("components.shell.nav.instellingen"), url: "/instellingen", icon: Settings, trackId: "sidebar_instellingen" },
+      { title: tr("components.shell.nav.feedback"), url: "/feedback", icon: MessageSquare, trackId: "sidebar_feedback" },
     ],
   },
   {
-    label: "Beheer",
+    label: tr("components.shell.nav.beheer"),
     adminOnly: true,
-    items: [{ title: "Beheer", url: "/beheer", icon: Shield }],
+    items: [{ title: tr("components.shell.nav.beheer"), url: "/beheer", icon: Shield }],
   },
 ];
 

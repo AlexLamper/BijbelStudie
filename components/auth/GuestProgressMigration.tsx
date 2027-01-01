@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -57,9 +58,9 @@ export default function GuestProgressMigration() {
         setMessage(
           result.completed > 0
             ? result.completed === 1
-              ? 'Je afgeronde les is aan je account toegevoegd.'
-              : `Je ${result.completed} afgeronde lessen zijn aan je account toegevoegd.`
-            : 'Waar je was gebleven is aan je account toegevoegd.',
+              ? tr("components.auth.GuestProgressMigration.je-afgeronde-les-is-aan-je")
+              : tr("components.auth.GuestProgressMigration.je-afgeronde-lessen-zijn-aan-je", { completed: result.completed })
+            : tr("components.auth.GuestProgressMigration.waar-je-was-gebleven-is-aan"),
         );
         // The dashboard, the study list and the level all read server data that
         // just changed underneath them.

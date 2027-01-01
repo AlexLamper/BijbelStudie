@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import AiAssistant from '../AiAssistant';
@@ -9,33 +10,33 @@ import type { StepKey } from '../../../lib/studyFlow';
 /** Step-specific starters, replacing the assistant's generic ones. */
 const STARTERS: Record<StepKey, string[]> = {
   intro: [
-    'Waar gaat dit gedeelte over?',
-    'Waarom is dit gedeelte belangrijk?',
-    'Wat moet ik weten voordat ik ga lezen?',
+    tr("components.study.flow.AiDock.waar-gaat-dit-gedeelte-over"),
+    tr("components.study.flow.AiDock.waarom-is-dit-gedeelte-belangrijk"),
+    tr("components.study.flow.AiDock.wat-moet-ik-weten-voordat-ik"),
   ],
   context: [
-    'Wie schreef dit, en voor wie?',
-    'Waar in de bijbelse tijdlijn staat dit?',
-    'Hoe zag het dagelijks leven er toen uit?',
+    tr("components.study.flow.AiDock.wie-schreef-dit-en-voor-wie"),
+    tr("components.study.flow.AiDock.waar-in-de-bijbelse-tijdlijn-staat"),
+    tr("components.study.flow.AiDock.hoe-zag-het-dagelijks-leven-er"),
   ],
   word: [
-    'Leg dit gedeelte uit in eenvoudige woorden',
-    'Welke woorden zijn hier belangrijk in de grondtekst?',
-    'Welke andere gedeelten sluiten hierop aan?',
+    tr("components.study.flow.AiDock.leg-dit-gedeelte-uit-in-eenvoudige"),
+    tr("components.study.flow.AiDock.welke-woorden-zijn-hier-belangrijk-in"),
+    tr("components.study.flow.AiDock.welke-andere-gedeelten-sluiten-hierop-aan"),
   ],
   depth: [
-    'Wat is de kernboodschap van dit hoofdstuk?',
-    'Leg de historische achtergrond uit',
-    'Waarom is dit detail belangrijk?',
+    tr("components.study.flow.AiDock.wat-is-de-kernboodschap-van-dit"),
+    tr("components.study.flow.AiDock.leg-de-historische-achtergrond-uit"),
+    tr("components.study.flow.AiDock.waarom-is-dit-detail-belangrijk"),
   ],
   reflection: [
-    'Help me deze vraag te begrijpen',
-    'Wat betekent dit gedeelte voor mijn leven vandaag?',
-    'Hoe breng ik dit deze week in praktijk?',
+    tr("components.study.flow.AiDock.help-me-deze-vraag-te-begrijpen"),
+    tr("components.study.flow.AiDock.wat-betekent-dit-gedeelte-voor-mijn"),
+    tr("components.study.flow.AiDock.hoe-breng-ik-dit-deze-week"),
   ],
   quiz: [
-    'Leg uit waarom dit het juiste antwoord is',
-    'Wat is de kernboodschap van dit hoofdstuk?',
+    tr("components.study.flow.AiDock.leg-uit-waarom-dit-het-juiste"),
+    tr("components.study.flow.AiDock.wat-is-de-kernboodschap-van-dit"),
   ],
 };
 
@@ -148,7 +149,7 @@ export default function AiDock({
 
       <aside
         role="dialog"
-        aria-label="AI-assistent"
+        aria-label={tr("components.study.flow.AiDock.ai-assistent")}
         className={[
           `${PANEL_FLAT} ${RULE} flex flex-col`,
           'animate-panel-up lg:animate-none',
@@ -168,7 +169,7 @@ export default function AiDock({
               header is the one place a mark is still doing work (its label is
               hidden below sm). */}
           <div className="flex items-center gap-2">
-            <span className={`text-sm font-bold ${INK}`}>AI-assistent</span>
+            <span className={`text-sm font-bold ${INK}`}>{tr("components.study.flow.AiDock.ai-assistent")}</span>
             <span className={`text-xs ${INK_FAINT}`}>
               {book} {chapter}
             </span>
@@ -176,7 +177,7 @@ export default function AiDock({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            aria-label="Sluiten"
+            aria-label={tr("components.study.flow.AiDock.sluiten")}
             className={`h-8 w-8 max-md:h-10 max-md:w-10 inline-flex items-center justify-center rounded-md hover:bg-les-card ${INK_FAINT} hover:text-les-ink ${FOCUS_RING}`}
           >
             <X size={16} />

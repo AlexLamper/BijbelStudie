@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React, { Fragment, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -27,7 +28,7 @@ export default function LessonNavSheet({
   open,
   onClose,
   studyHref,
-  backLabel = 'Terug naar de studie',
+  backLabel = tr("components.study.flow.LessonNavSheet.terug-naar-de-studie"),
 }: {
   open: boolean;
   onClose: () => void;
@@ -72,15 +73,15 @@ function SheetBody({
         aria-hidden
       />
       <nav
-        aria-label="Hoofdnavigatie"
+        aria-label={tr("components.study.flow.LessonNavSheet.hoofdnavigatie")}
         className={`absolute inset-y-0 left-0 flex w-[min(82vw,300px)] flex-col border-r ${PANEL_FLAT} ${RULE}`}
       >
         <div className={`flex h-[52px] flex-none items-center justify-between border-b pl-4 pr-2 ${RULE}`}>
-          <span className={`text-[14px] font-bold ${INK}`}>Menu</span>
+          <span className={`text-[14px] font-bold ${INK}`}>{tr("components.study.flow.LessonNavSheet.menu")}</span>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Menu sluiten"
+            aria-label={tr("components.study.flow.LessonNavSheet.menu-sluiten")}
             className={`inline-flex h-10 w-10 items-center justify-center rounded-md ${INK_FAINT} hover:bg-les-card hover:text-les-ink ${FOCUS_RING}`}
           >
             <X size={18} />

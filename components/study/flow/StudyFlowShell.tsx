@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../../lib/i18n";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -609,9 +610,7 @@ export default function StudyFlowShell({
     // Ontwerp B's numbered eyebrow. The margin register says the same thing in
     // the left gutter, but that register is hidden below lg - and above a
     // heading the number is the only thing that says how far in this page sits.
-    const eyebrow = `Stap ${String(stepPosition(steps, step)).padStart(2, '0')} · ${
-      STEP_LABELS[step]
-    }`;
+    const eyebrow = tr("components.study.flow.StudyFlowShell.stap", { padStart: String(stepPosition(steps, step)).padStart(2, '0'), step: STEP_LABELS[step] });
 
     switch (step) {
       case 'intro':
@@ -832,7 +831,7 @@ export default function StudyFlowShell({
               setSettingsOpen(false);
               setNavOpen(true);
             }}
-            aria-label="Menu"
+            aria-label={tr("components.study.flow.StudyFlowShell.menu")}
             aria-expanded={navOpen}
             className={`md:hidden h-10 w-10 inline-flex items-center justify-center rounded-md hover:bg-les-card ${INK_FAINT} hover:text-les-ink flex-none ${FOCUS_RING}`}
           >
@@ -840,8 +839,8 @@ export default function StudyFlowShell({
           </button>
           <Link
             href={chapterMode ? chapterMode.exitHref : '/studies'}
-            aria-label={chapterMode ? 'Terug naar lezen' : 'Terug naar mijn pad'}
-            title={chapterMode ? 'Terug naar lezen' : 'Terug naar mijn pad'}
+            aria-label={chapterMode ? tr("components.study.flow.StudyFlowShell.terug-naar-lezen") : tr("components.study.flow.StudyFlowShell.terug-naar-mijn-pad")}
+            title={chapterMode ? tr("components.study.flow.StudyFlowShell.terug-naar-lezen") : tr("components.study.flow.StudyFlowShell.terug-naar-mijn-pad")}
             className={`max-md:hidden h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-les-card ${INK_FAINT} hover:text-les-ink no-underline flex-none ${FOCUS_RING}`}
           >
             <X size={17} />
@@ -869,9 +868,7 @@ export default function StudyFlowShell({
                   </span>
                   <ListChecks size={13} className={`flex-none ${INK_FAINT}`} />
                 </span>
-                <span className={`text-[11.5px] ${INK_FAINT}`}>
-                  Les {lesson.lesson.day} van {lesson.study.lessonsTotal} &middot; stap {position} van{' '}
-                  {steps.length}
+                <span className={`text-[11.5px] ${INK_FAINT}`}>{rich(tr("components.study.flow.StudyFlowShell.les-van-stap-van"), { day: lesson.lesson.day, lessonsTotal: lesson.study.lessonsTotal, position: position, steps: steps.length })}
                 </span>
               </button>
 
@@ -887,8 +884,8 @@ export default function StudyFlowShell({
               onClick={toggleFullscreen}
               aria-pressed={fullscreen}
               data-track="study_fullscreen"
-              title={fullscreen ? 'Volledig scherm sluiten' : 'Volledig scherm'}
-              aria-label={fullscreen ? 'Volledig scherm sluiten' : 'Volledig scherm'}
+              title={fullscreen ? tr("components.study.flow.StudyFlowShell.volledig-scherm-sluiten") : tr("components.study.flow.StudyFlowShell.volledig-scherm")}
+              aria-label={fullscreen ? tr("components.study.flow.StudyFlowShell.volledig-scherm-sluiten") : tr("components.study.flow.StudyFlowShell.volledig-scherm")}
               className={`press hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${INK_FAINT} hover:bg-les-card hover:text-les-ink ${FOCUS_RING}`}
             >
               {fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
@@ -899,8 +896,8 @@ export default function StudyFlowShell({
               onClick={toggleSound}
               aria-pressed={soundOn}
               data-track="study_sound"
-              title={soundOn ? 'Geluid uit' : 'Geluid aan'}
-              aria-label={soundOn ? 'Geluid uit' : 'Geluid aan'}
+              title={soundOn ? tr("components.study.flow.StudyFlowShell.geluid-uit") : tr("components.study.flow.StudyFlowShell.geluid-aan")}
+              aria-label={soundOn ? tr("components.study.flow.StudyFlowShell.geluid-uit") : tr("components.study.flow.StudyFlowShell.geluid-aan")}
               className={`press hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${INK_FAINT} hover:bg-les-card hover:text-les-ink ${FOCUS_RING}`}
             >
               {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
@@ -917,8 +914,8 @@ export default function StudyFlowShell({
               }}
               aria-expanded={settingsOpen}
               data-track="study_session_settings"
-              title="Instellingen voor deze sessie"
-              aria-label="Instellingen voor deze sessie"
+              title={tr("components.study.flow.StudyFlowShell.instellingen-voor-deze-sessie")}
+              aria-label={tr("components.study.flow.StudyFlowShell.instellingen-voor-deze-sessie")}
               className={[
                 'press inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors max-md:h-10 max-md:w-10',
                 FOCUS_RING,
@@ -935,7 +932,7 @@ export default function StudyFlowShell({
               onClick={() => setAiOpen((open) => !open)}
               aria-pressed={aiOpen}
               data-track="ai_open"
-              title="AI-assistent"
+              title={tr("components.study.flow.StudyFlowShell.ai-assistent")}
               // The design's AI pill: teal in both themes, always filled -
               // it is the one control on the bar that is a colour rather than a
               // glyph, and it must not change shape when the dock opens.
@@ -946,7 +943,7 @@ export default function StudyFlowShell({
               ].join(' ')}
             >
               <AiAssistantIcon size={16} strokeWidth={2} className="flex-none" />
-              <span className="hidden sm:inline">AI</span>
+              <span className="hidden sm:inline">{tr("components.study.flow.StudyFlowShell.ai")}</span>
             </button>
           </div>
         </div>
@@ -985,7 +982,7 @@ export default function StudyFlowShell({
           open={navOpen}
           onClose={closeNav}
           studyHref={chapterMode ? chapterMode.exitHref : `/studies/${lesson.study.id}`}
-          backLabel={chapterMode ? 'Terug naar lezen' : undefined}
+          backLabel={chapterMode ? tr("components.study.flow.StudyFlowShell.terug-naar-lezen") : undefined}
         />
 
         {/* The lesson navigator, hung off the header rather than off its trigger.
@@ -1008,7 +1005,7 @@ export default function StudyFlowShell({
               />
               <motion.div
                 role="dialog"
-                aria-label="Lessen in deze studie"
+                aria-label={tr("components.study.flow.StudyFlowShell.lessen-in-deze-studie")}
                 // The half-width offset is a MOTION value, not a Tailwind class.
                 // `-translate-x-1/2` and framer's animated `y`/`scale` both write
                 // `transform`, and framer's inline style wins - which silently
@@ -1095,12 +1092,12 @@ export default function StudyFlowShell({
           lesson, what have I done, and what is left". */}
       <div className="flex min-h-0 flex-1">
         <nav
-          aria-label="Stappen in deze les"
+          aria-label={tr("components.study.flow.StudyFlowShell.stappen-in-deze-les")}
           className={`hidden w-[212px] flex-none flex-col border-r py-4 lg:flex ${RULE}`}
         >
           <div className="px-[14px]">
             <p className={`text-[10px] font-semibold uppercase tracking-[1.2px] ${INK_FAINT}`}>
-              {chapterMode ? 'Losse studie' : 'Deze les'}
+              {chapterMode ? tr("components.study.flow.StudyFlowShell.losse-studie") : tr("components.study.flow.StudyFlowShell.deze-les")}
             </p>
             {/* Not a heading element: the one h1 on this screen belongs to the
                 step being read, and an h2 before it would invert the order. */}
@@ -1121,18 +1118,16 @@ export default function StudyFlowShell({
               stops short of the panel's own edge - the design's `margin:0 14px`. */}
           <dl className={`mx-[14px] mt-auto border-t pt-[14px] text-[12px] ${RULE}`}>
             <div className="flex justify-between gap-2 py-1">
-              <dt className={INK_FAINT}>Gedeelte</dt>
+              <dt className={INK_FAINT}>{tr("components.study.flow.StudyFlowShell.gedeelte")}</dt>
               <dd className={`text-right font-semibold tabular-nums ${INK_MUTED}`}>{passageReference}</dd>
             </div>
             <div className="flex justify-between gap-2 py-1">
-              <dt className={INK_FAINT}>Tijd</dt>
-              <dd className={`font-semibold tabular-nums ${INK_MUTED}`}>
-                &plusmn; {lesson.lesson.estimatedMinutes} min
-              </dd>
+              <dt className={INK_FAINT}>{tr("components.study.flow.StudyFlowShell.tijd")}</dt>
+              <dd className={`font-semibold tabular-nums ${INK_MUTED}`}>{rich(tr("components.study.flow.StudyFlowShell.min"), { estimatedMinutes: lesson.lesson.estimatedMinutes })}</dd>
             </div>
             <div className="flex justify-between gap-2 py-1">
               <dt className={INK_FAINT}>
-                {chapterMode ? `Van ${chapterMode.context.ref.bookName}` : 'Van de studie'}
+                {chapterMode ? tr("components.study.flow.StudyFlowShell.van", { bookName: chapterMode.context.ref.bookName }) : tr("components.study.flow.StudyFlowShell.van-de-studie")}
               </dt>
               <dd className={`font-semibold tabular-nums ${INK_MUTED}`}>
                 {lessonsDone}/{lesson.study.lessonsTotal}
@@ -1167,7 +1162,7 @@ export default function StudyFlowShell({
           minPaneWidth={300}
           enabled={aiOpen}
           lineClassName="bg-les-line"
-          ariaLabel="Breedte van de les en de AI-assistent aanpassen"
+          ariaLabel={tr("components.study.flow.StudyFlowShell.breedte-van-de-les-en-de")}
         >
         <div className="relative flex-1 min-w-0 h-full">
         {/* No `mode`, deliberately: both steps are mounted for the length of the
@@ -1274,8 +1269,7 @@ export default function StudyFlowShell({
                 FOCUS_RING,
               ].join(' ')}
             >
-              <ArrowLeft size={16} /> Vorige
-            </button>
+              <ArrowLeft size={16} />{tr("components.study.flow.StudyFlowShell.vorige")}</button>
           )}
         </div>
 
@@ -1290,7 +1284,7 @@ export default function StudyFlowShell({
           data-track={isLast ? "study_lesson_complete" : "study_step_next"}
           className={`press ml-auto inline-flex h-[42px] flex-none items-center gap-2 rounded-btn px-[18px] text-[13.5px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60 ${quizOpen ? `border ${RULE} ${INK_MUTED}` : 'bg-teal text-white'} ${FOCUS_RING}`}
         >
-          {finishing ? 'Afronden...' : quizOpen ? 'Overslaan' : isLast ? 'Les afronden' : 'Volgende'}
+          {finishing ? tr("components.study.flow.StudyFlowShell.afronden") : quizOpen ? tr("components.study.flow.StudyFlowShell.overslaan") : isLast ? tr("components.study.flow.StudyFlowShell.les-afronden") : tr("components.study.flow.StudyFlowShell.volgende")}
           {!finishing && <ArrowRight size={16} />}
         </button>
       </footer>
@@ -1311,9 +1305,7 @@ export default function StudyFlowShell({
               className={`pointer-events-auto flex items-center gap-3 ${PANEL_SOLID} px-3.5 py-2.5`}
             >
               <Maximize2 size={15} className="flex-none text-les-accent" />
-              <p className={`text-[12.5px] ${INK}`}>
-                Studeer in volledig scherm, zonder afleiding?
-              </p>
+              <p className={`text-[12.5px] ${INK}`}>{tr("components.study.flow.StudyFlowShell.studeer-in-volledig-scherm-zonder-afleiding")}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -1322,13 +1314,11 @@ export default function StudyFlowShell({
                 }}
                 data-track="study_fullscreen_hint_accept"
                 className={`press h-7 rounded-lg bg-teal px-2.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-              >
-                Ja, graag
-              </button>
+              >{tr("components.study.flow.StudyFlowShell.ja-graag")}</button>
               <button
                 type="button"
                 onClick={dismissFullscreenHint}
-                aria-label="Sluiten"
+                aria-label={tr("components.study.flow.StudyFlowShell.sluiten")}
                 className={`press h-7 w-7 inline-flex items-center justify-center rounded-lg ${INK_FAINT} hover:bg-les-card hover:text-les-ink ${FOCUS_RING}`}
               >
                 <X size={14} />
@@ -1392,7 +1382,7 @@ function ChapterHeaderNav({
       {previous ? (
         <Link
           href={previous.href}
-          aria-label={`Vorig hoofdstuk: ${previous.bookName} ${previous.chapter}`}
+          aria-label={tr("components.study.flow.StudyFlowShell.vorig-hoofdstuk", { bookName: previous.bookName, chapter: previous.chapter })}
           title={`${previous.bookName} ${previous.chapter}`}
           className={arrow}
         >
@@ -1403,16 +1393,14 @@ function ChapterHeaderNav({
       )}
       <div className="min-w-0 flex-1 flex flex-col items-center px-1 py-1">
         <span className={`max-w-full truncate text-[13.5px] font-bold ${INK}`}>
-          {ref.bookName} {ref.chapter} &middot; Losse studie
-        </span>
-        <span className={`text-[11.5px] ${INK_FAINT}`}>
-          stap {position} van {stepsTotal}
+          {rich(tr("components.study.flow.StudyFlowShell.losse-studie-2"), { bookName: ref.bookName, chapter: ref.chapter })}</span>
+        <span className={`text-[11.5px] ${INK_FAINT}`}>{rich(tr("components.study.flow.StudyFlowShell.stap-van"), { position: position, stepsTotal: stepsTotal })}
         </span>
       </div>
       {next ? (
         <Link
           href={next.href}
-          aria-label={`Volgend hoofdstuk: ${next.bookName} ${next.chapter}`}
+          aria-label={tr("components.study.flow.StudyFlowShell.volgend-hoofdstuk", { bookName: next.bookName, chapter: next.chapter })}
           title={`${next.bookName} ${next.chapter}`}
           className={arrow}
         >

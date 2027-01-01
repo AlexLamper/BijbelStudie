@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 
@@ -38,7 +39,7 @@ export default function SavedStudies() {
       setStudies(data.studies)
       setError(null)
     } catch {
-      setError("Bewaarde studies konden niet worden geladen.")
+      setError(tr("app.notities.SavedStudies.bewaarde-studies-konden-niet-worden-geladen"))
     } finally {
       setLoading(false)
     }
@@ -65,13 +66,13 @@ export default function SavedStudies() {
         next.splice(Math.min(index, next.length), 0, study)
         return next
       })
-      setError(`"${study.title}" kon niet worden verwijderd uit je bewaarde studies.`)
+      setError(tr("app.notities.SavedStudies.kon-niet-worden-verwijderd-uit-je", { title: study.title }))
     }
   }
 
   if (loading) {
     return (
-      <div role="status" aria-label="Bewaarde studies laden" className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5 p-5">
+      <div role="status" aria-label={tr("app.notities.SavedStudies.bewaarde-studies-laden")} className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5 p-5">
         {[1, 2, 3].map(i => <Skeleton key={i} className="h-[150px] rounded-card" />)}
       </div>
     )
@@ -89,31 +90,29 @@ export default function SavedStudies() {
         !error && (
           <div className="flex flex-col items-center gap-2 px-5 py-11 text-center">
             <PathArt name="trail" size={104} />
-            <h2 className="bs-h3">Nog geen bewaarde studies</h2>
-            <p className="bs-meta">Je volgt een bijbelboek op je pad. Je kunt altijd van boek wisselen.</p>
-            <Btn kind="s" href="/studies" className="mt-2 no-underline">Naar je pad</Btn>
+            <h2 className="bs-h3">{tr("app.notities.SavedStudies.nog-geen-bewaarde-studies")}</h2>
+            <p className="bs-meta">{tr("app.notities.SavedStudies.je-volgt-een-bijbelboek-op-je")}</p>
+            <Btn kind="s" href="/studies" className="mt-2 no-underline">{tr("app.notities.SavedStudies.naar-je-pad")}</Btn>
           </div>
         )
       ) : (
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3.5 p-5">
           {studies.map(study => {
-            const lessons = `${study.lessonCount} ${study.lessonCount === 1 ? "les" : "lessen"}`
+            const lessons = `${study.lessonCount} ${study.lessonCount === 1 ? tr("app.notities.SavedStudies.les") : tr("app.notities.SavedStudies.lessen")}`
             return (
               <li key={study.id} className="bs-tile flex min-w-0 flex-col p-3.5">
                 <Link href={`/studies/${study.id}`} className="block min-w-0 flex-1 no-underline">
                   <PathArt name={artName(study.passage)} size={96} className="mx-auto" />
                   <h3 className="bs-h3 mt-2 line-clamp-2">{study.title}</h3>
-                  <p className="bs-small">{study.kind} · {lessons} · ±{study.avgMinutes} min</p>
+                  <p className="bs-small">{rich(tr("app.notities.SavedStudies.min"), { kind: study.kind, lessons: lessons, avgMinutes: study.avgMinutes })}</p>
                   <p className="bs-small truncate">{study.passage}</p>
                 </Link>
                 <button
                   type="button"
                   onClick={() => void unsave(study)}
-                  aria-label={`${study.title} niet meer bewaren`}
+                  aria-label={tr("app.notities.SavedStudies.niet-meer-bewaren", { title: study.title })}
                   className="bs-btn bs-btn-t bs-btn-sm -ml-3.5 mt-2 self-start"
-                >
-                  Niet meer bewaren
-                </button>
+                >{tr("app.notities.SavedStudies.niet-meer-bewaren-2")}</button>
               </li>
             )
           })}

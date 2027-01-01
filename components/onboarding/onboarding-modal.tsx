@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { ArrowLeft, Check, CreditCard, LockOpen, XCircle } from "lucide-react"
@@ -58,29 +59,29 @@ interface Choice {
 }
 
 const REASONS = [
-  "Ik wil de Bijbel beter begrijpen",
-  "Ik weet niet waar ik moet beginnen",
-  "Bijbellezen voelt als een plicht",
-  "Ik wil dichter bij God komen",
-  "Ik wil me verdiepen in de grondtekst",
-  "Ik wil vaker lezen",
+  tr("components.onboarding.onboarding-modal.ik-wil-de-bijbel-beter-begrijpen"),
+  tr("components.onboarding.onboarding-modal.ik-weet-niet-waar-ik-moet"),
+  tr("components.onboarding.onboarding-modal.bijbellezen-voelt-als-een-plicht"),
+  tr("components.onboarding.onboarding-modal.ik-wil-dichter-bij-god-komen"),
+  tr("components.onboarding.onboarding-modal.ik-wil-me-verdiepen-in-de"),
+  tr("components.onboarding.onboarding-modal.ik-wil-vaker-lezen"),
 ]
 
 const CHANGES = [
-  "Begrijpen wat ik lees",
-  "Weten waar ik moet beginnen",
-  "Elke dag lezen, als vaste gewoonte",
-  "Dieper studeren met goede hulpmiddelen",
+  tr("components.onboarding.onboarding-modal.begrijpen-wat-ik-lees"),
+  tr("components.onboarding.onboarding-modal.weten-waar-ik-moet-beginnen"),
+  tr("components.onboarding.onboarding-modal.elke-dag-lezen-als-vaste-gewoonte"),
+  tr("components.onboarding.onboarding-modal.dieper-studeren-met-goede-hulpmiddelen"),
 ]
 
 /** The app's StudyGoal id for each CHANGES answer. */
 const CHANGE_GOALS = ["understand_bible", "understand_bible", "daily_habit", "theology"] as const
 
 const EXPERIENCE: Choice[] = [
-  { code: "beginner", label: "Ik begin net" },
-  { code: "stories", label: "Ik ken de bekende verhalen" },
-  { code: "regular", label: "Ik lees regelmatig" },
-  { code: "years", label: "Ik studeer al jaren" },
+  { code: "beginner", label: tr("components.onboarding.onboarding-modal.ik-begin-net") },
+  { code: "stories", label: tr("components.onboarding.onboarding-modal.ik-ken-de-bekende-verhalen") },
+  { code: "regular", label: tr("components.onboarding.onboarding-modal.ik-lees-regelmatig") },
+  { code: "years", label: tr("components.onboarding.onboarding-modal.ik-studeer-al-jaren") },
 ]
 
 /**
@@ -90,12 +91,12 @@ const EXPERIENCE: Choice[] = [
  * Dutch translation added to the manifest later is appended after these.
  */
 const TRANSLATIONS: Choice[] = [
-  { code: "statenvertaling", label: "Statenvertaling" },
-  { code: "hsv", label: "Herziene Statenvertaling" },
+  { code: "statenvertaling", label: tr("components.onboarding.onboarding-modal.statenvertaling") },
+  { code: "hsv", label: tr("components.onboarding.onboarding-modal.herziene-statenvertaling") },
   { code: "openvertaling", label: "OpenVertaling" },
-  { code: "nbg51", label: "NBG-vertaling 1951" },
-  { code: "canisiusbijbel", label: "Canisiusbijbel 1939" },
-  { code: "heilige_schrift_1917", label: "De Heilige Schrift 1917" },
+  { code: "nbg51", label: tr("components.onboarding.onboarding-modal.nbg-vertaling-1951") },
+  { code: "canisiusbijbel", label: tr("components.onboarding.onboarding-modal.canisiusbijbel-1939") },
+  { code: "heilige_schrift_1917", label: tr("components.onboarding.onboarding-modal.de-heilige-schrift-1917") },
 ].map(c => ({ ...c, attribution: getBibleAttribution(c.code) }))
 
 const UNSURE = "unsure"
@@ -328,7 +329,7 @@ export function OnboardingModal({
       if (!res.ok) throw new Error(String(res.status))
       savedName.current = trimmed
     } catch {
-      toast({ description: "Naam opslaan mislukt. Je kunt dit later bij je profiel doen." })
+      toast({ description: tr("components.onboarding.onboarding-modal.naam-opslaan-mislukt-je-kunt-dit") })
     }
   }
 
@@ -401,7 +402,7 @@ export function OnboardingModal({
     if (isPro) return
     openProOffer({
       surface: "onboarding",
-      reason: "Je plan is klaar. Met Pro gebruik je vanaf vandaag alles wat BijbelStudie heeft.",
+      reason: tr("components.onboarding.onboarding-modal.je-plan-is-klaar-met-pro"),
     })
   }
 
@@ -410,25 +411,25 @@ export function OnboardingModal({
   const question = useMemo((): { title: string; subtitle?: string } => {
     switch (step) {
       case 1:
-        return { title: "Wat brengt je hier vandaag?" }
+        return { title: tr("components.onboarding.onboarding-modal.wat-brengt-je-hier-vandaag") }
       case 2:
-        return { title: "Als je één ding kon veranderen...", subtitle: "Kies wat het meest voor je telt." }
+        return { title: tr("components.onboarding.onboarding-modal.als-je-een-ding-kon-veranderen"), subtitle: tr("components.onboarding.onboarding-modal.kies-wat-het-meest-voor-je") }
       case 3:
-        return { title: "Hoe mogen we je noemen?", subtitle: "Dan maken we je plan persoonlijk." }
+        return { title: tr("components.onboarding.onboarding-modal.hoe-mogen-we-je-noemen"), subtitle: tr("components.onboarding.onboarding-modal.dan-maken-we-je-plan-persoonlijk") }
       case 4:
         return {
-          title: firstName ? `Fijn, ${firstName}. Hoe goed ken je de Bijbel?` : "Hoe goed ken je de Bijbel?",
-          subtitle: "Zo passen we de uitleg aan op waar je staat.",
+          title: firstName ? tr("components.onboarding.onboarding-modal.fijn-hoe-goed-ken-je-de", { firstName: firstName }) : tr("components.onboarding.onboarding-modal.hoe-goed-ken-je-de-bijbel"),
+          subtitle: tr("components.onboarding.onboarding-modal.zo-passen-we-de-uitleg-aan"),
         }
       case 5:
-        return { title: "Welke vertaling lees je het liefst?", subtitle: "Je kunt later altijd wisselen." }
+        return { title: tr("components.onboarding.onboarding-modal.welke-vertaling-lees-je-het-liefst"), subtitle: tr("components.onboarding.onboarding-modal.je-kunt-later-altijd-wisselen") }
       case 6:
         return {
-          title: "Wanneer wil je lezen?",
-          subtitle: "We sturen je dan een korte herinnering. Je kunt dit altijd wijzigen bij Instellingen.",
+          title: tr("components.onboarding.onboarding-modal.wanneer-wil-je-lezen"),
+          subtitle: tr("components.onboarding.onboarding-modal.we-sturen-je-dan-een-korte"),
         }
       default:
-        return { title: "Je plan is klaar." }
+        return { title: tr("components.onboarding.onboarding-modal.je-plan-is-klaar") }
     }
   }, [step, firstName])
 
@@ -478,9 +479,7 @@ export function OnboardingModal({
       case 3:
         return (
           <div>
-            <label htmlFor="onboarding-name" className="bs-meta mb-[7px] block font-semibold">
-              Voornaam
-            </label>
+            <label htmlFor="onboarding-name" className="bs-meta mb-[7px] block font-semibold">{tr("components.onboarding.onboarding-modal.voornaam")}</label>
             <span className="bs-field !h-[52px]">
               <input
                 id="onboarding-name"
@@ -504,7 +503,7 @@ export function OnboardingModal({
       case 5:
         return renderChoices(
           "translation",
-          [...translations, { code: UNSURE, label: "Weet ik nog niet" }],
+          [...translations, { code: UNSURE, label: tr("components.onboarding.onboarding-modal.weet-ik-nog-niet") }],
           translation,
           setTranslation,
         )
@@ -527,7 +526,7 @@ export function OnboardingModal({
                 onChange={e => setReminderLater(e.target.checked)}
                 className="sr-only"
               />
-              <span className="block text-[15px] font-bold text-ink">Ik kies later</span>
+              <span className="block text-[15px] font-bold text-ink">{tr("components.onboarding.onboarding-modal.ik-kies-later")}</span>
               <RadioMark active={reminderLater} />
             </label>
           </div>
@@ -566,7 +565,7 @@ export function OnboardingModal({
                 type="button"
                 onClick={() => goTo(step - 1)}
                 disabled={step === 1 || busy}
-                aria-label="Vorige stap"
+                aria-label={tr("components.onboarding.onboarding-modal.vorige-stap")}
                 className="bs-icon-btn flex-none disabled:invisible"
               >
                 <ArrowLeft size={22} />
@@ -579,9 +578,7 @@ export function OnboardingModal({
                 onClick={() => finish(false)}
                 disabled={busy}
                 className="bs-btn bs-btn-t flex-none disabled:opacity-60"
-              >
-                Overslaan
-              </button>
+              >{tr("components.onboarding.onboarding-modal.overslaan")}</button>
             </div>
 
             <div className="flex flex-1 px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-3 sm:px-7">
@@ -600,8 +597,7 @@ export function OnboardingModal({
                   {isPlanStep && <PathArt name="chestOpen" size={128} className="mx-auto mb-2" />}
                   <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1">
                     {!isPlanStep && (
-                      <p className="bs-eyebrow">
-                        Stap {step} van {TOTAL}
+                      <p className="bs-eyebrow">{rich(tr("components.onboarding.onboarding-modal.stap-van"), { step: step, tOTAL: TOTAL })}
                       </p>
                     )}
                     <DialogPrimitive.Title asChild>
@@ -615,7 +611,7 @@ export function OnboardingModal({
                       </DialogPrimitive.Description>
                     ) : (
                       <DialogPrimitive.Description className={isPlanStep ? "bs-body mt-1.5 !text-[16px]" : "sr-only"}>
-                        {isPlanStep ? "Ontgrendel het met Pro en begin direct." : "Kies het antwoord dat het best bij je past."}
+                        {isPlanStep ? tr("components.onboarding.onboarding-modal.ontgrendel-het-met-pro-en-begin") : tr("components.onboarding.onboarding-modal.kies-het-antwoord-dat-het-best")}
                       </DialogPrimitive.Description>
                     )}
                   </div>
@@ -630,9 +626,7 @@ export function OnboardingModal({
                   disabled={!ready || busy}
                   data-track={isPlanStep && !preview ? "onboarding_complete" : undefined}
                   className={cn("bs-btn bs-btn-lg bs-btn-full mt-[22px]", ready && !busy ? "bs-btn-p" : "bs-btn-off")}
-                >
-                  Doorgaan
-                </button>
+                >{tr("components.onboarding.onboarding-modal.doorgaan")}</button>
               </div>
             </div>
           </div>
@@ -652,18 +646,18 @@ function PlanReady() {
   const rows = [
     {
       Icon: LockOpen,
-      title: "Vandaag",
-      text: "Alles van Pro open: alle commentaren, de grondtekst en meer vragen aan de assistent.",
+      title: tr("components.onboarding.onboarding-modal.vandaag"),
+      text: tr("components.onboarding.onboarding-modal.alles-van-pro-open-alle-commentaren"),
     },
     {
       Icon: CreditCard,
-      title: "Wat het kost",
-      text: `${euro(PLANS.weekly.amountCents)} per week, of ${euro(PLANS.annual.amountCents)} per jaar.`,
+      title: tr("components.onboarding.onboarding-modal.wat-het-kost"),
+      text: tr("components.onboarding.onboarding-modal.per-week-of-per-jaar", { amountCents: euro(PLANS.weekly.amountCents), amountCents2: euro(PLANS.annual.amountCents) }),
     },
     {
       Icon: XCircle,
-      title: "Opzeggen",
-      text: "Wanneer je wilt, via Instellingen. Lezen in elke vertaling blijft gratis.",
+      title: tr("components.onboarding.onboarding-modal.opzeggen"),
+      text: tr("components.onboarding.onboarding-modal.wanneer-je-wilt-via-instellingen-lezen"),
     },
   ]
   return (

@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { Snowflake } from "lucide-react"
 import { readHref, useDashboardData } from "../../hooks/useDashboardData"
@@ -73,7 +74,7 @@ export default function DashboardPage() {
   const todayIndex = Math.max(0, d.weekDays.findIndex(day => day.isToday))
 
   return (
-    <AppShell title="Dashboard">
+    <AppShell title={tr("app.dashboard.page.dashboard")}>
       <StoreReviewPopup />
       <div className="grid items-start gap-[22px] max-md:flex max-md:flex-col max-md:items-stretch max-md:gap-3.5 md:grid-cols-[minmax(0,1fr)_320px] min-[1700px]:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── The work ─────────────────────────────────────────────── */}
@@ -123,8 +124,8 @@ export default function DashboardPage() {
 
           <section className="bs-card max-md:order-3">
             <div className="flex items-baseline">
-              <h2 className="bs-h3 flex-1">Deze week</h2>
-              <span className="bs-meta bs-num">{d.weekTotal}× gelezen</span>
+              <h2 className="bs-h3 flex-1">{tr("app.dashboard.page.deze-week")}</h2>
+              <span className="bs-meta bs-num">{rich(tr("app.dashboard.page.gelezen"), { weekTotal: d.weekTotal })}</span>
             </div>
             <div className="mt-3.5">
               <WeekBars
@@ -139,16 +140,15 @@ export default function DashboardPage() {
                 {d.freezeHolding ? <StreakFrost size={26} /> : <StreakFlame size={26} />}
                 <div className="min-w-0 flex-1">
                   <div className="text-[14.5px] font-bold text-ink">
-                    {d.streak} {d.streak === 1 ? "dag" : "dagen"} op rij
-                  </div>
+                    {rich(tr("app.dashboard.page.op-rij"), { streak: d.streak, dagen: d.streak === 1 ? tr("app.dashboard.page.dag") : tr("app.dashboard.page.dagen") })}</div>
                   <p className="bs-small mt-1 flex items-start gap-1.5">
                     <Snowflake size={14} strokeWidth={2.2} aria-hidden className="mt-px flex-none" style={{ color: "var(--frost)" }} />
                     <span>
                       {d.freezeHolding
-                        ? `Een vriesdag houdt je reeks heel voor de dag die je oversloeg. Je hebt er nog ${d.freezes} over.`
+                        ? tr("app.dashboard.page.een-vriesdag-houdt-je-reeks-heel", { freezes: d.freezes })
                         : d.freezes > 0
-                          ? `${d.freezes} ${d.freezes === 1 ? "vriesdag" : "vriesdagen"} gespaard: mis je een dag, dan blijft je reeks staan. Je krijgt er een bij elke ${d.freezeEveryDays} dagen op rij.`
-                          : `Nog geen vriesdagen. Je krijgt er een bij elke ${d.freezeEveryDays} dagen op rij; die vangt een dag op die je mist.`}
+                          ? tr("app.dashboard.page.gespaard-mis-je-een-dag-dan", { freezes: d.freezes, vriesdagen: d.freezes === 1 ? tr("app.dashboard.page.vriesdag") : tr("app.dashboard.page.vriesdagen"), freezeEveryDays: d.freezeEveryDays })
+                          : tr("app.dashboard.page.nog-geen-vriesdagen-je-krijgt-er", { freezeEveryDays: d.freezeEveryDays })}
                     </span>
                   </p>
                 </div>

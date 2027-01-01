@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useSession } from "next-auth/react"
 import { useEffect, useState } from "react"
 import { ExternalLink } from "lucide-react"
@@ -57,11 +58,8 @@ export default function StoreReviewPopup() {
     <Dialog open={open} onOpenChange={(next) => { if (!next) close("dismissed") }}>
       <DialogContent className="max-w-[420px]">
         <DialogHeader>
-          <DialogTitle className="leading-snug">Wil je een beoordeling achterlaten?</DialogTitle>
-          <DialogDescription>
-            Deel je eerlijke mening over BijbelStudie in Google Play of de App Store. Zo weten
-            anderen wat ze van de app kunnen verwachten.
-          </DialogDescription>
+          <DialogTitle className="leading-snug">{tr("components.feedback.StoreReviewPopup.wil-je-een-beoordeling-achterlaten")}</DialogTitle>
+          <DialogDescription>{tr("components.feedback.StoreReviewPopup.deel-je-eerlijke-mening-over-bijbelstudie")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2.5 sm:flex-row">
           {STORES.map((store) =>
@@ -84,9 +82,7 @@ export default function StoreReviewPopup() {
           type="button"
           onClick={() => close("dismissed")}
           className="bs-btn bs-btn-t !text-ink-muted"
-        >
-          Niet nu
-        </button>
+        >{tr("components.feedback.StoreReviewPopup.niet-nu")}</button>
       </DialogContent>
     </Dialog>
   )

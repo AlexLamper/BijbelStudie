@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import AppShell from "../../components/shell/AppShell"
 import { Skeleton } from "../../components/kit/primitives"
 import { ProfileStyles } from "../../components/profile/ui"
@@ -8,9 +9,9 @@ import { ProfileStyles } from "../../components/profile/ui"
  */
 export default function ProfielLoading() {
   return (
-    <AppShell title="Profiel">
+    <AppShell title={tr("app.profiel.loading.profiel")}>
       <ProfileStyles />
-      <div role="status" aria-label="Profiel laden" className="pr-grid">
+      <div role="status" aria-label={tr("app.profiel.loading.profiel-laden")} className="pr-grid">
         <div className="pr-col">
           <Skeleton className="h-[180px] !rounded-card" />
           <div className="pr-stats">

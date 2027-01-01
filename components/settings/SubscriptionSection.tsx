@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { Loader2, CreditCard, PauseCircle, ArrowRight } from "lucide-react"
 import { SkeletonBlock } from "../ui/skeletons"
@@ -46,17 +47,17 @@ interface BillingState {
 
 /** What to call the store an entitlement came from, in Dutch. */
 const STORE_LABEL: Record<"apple" | "google", string> = {
-  apple: "de App Store",
-  google: "Google Play",
+  apple: tr("components.settings.SubscriptionSection.de-app-store"),
+  google: tr("components.settings.SubscriptionSection.google-play"),
 }
 
 const REASONS: { value: string; label: string }[] = [
-  { value: "too_expensive",      label: "Te duur" },
-  { value: "not_using",          label: "Ik gebruik het te weinig" },
-  { value: "missing_features",   label: "Ik mis functies" },
-  { value: "technical_problems", label: "Technische problemen" },
-  { value: "temporary_break",    label: "Ik neem even pauze" },
-  { value: "other",              label: "Anders" },
+  { value: "too_expensive",      label: tr("components.settings.SubscriptionSection.te-duur") },
+  { value: "not_using",          label: tr("components.settings.SubscriptionSection.ik-gebruik-het-te-weinig") },
+  { value: "missing_features",   label: tr("components.settings.SubscriptionSection.ik-mis-functies") },
+  { value: "technical_problems", label: tr("components.settings.SubscriptionSection.technische-problemen") },
+  { value: "temporary_break",    label: tr("components.settings.SubscriptionSection.ik-neem-even-pauze") },
+  { value: "other",              label: tr("components.settings.SubscriptionSection.anders") },
 ]
 
 function formatDate(value: string | null): string {
@@ -129,9 +130,9 @@ export function SubscriptionSection() {
       const res = await fetch("/api/subscription/portal", { method: "POST" })
       const data = await res.json()
       if (data.url) window.location.assign(data.url)
-      else { setError(data.error || "Kon het portaal niet openen"); setBusy(false) }
+      else { setError(data.error || tr("components.settings.SubscriptionSection.kon-het-portaal-niet-openen")); setBusy(false) }
     } catch {
-      setError("Kon het portaal niet openen")
+      setError(tr("components.settings.SubscriptionSection.kon-het-portaal-niet-openen"))
       setBusy(false)
     }
   }
@@ -145,12 +146,12 @@ export function SubscriptionSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ months }),
       })
-      if (!res.ok) throw new Error((await res.json())?.error || "Pauzeren mislukt")
+      if (!res.ok) throw new Error((await res.json())?.error || tr("components.settings.SubscriptionSection.pauzeren-mislukt"))
       trackNow("subscription_paused", { months: String(months) })
       setStage("idle")
       load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Pauzeren mislukt")
+      setError(e instanceof Error ? e.message : tr("components.settings.SubscriptionSection.pauzeren-mislukt"))
     } finally {
       setBusy(false)
     }
@@ -165,11 +166,11 @@ export function SubscriptionSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason, feedback }),
       })
-      if (!res.ok) throw new Error((await res.json())?.error || "Opzeggen mislukt")
+      if (!res.ok) throw new Error((await res.json())?.error || tr("components.settings.SubscriptionSection.opzeggen-mislukt"))
       setStage("done")
       load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Opzeggen mislukt")
+      setError(e instanceof Error ? e.message : tr("components.settings.SubscriptionSection.opzeggen-mislukt"))
     } finally {
       setBusy(false)
     }
@@ -177,7 +178,7 @@ export function SubscriptionSection() {
 
   if (loading) {
     return (
-      <div className="pt-[14px]" role="status" aria-label="Abonnement laden">
+      <div className="pt-[14px]" role="status" aria-label={tr("components.settings.SubscriptionSection.abonnement-laden")}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <SkeletonBlock className={"h-3.5 w-52"} />
@@ -197,9 +198,8 @@ export function SubscriptionSection() {
     return (
       <div className="content-in flex items-center gap-4 pt-[14px] max-sm:flex-wrap">
         <PathArt name="chestClosed" size={60} ground={false} />
-        <p className="bs-body flex-1">Je hebt op dit moment geen actief abonnement.</p>
-        <a href="/abonnement?source=nav" className="bs-btn bs-btn-p">
-          Bekijk Pro <ArrowRight size={16} strokeWidth={2.4} aria-hidden />
+        <p className="bs-body flex-1">{tr("components.settings.SubscriptionSection.je-hebt-op-dit-moment-geen")}</p>
+        <a href="/abonnement?source=nav" className="bs-btn bs-btn-p">{tr("components.settings.SubscriptionSection.bekijk-pro")}<ArrowRight size={16} strokeWidth={2.4} aria-hidden />
         </a>
       </div>
     )
@@ -223,17 +223,16 @@ export function SubscriptionSection() {
         <div className="min-w-0 flex-1">
           <p className="font-bold text-ink">
             {store
-              ? `BijbelStudie Pro · via ${STORE_LABEL[store]}`
-              : "BijbelStudie Pro · via je account"}
+              ? tr("components.settings.SubscriptionSection.bijbelstudie-pro-via", { store: STORE_LABEL[store] })
+              : tr("components.settings.SubscriptionSection.bijbelstudie-pro-via-je-account")}
           </p>
           <p className="bs-meta mt-0.5">
             {store
-              ? `Je Pro-toegang komt uit je aankoop in de app. Verlengen, wijzigen en opzeggen doe je daarom in ${STORE_LABEL[store]}, niet hier.`
-              : "Je hebt volledige toegang tot alle Pro-functies. Er is geen betaald abonnement aan dit account gekoppeld, dus er wordt ook niets afgeschreven."}
+              ? tr("components.settings.SubscriptionSection.je-pro-toegang-komt-uit-je", { store: STORE_LABEL[store] })
+              : tr("components.settings.SubscriptionSection.je-hebt-volledige-toegang-tot-alle")}
           </p>
           {store && state.storeExpiresAt && (
-            <p className="bs-meta mt-0.5">
-              Loopt door tot {formatDate(state.storeExpiresAt)}
+            <p className="bs-meta mt-0.5">{rich(tr("components.settings.SubscriptionSection.loopt-door-tot"), { storeExpiresAt: formatDate(state.storeExpiresAt) })}
             </p>
           )}
         </div>
@@ -257,25 +256,21 @@ export function SubscriptionSection() {
       <div className={ROW}>
         <PathArt name="chestOpen" size={60} ground={false} />
         <div className="min-w-0 flex-1">
-          <p className="font-bold text-ink">
-            BijbelStudie Pro · {state.interval === "annual" ? "Jaarlijks" : state.interval === "weekly" ? "Wekelijks" : "Maandelijks"}
+          <p className="font-bold text-ink">{rich(tr("components.settings.SubscriptionSection.bijbelstudie-pro"), { maandelijks: state.interval === "annual" ? tr("components.settings.SubscriptionSection.jaarlijks") : state.interval === "weekly" ? tr("components.settings.SubscriptionSection.wekelijks") : tr("components.settings.SubscriptionSection.maandelijks") })}
           </p>
           <p className="bs-meta mt-0.5">{plan.billedLabel}</p>
           {state.cancelAtPeriodEnd ? (
-            <p className="bs-meta mt-0.5 !text-warn">
-              Loopt af op {formatDate(state.currentPeriodEnd)}
+            <p className="bs-meta mt-0.5 !text-warn">{rich(tr("components.settings.SubscriptionSection.loopt-af-op"), { currentPeriodEnd: formatDate(state.currentPeriodEnd) })}
             </p>
           ) : state.currentPeriodEnd ? (
-            <p className="bs-meta mt-0.5">
-              Volgende verlenging op {formatDate(state.currentPeriodEnd)}
+            <p className="bs-meta mt-0.5">{rich(tr("components.settings.SubscriptionSection.volgende-verlenging-op"), { currentPeriodEnd: formatDate(state.currentPeriodEnd) })}
             </p>
           ) : null}
         </div>
 
         <div className="flex flex-shrink-0 items-center sm:justify-end">
           <button onClick={openPortal} disabled={busy} className={GHOST_BUTTON}>
-            <CreditCard size={16} aria-hidden /> Facturen en betaalgegevens
-          </button>
+            <CreditCard size={16} aria-hidden />{tr("components.settings.SubscriptionSection.facturen-en-betaalgegevens")}</button>
         </div>
       </div>
 
@@ -291,9 +286,7 @@ export function SubscriptionSection() {
             <button
               onClick={() => { setStage("confirm"); track("cancel_flow_opened") }}
               className="bs-link !text-ink-muted"
-            >
-              Abonnement opzeggen
-            </button>
+            >{tr("components.settings.SubscriptionSection.abonnement-opzeggen")}</button>
           )}
 
           {/* The one destructive step on this page, so it is marked as its own
@@ -302,12 +295,8 @@ export function SubscriptionSection() {
           {stage === "confirm" && (
             <div className="bs-a-rise space-y-4">
               <div>
-                <h3 className="bs-h3 text-ink">Abonnement opzeggen</h3>
-                <p className="bs-body mt-1 max-w-[640px]">
-                  De opzegging gaat in aan het einde van de huidige periode. Tot{" "}
-                  {formatDate(state.currentPeriodEnd)} houd je toegang tot Pro, daarna wordt er
-                  niets meer afgeschreven. Je notities en voortgang blijven bewaard.
-                </p>
+                <h3 className="bs-h3 text-ink">{tr("components.settings.SubscriptionSection.abonnement-opzeggen")}</h3>
+                <p className="bs-body mt-1 max-w-[640px]">{rich(tr("components.settings.SubscriptionSection.de-opzegging-gaat-in-aan-het"), { currentPeriodEnd: formatDate(state.currentPeriodEnd) })}</p>
               </div>
 
               {/* Optional, and labelled as such. Requiring feedback would make
@@ -316,9 +305,7 @@ export function SubscriptionSection() {
                   open. A real fieldset/legend, so the six radios are one named
                   group instead of six unrelated controls under a paragraph. */}
               <fieldset className="min-w-0">
-                <legend className="bs-meta !font-semibold">
-                  Wil je ons vertellen waarom? (optioneel)
-                </legend>
+                <legend className="bs-meta !font-semibold">{tr("components.settings.SubscriptionSection.wil-je-ons-vertellen-waarom-optioneel")}</legend>
                 <div className="mt-2 grid gap-y-1.5 sm:grid-cols-2 sm:gap-x-6">
                   {REASONS.map(r => (
                     <label key={r.value} className="flex cursor-pointer items-center gap-2.5 text-[13.5px] text-ink-body">
@@ -339,8 +326,8 @@ export function SubscriptionSection() {
               <textarea
                 value={feedback}
                 onChange={e => setFeedback(e.target.value.slice(0, 1000))}
-                placeholder="Wil je er iets aan toevoegen? (optioneel)"
-                aria-label="Toelichting bij het opzeggen"
+                placeholder={tr("components.settings.SubscriptionSection.wil-je-er-iets-aan-toevoegen")}
+                aria-label={tr("components.settings.SubscriptionSection.toelichting-bij-het-opzeggen")}
                 rows={3}
                 className="bs-field block text-[14.5px] text-ink"
               />
@@ -351,15 +338,11 @@ export function SubscriptionSection() {
                   disabled={busy}
                   className="bs-btn bs-btn-bad"
                 >
-                  {busy && <Loader2 size={14} aria-hidden className="animate-spin" />}
-                  Definitief opzeggen
-                </button>
+                  {rich(tr("components.settings.SubscriptionSection.definitief-opzeggen"), { spin: busy && <Loader2 size={14} aria-hidden className="animate-spin" /> })}</button>
                 <button
                   onClick={() => setStage("idle")}
                   className="bs-btn bs-btn-t"
-                >
-                  Toch niet
-                </button>
+                >{tr("components.settings.SubscriptionSection.toch-niet")}</button>
               </div>
 
               {/* Save offer, beside the exit rather than in front of it, and
@@ -369,27 +352,20 @@ export function SubscriptionSection() {
                   <div className="flex items-start gap-2.5">
                     <PauseCircle size={20} aria-hidden className="mt-0.5 flex-shrink-0 text-teal" />
                     <div className="min-w-0">
-                      <p className="bs-h3 text-ink">Liever even pauzeren?</p>
-                      <p className="bs-meta mt-0.5">
-                        Je betaalt tijdens de pauze niets en je gegevens, notities en voortgang
-                        blijven bewaard. Het abonnement hervat daarna vanzelf.
-                      </p>
+                      <p className="bs-h3 text-ink">{tr("components.settings.SubscriptionSection.liever-even-pauzeren")}</p>
+                      <p className="bs-meta mt-0.5">{tr("components.settings.SubscriptionSection.je-betaalt-tijdens-de-pauze-niets")}</p>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
                     {[1, 2, 3].map(m => (
                       <button key={m} onClick={() => pause(m)} disabled={busy} className={GHOST_BUTTON}>
-                        {m} {m === 1 ? "maand" : "maanden"} pauzeren
-                      </button>
+                        {rich(tr("components.settings.SubscriptionSection.pauzeren"), { m: m, maanden: m === 1 ? tr("components.settings.SubscriptionSection.maand") : tr("components.settings.SubscriptionSection.maanden") })}</button>
                     ))}
                   </div>
 
                   {state.interval === "monthly" && ownCents * 12 > plans.annual.amountCents && (
-                    <p className="bs-meta">
-                      Te duur? Op het jaarplan betaal je {effectivePerMonth(plans.annual)} per maand
-                      en bespaar je {euro(ownCents * 12 - plans.annual.amountCents)} per jaar.
-                    </p>
+                    <p className="bs-meta">{rich(tr("components.settings.SubscriptionSection.te-duur-op-het-jaarplan-betaal"), { annual: effectivePerMonth(plans.annual), amountCents: euro(ownCents * 12 - plans.annual.amountCents) })}</p>
                   )}
                 </div>
               )}
@@ -401,10 +377,7 @@ export function SubscriptionSection() {
       {/* Outside the block above on purpose: the reload after cancelling flips
           cancelAtPeriodEnd, which used to unmount this confirmation unread. */}
       {stage === "done" && (
-        <p role="status" className="bs-body bs-a-rise border-t border-line pt-[14px]">
-          Je abonnement is opgezegd. Je houdt toegang tot{" "}
-          {formatDate(state.currentPeriodEnd)}.
-        </p>
+        <p role="status" className="bs-body bs-a-rise border-t border-line pt-[14px]">{rich(tr("components.settings.SubscriptionSection.je-abonnement-is-opgezegd-je-houdt"), { currentPeriodEnd: formatDate(state.currentPeriodEnd) })}</p>
       )}
     </div>
   )

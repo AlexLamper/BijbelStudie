@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, Reorder, motion, useReducedMotion } from 'framer-motion';
@@ -35,8 +36,8 @@ interface Turn {
 
 const BACK = '/studies';
 
-const PRAISE = ['Goed zo!', 'Helemaal goed!', 'Mooi!', 'Precies!', 'Sterk!', 'Uitstekend!'];
-const COMFORT = ['Net niet', 'Nog niet goed', 'Bijna', 'Helaas'];
+const PRAISE = [tr("components.learn.RoundPlayer.goed-zo"), tr("components.learn.RoundPlayer.helemaal-goed"), tr("components.learn.RoundPlayer.mooi"), tr("components.learn.RoundPlayer.precies"), tr("components.learn.RoundPlayer.sterk"), tr("components.learn.RoundPlayer.uitstekend")];
+const COMFORT = [tr("components.learn.RoundPlayer.net-niet"), tr("components.learn.RoundPlayer.nog-niet-goed"), tr("components.learn.RoundPlayer.bijna"), tr("components.learn.RoundPlayer.helaas")];
 
 /** Past its size and back, for the marks. */
 const SPRING = { type: 'spring', stiffness: 300, damping: 13 } as const;
@@ -94,7 +95,7 @@ export default function RoundPlayer({
   const finish = useCallback(async (id: string) => {
     const res = await fetch(`/api/v1/learn/session/${id}/finish`, { method: 'POST' });
     if (!res.ok) {
-      setError('Je resultaat kon niet worden opgeslagen. Probeer het opnieuw.');
+      setError(tr("components.learn.RoundPlayer.je-resultaat-kon-niet-worden-opgeslagen"));
       return;
     }
     const data = (await res.json()) as FinishResult;
@@ -119,7 +120,7 @@ export default function RoundPlayer({
       const data = await res.json();
       if (!res.ok) {
         if (data?.error === 'ENERGY_EMPTY') setOutOfEnergy(true);
-        else setError(data?.message ?? 'Er ging iets mis. Probeer het opnieuw.');
+        else setError(data?.message ?? tr("components.learn.RoundPlayer.er-ging-iets-mis-probeer-het"));
         return;
       }
       const view = data as SessionView;
@@ -134,7 +135,7 @@ export default function RoundPlayer({
       setQueue(open.map((exercise) => ({ exercise, retry: false })));
       if (open.length === 0) await finish(view.id);
     } catch {
-      setError('Er ging iets mis. Probeer het opnieuw.');
+      setError(tr("components.learn.RoundPlayer.er-ging-iets-mis-probeer-het"));
     } finally {
       setBusy(false);
       setLoading(false);
@@ -168,7 +169,7 @@ export default function RoundPlayer({
         body: JSON.stringify({ exerciseId: turn.exercise.id, answer: value }),
       });
       if (!res.ok) {
-        setError('Je antwoord kon niet worden nagekeken. Probeer het opnieuw.');
+        setError(tr("components.learn.RoundPlayer.je-antwoord-kon-niet-worden-nagekeken"));
         return;
       }
       const data = (await res.json()) as Feedback;
@@ -198,8 +199,8 @@ export default function RoundPlayer({
   const eyebrow = useMemo(() => {
     if (!session || !turn) return '';
     const n = Math.min(total, total - (queue.filter((t) => !t.retry).length - position - 1));
-    if (session.kind === 'review') return `Herhalen - ${n} van ${total}`;
-    return `Vraag ${n} van ${total}${turn.exercise.type === 'tf' ? ' - juist of onjuist' : ''}`;
+    if (session.kind === 'review') return tr("components.learn.RoundPlayer.herhalen-van", { n: n, total: total });
+    return tr("components.learn.RoundPlayer.vraag-van", { n: n, total: total, onjuist: turn.exercise.type === 'tf' ? ' - juist of onjuist' : '' });
   }, [session, turn, total, queue, position]);
 
   // Digits pick an answer, Enter presses the button at the bottom.
@@ -234,7 +235,7 @@ export default function RoundPlayer({
   const asking = Boolean(session && turn && !result);
   const progress = asking ? Math.round(((position + (feedback ? 1 : 0.4)) / Math.max(1, queue.length)) * 100) : 0;
   const bar = asking ? (
-    <div className="bs-bar !h-2.5 flex-1" role="progressbar" aria-label="Voortgang van de ronde" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+    <div className="bs-bar !h-2.5 flex-1" role="progressbar" aria-label={tr("components.learn.RoundPlayer.voortgang-van-de-ronde")} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
       <i style={{ width: `${progress}%`, transitionDuration: '.45s' }} />
     </div>
   ) : null;
@@ -247,7 +248,7 @@ export default function RoundPlayer({
           bar ? <div className="flex flex-none px-5 pt-5">{bar}</div> : null
         ) : (
           <header className="flex h-16 flex-none items-center gap-1 pl-2.5 pr-5">
-            <button type="button" onClick={leave} aria-label="Sluiten" className="bs-icon-btn">
+            <button type="button" onClick={leave} aria-label={tr("components.learn.RoundPlayer.sluiten")} className="bs-icon-btn">
               <X size={24} />
             </button>
             {bar}
@@ -260,7 +261,7 @@ export default function RoundPlayer({
         {foot}
       </div>
       {reporting && turn ? (
-        <QuestionReport page={`Ronde: ${info.intro?.title ?? info.studyTitle}`} details={reportLines(info, turn.exercise, feedback, choice, order)} onClose={() => setReporting(false)} />
+        <QuestionReport page={tr("components.learn.RoundPlayer.ronde", { studyTitle: info.intro?.title ?? info.studyTitle })} details={reportLines(info, turn.exercise, feedback, choice, order)} onClose={() => setReporting(false)} />
       ) : null}
     </div>
   );
@@ -275,7 +276,7 @@ export default function RoundPlayer({
 
   if (!session) {
     if (loading || (!info.intro && !error)) return shell(<Skeleton />, null, false);
-    if (!info.intro) return shell(null, embedded ? null : footer(<button type="button" onClick={leave} className={primary}>Terug naar mijn pad</button>));
+    if (!info.intro) return shell(null, embedded ? null : footer(<button type="button" onClick={leave} className={primary}>{tr("components.learn.RoundPlayer.terug-naar-mijn-pad")}</button>));
     return shell(
       <>
         <Emblem kind={info.kind} />
@@ -289,9 +290,9 @@ export default function RoundPlayer({
         <>
           <button type="button" data-main onClick={() => void start()} disabled={busy} className={primary}>
             <Play size={16} fill="currentColor" aria-hidden />
-            {info.kind === 'test' ? 'Begin +30 XP' : 'Start +10 XP'}
+            {info.kind === 'test' ? tr("components.learn.RoundPlayer.begin-30-xp") : tr("components.learn.RoundPlayer.start-10-xp")}
           </button>
-          <button type="button" onClick={leave} className={quiet}>{info.kind === 'test' ? 'Later' : 'Nu niet'}</button>
+          <button type="button" onClick={leave} className={quiet}>{info.kind === 'test' ? tr("components.learn.RoundPlayer.later") : tr("components.learn.RoundPlayer.nu-niet")}</button>
         </>,
       ),
     );
@@ -306,7 +307,7 @@ export default function RoundPlayer({
     const picked = choice === o.id;
     const ok = Boolean(feedback) && right.has(o.id);
     const bad = Boolean(feedback) && picked && !ok;
-    const note = ex.type !== 'tf' ? null : bad ? 'Jouw antwoord' : ok && !picked ? 'Goede antwoord' : null;
+    const note = ex.type !== 'tf' ? null : bad ? tr("components.learn.RoundPlayer.jouw-antwoord") : ok && !picked ? tr("components.learn.RoundPlayer.goede-antwoord") : null;
     return (
       <button
         key={o.id}
@@ -330,7 +331,7 @@ export default function RoundPlayer({
 
   const statement = (
     <div className="bs-card !px-[15px] !py-3">
-      <p className="text-[15px] font-semibold leading-[1.4]">Antwoord: {ex.statement}</p>
+      <p className="text-[15px] font-semibold leading-[1.4]">{rich(tr("components.learn.RoundPlayer.antwoord"), { statement: ex.statement })}</p>
     </div>
   );
 
@@ -402,7 +403,7 @@ export default function RoundPlayer({
   } else if (ex.type === 'order') {
     question = (
       <>
-        {feedback ? null : <p className="bs-meta -mt-1.5 mb-2.5">Sleep de regels op hun plek.</p>}
+        {feedback ? null : <p className="bs-meta -mt-1.5 mb-2.5">{tr("components.learn.RoundPlayer.sleep-de-regels-op-hun-plek")}</p>}
         <Reorder.Group axis="y" values={order} onReorder={feedback ? () => {} : setOrder} className="flex flex-col gap-2.5">
           {order.map((item, i) => {
             const ok = Boolean(feedback) && feedback!.answer[i] === item.id;
@@ -414,7 +415,7 @@ export default function RoundPlayer({
                 drag={feedback ? false : 'y'}
                 role="listitem"
                 tabIndex={feedback ? -1 : 0}
-                aria-label={`Plaats ${i + 1}: ${item.text}`}
+                aria-label={tr("components.learn.RoundPlayer.plaats", { i: i + 1, text: item.text })}
                 onKeyDown={(e) => {
                   const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
                   const to = i + step;
@@ -451,8 +452,7 @@ export default function RoundPlayer({
     <>
       {turn.retry ? (
         <p className="bs-eyebrow flex items-center gap-1.5 !text-warn">
-          <RefreshCw size={13} strokeWidth={2.6} aria-hidden /> Nog een keer
-        </p>
+          <RefreshCw size={13} strokeWidth={2.6} aria-hidden />{tr("components.learn.RoundPlayer.nog-een-keer")}</p>
       ) : (
         <p className="bs-eyebrow">{eyebrow}</p>
       )}
@@ -477,7 +477,7 @@ export default function RoundPlayer({
               onClick={() => void answer(ex.type === 'order' ? order.map((o) => o.id) : (choice as string))}
               className={`${btn(ready ? 'p' : 'off', 'lg', true)} ${MAIN} disabled:!opacity-100`}
             >
-              {ready ? 'Controleer' : 'Kies een antwoord'}
+              {ready ? tr("components.learn.RoundPlayer.controleer") : tr("components.learn.RoundPlayer.kies-een-antwoord")}
             </button>,
           ),
       false,
@@ -511,18 +511,17 @@ export default function RoundPlayer({
                 transition={{ ...SPRING, delay: 0.225 }}
                 className="inline-flex items-center gap-1 rounded-full bg-surface py-[5px] pl-[7px] pr-[11px] text-[14px] font-bold"
               >
-                <StreakFlame size={19} /> {combo} op rij
-              </motion.span>
+                <StreakFlame size={19} /> {combo}{tr("components.learn.RoundPlayer.op-rij")}</motion.span>
             ) : null}
           </AnimatePresence>
-          <button type="button" onClick={() => setReporting(true)} aria-label="Fout in deze vraag melden" className="bs-icon-btn -mr-2 flex-none">
+          <button type="button" onClick={() => setReporting(true)} aria-label={tr("components.learn.RoundPlayer.fout-in-deze-vraag-melden")} className="bs-icon-btn -mr-2 flex-none">
             <Flag size={20} />
           </button>
         </div>
         <div className="max-h-[min(253px,30dvh)] overflow-y-auto">
           {!feedback.correct && ex.type !== 'order' ? (
             <>
-              <p className="bs-small mt-2.5 font-bold">Goede antwoord</p>
+              <p className="bs-small mt-2.5 font-bold">{tr("components.learn.RoundPlayer.goede-antwoord")}</p>
               <p className="mt-px text-[15px] font-bold leading-[1.35]">{ex.options.find((o) => right.has(o.id))?.text}</p>
             </>
           ) : null}
@@ -531,17 +530,14 @@ export default function RoundPlayer({
           ) : null}
           {href ? (
             <a href={href} target="_blank" rel="noreferrer" className={btn('s', 'sm', false, 'mt-2.5')}>
-              <BookOpen size={16} aria-hidden /> Lees het vers
-            </a>
+              <BookOpen size={16} aria-hidden />{tr("components.learn.RoundPlayer.lees-het-vers")}</a>
           ) : null}
           {comesBack ? (
             <p className="bs-small mt-2 flex items-center gap-1.5">
-              <RotateCcw size={15} className="flex-none" aria-hidden /> Deze vraag komt morgen terug.
-            </p>
+              <RotateCcw size={15} className="flex-none" aria-hidden />{tr("components.learn.RoundPlayer.deze-vraag-komt-morgen-terug")}</p>
           ) : null}
         </div>
-        <button type="button" data-main onClick={() => void next()} disabled={busy} className={`${primary} mt-3.5`}>
-          Doorgaan <ArrowRight size={18} aria-hidden />
+        <button type="button" data-main onClick={() => void next()} disabled={busy} className={`${primary} mt-3.5`}>{tr("components.learn.RoundPlayer.doorgaan")}<ArrowRight size={18} aria-hidden />
         </button>
       </div>
     </motion.div>,
@@ -558,7 +554,7 @@ function Mark({ ok }: { ok: boolean }) {
   return (
     <span className={`${MARK} text-white ${ok ? 'bg-success-fill' : 'bg-danger'}`}>
       <Icon size={15} strokeWidth={3.2} aria-hidden />
-      <span className="sr-only">{ok ? 'Goed' : 'Fout'}</span>
+      <span className="sr-only">{ok ? tr("components.learn.RoundPlayer.goed") : tr("components.learn.RoundPlayer.fout")}</span>
     </span>
   );
 }
@@ -590,7 +586,7 @@ function Emblem({ kind, pop = false }: { kind: SessionKind; pop?: boolean }) {
 function Skeleton() {
   const line = 'rounded-[10px] bg-line';
   return (
-    <div role="status" aria-label="Vragen klaarzetten" className="skeleton-pulse">
+    <div role="status" aria-label={tr("components.learn.RoundPlayer.vragen-klaarzetten")} className="skeleton-pulse">
       <div className={`${line} h-3 w-[110px] !rounded-md`} />
       <div className={`${line} mt-2.5 h-5`} />
       <div className={`${line} mb-[18px] mt-2 h-5 w-[220px]`} />
@@ -638,17 +634,17 @@ function Verdict({ correct }: { correct: boolean }) {
 function reportLines(info: RoundInfo, ex: PublicExercise, feedback: Feedback | null, choice: string | null, order: { id: string; text: string }[]): string[] {
   const text = (id: string) => ex.options.find((o) => o.id === id)?.text ?? id;
   return [
-    `Studie: ${info.studyTitle}`,
-    `Ronde: ${info.kind}${info.ref != null ? ` ${info.ref}` : ''}`,
-    `Vraag-id: ${ex.id}`,
+    tr("components.learn.RoundPlayer.studie", { studyTitle: info.studyTitle }),
+    tr("components.learn.RoundPlayer.ronde-2", { kind: info.kind, ref: info.ref != null ? ` ${info.ref}` : '' }),
+    tr("components.learn.RoundPlayer.vraag-id", { id: ex.id }),
     '',
-    `Vraag: ${ex.prompt}`,
-    ...(ex.statement ? [`Stelling: ${ex.statement}`] : []),
-    'Opties:',
+    tr("components.learn.RoundPlayer.vraag", { prompt: ex.prompt }),
+    ...(ex.statement ? [tr("components.learn.RoundPlayer.stelling", { statement: ex.statement })] : []),
+    tr("components.learn.RoundPlayer.opties"),
     ...ex.options.map((o) => `- ${o.text}`),
-    ...(feedback ? [`Als juist gemarkeerd: ${feedback.answer.map(text).join(' / ')}`] : []),
-    `Gekozen door gebruiker: ${ex.type === 'order' ? order.map((o) => o.text).join(' / ') : choice ? text(choice) : '-'}`,
-    ...(feedback?.explanation ? [`Uitleg: ${feedback.explanation}`] : []),
+    ...(feedback ? [tr("components.learn.RoundPlayer.als-juist-gemarkeerd", { join: feedback.answer.map(text).join(' / ') })] : []),
+    tr("components.learn.RoundPlayer.gekozen-door-gebruiker", { choice: ex.type === 'order' ? order.map((o) => o.text).join(' / ') : choice ? text(choice) : '-' }),
+    ...(feedback?.explanation ? [tr("components.learn.RoundPlayer.uitleg", { explanation: feedback.explanation })] : []),
   ];
 }
 
@@ -680,7 +676,7 @@ function endScreen(
   const wrong = result.total - result.score;
   const score = { value: `${result.score}/${result.total}`, label: 'goed', accent: true };
   const tomorrow = wrong > 0 ? (
-    <Note>{wrong === 1 ? '1 vraag komt morgen terug' : `${wrong} vragen komen morgen terug`} in je herhaling.</Note>
+    <Note>{rich(tr("components.learn.RoundPlayer.in-je-herhaling"), { terug: wrong === 1 ? tr("components.learn.RoundPlayer.1-vraag-komt-morgen-terug") : tr("components.learn.RoundPlayer.vragen-komen-morgen-terug", { wrong: wrong }) })}</Note>
   ) : null;
   const on = (label: string) => (
     <button type="button" data-main onClick={leave} className={primary}>
@@ -697,70 +693,67 @@ function endScreen(
   if (result.kind === 'lesson') {
     return [
       <>
-        {head(wrong === 0 ? 'Alles goed!' : 'Quiz klaar')}
+        {head(wrong === 0 ? tr("components.learn.RoundPlayer.alles-goed") : tr("components.learn.RoundPlayer.quiz-klaar"))}
         <Tiles items={[score]} />
         {tomorrow}
       </>,
-      <button key="again" type="button" onClick={again} disabled={busy} className={quiet}>Nog een keer</button>,
+      <button key="again" type="button" onClick={again} disabled={busy} className={quiet}>{tr("components.learn.RoundPlayer.nog-een-keer-2")}</button>,
     ];
   }
   if (result.kind === 'review') {
     return [
       <>
-        {head('Herhaling klaar')}
-        <p className="text-[15px] leading-[1.5] text-ink-muted">
-          Wat je goed had, zie je over 3 dagen nog een keer. Daarna na 7 en 21 dagen.
-        </p>
+        {head(tr("components.learn.RoundPlayer.herhaling-klaar"))}
+        <p className="text-[15px] leading-[1.5] text-ink-muted">{tr("components.learn.RoundPlayer.wat-je-goed-had-zie-je")}</p>
       </>,
       <>
-        {on('Terug naar mijn pad')}
-        {moreDue > 0 ? <button type="button" onClick={again} disabled={busy} className={quiet}>Nog een ronde</button> : null}
+        {on(tr("components.learn.RoundPlayer.terug-naar-mijn-pad"))}
+        {moreDue > 0 ? <button type="button" onClick={again} disabled={busy} className={quiet}>{tr("components.learn.RoundPlayer.nog-een-ronde")}</button> : null}
       </>,
     ];
   }
   if (result.kind === 'test' && !result.passed) {
     return [
       <>
-        {head('Nog net niet')}
+        {head(tr("components.learn.RoundPlayer.nog-net-niet"))}
         <Tiles items={[score, { value: `${result.passMark}`, label: 'nodig' }]} />
-        <Note>Je fouten komen terug in je herhaling. Probeer het gerust opnieuw, je verliest niets.</Note>
+        <Note>{tr("components.learn.RoundPlayer.je-fouten-komen-terug-in-je")}</Note>
       </>,
       <>
         <button type="button" data-main onClick={again} disabled={busy} className={primary}>
-          <RotateCcw size={18} aria-hidden /> Opnieuw proberen
-        </button>
-        <button type="button" onClick={leave} className={quiet}>Terug naar mijn pad</button>
+          <RotateCcw size={18} aria-hidden />{tr("components.learn.RoundPlayer.opnieuw-proberen")}</button>
+        <button type="button" onClick={leave} className={quiet}>{tr("components.learn.RoundPlayer.terug-naar-mijn-pad")}</button>
       </>,
     ];
   }
   if (result.kind === 'test') {
     return [
       <>
-        {head(info.ref != null ? `Deel ${info.ref} gehaald` : 'Gehaald')}
+        {head(info.ref != null ? tr("components.learn.RoundPlayer.deel-gehaald", { ref: info.ref }) : tr("components.learn.RoundPlayer.gehaald"))}
         <Tiles items={[score, { value: `+${result.xp}`, label: 'XP' }]} />
         {result.opened ? (
           <div className="bs-card text-left">
-            <p className="bs-eyebrow">Nu open</p>
+            <p className="bs-eyebrow">{tr("components.learn.RoundPlayer.nu-open")}</p>
             <h2 className="bs-h3 mt-0.5">{result.opened.title}</h2>
             <p className="bs-meta">{result.opened.subtitle}</p>
           </div>
         ) : null}
       </>,
-      on('Verder'),
+      on(tr("components.learn.RoundPlayer.verder")),
     ];
   }
   return [
     <>
-      {head('Goed geoefend')}
+      {head(tr("components.learn.RoundPlayer.goed-geoefend"))}
       <Tiles
         items={[
           { value: `+${result.xp}`, label: 'XP' },
           score,
-          { value: result.xpTotal.toLocaleString('nl-NL'), label: 'XP totaal' },
+          { value: result.xpTotal.toLocaleString('nl-NL'), label: tr("components.learn.RoundPlayer.xp-totaal") },
         ]}
       />
       {tomorrow}
     </>,
-    on('Verder'),
+    on(tr("components.learn.RoundPlayer.verder")),
   ];
 }

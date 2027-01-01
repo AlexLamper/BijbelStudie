@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { Search, X } from "lucide-react"
 
 export function SearchField({
@@ -20,7 +21,7 @@ export function SearchField({
         className="text-ink placeholder:text-ink-muted max-md:!text-[16px]"
       />
       {value ? (
-        <button type="button" onClick={() => onChange("")} aria-label="Wissen" className="-mr-2 grid h-8 w-8 flex-none place-items-center rounded-[10px] text-ink-muted hover:bg-line-soft">
+        <button type="button" onClick={() => onChange("")} aria-label={tr("components.friends.SearchField.wissen")} className="-mr-2 grid h-8 w-8 flex-none place-items-center rounded-[10px] text-ink-muted hover:bg-line-soft">
           <X size={18} />
         </button>
       ) : null}

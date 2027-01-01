@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ProMark from './ProMark';
@@ -39,8 +40,8 @@ export default function RankingCard({ xp }: { xp: number }) {
   if (rows.length === 0) return null;
 
   return (
-    <section className="bs-card" aria-label="Ranglijst">
-      <h2 className="bs-h3">Ranglijst</h2>
+    <section className="bs-card" aria-label={tr("components.ranking.RankingCard.ranglijst")}>
+      <h2 className="bs-h3">{tr("components.ranking.RankingCard.ranglijst")}</h2>
       <ol className="-mx-2 mb-[6px] mt-2">
         {rows.map((row) => (
           <li
@@ -55,13 +56,11 @@ export default function RankingCard({ xp }: { xp: number }) {
               <span className="bs-trunc min-w-0 font-semibold">{row.name}</span>
               {row.pro && <ProMark mine={row.isMe} />}
             </span>
-            <span className="bs-num font-bold">{points(row.xp)} XP</span>
+            <span className="bs-num font-bold">{rich(tr("components.ranking.RankingCard.xp"), { xp: points(row.xp) })}</span>
           </li>
         ))}
       </ol>
-      <Link href="/ranglijst" className="bs-link block py-1 text-center">
-        Bekijk de ranglijst
-      </Link>
+      <Link href="/ranglijst" className="bs-link block py-1 text-center">{tr("components.ranking.RankingCard.bekijk-de-ranglijst")}</Link>
     </section>
   );
 }

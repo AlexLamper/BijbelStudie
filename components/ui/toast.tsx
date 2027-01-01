@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import * as React from "react"
 import * as ToastPrimitives from "@radix-ui/react-toast"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -20,7 +21,7 @@ const ToastViewport = React.forwardRef<
   // the header under it; each toast turns pointer events back on.
   <ToastPrimitives.Viewport
     ref={ref}
-    label="Meldingen ({hotkey})"
+    label={tr("components.ui.toast.meldingen")}
     className={cn(
       "pointer-events-none fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 pt-[max(1rem,env(safe-area-inset-top))] md:bottom-0 md:right-0 md:top-auto md:max-w-[420px] md:flex-col md:pt-4",
       className
@@ -94,7 +95,7 @@ const ToastClose = React.forwardRef<
       className
     )}
     toast-close=""
-    aria-label="Sluiten"
+    aria-label={tr("components.ui.toast.sluiten")}
     {...props}
   >
     <X className="h-4 w-4" aria-hidden />

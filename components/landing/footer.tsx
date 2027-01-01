@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link"
 import { BrandIcon } from "../ui/BrandIcon"
 import CookieSettingsButton from "../ui/CookieSettingsButton"
@@ -44,25 +45,22 @@ export function Footer({ frame }: { frame?: string } = {}) {
           {/* Brand column */}
           <div className="space-y-4">
             {/* The footer is #1F2937 in both themes, so the wordmark stays white. */}
-            <Link href="/" className="inline-flex items-center gap-2" aria-label="BijbelStudie">
+            <Link href="/" className="inline-flex items-center gap-2" aria-label={tr("components.landing.footer.bijbelstudie")}>
               <BrandIcon
-                alt="BijbelStudie"
+                alt={tr("components.landing.footer.bijbelstudie")}
                 size={26}
                 className="h-[26px] w-[26px]"
               />
-              <span className="text-base font-bold tracking-tight text-white">
-                Bijbel<span style={{ color: "#2DD4BF" }}>Studie</span>
+              <span className="text-base font-bold tracking-tight text-white">{rich(tr("components.landing.footer.bijbel"), { span: <span style={{ color: "#2DD4BF" }}>{tr("components.landing.footer.studie")}</span> })}
               </span>
             </Link>
-            <p className="max-w-xs text-sm leading-relaxed" style={{ color: FOOTER_MUTED }}>
-              BijbelStudie: bijbelstudie online en in de app, met vertalingen, commentaren en begeleide lessen. Op één plek.
-            </p>
+            <p className="max-w-xs text-sm leading-relaxed" style={{ color: FOOTER_MUTED }}>{tr("components.landing.footer.bijbelstudie-bijbelstudie-online-en-in-de")}</p>
           </div>
 
           {/* About */}
           <div className="space-y-4">
             <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">
-              {"Over BijbelStudie"}
+              {tr("components.landing.footer.over-bijbelstudie")}
             </h3>
             <ul className="space-y-3">
               {[
@@ -73,15 +71,15 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 // dead links that just landed on "/". "Over ons" is dropped
                 // rather than repointed - there is no about-us content
                 // anywhere on the site to send it to.
-                { href: "/#in-actie", label: "Functies" },
-                { href: "/#prijzen",  label: "Prijzen" },
+                { href: "/#in-actie", label: tr("components.landing.footer.functies") },
+                { href: "/#prijzen",  label: tr("components.landing.footer.prijzen") },
                 { href: "/#faq",      label: "FAQ" },
-                { href: "/studies",   label: "Begeleide studies" },
+                { href: "/studies",   label: tr("components.landing.footer.begeleide-studies") },
                 // The guide for the head term, from every page. The homepage
                 // is the brand's answer to "bijbelstudie"; /bijbelstudie is
                 // the "how do I do one" answer, and a sitewide link with a
                 // descriptive anchor is the floor of internal links it gets.
-                { href: "/bijbelstudie", label: "Hoe doe je een bijbelstudie?" },
+                { href: "/bijbelstudie", label: tr("components.landing.footer.hoe-doe-je-een-bijbelstudie") },
                 // The footer's one link into the reference cluster. A sitemap
                 // entry only tells Google a URL exists; it passes no authority
                 // and no anchor text. The cluster's real links now come from
@@ -91,14 +89,14 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 // which is why the footer can keep selling the product. This
                 // line stays as the sitewide floor: Google weighs boilerplate
                 // links lightly, but it is the one that is on every page.
-                { href: "/bijbelboeken", label: "Bijbelboeken" },
+                { href: "/bijbelboeken", label: tr("components.landing.footer.bijbelboeken") },
                 // Same reasoning for the second reference cluster: the topic
                 // hub, whose question is itself a search ("wat zegt de Bijbel").
-                { href: "/bijbel-over", label: "Wat zegt de Bijbel?" },
+                { href: "/bijbel-over", label: tr("components.landing.footer.wat-zegt-de-bijbel") },
                 // The store listings, so every page links the site to its two
                 // apps (the same URLs as the Organization's sameAs).
-                { href: APP_STORE_URL, label: "BijbelStudie-app voor iPhone" },
-                ...(PLAY_STORE_URL ? [{ href: PLAY_STORE_URL, label: "BijbelStudie-app voor Android" }] : []),
+                { href: APP_STORE_URL, label: tr("components.landing.footer.bijbelstudie-app-voor-iphone") },
+                ...(PLAY_STORE_URL ? [{ href: PLAY_STORE_URL, label: tr("components.landing.footer.bijbelstudie-app-voor-android") }] : []),
               ].map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href}
@@ -114,14 +112,14 @@ export function Footer({ frame }: { frame?: string } = {}) {
           {/* Support */}
           <div className="space-y-4">
             <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">
-              {"Ondersteuning"}
+              {tr("components.landing.footer.ondersteuning")}
             </h3>
             <ul className="space-y-3">
               {[
-                { href: "/inloggen",   label: "Inloggen" },
-                { href: "/registreren", label: "Registreren" },
-                { href: "/help",          label: "Help" },
-                { href: "/contact",       label: "Contact" },
+                { href: "/inloggen",   label: tr("components.landing.footer.inloggen") },
+                { href: "/registreren", label: tr("components.landing.footer.registreren") },
+                { href: "/help",          label: tr("components.landing.footer.help") },
+                { href: "/contact",       label: tr("components.landing.footer.contact") },
               ].map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href}
@@ -137,13 +135,13 @@ export function Footer({ frame }: { frame?: string } = {}) {
           {/* Legal */}
           <div className="space-y-4">
             <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">
-              {"Juridisch"}
+              {tr("components.landing.footer.juridisch")}
             </h3>
             <ul className="space-y-3">
               {[
-                { href: "/privacybeleid",   label: "Privacybeleid" },
-                { href: "/algemene-voorwaarden", label: "Servicevoorwaarden" },
-                { href: "/account-verwijderen", label: "Account verwijderen" },
+                { href: "/privacybeleid",   label: tr("components.landing.footer.privacybeleid") },
+                { href: "/algemene-voorwaarden", label: tr("components.landing.footer.servicevoorwaarden") },
+                { href: "/account-verwijderen", label: tr("components.landing.footer.account-verwijderen") },
               ].map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href}
@@ -167,9 +165,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
             and the maker. Plain crawlable <a> links without nofollow, so the
             sites read as one publisher (lib/family.ts holds the shared copy). */}
         <div className="mt-14 pt-8" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">
-            Meer van AL Design
-          </h3>
+          <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">{tr("components.landing.footer.meer-van-al-design")}</h3>
           <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-3xl">
             {FAMILY_PRODUCTS.map(({ name, url, description }) => (
               <li key={url}>
@@ -183,23 +179,18 @@ export function Footer({ frame }: { frame?: string } = {}) {
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-xs" style={{ color: FOOTER_MUTED }}>
-            Een product van{" "}
-            <a href={AL_DESIGN.url} rel="noopener"
+          <p className="mt-5 text-xs" style={{ color: FOOTER_MUTED }}>{rich(tr("components.landing.footer.een-product-van"), { a: <a href={AL_DESIGN.url} rel="noopener"
               className="font-semibold transition-colors hover:text-white" style={{ color: FOOTER_MUTED }}>
               {AL_DESIGN.name}
-            </a>
+            </a> })}
           </p>
         </div>
 
         {/* Bottom bar: the copyright on the left, the maker on the right. */}
         <div className="mt-8 flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between"
           style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <p className="text-xs" style={{ color: FOOTER_MUTED }}>
-            &copy; {new Date().getFullYear()} BijbelStudie. Alle rechten voorbehouden.
-          </p>
-          <p className="text-xs" style={{ color: FOOTER_MUTED }}>
-            Gemaakt door <span style={{ color: "#2DD4BF" }}>Alex Lamper</span>
+          <p className="text-xs" style={{ color: FOOTER_MUTED }}>{rich(tr("components.landing.footer.bijbelstudie-alle-rechten-voorbehouden"), { fullYear: new Date().getFullYear() })}</p>
+          <p className="text-xs" style={{ color: FOOTER_MUTED }}>{rich(tr("components.landing.footer.gemaakt-door"), { span: <span style={{ color: "#2DD4BF" }}>{tr("components.landing.footer.alex-lamper")}</span> })}
           </p>
         </div>
       </div>

@@ -4,6 +4,7 @@
  * One interactive lesson of "Mijn pad", the web twin of the app's
  * LeerpadRunner. A question that was missed comes back once after the last one.
  */
+import { tr } from "../../lib/i18n";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -42,7 +43,7 @@ const isQuestion = (step: Step): step is Extract<Step, { t: 'mc' | 'order' | 'ma
   step.t === 'mc' || step.t === 'order' || step.t === 'match';
 
 /** The part of the lesson a step belongs to when the data does not say. */
-const STAGE: Partial<Record<Step['t'], string>> = { order: 'Verhaallijn', read: 'Lezen', match: 'Begrip', reflect: 'Verdieping' };
+const STAGE: Partial<Record<Step['t'], string>> = { order: tr("components.leerpad.LessonPlayer.verhaallijn"), read: tr("components.leerpad.LessonPlayer.lezen"), match: tr("components.leerpad.LessonPlayer.begrip"), reflect: tr("components.leerpad.LessonPlayer.verdieping") };
 
 export default function LessonPlayer({
   lesson,
@@ -163,7 +164,7 @@ export default function LessonPlayer({
       setDone(outcome);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Opslaan is niet gelukt.');
+      setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : tr("components.leerpad.LessonPlayer.opslaan-is-niet-gelukt"));
     } finally {
       setSaving(false);
     }
@@ -212,16 +213,14 @@ export default function LessonPlayer({
     return () => window.removeEventListener('keydown', onKey);
   }, [leaving, settingsOpen]);
 
-  const label = saving ? 'Opslaan...' : index + 1 >= queue.length ? 'Les afronden' : 'Doorgaan';
+  const label = saving ? tr("components.leerpad.LessonPlayer.opslaan") : index + 1 >= queue.length ? tr("components.leerpad.LessonPlayer.les-afronden") : tr("components.leerpad.LessonPlayer.doorgaan");
   const progress = (index + (result === null ? 0.4 : 1)) / queue.length;
   const stage = step.stage || STAGE[step.t];
   const ready = step.t !== 'map' || mapDone || !step.tasks?.length;
   const failed = error ? (
     <div role="alert" className="mb-2 flex w-full max-w-[420px] items-center gap-3 rounded-[12px] bg-ink px-4 py-2.5 text-[14px] text-surface">
       <span className="min-w-0 flex-1">{error}</span>
-      <button type="button" onClick={() => void finish()} className="rounded font-bold underline">
-        Opnieuw
-      </button>
+      <button type="button" onClick={() => void finish()} className="rounded font-bold underline">{tr("components.leerpad.LessonPlayer.opnieuw")}</button>
     </div>
   ) : null;
 
@@ -252,7 +251,7 @@ export default function LessonPlayer({
           <header className="relative flex h-16 flex-none items-center gap-2.5 px-2.5">
             <button
               type="button"
-              aria-label="Les stoppen"
+              aria-label={tr("components.leerpad.LessonPlayer.les-stoppen")}
               onClick={() => {
                 tapFeel();
                 if (index === 0) leave();
@@ -264,7 +263,7 @@ export default function LessonPlayer({
             </button>
             <div
               role="progressbar"
-              aria-label="Voortgang van de les"
+              aria-label={tr("components.leerpad.LessonPlayer.voortgang-van-de-les")}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress * 100)}
@@ -275,7 +274,7 @@ export default function LessonPlayer({
             <button
               ref={settingsButton}
               type="button"
-              aria-label="Leesinstellingen"
+              aria-label={tr("components.leerpad.LessonPlayer.leesinstellingen")}
               aria-expanded={settingsOpen}
               onClick={() => {
                 tapFeel();
@@ -289,7 +288,7 @@ export default function LessonPlayer({
               <div
                 ref={settings}
                 role="dialog"
-                aria-label="Leesinstellingen"
+                aria-label={tr("components.leerpad.LessonPlayer.leesinstellingen")}
                 data-reader-panel
                 className={`bs-a-rise absolute right-2.5 top-[58px] z-[41] max-h-[calc(100dvh-80px)] w-[min(calc(100vw-20px),312px)] overflow-y-auto ${PANEL}`}
               >
@@ -337,7 +336,7 @@ export default function LessonPlayer({
                   ) : step.t === 'reflect' ? (
                     <Reflect step={step} stage={stage} value={reflection} onChange={setReflection} />
                   ) : step.t === 'map' ? (
-                    <MapStep step={step} stage={stage ?? 'Verhaallijn'} chapter={lesson.chapter} onDone={onMapDone} onNextPlace={onNextPlace} />
+                    <MapStep step={step} stage={stage ?? tr("components.leerpad.LessonPlayer.verhaallijn")} chapter={lesson.chapter} onDone={onMapDone} onNextPlace={onNextPlace} />
                   ) : step.t === 'mc' ? (
                     <Choice step={step} stage={stage} locked={result !== null} onReady={onReady} />
                   ) : step.t === 'order' ? (
@@ -357,7 +356,7 @@ export default function LessonPlayer({
                   rightAnswer={step.t === 'mc' ? step.options[step.answer] : undefined}
                   explanation={step.exp}
                   link={<PassageChip passage={step.passage} />}
-                  note={willReturn ? 'Deze vraag komt straks terug.' : undefined}
+                  note={willReturn ? tr("components.leerpad.LessonPlayer.deze-vraag-komt-straks-terug") : undefined}
                   buttonLabel={label}
                   busy={saving}
                   onNext={next}
@@ -367,9 +366,9 @@ export default function LessonPlayer({
                 <Foot>
                   {failed}
                   {isQuestion(step) ? (
-                    <MainButton key="check" label="Controleer" off={!check} arrow={false} onClick={checked} />
+                    <MainButton key="check" label={tr("components.leerpad.LessonPlayer.controleer")} off={!check} arrow={false} onClick={checked} />
                   ) : nextPlace ? (
-                    <MainButton key="next" label="Volgende plaats" onClick={nextPlace} />
+                    <MainButton key="next" label={tr("components.leerpad.LessonPlayer.volgende-plaats")} onClick={nextPlace} />
                   ) : (
                     <MainButton key="next" label={label} off={!ready} busy={saving} onClick={next} />
                   )}

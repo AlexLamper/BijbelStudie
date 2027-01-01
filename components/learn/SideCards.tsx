@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import React from 'react';
 import { PathArt } from './art/PathArt';
 import { Btn } from '../kit/Btn';
@@ -16,13 +17,13 @@ export function ContinueCard({ number, count, pct, onContinue }: { number: numbe
   return (
     <div className="bs-card flex h-[121px] flex-none flex-col justify-between !py-3.5">
       <div className="flex items-baseline gap-2">
-        <h2 className="bs-h3 flex-1">Verder met les {number}</h2>
+        <h2 className="bs-h3 flex-1">{rich(tr("components.learn.SideCards.verder-met-les"), { number: number })}</h2>
         <span className="bs-meta bs-num font-bold">{Math.round(width)}%</span>
       </div>
-      <div className="bs-bar !h-2.5" role="img" aria-label={`Les ${number} van ${count}`}>
+      <div className="bs-bar !h-2.5" role="img" aria-label={tr("components.learn.SideCards.les-van", { number: number, count: count })}>
         <i style={{ width: `${width}%` }} />
       </div>
-      <Btn full className="h-10" onClick={onContinue} aria-label={`Verder met les ${number}`}>Verder</Btn>
+      <Btn full className="h-10" onClick={onContinue} aria-label={tr("components.learn.SideCards.verder-met-les", { number: number })}>{tr("components.learn.SideCards.verder")}</Btn>
     </div>
   );
 }
@@ -35,15 +36,15 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
   const reached = hasGoal && xpToday >= xpGoal;
   const pct = hasGoal ? clampPct((xpToday / xpGoal) * 100) : 0;
   const label = hasGoal ? `${xpToday} / ${xpGoal}` : `${xpToday} XP`;
-  const goalLine = reached ? 'Dagdoel gehaald' : hasGoal ? `Verdien ${xpGoal} XP` : 'Verdien XP met een les';
+  const goalLine = reached ? tr("components.learn.SideCards.dagdoel-gehaald") : hasGoal ? tr("components.learn.SideCards.verdien-xp", { xpGoal: xpGoal }) : tr("components.learn.SideCards.verdien-xp-met-een-les");
   const total = xpTotal.toLocaleString('nl-NL');
   const aria = hasGoal
-    ? `Dagdoel: ${xpToday} van ${xpGoal} XP${reached ? ', gehaald' : ''}. ${total} XP in totaal. Bekijk hoe je vooruitgaat.`
-    : `Dagdoel: ${xpToday} XP vandaag. ${total} XP in totaal. Bekijk hoe je vooruitgaat.`;
+    ? tr("components.learn.SideCards.dagdoel-van-xp-xp-in-totaal", { xpToday: xpToday, xpGoal: xpGoal, gehaald: reached ? ', gehaald' : '', total: total })
+    : tr("components.learn.SideCards.dagdoel-xp-vandaag-xp-in-totaal", { xpToday: xpToday, total: total });
 
   return (
     <button type="button" onClick={onClick} aria-label={aria} className={`bs-card flex flex-none flex-col gap-2.5 ${CLICKABLE}`}>
-      <span className="bs-h3 block">Dagdoel</span>
+      <span className="bs-h3 block">{tr("components.learn.SideCards.dagdoel")}</span>
       <span className="bs-row">
         <PathArt name="bolt" size={50} ground={false} />
         <span className="block min-w-0 flex-1">
@@ -65,7 +66,7 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
         </span>
       </span>
       <span className="bs-divider block" />
-      <span className="bs-meta block"><b className="bs-num text-ink">{total}</b> XP in totaal</span>
+      <span className="bs-meta block">{rich(tr("components.learn.SideCards.xp-in-totaal"), { b: <b className="bs-num text-ink">{total}</b> })}</span>
     </button>
   );
 }
@@ -84,18 +85,18 @@ function Fact({ art, label, value }: { art: string; label: string; value: string
 
 export function StudyFactsCard({ onClick, type, count, hours, done }: { onClick: () => void; type: string; count: number; hours: string; done: number }) {
   // Every book study is one bible book; the catalogue calls it "Boek".
-  const kind = type === 'Boek' ? 'Bijbelboek' : type;
+  const kind = type === 'Boek' ? tr("components.learn.SideCards.bijbelboek") : type;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Over deze studie. Soort: ${kind}. Lessen: ${done} van ${count} klaar. Tijd: ${hours}.`}
+      aria-label={tr("components.learn.SideCards.over-deze-studie-soort-lessen-van", { kind: kind, done: done, count: count, hours: hours })}
       className={`bs-card flex flex-none flex-col gap-3 ${CLICKABLE}`}
     >
-      <span className="bs-h3 block">Over deze studie</span>
-      <Fact art="bookOpen" label="Soort" value={kind} />
-      <Fact art="trail" label="Lessen" value={`${done} van ${count} klaar`} />
-      <Fact art="hourglass" label="Tijd" value={hours} />
+      <span className="bs-h3 block">{tr("components.learn.SideCards.over-deze-studie")}</span>
+      <Fact art="bookOpen" label={tr("components.learn.SideCards.soort")} value={kind} />
+      <Fact art="trail" label={tr("components.learn.SideCards.lessen")} value={`${done} van ${count} klaar`} />
+      <Fact art="hourglass" label={tr("components.learn.SideCards.tijd")} value={hours} />
     </button>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import Link from 'next/link';
 import { PROMO_LINK } from '../../lib/promo';
 
@@ -13,11 +14,8 @@ import { PROMO_LINK } from '../../lib/promo';
  */
 export function PromoBanner() {
   return (
-    <div className="px-4 py-2.5 text-center text-sm text-white" style={{ backgroundColor: '#0F766E' }} aria-label="BijbelStudie Pro">
-      <strong className="font-extrabold">BijbelStudie Pro</strong> - alle commentaren en de grondtekst.{' '}
-      <Link href={PROMO_LINK} className="ml-2 whitespace-nowrap font-bold text-white underline underline-offset-2">
-        Bekijk Pro
-      </Link>
+    <div className="px-4 py-2.5 text-center text-sm text-white" style={{ backgroundColor: '#0F766E' }} aria-label={tr("components.landing.PromoBanner.bijbelstudie-pro")}>
+      {rich(tr("components.landing.PromoBanner.alle-commentaren-en-de-grondtekst"), { strong: <strong className="font-extrabold">{tr("components.landing.PromoBanner.bijbelstudie-pro")}</strong>, link: <Link href={PROMO_LINK} className="ml-2 whitespace-nowrap font-bold text-white underline underline-offset-2">{tr("components.landing.PromoBanner.bekijk-pro")}</Link> })}
     </div>
   );
 }

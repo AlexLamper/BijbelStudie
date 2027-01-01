@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import type { CSSProperties } from "react";
 import { clearConsent } from "../../lib/cookieConsent";
 
@@ -12,7 +13,7 @@ import { clearConsent } from "../../lib/cookieConsent";
 export default function CookieSettingsButton({
   className,
   style,
-  label = "Cookie-instellingen",
+  label = tr("components.ui.CookieSettingsButton.cookie-instellingen"),
 }: {
   className?: string;
   style?: CSSProperties;

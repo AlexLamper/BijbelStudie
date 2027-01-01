@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useCallback, useState } from "react"
 import { friendsClient } from "../../lib/friends/client"
 import type { FriendPostBody } from "../../lib/friends/types"
@@ -29,12 +30,12 @@ export type ShareState = "idle" | "sharing" | "shared" | "failed"
  */
 const MAX_BODY = 2000
 
-export const SHARE_TO_KRING_LABEL = "Deel met je vrienden"
+export const SHARE_TO_KRING_LABEL = tr("components.friends.ShareToKring.deel-met-je-vrienden")
 
 export const SHARE_TO_KRING_FEEDBACK: Record<Exclude<ShareState, "idle">, string> = {
-  sharing: "Delen...",
-  shared: "Gedeeld met je vriendenkring.",
-  failed: "Delen lukte niet.",
+  sharing: tr("components.friends.ShareToKring.delen"),
+  shared: tr("components.friends.ShareToKring.gedeeld-met-je-vriendenkring"),
+  failed: tr("components.friends.ShareToKring.delen-lukte-niet"),
 }
 
 /**

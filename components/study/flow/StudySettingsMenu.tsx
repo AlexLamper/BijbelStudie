@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Maximize2, Volume2 } from 'lucide-react';
@@ -11,21 +12,21 @@ import VersionPicker from '../VersionPicker';
 const EYEBROW = 'bs-eyebrow mb-1.5 block text-ink-muted';
 
 const FONT_SIZES: { value: ReadingPreferences['fontSize']; label: string; name: string; size: number }[] = [
-  { value: 'sm', label: 'A', name: 'Klein', size: 12 },
-  { value: 'base', label: 'A', name: 'Normaal', size: 14 },
-  { value: 'lg', label: 'A', name: 'Groot', size: 16 },
-  { value: 'xl', label: 'A', name: 'Extra groot', size: 18 },
+  { value: 'sm', label: 'A', name: tr("components.study.flow.StudySettingsMenu.klein"), size: 12 },
+  { value: 'base', label: 'A', name: tr("components.study.flow.StudySettingsMenu.normaal"), size: 14 },
+  { value: 'lg', label: 'A', name: tr("components.study.flow.StudySettingsMenu.groot"), size: 16 },
+  { value: 'xl', label: 'A', name: tr("components.study.flow.StudySettingsMenu.extra-groot"), size: 18 },
 ];
 
 const FONT_FAMILIES: { value: ReadingPreferences['fontFamily']; label: string }[] = [
-  { value: 'serif', label: 'Serif' },
-  { value: 'sans', label: 'Schreefloos' },
+  { value: 'serif', label: tr("components.study.flow.StudySettingsMenu.serif") },
+  { value: 'sans', label: tr("components.study.flow.StudySettingsMenu.schreefloos") },
 ];
 
 const LINE_HEIGHTS: { value: ReadingPreferences['lineHeight']; label: string }[] = [
-  { value: 'normal', label: 'Compact' },
-  { value: 'relaxed', label: 'Ruim' },
-  { value: 'loose', label: 'Extra ruim' },
+  { value: 'normal', label: tr("components.study.flow.StudySettingsMenu.compact") },
+  { value: 'relaxed', label: tr("components.study.flow.StudySettingsMenu.ruim") },
+  { value: 'loose', label: tr("components.study.flow.StudySettingsMenu.extra-ruim") },
 ];
 
 /** A row of mutually exclusive choices. */
@@ -159,7 +160,7 @@ export default function StudySettingsMenu({
           />
           <motion.div
             role="dialog"
-            aria-label="Instellingen voor deze sessie"
+            aria-label={tr("components.study.flow.StudySettingsMenu.instellingen-voor-deze-sessie")}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
@@ -167,32 +168,32 @@ export default function StudySettingsMenu({
             className="absolute right-2.5 top-[58px] z-[41] flex max-h-[calc(100dvh-80px)] w-[min(calc(100vw-20px),312px)] flex-col gap-3.5 overflow-y-auto rounded-[18px] border border-line bg-surface p-4 text-[14.5px] leading-[1.5] text-ink shadow-[var(--pop)]"
           >
             <div>
-              <p className={EYEBROW}>Vertaling</p>
+              <p className={EYEBROW}>{tr("components.study.flow.StudySettingsMenu.vertaling")}</p>
               <VersionPicker versions={versions} current={version} onPick={onVersionChange}>
-                <button type="button" aria-label="Vertaling kiezen" data-track="study_settings_version" className="bs-field px-3 text-left">
-                  <span className="bs-trunc min-w-0 flex-1 font-semibold">{versions.find((v) => v.id === version)?.name ?? 'Vertaling'}</span>
+                <button type="button" aria-label={tr("components.study.flow.StudySettingsMenu.vertaling-kiezen")} data-track="study_settings_version" className="bs-field px-3 text-left">
+                  <span className="bs-trunc min-w-0 flex-1 font-semibold">{versions.find((v) => v.id === version)?.name ?? tr("components.study.flow.StudySettingsMenu.vertaling")}</span>
                   <ChevronDown size={18} className="flex-none text-ink-muted" aria-hidden />
                 </button>
               </VersionPicker>
-              <p className="bs-small mt-1.5">Alleen voor deze les. Je studie-instelling verandert niet.</p>
+              <p className="bs-small mt-1.5">{tr("components.study.flow.StudySettingsMenu.alleen-voor-deze-les-je-studie")}</p>
             </div>
 
             <Segmented
-              label="Tekstgrootte"
+              label={tr("components.study.flow.StudySettingsMenu.tekstgrootte")}
               value={preferences.fontSize}
               options={FONT_SIZES}
               onChange={(fontSize) => onUpdatePreferences({ fontSize })}
             />
 
             <Segmented
-              label="Lettertype"
+              label={tr("components.study.flow.StudySettingsMenu.lettertype")}
               value={preferences.fontFamily}
               options={FONT_FAMILIES}
               onChange={(fontFamily) => onUpdatePreferences({ fontFamily })}
             />
 
             <Segmented
-              label="Regelafstand"
+              label={tr("components.study.flow.StudySettingsMenu.regelafstand")}
               value={preferences.lineHeight}
               options={LINE_HEIGHTS}
               onChange={(lineHeight) => onUpdatePreferences({ lineHeight })}
@@ -200,7 +201,7 @@ export default function StudySettingsMenu({
 
             <div className="bs-rows -mb-2 border-t border-line">
               <Toggle
-                label="Versnummers"
+                label={tr("components.study.flow.StudySettingsMenu.versnummers")}
                 on={preferences.showVerseNumbers}
                 onToggle={() =>
                   onUpdatePreferences({ showVerseNumbers: !preferences.showVerseNumbers })
@@ -208,14 +209,14 @@ export default function StudySettingsMenu({
                 icon="1"
               />
               <Toggle
-                label="Geluid"
-                hint="Bij het wisselen van stap"
+                label={tr("components.study.flow.StudySettingsMenu.geluid")}
+                hint={tr("components.study.flow.StudySettingsMenu.bij-het-wisselen-van-stap")}
                 on={soundOn}
                 onToggle={onToggleSound}
                 icon={<Volume2 size={20} />}
               />
               <Toggle
-                label="Volledig scherm"
+                label={tr("components.study.flow.StudySettingsMenu.volledig-scherm")}
                 on={fullscreen}
                 onToggle={onToggleFullscreen}
                 icon={<Maximize2 size={19} />}

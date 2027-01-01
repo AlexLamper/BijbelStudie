@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
@@ -41,13 +42,8 @@ export default function StudyError({
           <AlertTriangle size={22} style={{ color: '#D97706' }} />
         </span>
 
-        <h1 className="text-xl font-bold text-foreground mb-1.5">
-          De studie kon even niet worden geladen
-        </h1>
-        <p className="text-sm text-gray-500 dark:text-muted-foreground leading-relaxed">
-          Dit is bijna altijd tijdelijk. Je voortgang, je reflectie en je quizantwoorden zijn
-          bewaard - probeer het opnieuw.
-        </p>
+        <h1 className="text-xl font-bold text-foreground mb-1.5">{tr("app.studie.error.de-studie-kon-even-niet-worden")}</h1>
+        <p className="text-sm text-gray-500 dark:text-muted-foreground leading-relaxed">{tr("app.studie.error.dit-is-bijna-altijd-tijdelijk-je")}</p>
 
         <div className="mt-6 flex flex-col sm:flex-row gap-2.5 justify-center">
           <button
@@ -56,19 +52,15 @@ export default function StudyError({
             className="press inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
             style={{ backgroundColor: TEAL }}
           >
-            <RotateCcw size={15} /> Opnieuw proberen
-          </button>
+            <RotateCcw size={15} />{tr("app.studie.error.opnieuw-proberen")}</button>
           <Link
             href="/studies"
             className="press inline-flex items-center justify-center h-11 px-5 rounded-xl text-sm font-medium border border-gray-200 dark:border-border bg-white dark:bg-card text-foreground no-underline hover:bg-gray-50 dark:hover:bg-secondary"
-          >
-            Alle studies
-          </Link>
+          >{tr("app.studie.error.alle-studies")}</Link>
         </div>
 
         {error.digest && (
-          <p className="mt-6 text-[11px] text-gray-400 dark:text-muted-foreground">
-            Foutcode: {error.digest}
+          <p className="mt-6 text-[11px] text-gray-400 dark:text-muted-foreground">{rich(tr("app.studie.error.foutcode"), { digest: error.digest })}
           </p>
         )}
       </div>

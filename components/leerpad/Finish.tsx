@@ -1,6 +1,7 @@
 'use client';
 
 /** The end of a lesson: a ring that fills to the score, the XP counting up, confetti. */
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Check, Flame } from 'lucide-react';
@@ -79,7 +80,7 @@ export default function Finish({
         <div
           className="relative h-[200px] w-[200px] flex-none"
           role="img"
-          aria-label={total === 0 ? 'Klaar' : `${correct} van ${total} goed`}
+          aria-label={total === 0 ? tr("components.leerpad.Finish.klaar") : tr("components.leerpad.Finish.van-goed", { correct: correct, total: total })}
         >
           <svg viewBox="-115 -115 230 230" className="h-full w-full">
             <circle r={84} fill="none" strokeWidth={18} className="stroke-line" />
@@ -125,12 +126,12 @@ export default function Finish({
         <h1 className="bs-h1 mt-[22px] max-w-[420px]">{title}</h1>
         <div className="mt-4 flex gap-3" style={{ opacity: below, transform: `translateY(${18 * (1 - below)}px)` }}>
           {xp > 0 ? (
-            <Reward className="pl-3" icon={<PathArt name="bolt" size={34} ground={false} />} text={`+${Math.round(xp * easeOut(part(LANDED, 0.72)))} XP`} />
+            <Reward className="pl-3" icon={<PathArt name="bolt" size={34} ground={false} />} text={tr("components.leerpad.Finish.xp", { lANDED: Math.round(xp * easeOut(part(LANDED, 0.72))) })} />
           ) : null}
           {streak ? (
             <Reward
               className="pl-3.5"
-              label={`Leesreeks: ${streak}`}
+              label={tr("components.leerpad.Finish.leesreeks", { streak: streak })}
               icon={<Flame size={26} className="fill-flame text-flame" aria-hidden />}
               text={String(streak)}
             />
@@ -138,7 +139,7 @@ export default function Finish({
         </div>
       </div>
       <Foot>
-        <MainButton label="Verder op je pad" onClick={onDone} />
+        <MainButton label={tr("components.leerpad.Finish.verder-op-je-pad")} onClick={onDone} />
       </Foot>
     </div>
   );

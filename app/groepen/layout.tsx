@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth"
@@ -5,8 +6,8 @@ import { authOptions } from "../../lib/authOptions"
 import SessionProvider from "../../components/providers/SessionProvider"
 
 export const metadata: Metadata = {
-  title: "Groepen",
-  description: "Bijbelstudie in groepsverband",
+  title: tr("app.groepen.layout.groepen"),
+  description: tr("app.groepen.layout.bijbelstudie-in-groepsverband"),
 }
 
 /**

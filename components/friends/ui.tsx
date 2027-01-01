@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { ChevronRight } from "lucide-react"
 import { FriendAvatar } from "./FriendAvatar"
 import { FriendLink } from "./FriendLink"
@@ -40,7 +41,7 @@ export function FriendRowLink({
     <FriendLink person={person} className={ROW_LINK}>
       <FriendAvatar name={person.name} image={person.image} size={40} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14.5px] font-bold text-ink">{person.name || "Een lezer"}</span>
+        <span className="block truncate text-[14.5px] font-bold text-ink">{person.name || tr("components.friends.ui.een-lezer")}</span>
         {sub ? <span className="bs-meta block truncate">{sub}</span> : null}
       </span>
       {aside}

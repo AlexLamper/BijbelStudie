@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, Check, Copy, Eraser, Languages, NotebookPen, Share2, Volume2, X } from 'lucide-react';
 import type { HighlightColor } from '../../hooks/useVerseAnnotations';
@@ -9,12 +10,12 @@ import s from './reader.module.css';
 
 /** The six colours, with their class for the words and for the dot. */
 export const HIGHLIGHTS: { id: HighlightColor; label: string; name: string }[] = [
-  { id: 'yellow', label: 'Geel', name: 'bs-geel' },
-  { id: 'blue', label: 'Blauw', name: 'bs-blauw' },
-  { id: 'green', label: 'Groen', name: 'bs-groen' },
-  { id: 'pink', label: 'Roze', name: 'bs-roze' },
-  { id: 'purple', label: 'Paars', name: 'bs-paars' },
-  { id: 'orange', label: 'Oranje', name: 'bs-oranje' },
+  { id: 'yellow', label: tr("components.study.VerseMenu.geel"), name: 'bs-geel' },
+  { id: 'blue', label: tr("components.study.VerseMenu.blauw"), name: 'bs-blauw' },
+  { id: 'green', label: tr("components.study.VerseMenu.groen"), name: 'bs-groen' },
+  { id: 'pink', label: tr("components.study.VerseMenu.roze"), name: 'bs-roze' },
+  { id: 'purple', label: tr("components.study.VerseMenu.paars"), name: 'bs-paars' },
+  { id: 'orange', label: tr("components.study.VerseMenu.oranje"), name: 'bs-oranje' },
 ];
 
 export const highlightClass = (color: HighlightColor) => HIGHLIGHTS.find(h => h.id === color)?.name ?? 'bs-geel';
@@ -130,15 +131,15 @@ export default function VerseMenu({
     >
       <div className="bs-row gap-2 pb-2.5 pl-1.5 pr-0.5">
         <h2 className="bs-h3 flex-1 text-ink">{reference}</h2>
-        <button type="button" onClick={() => onClose(true)} aria-label="Sluiten" className="bs-icon-btn h-8 w-8">
+        <button type="button" onClick={() => onClose(true)} aria-label={tr("components.study.VerseMenu.sluiten")} className="bs-icon-btn h-8 w-8">
           <X size={17} aria-hidden />
         </button>
       </div>
-      <div role="group" aria-label="Markeerkleur" className="flex items-center gap-3 px-1.5 pb-3">
+      <div role="group" aria-label={tr("components.study.VerseMenu.markeerkleur")} className="flex items-center gap-3 px-1.5 pb-3">
         <HighlightDots value={color} onPick={onColor} />
         <span className="flex-1" />
         {color && (
-          <button type="button" onClick={() => onColor(null)} aria-label="Markering verwijderen" title="Markering verwijderen" className="bs-icon-btn -my-0.5 h-8 w-8">
+          <button type="button" onClick={() => onColor(null)} aria-label={tr("components.study.VerseMenu.markering-verwijderen")} title={tr("components.study.VerseMenu.markering-verwijderen")} className="bs-icon-btn -my-0.5 h-8 w-8">
             <Eraser size={18} aria-hidden />
           </button>
         )}
@@ -146,32 +147,29 @@ export default function VerseMenu({
       <div className="bs-divider" />
       <div className="grid grid-cols-2 gap-0.5 pt-1.5">
         <button type="button" onClick={onNote} className={item}>
-          <NotebookPen size={18} aria-hidden />Notitie
-        </button>
+          <NotebookPen size={18} aria-hidden />{tr("components.study.VerseMenu.notitie")}</button>
         {onSpeak && (
           <button type="button" onClick={onSpeak} className={item}>
-            <Volume2 size={18} aria-hidden />Voorlezen
-          </button>
+            <Volume2 size={18} aria-hidden />{tr("components.study.VerseMenu.voorlezen")}</button>
         )}
         <button type="button" onClick={() => void copyText(formatVerseForCopy({ text, reference, attribution }))} className={item}>
           {copied === 'done' ? <Check size={18} strokeWidth={2.8} className="text-teal" aria-hidden /> : <Copy size={18} aria-hidden />}
-          {copied === 'done' ? 'Gekopieerd' : copied === 'failed' ? 'Niet gelukt' : 'Kopiëren'}
+          {copied === 'done' ? tr("components.study.VerseMenu.gekopieerd") : copied === 'failed' ? tr("components.study.VerseMenu.niet-gelukt") : tr("components.study.VerseMenu.kopieren")}
         </button>
         <button type="button" onClick={() => void copyLink(link())} className={item}>
           {shared === 'done' ? <Check size={18} strokeWidth={2.8} className="text-teal" aria-hidden /> : <Share2 size={18} aria-hidden />}
-          {shared === 'done' ? 'Link gekopieerd' : shared === 'failed' ? 'Niet gelukt' : 'Delen'}
+          {shared === 'done' ? tr("components.study.VerseMenu.link-gekopieerd") : shared === 'failed' ? tr("components.study.VerseMenu.niet-gelukt") : tr("components.study.VerseMenu.delen")}
         </button>
         <button type="button" onClick={onRefs} className={item}>
-          <ArrowLeftRight size={18} aria-hidden />Verwijzingen
-        </button>
+          <ArrowLeftRight size={18} aria-hidden />{tr("components.study.VerseMenu.verwijzingen")}</button>
         <button type="button" onClick={onOriginal} className={item}>
           <Languages size={18} aria-hidden />
-          <span className="flex-1">Grondtekst</span>
-          {!isPro && <span className="bs-tag bs-pro h-[19px] px-1.5 text-[11px]">Pro</span>}
+          <span className="flex-1">{tr("components.study.VerseMenu.grondtekst")}</span>
+          {!isPro && <span className="bs-tag bs-pro h-[19px] px-1.5 text-[11px]">{tr("components.study.VerseMenu.pro")}</span>}
         </button>
       </div>
       <span className="sr-only" role="status">
-        {copied === 'done' ? 'Gekopieerd' : shared === 'done' ? 'Link gekopieerd' : copied === 'failed' || shared === 'failed' ? 'Kopiëren is niet gelukt' : ''}
+        {copied === 'done' ? tr("components.study.VerseMenu.gekopieerd") : shared === 'done' ? tr("components.study.VerseMenu.link-gekopieerd") : copied === 'failed' || shared === 'failed' ? tr("components.study.VerseMenu.kopieren-is-niet-gelukt") : ''}
       </span>
     </div>
   );

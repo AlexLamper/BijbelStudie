@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { useTranslation } from "../i18n/client";
 import { PublicFrame, NumberedSections } from "../../components/content/PublicFrame";
@@ -25,9 +26,9 @@ export default function TermsOfServicePage() {
 
   return (
     <PublicFrame
-      eyebrow="Juridisch"
+      eyebrow={tr("app.algemene-voorwaarden.page.juridisch")}
       title={t("terms_of_service")}
-      lead="De voorwaarden voor het gebruik van BijbelStudie."
+      lead={tr("app.algemene-voorwaarden.page.de-voorwaarden-voor-het-gebruik-van")}
     >
       <NumberedSections
         sections={sections.map(s => ({ title: s.title.replace(/^\s*\d+\.\s*/, ""), body: s.body }))}

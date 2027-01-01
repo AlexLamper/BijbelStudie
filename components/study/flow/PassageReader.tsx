@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Languages, Plus } from 'lucide-react';
@@ -180,7 +181,7 @@ export default function PassageReader({
         }
         setVerses(data.verses as VerseMap);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Fout bij het laden.');
+        if (!cancelled) setError(err instanceof Error ? err.message : tr("components.study.flow.PassageReader.fout-bij-het-laden"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -215,7 +216,7 @@ export default function PassageReader({
 
   if (loading) {
     return (
-      <div className="py-2 space-y-4" role="status" aria-label="Bijbeltekst laden">
+      <div className="py-2 space-y-4" role="status" aria-label={tr("components.study.flow.PassageReader.bijbeltekst-laden")}>
         {[100, 94, 88, 97, 82, 92, 76, 90].map((width, index) => (
           <div key={index} className="flex gap-3">
             <div className="skeleton-pulse h-3.5 w-5 flex-none rounded bg-les-card" />
@@ -246,9 +247,7 @@ export default function PassageReader({
 
   if (inRange.length === 0) {
     return (
-      <div className="py-16 text-center text-[13.5px] text-les-body">
-        Geen bijbeltekst gevonden voor dit gedeelte.
-      </div>
+      <div className="py-16 text-center text-[13.5px] text-les-body">{tr("components.study.flow.PassageReader.geen-bijbeltekst-gevonden-voor-dit-gedeelte")}</div>
     );
   }
 
@@ -345,7 +344,7 @@ export default function PassageReader({
                   compact
                   showSettings={false}
                   getText={() => text}
-                  label={`Vers ${number} voorlezen`}
+                  label={tr("components.study.flow.PassageReader.vers-voorlezen", { number: number })}
                   className="border border-les-card-line bg-les-bg shadow-sm"
                 />
                 {/* Languages IDENTIFIES the control: it is the glyph the
@@ -355,8 +354,8 @@ export default function PassageReader({
                   onClick={() => toggleOriginal(number)}
                   aria-expanded={isPro ? originalOpen : undefined}
                   aria-controls={isPro ? originalPanelId : undefined}
-                  aria-label={`Grondtekst van vers ${number}`}
-                  title={isPro ? `Grondtekst van vers ${number}` : `Grondtekst van vers ${number} (Pro)`}
+                  aria-label={tr("components.study.flow.PassageReader.grondtekst-van-vers", { number: number })}
+                  title={isPro ? tr("components.study.flow.PassageReader.grondtekst-van-vers", { number: number }) : tr("components.study.flow.PassageReader.grondtekst-van-vers-pro", { number: number })}
                   className={cn(
                     'inline-flex items-center justify-center rounded-md border p-1.5 shadow-field transition-colors',
                     originalOpen
@@ -389,7 +388,7 @@ export default function PassageReader({
                   // #0F766E, not #0D9488: a white glyph on the lighter brand
                   // fill measures 3.74:1. Same swatch, one step down.
                   className="rounded-sm bg-teal-dark p-1.5 text-white shadow-sm outline-none transition-opacity hover:opacity-90"
-                  title={`Notitie bij vers ${number}`}
+                  title={tr("components.study.flow.PassageReader.notitie-bij-vers", { number: number })}
                 >
                   <Plus className="h-3 w-3" />
                 </button>

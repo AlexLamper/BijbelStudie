@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../../lib/i18n";
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, X } from 'lucide-react';
@@ -59,7 +60,7 @@ export default function BookContextDialog({
         setLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) setError('Informatie kon niet worden geladen.');
+        if (!cancelled) setError(tr("components.study.flow.BookContextDialog.informatie-kon-niet-worden-geladen"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -100,19 +101,19 @@ export default function BookContextDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Context van ${book}`}
+        aria-label={tr("components.study.flow.BookContextDialog.context-van", { book: book })}
         onClick={(event) => event.stopPropagation()}
         className={`flex h-[85vh] w-full flex-col rounded-t-2xl max-md:h-[85dvh] max-md:pb-[env(safe-area-inset-bottom)] sm:h-[78vh] sm:max-w-2xl sm:rounded-2xl ${PANEL_SOLID}`}
       >
         <header className={`flex h-14 flex-none items-center justify-between border-b px-5 ${RULE}`}>
           {/* Titled in words; an info mark beside "Context van ..." adds nothing. */}
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className={`truncate text-[14.5px] font-bold ${INK}`}>Context van {book}</h2>
+            <h2 className={`truncate text-[14.5px] font-bold ${INK}`}>{rich(tr("components.study.flow.BookContextDialog.context-van"), { book: book })}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Sluiten"
+            aria-label={tr("components.study.flow.BookContextDialog.sluiten")}
             className={`h-8 w-8 max-md:h-10 max-md:w-10 flex-none inline-flex items-center justify-center rounded-md hover:bg-les-card ${INK_FAINT} hover:text-les-ink ${FOCUS_RING}`}
           >
             <X size={16} />
@@ -142,9 +143,7 @@ export default function BookContextDialog({
               dangerouslySetInnerHTML={{ __html: formatSummaryText(summary) }}
             />
           ) : (
-            <p className={`text-[13.5px] italic ${INK_FAINT}`}>
-              Geen algemene informatie beschikbaar voor dit boek.
-            </p>
+            <p className={`text-[13.5px] italic ${INK_FAINT}`}>{tr("components.study.flow.BookContextDialog.geen-algemene-informatie-beschikbaar-voor-dit")}</p>
           )}
         </div>
       </div>

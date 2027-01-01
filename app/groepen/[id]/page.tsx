@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../../lib/i18n";
 import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
@@ -90,7 +91,7 @@ function AssignmentCard({
   return (
     <Card className="p-[18px]">
       <section aria-labelledby="groep-opdracht">
-        <h3 id="groep-opdracht" className={CARD_TITLE}>Wekelijkse opdracht</h3>
+        <h3 id="groep-opdracht" className={CARD_TITLE}>{tr("app.groepen.id.page.wekelijkse-opdracht")}</h3>
 
         {assignment ? (
           <>
@@ -98,55 +99,47 @@ function AssignmentCard({
               {assignment.book} {assignment.chapter}{assignment.title ? ` - ${assignment.title}` : ""}
             </p>
             {assignment.dueDate && (
-              <p className="mt-0.5 text-[12px] text-ink-faint">Deadline: {formatDate(assignment.dueDate)}</p>
+              <p className="mt-0.5 text-[12px] text-ink-faint">{rich(tr("app.groepen.id.page.deadline"), { dueDate: formatDate(assignment.dueDate) })}</p>
             )}
             <Link
               href={`/lezen?book=${encodeURIComponent(assignment.book)}&chapter=${assignment.chapter}`}
-              className={`${BTN_PRIMARY} mt-3`}>
-              Lees nu
-            </Link>
+              className={`${BTN_PRIMARY} mt-3`}>{tr("app.groepen.id.page.lees-nu")}</Link>
             {isLeader && (
               <div className="mt-3 flex items-center gap-4">
                 <button onClick={() => setShowForm(true)}
-                  className="rounded text-[12.5px] font-medium text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:min-h-10">
-                  Wijzigen
-                </button>
+                  className="rounded text-[12.5px] font-medium text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:min-h-10">{tr("app.groepen.id.page.wijzigen")}</button>
                 <button onClick={handleDelete}
-                  className="rounded text-[12.5px] font-medium text-danger outline-none transition-colors hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:min-h-10">
-                  Verwijderen
-                </button>
+                  className="rounded text-[12.5px] font-medium text-danger outline-none transition-colors hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:min-h-10">{tr("app.groepen.id.page.verwijderen")}</button>
               </div>
             )}
           </>
         ) : (
-          <p className="mt-2.5 text-[12.5px] text-ink-muted">Geen opdracht ingesteld.</p>
+          <p className="mt-2.5 text-[12.5px] text-ink-muted">{tr("app.groepen.id.page.geen-opdracht-ingesteld")}</p>
         )}
 
         {isLeader && (!assignment || showForm) && (
           <div className="mt-3 space-y-2 border-t border-line pt-3">
-            {showForm && <p className="text-[12px] font-semibold text-ink-body">Nieuwe opdracht</p>}
-            <label htmlFor="opdracht-boek" className="sr-only">Boek</label>
-            <input id="opdracht-boek" value={book} onChange={e => setBook(e.target.value)} placeholder="Boek (bijv. Psalmen)"
+            {showForm && <p className="text-[12px] font-semibold text-ink-body">{tr("app.groepen.id.page.nieuwe-opdracht")}</p>}
+            <label htmlFor="opdracht-boek" className="sr-only">{tr("app.groepen.id.page.boek")}</label>
+            <input id="opdracht-boek" value={book} onChange={e => setBook(e.target.value)} placeholder={tr("app.groepen.id.page.boek-bijv-psalmen")}
               className={FIELD} />
-            <label htmlFor="opdracht-hoofdstuk" className="sr-only">Hoofdstuk</label>
-            <input id="opdracht-hoofdstuk" type="number" value={chapter} onChange={e => setChapter(e.target.value)} placeholder="Hoofdstuk"
+            <label htmlFor="opdracht-hoofdstuk" className="sr-only">{tr("app.groepen.id.page.hoofdstuk")}</label>
+            <input id="opdracht-hoofdstuk" type="number" value={chapter} onChange={e => setChapter(e.target.value)} placeholder={tr("app.groepen.id.page.hoofdstuk")}
               className={FIELD} />
-            <label htmlFor="opdracht-titel" className="sr-only">Titel (optioneel)</label>
-            <input id="opdracht-titel" value={title} onChange={e => setTitle(e.target.value)} placeholder="Titel (optioneel)"
+            <label htmlFor="opdracht-titel" className="sr-only">{tr("app.groepen.id.page.titel-optioneel")}</label>
+            <input id="opdracht-titel" value={title} onChange={e => setTitle(e.target.value)} placeholder={tr("app.groepen.id.page.titel-optioneel")}
               className={FIELD} />
-            <label htmlFor="opdracht-deadline" className="sr-only">Deadline</label>
+            <label htmlFor="opdracht-deadline" className="sr-only">{tr("app.groepen.id.page.deadline-2")}</label>
             <input id="opdracht-deadline" type="date" value={dueDate} onChange={e => setDueDate(e.target.value)}
               className={`${FIELD} dark:[color-scheme:dark]`} />
             <div className="flex gap-2">
               <button onClick={handleSave} disabled={saving || !book.trim() || !chapter.trim()}
                 className={`${BTN_PRIMARY} flex-1`}>
-                {saving ? "..." : "Opslaan"}
+                {saving ? "..." : tr("app.groepen.id.page.opslaan")}
               </button>
               {showForm && (
                 <button onClick={() => setShowForm(false)}
-                  className={`${BTN_SECONDARY}`}>
-                  Annuleren
-                </button>
+                  className={`${BTN_SECONDARY}`}>{tr("app.groepen.id.page.annuleren")}</button>
               )}
             </div>
           </div>
@@ -227,7 +220,7 @@ export default function GroupDetailPage() {
   }
 
   const handleLeave = async () => {
-    if (!confirm("Weet u zeker dat u de groep wilt verlaten?")) return
+    if (!confirm(tr("app.groepen.id.page.weet-u-zeker-dat-u-de"))) return
     setLeaving(true)
     const res = await fetch(`/api/groepen/${params.id}/leave`, { method: "POST" })
     if (res.ok) router.push("/groepen")
@@ -235,16 +228,16 @@ export default function GroupDetailPage() {
   }
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: "discussie",  label: "Discussie" },
-    { id: "notities",   label: "Notities" },
-    { id: "voortgang",  label: "Voortgang" },
-    { id: "leden",      label: "Leden" },
+    { id: "discussie",  label: tr("app.groepen.id.page.discussie") },
+    { id: "notities",   label: tr("app.groepen.id.page.notities") },
+    { id: "voortgang",  label: tr("app.groepen.id.page.voortgang") },
+    { id: "leden",      label: tr("app.groepen.id.page.leden") },
   ]
 
   if (loading) {
     return (
-      <AppShell title="Groepen">
-        <div className="max-w-[72rem]" role="status" aria-label="Groep laden">
+      <AppShell title={tr("app.groepen.id.page.groepen")}>
+        <div className="max-w-[72rem]" role="status" aria-label={tr("app.groepen.id.page.groep-laden")}>
           <Skeleton className="h-3 w-40" />
           <Skeleton className="mt-4 h-8 w-72 max-w-full" />
           <Skeleton className="mt-3 h-4 w-96 max-w-full" />
@@ -261,15 +254,14 @@ export default function GroupDetailPage() {
   if (!group) return null
 
   return (
-    <AppShell title="Groepen">
+    <AppShell title={tr("app.groepen.id.page.groepen")}>
       <div className="max-w-[72rem]">
         {/* -- The intro --------------------------------------------------- */}
         {/* The top bar already carries the page's h1, so the intro starts at h2. */}
         <section aria-labelledby="groep-titel">
           <Link href="/groepen"
             className="inline-flex items-center gap-1.5 rounded-md text-[12.5px] font-semibold text-ink-muted no-underline underline-offset-4 outline-none transition-colors hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:min-h-10">
-            <ArrowLeft size={13} aria-hidden /> Terug naar groepen
-          </Link>
+            <ArrowLeft size={13} aria-hidden />{tr("app.groepen.id.page.terug-naar-groepen")}</Link>
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div className="min-w-0 max-w-[42rem]">
@@ -278,7 +270,7 @@ export default function GroupDetailPage() {
                 {group.isPublic
                   ? <Globe size={11} aria-hidden />
                   : <Lock size={11} aria-hidden />}
-                {group.isPublic ? "Openbare groep" : "Privégroep"}
+                {group.isPublic ? tr("app.groepen.id.page.openbare-groep") : tr("app.groepen.id.page.privegroep")}
               </p>
               <h2 id="groep-titel" className="bs-h1 mt-2 break-words text-ink">
                 {group.name}
@@ -287,9 +279,7 @@ export default function GroupDetailPage() {
                 <p className="bs-body mt-2 break-words">{group.description}</p>
               )}
               <p className="mt-2 text-[12.5px] text-ink-faint">
-                {group.members.length} {group.members.length === 1 ? "lid" : "leden"}
-                <span aria-hidden> · </span>
-                Aangemaakt {formatDate(group.createdAt)}
+                {rich(tr("app.groepen.id.page.aangemaakt"), { members: group.members.length, leden: group.members.length === 1 ? tr("app.groepen.id.page.lid") : "leden", span: <span aria-hidden> · </span>, createdAt: formatDate(group.createdAt) })}
               </p>
             </div>
 
@@ -299,14 +289,12 @@ export default function GroupDetailPage() {
                   {copied
                     ? <Check size={13} aria-hidden className={TEAL_TEXT} />
                     : <Copy size={13} aria-hidden />}
-                  {copied ? "Gekopieerd" : <span className="font-mono tracking-wider">{group.inviteCode}</span>}
+                  {copied ? tr("app.groepen.id.page.gekopieerd") : <span className="font-mono tracking-wider">{group.inviteCode}</span>}
                 </button>
               )}
               <button onClick={handleLeave} disabled={leaving}
                 className="bs-btn bs-btn-d bs-btn-sm">
-                <LogOut size={13} aria-hidden />
-                Verlaten
-              </button>
+                <LogOut size={13} aria-hidden />{tr("app.groepen.id.page.verlaten")}</button>
             </div>
           </div>
         </section>
@@ -327,7 +315,7 @@ export default function GroupDetailPage() {
                 groupId={params.id}
                 currentUserId={currentUserId}
                 currentUserRole={currentUserRole ?? "member"}
-                currentUserName={session?.user?.name ?? "Gebruiker"}
+                currentUserName={session?.user?.name ?? tr("app.groepen.id.page.gebruiker")}
               />
             )}
             {activeTab === "notities" && (
@@ -349,11 +337,11 @@ export default function GroupDetailPage() {
           <aside className="space-y-4">
             <Card className="p-[18px]">
               <section aria-labelledby="groep-over">
-                <h3 id="groep-over" className={CARD_TITLE}>Over deze groep</h3>
+                <h3 id="groep-over" className={CARD_TITLE}>{tr("app.groepen.id.page.over-deze-groep")}</h3>
                 <div className="mt-3 flex items-center gap-2.5">
                   <FriendAvatar name={group.createdBy.name} image={group.createdBy.image} size={32} />
                   <div className="min-w-0">
-                    <p className="text-[12px] text-ink-faint">Aangemaakt door</p>
+                    <p className="text-[12px] text-ink-faint">{tr("app.groepen.id.page.aangemaakt-door")}</p>
                     <p className="truncate text-[13.5px] font-semibold text-ink">{group.createdBy.name}</p>
                   </div>
                 </div>
@@ -370,13 +358,11 @@ export default function GroupDetailPage() {
             {group.challenge && new Date(group.challenge.endDate) > new Date() && (
               <Card className="p-[18px]">
                 <section aria-labelledby="groep-uitdaging">
-                  <h3 id="groep-uitdaging" className={CARD_TITLE}>Groepsuitdaging</h3>
+                  <h3 id="groep-uitdaging" className={CARD_TITLE}>{tr("app.groepen.id.page.groepsuitdaging")}</h3>
                   <p className="mt-2.5 text-[13.5px] font-semibold text-ink">{group.challenge.title}</p>
-                  <p className="mt-0.5 text-[12.5px] text-ink-muted">
-                    Doel: {group.challenge.target} {group.challenge.type === "chapters" ? "hoofdstukken" : "notities"}
+                  <p className="mt-0.5 text-[12.5px] text-ink-muted">{rich(tr("app.groepen.id.page.doel"), { target: group.challenge.target, notities: group.challenge.type === "chapters" ? tr("app.groepen.id.page.hoofdstukken") : "notities" })}
                   </p>
-                  <p className="mt-0.5 text-[12px] text-ink-faint">
-                    Tot {formatDate(group.challenge.endDate)}
+                  <p className="mt-0.5 text-[12px] text-ink-faint">{rich(tr("app.groepen.id.page.tot"), { endDate: formatDate(group.challenge.endDate) })}
                   </p>
                 </section>
               </Card>

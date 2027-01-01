@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import AppShell from "../../../components/shell/AppShell"
 import { Skeleton } from "../../../components/kit/primitives"
 
@@ -11,8 +12,8 @@ import { Skeleton } from "../../../components/kit/primitives"
  */
 export default function GroepDetailLoading() {
   return (
-    <AppShell title="Groepen">
-      <div className="max-w-[72rem]" role="status" aria-label="Groep laden">
+    <AppShell title={tr("app.groepen.id.loading.groepen")}>
+      <div className="max-w-[72rem]" role="status" aria-label={tr("app.groepen.id.loading.groep-laden")}>
         <Skeleton className="h-3 w-40" />
         <Skeleton className="mt-4 h-8 w-72 max-w-full" />
         <Skeleton className="mt-3 h-4 w-96 max-w-full" />

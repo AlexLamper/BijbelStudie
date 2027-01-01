@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -62,15 +63,15 @@ export default function InviteDetails() {
         setResult({
           ok: true,
           message:
-            data?.granted === false && data.message ? data.message : "Je week Pro is gestart. Veel studieplezier!",
+            data?.granted === false && data.message ? data.message : tr("app.uitnodiging.InviteDetails.je-week-pro-is-gestart-veel"),
         });
         await update();
         router.refresh();
       } else {
-        setResult({ ok: false, message: data?.message ?? "Dat lukte niet. Probeer het later opnieuw." });
+        setResult({ ok: false, message: data?.message ?? tr("app.uitnodiging.InviteDetails.dat-lukte-niet-probeer-het-later") });
       }
     } catch {
-      setResult({ ok: false, message: "Dat lukte niet. Probeer het later opnieuw." });
+      setResult({ ok: false, message: tr("app.uitnodiging.InviteDetails.dat-lukte-niet-probeer-het-later") });
     } finally {
       setClaiming(false);
     }
@@ -81,30 +82,21 @@ export default function InviteDetails() {
   if (!code) {
     return (
       <>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">Deze uitnodiging klopt niet</h1>
-        <p className="mx-auto mt-2 text-sm leading-relaxed text-ink-muted">
-          De link is niet compleet of niet meer geldig. Je kunt natuurlijk gewoon een gratis account maken.
-        </p>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">{tr("app.uitnodiging.InviteDetails.deze-uitnodiging-klopt-niet")}</h1>
+        <p className="mx-auto mt-2 text-sm leading-relaxed text-ink-muted">{tr("app.uitnodiging.InviteDetails.de-link-is-niet-compleet-of")}</p>
         <Link
           href="/registreren"
           className="press mt-8 inline-flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-semibold text-white no-underline"
           style={{ backgroundColor: TEAL }}
-        >
-          Gratis account maken
-        </Link>
+        >{tr("app.uitnodiging.InviteDetails.gratis-account-maken")}</Link>
       </>
     );
   }
 
   return (
     <>
-      <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">Je bent uitgenodigd</h1>
-      <p className="mx-auto mt-2 text-sm leading-relaxed text-ink-muted">
-        Maak een gratis account aan bij Bijbel<span style={{ color: TEAL }}>Studie</span> en krijg{" "}
-        {REFERRAL_REWARD_DAYS === 7 ? "een week" : `${REFERRAL_REWARD_DAYS} dagen`} Pro cadeau: alle vijf de
-        commentaren, de grondtekst en tot 200 AI-vragen per dag. Wie je uitnodigde krijgt er ook een week bij,
-        zodra je account er is.
-      </p>
+      <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">{tr("app.uitnodiging.InviteDetails.je-bent-uitgenodigd")}</h1>
+      <p className="mx-auto mt-2 text-sm leading-relaxed text-ink-muted">{rich(tr("app.uitnodiging.InviteDetails.maak-een-gratis-account-aan-bij"), { span: <span style={{ color: TEAL }}>{tr("app.uitnodiging.InviteDetails.studie")}</span>, dagen: REFERRAL_REWARD_DAYS === 7 ? tr("app.uitnodiging.InviteDetails.een-week") : tr("app.uitnodiging.InviteDetails.dagen", { rEFERRAL_REWARD_DAYS: REFERRAL_REWARD_DAYS }) })}</p>
 
       {status === "authenticated" ? (
         <div className="mt-8">
@@ -121,16 +113,14 @@ export default function InviteDetails() {
               className="press inline-flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-semibold text-white disabled:opacity-60"
               style={{ backgroundColor: TEAL }}
             >
-              {claiming ? "Bezig…" : "Uitnodiging gebruiken"}
+              {claiming ? tr("app.uitnodiging.InviteDetails.bezig") : tr("app.uitnodiging.InviteDetails.uitnodiging-gebruiken")}
             </button>
           )}
           <Link
             href="/dashboard"
             className="mt-4 inline-block text-sm font-semibold no-underline"
             style={{ color: TEAL }}
-          >
-            Naar je dashboard
-          </Link>
+          >{tr("app.uitnodiging.InviteDetails.naar-je-dashboard")}</Link>
         </div>
       ) : (
         <div className="mt-8 flex flex-col items-stretch gap-3">
@@ -139,29 +129,21 @@ export default function InviteDetails() {
             data-track="referral_invite_register"
             className="press inline-flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-semibold text-white no-underline"
             style={{ backgroundColor: TEAL }}
-          >
-            Gratis account maken
-          </Link>
+          >{tr("app.uitnodiging.InviteDetails.gratis-account-maken")}</Link>
           <Link
             href="/inloggen"
             className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-line bg-surface text-sm font-semibold text-ink no-underline"
-          >
-            Ik heb net een account gemaakt
-          </Link>
+          >{tr("app.uitnodiging.InviteDetails.ik-heb-net-een-account-gemaakt")}</Link>
         </div>
       )}
 
       <div className="mt-10 rounded-xl border border-line bg-surface px-4 py-4">
-        <p className="text-[12px] font-medium uppercase tracking-wide text-ink-faint">Je uitnodigingscode</p>
+        <p className="text-[12px] font-medium uppercase tracking-wide text-ink-faint">{tr("app.uitnodiging.InviteDetails.je-uitnodigingscode")}</p>
         <p className="mt-1 text-xl font-bold tracking-[0.12em] text-ink tabular-nums">{spaced(code)}</p>
-        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-muted">
-          Liever de app? Maak daar een account aan en vul deze code in bij Profiel, binnen een week.
-        </p>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-muted">{tr("app.uitnodiging.InviteDetails.liever-de-app-maak-daar-een")}</p>
       </div>
 
-      <p className="mt-6 text-[12px] leading-relaxed text-ink-faint">
-        De week Pro stopt vanzelf. Je betaalt niets en er wordt niets verlengd.
-      </p>
+      <p className="mt-6 text-[12px] leading-relaxed text-ink-faint">{tr("app.uitnodiging.InviteDetails.de-week-pro-stopt-vanzelf-je")}</p>
     </>
   );
 }

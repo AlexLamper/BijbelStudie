@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { ChevronRight, Mail } from "lucide-react";
 import { PublicFrame } from "../../components/content/PublicFrame";
@@ -22,40 +23,40 @@ export const dynamic = "force-static";
 const SELF_SERVICE = [
   {
     href: "/help",
-    label: "Help en veelgestelde vragen",
-    description: "Antwoorden over je account, de vertalingen, de studies, de AI-assistent en Pro.",
+    label: tr("app.contact.page.help-en-veelgestelde-vragen"),
+    description: tr("app.contact.page.antwoorden-over-je-account-de-vertalingen"),
   },
   {
     href: "/abonnement",
-    label: "Abonnement en prijzen",
-    description: "Wat gratis blijft en wat Pro toevoegt.",
+    label: tr("app.contact.page.abonnement-en-prijzen"),
+    description: tr("app.contact.page.wat-gratis-blijft-en-wat-pro"),
   },
   {
     href: "/account-verwijderen",
-    label: "Account verwijderen",
-    description: "Hoe je je account verwijdert en wat er met je gegevens gebeurt.",
+    label: tr("app.contact.page.account-verwijderen"),
+    description: tr("app.contact.page.hoe-je-je-account-verwijdert-en"),
   },
   {
     href: "/privacybeleid",
-    label: "Privacybeleid",
-    description: "Welke gegevens we bewaren, waarom en hoe lang.",
+    label: tr("app.contact.page.privacybeleid"),
+    description: tr("app.contact.page.welke-gegevens-we-bewaren-waarom-en"),
   },
   {
     href: "/algemene-voorwaarden",
-    label: "Algemene voorwaarden",
-    description: "De afspraken voor het gebruik van BijbelStudie.",
+    label: tr("app.contact.page.algemene-voorwaarden"),
+    description: tr("app.contact.page.de-afspraken-voor-het-gebruik-van"),
   },
 ];
 
 export default function ContactPage() {
   return (
     <PublicFrame
-      eyebrow="Contact"
-      title="Neem contact op"
-      lead="Vragen over de app, je account of je abonnement beantwoorden we per e-mail."
+      eyebrow={tr("app.contact.page.contact")}
+      title={tr("app.contact.page.neem-contact-op")}
+      lead={tr("app.contact.page.vragen-over-de-app-je-account")}
     >
       <div className="rounded-card border border-line bg-surface px-4 py-5 sm:px-[22px]">
-        <h2 className="text-[16.5px] font-bold text-ink">Contactgegevens</h2>
+        <h2 className="text-[16.5px] font-bold text-ink">{tr("app.contact.page.contactgegevens")}</h2>
 
         <div className="mt-4 flex items-center gap-3 border-t border-line-soft pt-4">
           {/* Identifies the row as an e-mail address. */}
@@ -63,7 +64,7 @@ export default function ContactPage() {
             <Mail size={17} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] text-ink-muted">E-mail</p>
+            <p className="text-[12px] text-ink-muted">{tr("app.contact.page.e-mail")}</p>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="block break-all text-[14.5px] font-semibold text-ink no-underline hover:text-teal dark:hover:text-teal-400"
@@ -76,15 +77,11 @@ export default function ContactPage() {
         <a
           href={`mailto:${CONTACT_EMAIL}`}
           className="mt-4 flex h-[38px] w-full items-center justify-center rounded-[9px] border border-line text-[13px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft sm:inline-flex sm:w-auto sm:px-5"
-        >
-          Mail het team
-        </a>
+        >{tr("app.contact.page.mail-het-team")}</a>
       </div>
 
       <div className="overflow-hidden rounded-card border border-line bg-surface">
-        <h2 className="px-4 pb-1 pt-5 text-[16.5px] font-bold text-ink sm:px-[22px]">
-          Misschien staat het antwoord al klaar
-        </h2>
+        <h2 className="px-4 pb-1 pt-5 text-[16.5px] font-bold text-ink sm:px-[22px]">{tr("app.contact.page.misschien-staat-het-antwoord-al-klaar")}</h2>
         <ul>
           {SELF_SERVICE.map((link, i) => (
             <li key={link.href} className={i === 0 ? "" : "border-t border-line-soft"}>

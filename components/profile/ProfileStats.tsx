@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { StreakFlame } from "../kit/StreakIcons"
 
 /** The four number cards under the profile card. Null while loading. */
@@ -15,13 +16,13 @@ export default function ProfileStats({
   studies: number | null
 }) {
   const cards = [
-    { label: "Leesreeks", value: streak, unit: streak === 1 ? "dag op rij" : "dagen op rij", flame: true },
-    { label: "Beloningen", value: badges, unit: `van ${badgeTotal}` },
-    { label: "Lessen afgerond", value: lessons },
-    { label: "Studies afgerond", value: studies },
+    { label: tr("components.profile.ProfileStats.leesreeks"), value: streak, unit: streak === 1 ? tr("components.profile.ProfileStats.dag-op-rij") : tr("components.profile.ProfileStats.dagen-op-rij"), flame: true },
+    { label: tr("components.profile.ProfileStats.beloningen"), value: badges, unit: `van ${badgeTotal}` },
+    { label: tr("components.profile.ProfileStats.lessen-afgerond"), value: lessons },
+    { label: tr("components.profile.ProfileStats.studies-afgerond"), value: studies },
   ]
   return (
-    <section aria-label="Je cijfers" className="pr-stats">
+    <section aria-label={tr("components.profile.ProfileStats.je-cijfers")} className="pr-stats">
       {cards.map(card => (
         <div key={card.label} className="bs-card !px-4 !py-3.5">
           <div className="flex h-5 items-center gap-2">

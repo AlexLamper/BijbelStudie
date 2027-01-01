@@ -1,13 +1,14 @@
 'use client';
 
 /** The verdict, rising from the bottom, with "Doorgaan" in it. */
+import { tr } from "../../lib/i18n";
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Flame, RotateCcw, X } from 'lucide-react';
 import { MainButton, SOFT } from './ui';
 
-const PRAISE = ['Goed zo!', 'Helemaal goed!', 'Mooi!', 'Precies!', 'Sterk!', 'Uitstekend!'];
-const COMFORT = ['Net niet', 'Nog niet goed', 'Bijna', 'Helaas'];
+const PRAISE = [tr("components.leerpad.AnswerPanel.goed-zo"), tr("components.leerpad.AnswerPanel.helemaal-goed"), tr("components.leerpad.AnswerPanel.mooi"), tr("components.leerpad.AnswerPanel.precies"), tr("components.leerpad.AnswerPanel.sterk"), tr("components.leerpad.AnswerPanel.uitstekend")];
+const COMFORT = [tr("components.leerpad.AnswerPanel.net-niet"), tr("components.leerpad.AnswerPanel.nog-niet-goed"), tr("components.leerpad.AnswerPanel.bijna"), tr("components.leerpad.AnswerPanel.helaas")];
 
 /** Past its size and back. */
 const SPRING: [number, number, number, number] = [0.34, 1.56, 0.64, 1];
@@ -68,13 +69,12 @@ export default function AnswerPanel({
                   className="inline-flex h-[30px] flex-none items-center gap-1 rounded-full bg-surface pl-2 pr-3 text-[13.5px] font-bold"
                 >
                   <Flame size={17} className="fill-flame text-flame" aria-hidden />
-                  {combo} op rij
-                </motion.span>
+                  {combo}{tr("components.leerpad.AnswerPanel.op-rij")}</motion.span>
               ) : null}
             </div>
             {!correct && rightAnswer ? (
               <p className="text-[14.5px] leading-[1.45]">
-                <span className="text-ink-muted">Goede antwoord:</span> <b>{rightAnswer}</b>
+                <span className="text-ink-muted">{tr("components.leerpad.AnswerPanel.goede-antwoord")}</span> <b>{rightAnswer}</b>
               </p>
             ) : null}
             {explanation ? <p className="mt-0.5 text-[14.5px] leading-[1.5]">{explanation}</p> : null}

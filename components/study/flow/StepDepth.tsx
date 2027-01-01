@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../../lib/i18n";
 import { useIsPro } from '../../../hooks/useIsPro';
 import ProBadge from '../../ui/ProBadge';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -39,32 +40,32 @@ type PanelKey = 'media' | 'original' | 'crossrefs' | 'notes';
 const PANELS: { key: PanelKey; label: string; icon: typeof Images; blurb: string }[] = [
   {
     key: 'media',
-    label: 'Beeld',
+    label: tr("components.study.flow.StepDepth.beeld"),
     icon: Images,
-    blurb: 'Kaarten en foto van de plaatsen in dit gedeelte',
+    blurb: tr("components.study.flow.StepDepth.kaarten-en-foto-van-de-plaatsen"),
   },
   {
     key: 'original',
-    label: 'Grondtekst',
+    label: tr("components.study.flow.StepDepth.grondtekst"),
     icon: Languages,
-    blurb: 'Het Hebreeuws of Grieks, woord voor woord',
+    blurb: tr("components.study.flow.StepDepth.het-hebreeuws-of-grieks-woord-voor"),
   },
   {
     key: 'crossrefs',
-    label: 'Verwijzingen',
+    label: tr("components.study.flow.StepDepth.verwijzingen"),
     // Link2 IDENTIFIES the panel, the way the three icons beside it do. It is
     // the same glyph the control on a verse carries, and the only icon this
     // feature is allowed (CLAUDE.md: no decorative icons).
     icon: Link2,
-    blurb: 'Andere bijbelteksten die over hetzelfde spreken.',
+    blurb: tr("components.study.flow.StepDepth.andere-bijbelteksten-die-over-hetzelfde-spreken"),
   },
   {
     key: 'notes',
-    label: 'Notities',
+    label: tr("components.study.flow.StepDepth.notities"),
     icon: StickyNote,
     // Chapter first, and the rest of the book when this chapter is still
     // blank - so the line has to be true of both.
-    blurb: 'Wat jij eerder in dit bijbelboek hebt opgeschreven',
+    blurb: tr("components.study.flow.StepDepth.wat-jij-eerder-in-dit-bijbelboek"),
   },
 ];
 
@@ -199,12 +200,9 @@ export default function StepDepth({
             <Landmark size={15} className="text-les-accent" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className={`block truncate text-[13.5px] font-bold ${INK}`}>
-              Achtergrond bij {book}
+            <span className={`block truncate text-[13.5px] font-bold ${INK}`}>{rich(tr("components.study.flow.StepDepth.achtergrond-bij"), { book: book })}
             </span>
-            <span className={`block text-[11.5px] truncate ${INK_FAINT}`}>
-              Wie het schreef, wanneer en waarom
-            </span>
+            <span className={`block text-[11.5px] truncate ${INK_FAINT}`}>{tr("components.study.flow.StepDepth.wie-het-schreef-wanneer-en-waarom")}</span>
           </span>
           <ChevronRight
             size={15}
@@ -261,9 +259,7 @@ export default function StepDepth({
             (showMedia ? (
               <GeoImages book={book} chapter={chapter} variant="panel" fallbackToBook />
             ) : (
-              <p className={`text-[12.5px] ${INK_MUTED}`}>
-                Bij dit gedeelte hoort geen plaats of kaart.
-              </p>
+              <p className={`text-[12.5px] ${INK_MUTED}`}>{tr("components.study.flow.StepDepth.bij-dit-gedeelte-hoort-geen-plaats")}</p>
             ))}
 
           {/* No "Kernwoorden" block above this any more. It repeated, in Dutch
@@ -300,15 +296,15 @@ export default function StepDepth({
                     ask();
                   }
                 }}
-                aria-label="Vraag het de AI-assistent"
-                placeholder={`Vraag iets over ${book} ${chapter}...`}
+                aria-label={tr("components.study.flow.StepDepth.vraag-het-de-ai-assistent")}
+                placeholder={tr("components.study.flow.StepDepth.vraag-iets-over", { book: book, chapter: chapter })}
                 className={`h-[42px] min-w-0 flex-1 rounded-btn border border-les-card-line bg-les-input px-3 text-[13.5px] max-md:text-[16px] text-les-ink placeholder:text-les-faint ${FOCUS_RING}`}
               />
               <button
                 type="button"
                 onClick={ask}
                 disabled={!question.trim()}
-                aria-label="Vraag versturen"
+                aria-label={tr("components.study.flow.StepDepth.vraag-versturen")}
                 className={`press inline-flex h-[42px] w-[42px] flex-none items-center justify-center rounded-btn bg-teal text-white transition-opacity hover:opacity-90 disabled:opacity-40 ${FOCUS_RING}`}
               >
                 <Send size={15} />
@@ -458,7 +454,7 @@ function CrossRefPassagePanel({
                   href={lezenHref(group.verse)}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  title={`${c('open_in_lezen')} (nieuw tabblad)`}
+                  title={tr("components.study.flow.StepDepth.nieuw-tabblad", { open_in_lezen: c('open_in_lezen') })}
                   onClick={() =>
                     track('crossref_followed', {
                       surface: 'study_flow',

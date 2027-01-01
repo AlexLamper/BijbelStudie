@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import Link from "next/link"
 import { kringProfileHref, type PublicProfileFlag } from "../../lib/friends/client"
 
@@ -33,7 +34,7 @@ export function FriendLink({
       // Not prefetched: a feed or a kring list is a dozen of these, and a
       // dozen speculative profile renders is a lot of nothing.
       prefetch={false}
-      aria-label={name ? `Het profiel van ${name}` : undefined}
+      aria-label={name ? tr("components.friends.FriendLink.het-profiel-van", { name: name }) : undefined}
       className={className ?? "no-underline outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#0D9488]"}
     >
       {children}

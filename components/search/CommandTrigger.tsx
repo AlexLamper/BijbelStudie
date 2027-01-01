@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
@@ -73,7 +74,7 @@ export default function CommandTrigger() {
   useEffect(() => {
     const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
     const platform = nav.userAgentData?.platform || nav.platform || nav.userAgent || "";
-    setShortcut(/mac|iphone|ipad|ipod/i.test(platform) ? "⌘K" : "Ctrl K");
+    setShortcut(/mac|iphone|ipad|ipod/i.test(platform) ? "⌘K" : tr("components.search.CommandTrigger.ctrl-k"));
   }, []);
 
   const close = useCallback(() => {
@@ -170,7 +171,7 @@ export default function CommandTrigger() {
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-label="Zoek pagina, instelling of hulp"
+          aria-label={tr("components.search.CommandTrigger.zoek-pagina-instelling-of-hulp")}
           aria-expanded={open}
           aria-controls={open ? COMMAND_LISTBOX_ID : undefined}
           aria-autocomplete="list"
@@ -190,7 +191,7 @@ export default function CommandTrigger() {
           }}
           onClick={() => setOpen(true)}
           onKeyDown={onInputKey}
-          placeholder="Zoeken"
+          placeholder={tr("components.search.CommandTrigger.zoeken")}
           className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13.5px] text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
         />
         {shortcut && (

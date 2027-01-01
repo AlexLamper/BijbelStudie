@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import type { Metadata } from "next";
 import { generatePageMetadata } from "../../lib/pageMetadata";
 import { JsonLd } from "../../components/seo/JsonLd";
@@ -12,8 +13,8 @@ import { graph, webPageNode, breadcrumbNode } from "../../lib/seo/structuredData
 export const metadata: Metadata = generatePageMetadata("contact");
 
 const CRUMBS = [
-  { name: "Home", path: "/" },
-  { name: "Contact", path: "/contact" },
+  { name: tr("app.contact.layout.home"), path: "/" },
+  { name: tr("app.contact.layout.contact"), path: "/contact" },
 ];
 
 export default function ContactLayout({
@@ -26,9 +27,9 @@ export default function ContactLayout({
     {
       ...webPageNode({
         path: "/contact",
-        name: "Contact",
+        name: tr("app.contact.layout.contact"),
         description:
-          "Neem contact op met het team van BijbelStudie over de app, je account of je abonnement.",
+          tr("app.contact.layout.neem-contact-op-met-het-team"),
         type: "ContactPage",
         breadcrumbId: `${url}#breadcrumb`,
       }),
@@ -36,7 +37,7 @@ export default function ContactLayout({
         "@type": "ContactPoint",
         contactType: "customer support",
         email: CONTACT_EMAIL,
-        availableLanguage: ["Dutch", "nl"],
+        availableLanguage: [tr("app.contact.layout.dutch"), "nl"],
       },
     },
     breadcrumbNode(CRUMBS, url)

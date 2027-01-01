@@ -4,6 +4,7 @@
  * The graded steps: choose, put in order, connect. Each owns its picks and hands
  * the runner its check through `onReady`; once checked it is `locked`.
  */
+import { tr, rich } from "../../lib/i18n";
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Undo2, X } from 'lucide-react';
@@ -80,7 +81,7 @@ export function Choice({ step, stage, locked, onReady }: QuestionProps<'mc'>) {
                 ) : (
                   <span aria-hidden>{String.fromCharCode(65 + place)}</span>
                 )}
-                {state === 'ok' || state === 'bad' ? <span className="sr-only">{state === 'ok' ? 'Goed' : 'Fout'}</span> : null}
+                {state === 'ok' || state === 'bad' ? <span className="sr-only">{state === 'ok' ? tr("components.leerpad.Questions.goed") : tr("components.leerpad.Questions.fout")}</span> : null}
               </Dot>
               <span className="min-w-0 flex-1">{step.options[i]}</span>
             </button>
@@ -136,7 +137,7 @@ export function Order({ step, stage, locked, onReady }: QuestionProps<'order'>) 
         <>
           <Stage kind="Volgorde">{stage}</Stage>
           <h1 className={`mt-1 ${TITLE}`}>{step.q}</h1>
-          <p className={`mb-3.5 mt-[3px] ${SOFT}`}>Tik aan wat eerst komt, dan wat volgt.</p>
+          <p className={`mb-3.5 mt-[3px] ${SOFT}`}>{tr("components.leerpad.Questions.tik-aan-wat-eerst-komt-dan")}</p>
         </>
       )}
       <div ref={list} className={`grid auto-rows-fr pb-[3px] ${tight ? 'gap-2' : 'gap-2.5'}`}>
@@ -166,11 +167,11 @@ export function Order({ step, stage, locked, onReady }: QuestionProps<'order'>) 
               ) : right ? (
                 <span className="flex-none text-success">
                   <Check size={19} strokeWidth={3} aria-hidden />
-                  <span className="sr-only">Goed</span>
+                  <span className="sr-only">{tr("components.leerpad.Questions.goed")}</span>
                 </span>
               ) : (
                 // Where this one belongs.
-                <span className="bs-small flex-none font-bold text-danger-ink">Plaats {item + 1}</span>
+                <span className="bs-small flex-none font-bold text-danger-ink">{rich(tr("components.leerpad.Questions.plaats"), { item: item + 1 })}</span>
               )}
             </motion.button>
           );
@@ -312,7 +313,7 @@ export function Match({ step, stage, locked, onReady }: QuestionProps<'match'>) 
         data-match={`${side}-${i}`}
         disabled={locked}
         aria-pressed={selected || linked !== null}
-        aria-label={linked !== null ? `${text}, gekoppeld aan ${side === 'left' ? step.pairs[links[linked]][1] : step.pairs[linked][0]}` : undefined}
+        aria-label={linked !== null ? tr("components.leerpad.Questions.gekoppeld-aan", { text: text, linked: side === 'left' ? step.pairs[links[linked]][1] : step.pairs[linked][0] }) : undefined}
         onClick={onClick}
         className={`min-h-14 text-[15px] ${optionClass(state, locked)} ${
           paired ? `!border-2 !border-[var(--pair)] !px-[13px] !py-[9px] !shadow-[0_3px_0_var(--pair)] ${PAIRS[linked % PAIRS.length]}` : ''
@@ -326,8 +327,8 @@ export function Match({ step, stage, locked, onReady }: QuestionProps<'match'>) 
   return (
     <div>
       <Stage kind="Koppelen">{stage}</Stage>
-      <h1 className={`mt-1 ${TITLE}`}>Wat hoort bij elkaar?</h1>
-      <p className={`mb-3.5 mt-[3px] ${SOFT}`}>Tik links en dan rechts op wat erbij hoort.</p>
+      <h1 className={`mt-1 ${TITLE}`}>{tr("components.leerpad.Questions.wat-hoort-bij-elkaar")}</h1>
+      <p className={`mb-3.5 mt-[3px] ${SOFT}`}>{tr("components.leerpad.Questions.tik-links-en-dan-rechts-op")}</p>
       <div ref={board} className="relative grid grid-cols-2 items-center gap-x-[52px] pb-[3px] sm:gap-x-24">
         <div className="flex flex-col gap-3">
           {step.pairs.map(([text], i) => card('left', i, text, left === i, i in links ? i : null, () => tapLeft(i)))}

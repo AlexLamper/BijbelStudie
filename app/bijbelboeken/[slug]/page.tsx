@@ -1,3 +1,4 @@
+import { tr, rich } from "../../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -94,8 +95,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const book = getBibleBook(slug);
   if (!book) return buildMetadata({
-    title: "Bijbelboek niet gevonden",
-    description: "Dit bijbelboek bestaat niet.",
+    title: tr("app.bijbelboeken.slug.page.bijbelboek-niet-gevonden"),
+    description: tr("app.bijbelboeken.slug.page.dit-bijbelboek-bestaat-niet"),
     path: "/bijbelboeken",
     indexable: false,
   });
@@ -109,13 +110,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: book.blurb,
     path: `/bijbelboeken/${book.slug}`,
     type: "article",
-    ogEyebrow: book.testament === "oude-testament" ? "Oude Testament" : "Nieuwe Testament",
+    ogEyebrow: book.testament === "oude-testament" ? tr("app.bijbelboeken.slug.page.oude-testament") : tr("app.bijbelboeken.slug.page.nieuwe-testament"),
     keywords: [
       book.name.toLowerCase(),
       `${book.name.toLowerCase()} samenvatting`,
-      `waar gaat ${book.name.toLowerCase()} over`,
+      tr("app.bijbelboeken.slug.page.waar-gaat-over", { lowerCase: book.name.toLowerCase() }),
       `wie schreef ${book.name.toLowerCase()}`,
-      `wanneer is ${book.name.toLowerCase()} geschreven`,
+      tr("app.bijbelboeken.slug.page.wanneer-is-geschreven", { lowerCase: book.name.toLowerCase() }),
       `${book.name.toLowerCase()} uitleg`,
     ],
   });
@@ -132,11 +133,11 @@ export default async function BijbelboekPage({ params }: PageProps) {
   const bookId = `${url}#biblebook`;
   const { previous, next } = adjacentBooks(book.slug);
   const testamentLabel =
-    book.testament === "oude-testament" ? "Oude Testament" : "Nieuwe Testament";
+    book.testament === "oude-testament" ? tr("app.bijbelboeken.slug.page.oude-testament") : tr("app.bijbelboeken.slug.page.nieuwe-testament");
 
   const crumbs = [
-    { name: "Home", path: "/" },
-    { name: "Bijbelboeken", path: "/bijbelboeken" },
+    { name: tr("app.bijbelboeken.slug.page.home"), path: "/" },
+    { name: tr("app.bijbelboeken.slug.page.bijbelboeken"), path: "/bijbelboeken" },
     { name: book.name, path },
   ];
 
@@ -171,7 +172,7 @@ export default async function BijbelboekPage({ params }: PageProps) {
     .filter((r): r is { book: BibleBook; reason: string } => !!r.book);
 
   const about = (
-    <CardSection title={`Waar gaat ${book.name} over?`}>
+    <CardSection title={tr("app.bijbelboeken.slug.page.waar-gaat-over-2", { name: book.name })}>
       {detail && <Answer>{detail.aboutAnswer}</Answer>}
       <div className="space-y-4">
         {book.summary.map((paragraph, i) => (
@@ -186,7 +187,7 @@ export default async function BijbelboekPage({ params }: PageProps) {
       <JsonLd data={pageGraph} />
       <article className={CONTENT_PAGE}>
         <ContentHeader
-          eyebrow={`${testamentLabel} · boek ${book.position} van 66`}
+          eyebrow={tr("app.bijbelboeken.slug.page.boek-van-66", { testamentLabel: testamentLabel, position: book.position })}
           title={book.name}
           lede={book.theme}
         />
@@ -207,9 +208,9 @@ export default async function BijbelboekPage({ params }: PageProps) {
               article, each under its own question, so they are not repeated
               here. */}
           <dl className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-3 lg:grid-cols-1 lg:[grid-area:facts]">
-            <Fact label="Genre" value={book.genre} />
-            <Fact label="Omvang" value={chapterCount(book.chapters)} />
-            <Fact label="Kernverzen" value={book.keyVerses.join(" · ")} />
+            <Fact label={tr("app.bijbelboeken.slug.page.genre")} value={book.genre} />
+            <Fact label={tr("app.bijbelboeken.slug.page.omvang")} value={chapterCount(book.chapters)} />
+            <Fact label={tr("app.bijbelboeken.slug.page.kernverzen")} value={book.keyVerses.join(" · ")} />
           </dl>
 
           <div className="flex min-w-0 flex-col gap-5 lg:gap-6 lg:[grid-area:main]">
@@ -218,12 +219,12 @@ export default async function BijbelboekPage({ params }: PageProps) {
                 <div className="grid gap-5 lg:gap-6 2xl:grid-cols-2">
                   {about}
                   <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 lg:gap-6 xl:grid-cols-2 2xl:grid-cols-1">
-                    <CardSection title={`Wie schreef ${book.name}?`}>
+                    <CardSection title={tr("app.bijbelboeken.slug.page.wie-schreef", { name: book.name })}>
                       <Answer>{detail.author.answer}</Answer>
                       <Paragraph>{detail.author.detail}</Paragraph>
                     </CardSection>
 
-                    <CardSection title={`Wanneer is ${book.name} geschreven?`}>
+                    <CardSection title={tr("app.bijbelboeken.slug.page.wanneer-is-geschreven-2", { name: book.name })}>
                       <Answer>{detail.date.answer}</Answer>
                       <Paragraph>{detail.date.detail}</Paragraph>
                     </CardSection>
@@ -235,7 +236,7 @@ export default async function BijbelboekPage({ params }: PageProps) {
                 <PassagesSection book={book} detail={detail} />
 
                 <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 lg:gap-6 xl:grid-cols-2">
-                  <CardSection title={`${book.name} in het geheel van de Bijbel`}>
+                  <CardSection title={tr("app.bijbelboeken.slug.page.in-het-geheel-van-de-bijbel", { name: book.name })}>
                     <div className="space-y-4">
                       {detail.inScripture.map((paragraph, i) => (
                         <Paragraph key={i}>{paragraph}</Paragraph>
@@ -260,7 +261,7 @@ export default async function BijbelboekPage({ params }: PageProps) {
               crawler that lands on one can reach all of them without the hub. */}
           <div className="min-w-0 lg:[grid-area:nav]">
             <PrevNextNav
-              label="Vorig en volgend bijbelboek"
+              label={tr("app.bijbelboeken.slug.page.vorig-en-volgend-bijbelboek")}
               rail
               previous={previous ? { href: `/bijbelboeken/${previous.slug}`, label: previous.name } : undefined}
               next={next ? { href: `/bijbelboeken/${next.slug}`, label: next.name } : undefined}
@@ -271,7 +272,7 @@ export default async function BijbelboekPage({ params }: PageProps) {
         {/* The topic pages that read this book, straight from their passages. */}
         {citingTopics.length > 0 && (
           <RelatedLinks
-            title={`${book.name} in "Wat zegt de Bijbel over..."`}
+            title={tr("app.bijbelboeken.slug.page.in-wat-zegt-de-bijbel-over", { name: book.name })}
             links={citingTopics.slice(0, 4).map(topic => ({
               href: topicPath(topic),
               label: topicHeading(topic),
@@ -283,7 +284,7 @@ export default async function BijbelboekPage({ params }: PageProps) {
         {/* Book-specific reading suggestions instead of the same four generic
             cards on all 66 pages. */}
         <RelatedLinks
-          title={`Lees verder na ${book.name}`}
+          title={tr("app.bijbelboeken.slug.page.lees-verder-na", { name: book.name })}
           links={[
             ...relatedBooks.map(r => ({
               href: `/bijbelboeken/${r.book.slug}`,
@@ -292,8 +293,8 @@ export default async function BijbelboekPage({ params }: PageProps) {
             })),
             {
               href: "/bijbelboeken",
-              label: "Alle 66 bijbelboeken",
-              description: "Het overzicht van Genesis tot Openbaring.",
+              label: tr("app.bijbelboeken.slug.page.alle-66-bijbelboeken"),
+              description: tr("app.bijbelboeken.slug.page.het-overzicht-van-genesis-tot-openbaring"),
             },
           ]}
         />
@@ -348,7 +349,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 function StructureSection({ book, detail }: { book: BibleBook; detail: BookDetail }) {
   return (
-    <GroupSection title={`Opbouw van ${book.name}`}>
+    <GroupSection title={tr("app.bijbelboeken.slug.page.opbouw-van", { name: book.name })}>
       <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-3">
         {detail.structure.map(block => (
           <li
@@ -376,7 +377,7 @@ function StructureSection({ book, detail }: { book: BibleBook; detail: BookDetai
 
 function ThemesSection({ book, detail }: { book: BibleBook; detail: BookDetail }) {
   return (
-    <GroupSection title={`Kernthema's in ${book.name}`}>
+    <GroupSection title={tr("app.bijbelboeken.slug.page.kernthema-s-in", { name: book.name })}>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-3">
         {detail.themes.map(theme => (
           <div key={theme.title} className="rounded-card border border-line bg-surface p-5">
@@ -391,7 +392,7 @@ function ThemesSection({ book, detail }: { book: BibleBook; detail: BookDetail }
 
 function PassagesSection({ book, detail }: { book: BibleBook; detail: BookDetail }) {
   return (
-    <GroupSection title={`Bekende gedeelten uit ${book.name}`}>
+    <GroupSection title={tr("app.bijbelboeken.slug.page.bekende-gedeelten-uit", { name: book.name })}>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
         {detail.passages.map(passage => (
           <li key={`${passage.ref}-${passage.title}`} className="rounded-card border border-line bg-surface p-[18px]">
@@ -413,7 +414,7 @@ function PassagesSection({ book, detail }: { book: BibleBook; detail: BookDetail
 
 function StudyQuestions({ book }: { book: BibleBook }) {
   return (
-    <CardSection title={`Studievragen bij ${book.name}`}>
+    <CardSection title={tr("app.bijbelboeken.slug.page.studievragen-bij", { name: book.name })}>
       <ol>
         {book.studyQuestions.map((question, i) => (
           <li key={question} className={`flex gap-3 py-[13px] ${i === 0 ? "pt-1" : "border-t border-line-soft"}`}>
@@ -451,14 +452,14 @@ function ChapterSection({
   const chapters = Array.from({ length: book.chapters }, (_, i) => i + 1);
   return (
     <section className={`min-w-0 rounded-card border border-line bg-surface p-5 ${className}`}>
-      <h2 className={`${CONTENT_H2} lg:text-[16.5px]`}>{book.name} lezen</h2>
+      <h2 className={`${CONTENT_H2} lg:text-[16.5px]`}>{rich(tr("app.bijbelboeken.slug.page.lezen"), { name: book.name })}</h2>
       {detail && (
         <p className="mt-1.5 max-w-[44rem] text-[13.5px] leading-[1.65] text-ink-body">{detail.readingTip}</p>
       )}
       <h3 className="mb-2.5 mt-5 text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
         {book.chapters === 1
-          ? `${book.name} heeft één hoofdstuk`
-          : `De ${book.chapters} hoofdstukken van ${book.name}`}
+          ? tr("app.bijbelboeken.slug.page.heeft-een-hoofdstuk", { name: book.name })
+          : tr("app.bijbelboeken.slug.page.de-hoofdstukken-van", { chapters: book.chapters, name: book.name })}
       </h3>
       {/* prefetch={false}: Psalmen alone would otherwise prefetch 150 chapter
           payloads as soon as the grid scrolls into view. */}
@@ -482,8 +483,7 @@ function ChapterSection({
           className="inline-flex h-11 items-center justify-center gap-2 rounded-btn px-5 text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
           style={{ backgroundColor: BRAND_TEAL }}
         >
-          <BookOpen className="h-4 w-4" aria-hidden />
-          Begin bij {book.name} 1
+          <BookOpen className="h-4 w-4" aria-hidden />{tr("app.bijbelboeken.slug.page.begin-bij")}{book.name} 1
         </Link>
         {/* Reading and studying are two intents: the guided study takes the
             book one lesson per chapter, with commentary and questions. */}
@@ -491,8 +491,7 @@ function ChapterSection({
           href={`/studies/${bookStudyId(book.slug)}`}
           className="inline-flex h-11 items-center justify-center rounded-btn border border-line bg-surface px-5 text-[14px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft"
         >
-          {book.name} bestuderen
-        </Link>
+          {rich(tr("app.bijbelboeken.slug.page.bestuderen"), { name: book.name })}</Link>
       </div>
       {/* A third intent: one chapter, today, without starting a study. The
           route is robots-blocked (/studie/), hence nofollow; the chapter
@@ -503,9 +502,7 @@ function ChapterSection({
           data-track="chapter_study_book_page"
           rel="nofollow"
           className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
-        >
-          Of bestudeer alleen {book.name} 1
-        </Link>
+        >{rich(tr("app.bijbelboeken.slug.page.of-bestudeer-alleen-1"), { name: book.name })}</Link>
       </p>
       {/* Sister product (lib/family.ts): the quizzes about this book. */}
       <p className="mt-2 text-[13px] text-ink-muted">
@@ -513,9 +510,7 @@ function ChapterSection({
           href={bijbelquizBookUrl(book.position)}
           rel="noopener"
           className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
-        >
-          Test je kennis van {book.name} in BijbelQuiz
-        </a>
+        >{rich(tr("app.bijbelboeken.slug.page.test-je-kennis-van-in-bijbelquiz"), { name: book.name })}</a>
       </p>
     </section>
   );
@@ -528,13 +523,13 @@ function ChapterSection({
 function FallbackFacts({ book }: { book: BibleBook }) {
   return (
     <>
-      <CardSection title={`Wie schreef ${book.name}?`}>
+      <CardSection title={tr("app.bijbelboeken.slug.page.wie-schreef", { name: book.name })}>
         <Paragraph>{book.author}</Paragraph>
       </CardSection>
-      <CardSection title={`Wanneer is ${book.name} geschreven?`}>
+      <CardSection title={tr("app.bijbelboeken.slug.page.wanneer-is-geschreven-2", { name: book.name })}>
         <Paragraph>{book.written}</Paragraph>
       </CardSection>
-      <GroupSection title={`Opbouw van ${book.name}`}>
+      <GroupSection title={tr("app.bijbelboeken.slug.page.opbouw-van", { name: book.name })}>
         <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-3">
           {book.outline.map(section => (
             <li key={section.range} className="rounded-card border border-line bg-surface p-[18px]">

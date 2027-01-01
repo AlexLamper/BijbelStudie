@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { Switch } from "../ui/switch"
 import { DAILY_GOAL_OPTIONS, useDailyGoal } from "../dailyGoal/useDailyGoal"
@@ -18,12 +19,10 @@ function DailyGoalSetting() {
     <div id="instelling-dagdoel" className="bs-card flex-none scroll-mt-6">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1">
-          <h2 className="bs-h2 text-ink">Dagdoel</h2>
-          <p className="bs-meta mt-0.5 [text-wrap:pretty]">
-            Hoeveel minuten je per dag wilt lezen. Haal je het, dan krijg je 10 XP extra.
-          </p>
+          <h2 className="bs-h2 text-ink">{tr("components.settings.RetentionSettings.dagdoel")}</h2>
+          <p className="bs-meta mt-0.5 [text-wrap:pretty]">{tr("components.settings.RetentionSettings.hoeveel-minuten-je-per-dag-wilt")}</p>
         </div>
-        <div className="bs-seg self-start sm:self-auto" role="group" aria-label="Dagdoel in minuten">
+        <div className="bs-seg self-start sm:self-auto" role="group" aria-label={tr("components.settings.RetentionSettings.dagdoel-in-minuten")}>
           {DAILY_GOAL_OPTIONS.map(option => {
             const active = Boolean(goal?.chosen) && goal?.minutes === option
             return (
@@ -37,16 +36,13 @@ function DailyGoalSetting() {
                 }}
                 className={`whitespace-nowrap ${active ? "bs-on" : ""}`}
               >
-                {option} min
-              </button>
+                {rich(tr("components.settings.RetentionSettings.min"), { option: option })}</button>
             )
           })}
         </div>
       </div>
       {failed && (
-        <p role="alert" className="mt-2 text-[12px] text-danger">
-          Opslaan is niet gelukt. Probeer het later opnieuw.
-        </p>
+        <p role="alert" className="mt-2 text-[12px] text-danger">{tr("components.settings.RetentionSettings.opslaan-is-niet-gelukt-probeer-het")}</p>
       )}
     </div>
   )
@@ -85,24 +81,20 @@ function WinbackEmailSetting() {
     <div id="instelling-email" className="bs-card flex-none scroll-mt-6">
       <div className="flex items-center justify-between gap-6">
         <div className="min-w-0 flex-1">
-          <h2 className="bs-h2 text-ink">E-mail als je een tijdje weg bent</h2>
-          <p className="bs-meta mt-0.5 [text-wrap:pretty]">
-            Na 3, 7 en 14 dagen zonder lezen een korte mail over waar je gebleven was. Hooguit drie keer, daarna niet meer.
-          </p>
+          <h2 className="bs-h2 text-ink">{tr("components.settings.RetentionSettings.e-mail-als-je-een-tijdje")}</h2>
+          <p className="bs-meta mt-0.5 [text-wrap:pretty]">{tr("components.settings.RetentionSettings.na-3-7-en-14-dagen")}</p>
         </div>
         <div className="flex flex-shrink-0 items-center sm:justify-end">
           <Switch
             checked={on ?? true}
             disabled={on === null}
             onCheckedChange={change}
-            aria-label="E-mail als je een tijdje weg bent"
+            aria-label={tr("components.settings.RetentionSettings.e-mail-als-je-een-tijdje")}
           />
         </div>
       </div>
       {failed && (
-        <p role="alert" className="mt-2 text-[12px] text-danger">
-          Opslaan of laden is niet gelukt. Probeer het later opnieuw.
-        </p>
+        <p role="alert" className="mt-2 text-[12px] text-danger">{tr("components.settings.RetentionSettings.opslaan-of-laden-is-niet-gelukt")}</p>
       )}
     </div>
   )

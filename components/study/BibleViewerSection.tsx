@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronLeft, ChevronRight, GraduationCap, NotebookPen, Pause, Type, Volume2 } from 'lucide-react';
@@ -119,7 +120,7 @@ export default function BibleViewerSection({
   const speech = useReaderSpeech();
   const speaking = speech?.kind === 'chapter' || speech?.kind === 'verse';
   const playing = speaking && speech?.status === 'playing';
-  const speakLabel = playing ? 'Pauzeer voorlezen' : speaking ? 'Hervat voorlezen' : 'Lees hoofdstuk voor';
+  const speakLabel = playing ? tr("components.study.BibleViewerSection.pauzeer-voorlezen") : speaking ? tr("components.study.BibleViewerSection.hervat-voorlezen") : tr("components.study.BibleViewerSection.lees-hoofdstuk-voor");
   const speak = () => {
     if (!speech) return;
     if (speaking) return speech.toggle();
@@ -175,7 +176,7 @@ export default function BibleViewerSection({
   }, [selectedBook, selectedChapter, selectedVersion]);
 
   return (
-    <section aria-label="Bijbeltekst" className="flex h-full min-w-0 flex-col bg-surface">
+    <section aria-label={tr("components.study.BibleViewerSection.bijbeltekst")} className="flex h-full min-w-0 flex-col bg-surface">
       {/* The toolbar. Below md the one row becomes two, with `order`: book,
           chapter and the arrows on top, translation and the rest underneath.
           The DOM order, and with it the tab order, is untouched. */}
@@ -187,7 +188,7 @@ export default function BibleViewerSection({
           closePanel(true);
         }}
       >
-        <button {...trigger('prefs')} aria-label="Leesvoorkeuren" title="Leesvoorkeuren" className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-7'))}>
+        <button {...trigger('prefs')} aria-label={tr("components.study.BibleViewerSection.leesvoorkeuren")} title={tr("components.study.BibleViewerSection.leesvoorkeuren")} className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-7'))}>
           <Type size={17} aria-hidden />
         </button>
         <button
@@ -203,17 +204,17 @@ export default function BibleViewerSection({
         <button
           {...trigger('book')}
           disabled={books.length === 0}
-          title="Bijbelboek"
+          title={tr("components.study.BibleViewerSection.bijbelboek")}
           className={btn('s', 'sm', false, cn(s.sel, 'flex-[0_1_146px] max-md:order-2 max-md:flex-1'))}
         >
-          <span className="bs-trunc">{selectedBook || 'Laden...'}</span>
+          <span className="bs-trunc">{selectedBook || tr("components.study.BibleViewerSection.laden")}</span>
           <ChevronDown size={15} strokeWidth={2.4} className="flex-none" aria-hidden />
         </button>
         <button
           {...trigger('chapter')}
           disabled={chapters.length === 0 && !loadingChapters}
-          title="Hoofdstuk"
-          aria-label={`Hoofdstuk ${selectedChapter}`}
+          title={tr("components.study.BibleViewerSection.hoofdstuk")}
+          aria-label={tr("components.study.BibleViewerSection.hoofdstuk-2", { selectedChapter: selectedChapter })}
           className={btn('s', 'sm', false, cn(s.sel, 'flex-[0_0_66px] max-md:order-3'))}
         >
           <span className="bs-num">{selectedChapter}</span>
@@ -233,10 +234,10 @@ export default function BibleViewerSection({
         <button
           {...trigger('version')}
           disabled={loadingVersions || versions.length === 0}
-          title="Bijbelvertaling"
+          title={tr("components.study.BibleViewerSection.bijbelvertaling")}
           className={btn('s', 'sm', false, cn(s.sel, 'flex-[0_1_176px] max-md:order-6 max-md:flex-1'))}
         >
-          <span className="bs-trunc">{versions.find(v => v.id === selectedVersion)?.name ?? 'Laden...'}</span>
+          <span className="bs-trunc">{versions.find(v => v.id === selectedVersion)?.name ?? tr("components.study.BibleViewerSection.laden")}</span>
           <ChevronDown size={15} strokeWidth={2.4} className="flex-none" aria-hidden />
         </button>
         <span className="flex-1 max-md:hidden" />
@@ -256,8 +257,8 @@ export default function BibleViewerSection({
           <Link
             href={studyHref}
             data-track="chapter_study_reader_toolbar"
-            aria-label="Bestudeer dit hoofdstuk"
-            title="Bestudeer dit hoofdstuk"
+            aria-label={tr("components.study.BibleViewerSection.bestudeer-dit-hoofdstuk")}
+            title={tr("components.study.BibleViewerSection.bestudeer-dit-hoofdstuk")}
             className={btn('s', 'sm', false, cn(s.icon, 'max-md:order-9'))}
           >
             <GraduationCap size={19} aria-hidden />
@@ -265,15 +266,15 @@ export default function BibleViewerSection({
         )}
 
         {panel && (
-          <button type="button" tabIndex={-1} aria-label="Sluiten" onClick={() => closePanel()} className="fixed inset-0 z-[1] cursor-default" />
+          <button type="button" tabIndex={-1} aria-label={tr("components.study.BibleViewerSection.sluiten")} onClick={() => closePanel()} className="fixed inset-0 z-[1] cursor-default" />
         )}
         {panel === 'prefs' && (
-          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label="Leesvoorkeuren" className={cn(s.pop, POP, 'left-4 w-[312px] px-4 pb-4 pt-3.5')}>
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label={tr("components.study.BibleViewerSection.leesvoorkeuren")} className={cn(s.pop, POP, 'left-4 w-[312px] px-4 pb-4 pt-3.5')}>
             <ReadingPreferencesPanel preferences={preferences} onUpdate={onUpdatePreferences} />
           </div>
         )}
         {(panel === 'book' || panel === 'chapter') && (
-          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label="Kies een boek en hoofdstuk" className={cn(s.pop, POP, 'left-[60px] w-[500px] max-w-[calc(100%-76px)] px-4 pb-4 pt-3.5')}>
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label={tr("components.study.BibleViewerSection.kies-een-boek-en-hoofdstuk")} className={cn(s.pop, POP, 'left-[60px] w-[500px] max-w-[calc(100%-76px)] px-4 pb-4 pt-3.5')}>
             <BibleSelector
               step={panel}
               onStep={setPanel}
@@ -289,13 +290,13 @@ export default function BibleViewerSection({
           </div>
         )}
         {panel === 'version' && (
-          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label="Vertalingen" className={cn(s.pop, POP, 'right-4 w-[400px] max-w-[calc(100%-32px)] px-2 pb-2.5 pt-3')}>
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-label={tr("components.study.BibleViewerSection.vertalingen")} className={cn(s.pop, POP, 'right-4 w-[400px] max-w-[calc(100%-32px)] px-2 pb-2.5 pt-3')}>
             <VersionList
               versions={versions}
               current={selectedVersion}
               onPick={id => { onVersionChange(id); closePanel(true); }}
               onClose={() => closePanel(true)}
-              title={<h2 className="bs-h3 text-ink">Vertalingen</h2>}
+              title={<h2 className="bs-h3 text-ink">{tr("components.study.BibleViewerSection.vertalingen")}</h2>}
               listClassName="max-h-[min(456px,calc(100dvh-240px))]"
             />
           </div>
@@ -312,9 +313,9 @@ export default function BibleViewerSection({
           {(marks.notes > 0 || marks.highlights > 0) && (
             <div className="bs-small bs-num flex flex-none items-center gap-1.5 font-semibold">
               <NotebookPen size={15} className="text-teal" aria-hidden />
-              <span className="text-[var(--accent-ink)]"><span className="sr-only">Notities: </span>{marks.notes}</span>
+              <span className="text-[var(--accent-ink)]"><span className="sr-only">{tr("components.study.BibleViewerSection.notities")}</span>{marks.notes}</span>
               <span className="h-[3px] w-[3px] rounded-full bg-line-strong" aria-hidden />
-              <span>{marks.highlights} {marks.highlights === 1 ? 'markering' : 'markeringen'}</span>
+              <span>{marks.highlights} {marks.highlights === 1 ? tr("components.study.BibleViewerSection.markering") : tr("components.study.BibleViewerSection.markeringen")}</span>
             </div>
           )}
         </div>

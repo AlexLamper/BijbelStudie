@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { fullTitleFor } from "../../lib/pageMetadata"
 import type { Metadata } from "next";
 import { redirect } from "next/navigation"
@@ -6,9 +7,9 @@ import { authOptions } from "../../lib/authOptions";
 import SessionProvider from "../../components/providers/SessionProvider";
 
 export const metadata: Metadata = {
-  title: { absolute: fullTitleFor("Feedback") },
+  title: { absolute: fullTitleFor(tr("app.feedback.layout.feedback")) },
   description:
-    "Deel je feedback om BijbelStudie nog beter te maken. Meld bugs, vraag functies aan of laat ons weten wat je waardeert.",
+    tr("app.feedback.layout.deel-je-feedback-om-bijbelstudie-nog"),
   robots: { index: false, follow: true },
 };
 

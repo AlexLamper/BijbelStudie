@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import Link from "next/link"
 import { Card } from "../kit/primitives"
 
@@ -11,9 +12,9 @@ import { Card } from "../kit/primitives"
  */
 
 const STATUS_LINES: Record<string, string> = {
-  planned: "Het staat op de planning.",
-  shipped: "Het is opgelost.",
-  resolved: "Het is opgelost.",
+  planned: tr("components.feedback.ClosedLoopCard.het-staat-op-de-planning"),
+  shipped: tr("components.feedback.ClosedLoopCard.het-is-opgelost"),
+  resolved: tr("components.feedback.ClosedLoopCard.het-is-opgelost"),
 }
 
 export interface ClosedLoopReply {
@@ -32,9 +33,7 @@ export default function ClosedLoopCard({ reply }: { reply: ClosedLoopReply }) {
   return (
     <Card className="flex flex-none flex-wrap items-center gap-x-6 gap-y-3 px-6 py-5 max-md:px-5">
       <div className="min-w-[min(100%,240px)] flex-1">
-        <div className="bs-eyebrow">
-          Je feedback is opgepakt
-        </div>
+        <div className="bs-eyebrow">{tr("components.feedback.ClosedLoopCard.je-feedback-is-opgepakt")}</div>
         {about && (
           <p className="mt-[6px] line-clamp-1 break-words text-[14.5px] font-semibold text-ink">{about}</p>
         )}
@@ -46,9 +45,7 @@ export default function ClosedLoopCard({ reply }: { reply: ClosedLoopReply }) {
       <Link
         href="/feedback?tab=mijn"
         className="bs-btn bs-btn-s flex-none max-md:w-full"
-      >
-        Lees het antwoord
-      </Link>
+      >{tr("components.feedback.ClosedLoopCard.lees-het-antwoord")}</Link>
     </Card>
   )
 }

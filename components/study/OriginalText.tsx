@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ExternalLink } from 'lucide-react';
 import { SkeletonBlock } from '../ui/skeletons';
@@ -79,21 +80,21 @@ const failed = (error: string): OriginalChapterResult => ({ data: null, isHebrew
 export async function loadOriginalChapter(book: string, chapter: number): Promise<OriginalChapterResult> {
   const englishBook = bookNameMap[book] || book;
   const index = await fetchIndex();
-  if (!index) return failed('Kon de grondtekst-index niet laden.');
+  if (!index) return failed(tr("components.study.OriginalText.kon-de-grondtekst-index-niet-laden"));
 
   const entry = index[englishBook];
   if (!entry) {
     return failed(
-      `Geen grondtekst beschikbaar voor "${book}". Originele tekst is alleen beschikbaar voor de 66 protocanonieke boeken.`,
+      tr("components.study.OriginalText.geen-grondtekst-beschikbaar-voor-originele-tekst", { book: book }),
     );
   }
   if (!entry.chapters.includes(chapter)) {
-    return failed(`Hoofdstuk ${chapter} is niet beschikbaar in de grondtekst van ${book}.`);
+    return failed(tr("components.study.OriginalText.hoofdstuk-is-niet-beschikbaar-in-de", { chapter: chapter, book: book }));
   }
 
   const slug = entry.slug || englishBook.replace(/ /g, '_');
   const data = await fetchChapter(slug, chapter);
-  if (!data) return failed('Kon de grondtekst voor dit hoofdstuk niet laden.');
+  if (!data) return failed(tr("components.study.OriginalText.kon-de-grondtekst-voor-dit-hoofdstuk"));
   return { data, isHebrew: entry.lang === 'heb', error: null };
 }
 
@@ -160,7 +161,7 @@ function WordCard({ word, isHebrew }: WordCardProps) {
           rel="noopener noreferrer"
           className="mt-1 text-[10.5px] tabular-nums tracking-wide px-1.5 py-0.5 rounded font-semibold hover:underline underline-offset-2 inline-flex items-center gap-0.5"
           style={{ color: 'var(--les-mark, var(--accent-ink))', backgroundColor: 'var(--teal-wash-2)' }}
-          title="Bekijk in Strong's lexicon (biblehub.com)"
+          title={tr("components.study.OriginalText.bekijk-in-strong-s-lexicon-biblehub")}
         >
           {displayStrong(word.s)}
           <ExternalLink size={8} className="opacity-60" />
@@ -200,7 +201,7 @@ export function VerseRow({ verseNum, words, isHebrew, highlighted }: VerseRowPro
           {verseNum}
         </span>
         <span className="text-[11px] uppercase tracking-[1.2px] text-ink-faint dark:text-muted-foreground">
-          {words.length} {words.length === 1 ? 'woord' : 'woorden'}
+          {words.length} {words.length === 1 ? tr("components.study.OriginalText.woord") : tr("components.study.OriginalText.woorden")}
         </span>
       </div>
       <div
@@ -268,8 +269,8 @@ export default function OriginalText({ book, chapter, highlightVerses, embedded 
     return () => { cancelled = true; };
   }, [data, book, chapter, isSubscribed, personalLimit, inTrial]);
 
-  const langLabel = isHebrew ? 'Hebreeuws' : 'Grieks';
-  const testamentLabel = isHebrew ? 'Oude Testament' : 'Nieuwe Testament';
+  const langLabel = isHebrew ? tr("components.study.OriginalText.hebreeuws") : tr("components.study.OriginalText.grieks");
+  const testamentLabel = isHebrew ? tr("components.study.OriginalText.oude-testament") : tr("components.study.OriginalText.nieuwe-testament");
 
   const verses = useMemo(() => {
     if (!data) return [] as Array<[number, OriginalWord[]]>;
@@ -285,8 +286,7 @@ export default function OriginalText({ book, chapter, highlightVerses, embedded 
           hairline rule, uppercase muted label - instead of a tinted intro card. */}
       {!embedded && (
         <div className="flex flex-none items-center gap-[10px] border-b border-line-soft px-5 py-[11px] dark:border-border max-md:px-4 max-md:py-2">
-          <span className="flex-1 text-[12px] font-semibold uppercase tracking-[1.2px] text-ink-muted dark:text-muted-foreground">
-            Grondtekst - {langLabel}
+          <span className="flex-1 text-[12px] font-semibold uppercase tracking-[1.2px] text-ink-muted dark:text-muted-foreground">{rich(tr("components.study.OriginalText.grondtekst"), { langLabel: langLabel })}
           </span>
           <span className="flex-none rounded-md border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted dark:border-border dark:text-muted-foreground">
             {testamentLabel}
@@ -299,28 +299,21 @@ export default function OriginalText({ book, chapter, highlightVerses, embedded 
       {embedded ? (
         <div className="mb-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-[13px] font-semibold text-ink dark:text-foreground">
-              Grondtekst - {langLabel}
+            <h3 className="text-[13px] font-semibold text-ink dark:text-foreground">{rich(tr("components.study.OriginalText.grondtekst"), { langLabel: langLabel })}
             </h3>
             <span className="rounded-md border border-line px-1.5 py-0.5 text-[10.5px] font-medium text-ink-muted dark:border-border dark:text-muted-foreground">
               {testamentLabel}
             </span>
           </div>
-          <p className="text-[12px] text-ink-muted dark:text-muted-foreground mt-1 leading-relaxed">
-            De originele woorden van {book} {chapter} in het {langLabel}, met transliteratie,
-            betekenis en Strong-nummer.
-          </p>
+          <p className="text-[12px] text-ink-muted dark:text-muted-foreground mt-1 leading-relaxed">{rich(tr("components.study.OriginalText.de-originele-woorden-van-in-het"), { book: book, chapter: chapter, langLabel: langLabel })}</p>
         </div>
       ) : (
-        <p className="mb-2 text-[13px] leading-relaxed text-ink-muted dark:text-muted-foreground">
-          De originele woorden van {book} {chapter} in het {langLabel}, met transliteratie, betekenis
-          en Strong-nummer. Klik op een Strong-nummer voor uitgebreide lexicale informatie.
-        </p>
+        <p className="mb-2 text-[13px] leading-relaxed text-ink-muted dark:text-muted-foreground">{rich(tr("components.study.OriginalText.de-originele-woorden-van-in-het-2"), { book: book, chapter: chapter, langLabel: langLabel })}</p>
       )}
 
       {/* Loading */}
       {loading && (
-        <div className="py-8 space-y-5" role="status" aria-label="Grondtekst laden">
+        <div className="py-8 space-y-5" role="status" aria-label={tr("components.study.OriginalText.grondtekst-laden")}>
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="flex gap-3">
               <SkeletonBlock className="h-3.5 w-5 flex-shrink-0 mt-0.5" />
@@ -374,16 +367,16 @@ export default function OriginalText({ book, chapter, highlightVerses, embedded 
                 {personalLimit ? (
                   <UpgradePrompt
                     surface="original_text"
-                    title="Je studiehoofdstuk voor vandaag is gebruikt"
+                    title={tr("components.study.OriginalText.je-studiehoofdstuk-voor-vandaag-is-gebruikt")}
                     body={personalLimitReason('study')}
-                    cta="Grondtekst ontgrendelen"
+                    cta={tr("components.study.OriginalText.grondtekst-ontgrendelen")}
                   />
                 ) : (
                   <UpgradePrompt
                     surface="original_text"
-                    title="Bekijk de volledige grondtekst"
-                    body={`Lees alle verzen in de originele grondtekst in het ${langLabel}, met uitspraak en betekenis.`}
-                    cta="Grondtekst ontgrendelen"
+                    title={tr("components.study.OriginalText.bekijk-de-volledige-grondtekst")}
+                    body={tr("components.study.OriginalText.lees-alle-verzen-in-de-originele", { langLabel: langLabel })}
+                    cta={tr("components.study.OriginalText.grondtekst-ontgrendelen")}
                   />
                 )}
               </div>
@@ -391,21 +384,17 @@ export default function OriginalText({ book, chapter, highlightVerses, embedded 
 
             {fullAccess && (
               <div className="mt-8 pt-4 border-t border-line dark:border-border text-[11px] text-ink-muted dark:text-muted-foreground leading-relaxed">
-                <p>
-                  Brontekst: <a
+                <p>{rich(tr("components.study.OriginalText.brontekst-translators-amalgamated-tyndale-house-"), { a: <a
                     href="https://github.com/STEPBible/STEPBible-Data"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline underline-offset-2 hover:text-ink dark:hover:text-foreground"
-                  >STEPBible</a> - Translators Amalgamated {isHebrew ? 'Hebrew OT (TAHOT)' : 'Greek NT (TAGNT)'} ·
-                  Tyndale House Cambridge · <span className="font-medium">CC BY 4.0</span>.
-                  Lexicon-links via <a
+                  >{tr("components.study.OriginalText.stepbible")}</a>, tAGNT: isHebrew ? tr("components.study.OriginalText.hebrew-ot-tahot") : tr("components.study.OriginalText.greek-nt-tagnt"), span: <span className="font-medium">{tr("components.study.OriginalText.cc-by-4-0")}</span>, a2: <a
                     href="https://biblehub.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline underline-offset-2 hover:text-ink dark:hover:text-foreground"
-                  >biblehub.com</a>.
-                </p>
+                  >{tr("components.study.OriginalText.biblehub-com")}</a> })}</p>
               </div>
             )}
           </div>

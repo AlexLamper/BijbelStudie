@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { Skeleton } from "../kit/primitives"
@@ -52,58 +53,52 @@ export default function PasswordSection() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(typeof data.error === "string" ? data.error : "Er ging iets mis. Probeer het opnieuw.")
+        setError(typeof data.error === "string" ? data.error : tr("components.settings.PasswordSection.er-ging-iets-mis-probeer-het"))
         return
       }
       setCurrent("")
       setNext("")
       setRepeat("")
       setShow(false)
-      toast({ title: "Wachtwoord gewijzigd", description: "Gebruik voortaan je nieuwe wachtwoord om in te loggen." })
+      toast({ title: tr("components.settings.PasswordSection.wachtwoord-gewijzigd"), description: tr("components.settings.PasswordSection.gebruik-voortaan-je-nieuwe-wachtwoord-om") })
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.")
+      setError(tr("components.settings.PasswordSection.er-ging-iets-mis-probeer-het"))
     } finally {
       setPending(false)
     }
   }
 
   const provider = status?.google && status?.apple
-    ? "Google of Apple"
-    : status?.apple ? "Apple" : "Google"
+    ? tr("components.settings.PasswordSection.google-of-apple")
+    : status?.apple ? tr("components.settings.PasswordSection.apple") : tr("components.settings.PasswordSection.google")
 
   return (
     <section id="instelling-wachtwoord" className="flex-none scroll-mt-6">
     <div className="bs-card">
-      <h2 className="bs-h2 text-ink">Wachtwoord</h2>
+      <h2 className="bs-h2 text-ink">{tr("components.settings.PasswordSection.wachtwoord")}</h2>
 
       {!status && !loadFailed && (
-        <div className="mt-4 space-y-2" role="status" aria-label="Laden">
+        <div className="mt-4 space-y-2" role="status" aria-label={tr("components.settings.PasswordSection.laden")}>
           <Skeleton className="h-3.5 w-2/3" />
           <Skeleton className="h-9 w-full" />
         </div>
       )}
 
       {loadFailed && (
-        <p className="bs-meta mt-2">
-          Je wachtwoordinstellingen konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.
-        </p>
+        <p className="bs-meta mt-2">{tr("components.settings.PasswordSection.je-wachtwoordinstellingen-konden-niet-worden-gel")}</p>
       )}
 
       {status && !status.hasPassword && (
-        <p className="bs-meta mt-2">
-          Je logt in met {provider}. Je hebt geen apart wachtwoord.
-        </p>
+        <p className="bs-meta mt-2">{rich(tr("components.settings.PasswordSection.je-logt-in-met-je-hebt"), { provider: provider })}</p>
       )}
 
       {status?.hasPassword && (
         <form onSubmit={submit} className="bs-rows mt-0.5" noValidate>
-          <p className="bs-meta pb-3">
-            Kies een wachtwoord van minstens {MIN_PASSWORD_LENGTH} tekens.
-          </p>
+          <p className="bs-meta pb-3">{rich(tr("components.settings.PasswordSection.kies-een-wachtwoord-van-minstens-tekens"), { mIN_PASSWORD_LENGTH: MIN_PASSWORD_LENGTH })}</p>
 
           <PasswordField
             id="wachtwoord-huidig"
-            label="Huidig wachtwoord"
+            label={tr("components.settings.PasswordSection.huidig-wachtwoord")}
             value={current}
             onChange={v => { setCurrent(v); setError("") }}
             show={show}
@@ -113,23 +108,23 @@ export default function PasswordSection() {
           />
           <PasswordField
             id="wachtwoord-nieuw"
-            label="Nieuw wachtwoord"
+            label={tr("components.settings.PasswordSection.nieuw-wachtwoord")}
             value={next}
             onChange={v => { setNext(v); setError("") }}
             show={show}
             autoComplete="new-password"
             disabled={pending}
-            hint={tooShort ? `Minstens ${MIN_PASSWORD_LENGTH} tekens.` : undefined}
+            hint={tooShort ? tr("components.settings.PasswordSection.minstens-tekens", { mIN_PASSWORD_LENGTH: MIN_PASSWORD_LENGTH }) : undefined}
           />
           <PasswordField
             id="wachtwoord-herhaal"
-            label="Herhaal nieuw wachtwoord"
+            label={tr("components.settings.PasswordSection.herhaal-nieuw-wachtwoord")}
             value={repeat}
             onChange={v => { setRepeat(v); setError("") }}
             show={show}
             autoComplete="new-password"
             disabled={pending}
-            hint={mismatch ? "De wachtwoorden komen niet overeen." : undefined}
+            hint={mismatch ? tr("components.settings.PasswordSection.de-wachtwoorden-komen-niet-overeen") : undefined}
           />
 
           {error && (
@@ -146,7 +141,7 @@ export default function PasswordSection() {
               className={`bs-btn ${canSubmit || pending ? "bs-btn-p" : "bs-btn-off"}`}
             >
               {pending && <Loader2 size={14} className="animate-spin" aria-hidden />}
-              {pending ? "Opslaan..." : "Wachtwoord wijzigen"}
+              {pending ? tr("components.settings.PasswordSection.opslaan") : tr("components.settings.PasswordSection.wachtwoord-wijzigen")}
             </button>
           </div>
         </form>
@@ -190,7 +185,7 @@ function PasswordField({
           <button
             type="button"
             onClick={onToggle}
-            aria-label={show ? "Wachtwoorden verbergen" : "Wachtwoorden tonen"}
+            aria-label={show ? tr("components.settings.PasswordSection.wachtwoorden-verbergen") : tr("components.settings.PasswordSection.wachtwoorden-tonen")}
             aria-pressed={show}
             className="bs-icon-btn !h-8 !w-8 flex-none !rounded-[9px]"
           >

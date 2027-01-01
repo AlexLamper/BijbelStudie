@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
@@ -17,6 +18,6 @@ const Textarea = React.forwardRef<
     />
   )
 })
-Textarea.displayName = "Textarea"
+Textarea.displayName = tr("components.ui.textarea.textarea")
 
 export { Textarea }

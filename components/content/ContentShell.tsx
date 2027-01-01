@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { Header } from "../landing/navbar";
@@ -113,7 +114,7 @@ export function ContentHeader({
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <nav
-      aria-label="Kruimelpad"
+      aria-label={tr("components.content.ContentShell.kruimelpad")}
       className="border-b border-line bg-surface"
     >
       <ol className={`${CONTENT_FRAME} py-3 flex items-center gap-1.5 text-xs flex-wrap text-gray-500 dark:text-muted-foreground`}>
@@ -175,7 +176,7 @@ export function PrevNextNav({
         <Link href={previous.href} className={row}>
           <ArrowLeft className="h-4 w-4 shrink-0 text-teal-dark dark:text-teal-400" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-[11.5px] text-ink-faint">Vorige</span>{" "}
+            <span className="block text-[11.5px] text-ink-faint">{tr("components.content.ContentShell.vorige")}</span>{" "}
             <span className="block truncate text-[14px] font-semibold text-ink">{previous.label}</span>
           </span>
         </Link>
@@ -183,7 +184,7 @@ export function PrevNextNav({
       {next && (
         <Link href={next.href} className={`${row} justify-end text-right ${previous ? divider : ""}`}>
           <span className="min-w-0">
-            <span className="block text-[11.5px] text-ink-faint">Volgende</span>{" "}
+            <span className="block text-[11.5px] text-ink-faint">{tr("components.content.ContentShell.volgende")}</span>{" "}
             <span className="block truncate text-[14px] font-semibold text-ink">{next.label}</span>
           </span>
           <ArrowRight className="h-4 w-4 shrink-0 text-teal-dark dark:text-teal-400" aria-hidden />
@@ -200,7 +201,7 @@ export function PrevNextNav({
  * narrow column. `prefetch={false}` for targets that are rendered per request.
  */
 export function RelatedLinks({
-  title = "Verder lezen",
+  title = tr("components.content.ContentShell.verder-lezen"),
   links,
   prefetch,
 }: {

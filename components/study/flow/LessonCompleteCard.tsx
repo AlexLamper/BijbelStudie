@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../../lib/i18n";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -29,7 +30,7 @@ import type { SerialisedPrompt } from '../../../lib/feedbackPrompts';
 // (AMBER_SCOPE): #B45309 on the white lesson, amber-400 on the night one, where
 // #B45309 measures only ~3.5:1.
 const AMBER_ON_DARK = 'var(--les-amber-ink)';
-const AMBER_SCOPE = '[--les-amber-ink:#B45309] dark:[--les-amber-ink:#FBBF24]';
+const AMBER_SCOPE = tr("components.study.flow.LessonCompleteCard.les-amber-ink-b45309-dark-les");
 const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-teal';
 
 export interface CompletionSummary {
@@ -62,11 +63,11 @@ export interface ChapterCompletionInfo {
 function scoreLabel(score: number, total: number): string {
   if (total === 0) return '';
   const ratio = score / total;
-  if (ratio === 1) return 'Alles goed';
-  if (ratio >= 0.8) return 'Sterk gedaan';
-  if (ratio >= 0.6) return 'Goed bezig';
-  if (ratio >= 0.4) return 'Op de helft';
-  return 'Nog even teruglezen';
+  if (ratio === 1) return tr("components.study.flow.LessonCompleteCard.alles-goed");
+  if (ratio >= 0.8) return tr("components.study.flow.LessonCompleteCard.sterk-gedaan");
+  if (ratio >= 0.6) return tr("components.study.flow.LessonCompleteCard.goed-bezig");
+  if (ratio >= 0.4) return tr("components.study.flow.LessonCompleteCard.op-de-helft");
+  return tr("components.study.flow.LessonCompleteCard.nog-even-teruglezen");
 }
 
 /**
@@ -146,10 +147,9 @@ function LevelBar() {
   return (
     <div className="mt-5">
       <div className="flex items-baseline justify-between gap-2">
-        <span className={`text-[14px] font-bold ${INK}`}>Niveau {data.level}</span>
+        <span className={`text-[14px] font-bold ${INK}`}>{rich(tr("components.study.flow.LessonCompleteCard.niveau"), { level: data.level })}</span>
         <span className={`text-[13px] tabular-nums ${INK_MUTED}`}>
-          {data.xpIntoLevel} / {data.xpForNextLevel} XP
-        </span>
+          {rich(tr("components.study.flow.LessonCompleteCard.xp"), { xpIntoLevel: data.xpIntoLevel, xpForNextLevel: data.xpForNextLevel })}</span>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-les-line" aria-hidden>
         <div
@@ -346,12 +346,12 @@ function SignedInCompletion({
   };
 
   const tiles = [
-    { value: awarded > 0 ? `+${xp}` : '0', label: 'XP verdiend' },
+    { value: awarded > 0 ? `+${xp}` : '0', label: tr("components.study.flow.LessonCompleteCard.xp-verdiend") },
     hasQuiz
       ? { value: `${quizScore}/${quizTotal}`, label: 'goed beantwoord' }
-      : { value: `${done}/${lessonsTotal}`, label: 'lessen af' },
-    { value: learn ? String(learn.streak) : '-', label: learn?.streak === 1 ? 'dag op rij' : 'dagen op rij' },
-    { value: `${pct}%`, label: 'van de studie' },
+      : { value: `${done}/${lessonsTotal}`, label: tr("components.study.flow.LessonCompleteCard.lessen-af") },
+    { value: learn ? String(learn.streak) : '-', label: learn?.streak === 1 ? tr("components.study.flow.LessonCompleteCard.dag-op-rij") : tr("components.study.flow.LessonCompleteCard.dagen-op-rij") },
+    { value: `${pct}%`, label: tr("components.study.flow.LessonCompleteCard.van-de-studie") },
   ];
 
   return (
@@ -360,21 +360,18 @@ function SignedInCompletion({
         <header className="text-center">
           <CheckDisc />
           <p className="mt-8 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
-            {finished ? 'Studie afgerond' : `Les ${lessonDay} van ${lessonsTotal} afgerond`}
+            {finished ? tr("components.study.flow.LessonCompleteCard.studie-afgerond") : tr("components.study.flow.LessonCompleteCard.les-van-afgerond", { lessonDay: lessonDay, lessonsTotal: lessonsTotal })}
           </p>
           <h1 className={`mt-1 text-[30px] md:text-[36px] font-bold leading-tight tracking-[-0.4px] text-balance ${INK}`}>
             {lessonTitle}
           </h1>
           <p className={`mt-2 text-[15px] ${INK_MUTED}`}>
-            {passageReference} gelezen
-            {summary.minutesSpent
-              ? ` in ${summary.minutesSpent} ${summary.minutesSpent === 1 ? 'minuut' : 'minuten'}`
-              : ''}
-            .
-          </p>
+            {rich(tr("components.study.flow.LessonCompleteCard.gelezen"), { passageReference: passageReference, minuten: summary.minutesSpent
+              ? ` in ${summary.minutesSpent} ${summary.minutesSpent === 1 ? tr("components.study.flow.LessonCompleteCard.minuut") : tr("components.study.flow.LessonCompleteCard.minuten")}`
+              : '' })}</p>
           {(summary.levelledUp || summary.newBadges.length > 0) && (
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-              {summary.levelledUp && <RewardChip icon={Trophy} label="Nieuw level" detail="bereikt" />}
+              {summary.levelledUp && <RewardChip icon={Trophy} label={tr("components.study.flow.LessonCompleteCard.nieuw-level")} detail="bereikt" />}
               {summary.newBadges.map((badge) => (
                 <RewardChip key={badge} icon={Award} label={badgeLabel(badge)} detail={badgeDescription(badge)} />
               ))}
@@ -392,8 +389,7 @@ function SignedInCompletion({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className={`text-[14px] font-bold ${INK}`}>{studyTitle}</span>
             <span className={`text-[13px] ${INK_MUTED}`}>
-              {done} van {lessonsTotal} lessen
-            </span>
+              {rich(tr("components.study.flow.LessonCompleteCard.van-lessen"), { done: done, lessonsTotal: lessonsTotal })}</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-les-line" aria-hidden>
             <div className="h-full rounded-full bg-teal" style={{ width: `${pct}%` }} />
@@ -405,9 +401,7 @@ function SignedInCompletion({
             href="/notities"
             className={`mt-4 flex items-center justify-center gap-2 rounded-md text-[12.5px] no-underline ${INK_MUTED} transition-colors hover:text-les-ink ${FOCUS_RING}`}
           >
-            <NotebookPen size={14} className="flex-none text-les-accent" />
-            Je antwoord staat bij je notities
-            <ArrowRight size={13} className="flex-none" />
+            <NotebookPen size={14} className="flex-none text-les-accent" />{tr("components.study.flow.LessonCompleteCard.je-antwoord-staat-bij-je-notities")}<ArrowRight size={13} className="flex-none" />
           </Link>
         )}
 
@@ -428,16 +422,13 @@ function SignedInCompletion({
             // Without the reeks (still loading, or it failed) Verder just goes on.
             onClick={() => (learn && learn.streak > 0 ? setReeksOpen(true) : toPath())}
             className={`press inline-flex h-12 items-center justify-center gap-2 rounded-btn bg-teal text-[15px] font-semibold text-white transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-          >
-            Verder <ArrowRight size={16} />
+          >{tr("components.study.flow.LessonCompleteCard.verder")}<ArrowRight size={16} />
           </button>
           <button
             type="button"
             onClick={toPath}
             className={`press inline-flex h-11 items-center justify-center rounded-btn text-[14px] font-semibold text-les-accent hover:bg-les-card ${FOCUS_RING}`}
-          >
-            Terug naar mijn pad
-          </button>
+          >{tr("components.study.flow.LessonCompleteCard.terug-naar-mijn-pad")}</button>
         </div>
       </div>
       {learn ? <StreakDialog state={learn} open={reeksOpen} onClose={toPath} /> : null}
@@ -489,21 +480,19 @@ function ChapterCompletion({
       <div className="mx-auto w-full max-w-[470px] px-5 py-6">
         <header className="text-center">
           <CheckDisc />
-          <p className="mt-8 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">
-            Hoofdstuk bestudeerd
-          </p>
+          <p className="mt-8 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">{tr("components.study.flow.LessonCompleteCard.hoofdstuk-bestudeerd")}</p>
           <h1 className={`mt-1 text-[26px] font-bold leading-tight tracking-[-0.4px] text-balance ${INK}`}>
             {chapter.bookName} {chapter.chapter}
           </h1>
           <p className={`mt-1.5 text-[13px] ${INK_MUTED}`}>
             {wholeBook
-              ? `${chapter.bookName} heeft één hoofdstuk, dus hiermee heb je het hele boek bestudeerd.`
-              : `Losse studie · telt mee voor de studie ${chapter.bookName}`}
+              ? tr("components.study.flow.LessonCompleteCard.heeft-een-hoofdstuk-dus-hiermee-heb", { bookName: chapter.bookName })
+              : tr("components.study.flow.LessonCompleteCard.losse-studie-telt-mee-voor-de", { bookName: chapter.bookName })}
           </p>
 
           {(summary.levelledUp || summary.newBadges.length > 0) && (
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-              {summary.levelledUp && <RewardChip icon={Trophy} label="Nieuw level" detail="bereikt" />}
+              {summary.levelledUp && <RewardChip icon={Trophy} label={tr("components.study.flow.LessonCompleteCard.nieuw-level")} detail="bereikt" />}
               {summary.newBadges.map((badge) => (
                 <RewardChip
                   key={badge}
@@ -519,15 +508,15 @@ function ChapterCompletion({
         <div className="mt-6 grid grid-cols-3 gap-[11px]">
           <Stat
             value={summary.xpAwarded > 0 ? `+${xp}` : '0'}
-            label="XP verdiend"
+            label={tr("components.study.flow.LessonCompleteCard.xp-verdiend")}
             accentInk="var(--les-accent)"
           />
           {hasQuiz ? (
             <Stat value={`${quizScore}/${quizTotal}`} label={scoreLabel(quizScore, quizTotal)} />
           ) : (
-            <Stat value={passageReference} label="Gelezen" />
+            <Stat value={passageReference} label={tr("components.study.flow.LessonCompleteCard.gelezen-2")} />
           )}
-          <Stat value={`${minutes} min`} label="Leestijd" />
+          <Stat value={`${minutes} min`} label={tr("components.study.flow.LessonCompleteCard.leestijd")} />
         </div>
 
         <LevelBar />
@@ -541,9 +530,7 @@ function ChapterCompletion({
             href="/notities"
             className={`mt-4 flex items-center gap-2 rounded-md text-[12.5px] no-underline ${INK_MUTED} transition-colors hover:text-les-ink ${FOCUS_RING}`}
           >
-            <NotebookPen size={14} className="flex-none text-les-accent" />
-            Je antwoord staat bij je notities
-            <ArrowRight size={13} className="flex-none" />
+            <NotebookPen size={14} className="flex-none text-les-accent" />{tr("components.study.flow.LessonCompleteCard.je-antwoord-staat-bij-je-notities")}<ArrowRight size={13} className="flex-none" />
           </Link>
         )}
 
@@ -553,8 +540,7 @@ function ChapterCompletion({
               type="button"
               onClick={onContinue}
               className={`press inline-flex h-11 w-full items-center justify-center gap-2 rounded-btn bg-teal text-[14px] font-semibold text-white transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-            >
-              Volgend hoofdstuk bestuderen <ArrowRight size={15} />
+            >{tr("components.study.flow.LessonCompleteCard.volgend-hoofdstuk-bestuderen")}<ArrowRight size={15} />
             </button>
           )}
           <div className="flex flex-col sm:flex-row gap-2">
@@ -563,18 +549,16 @@ function ChapterCompletion({
                 href={chapter.followStudyHref}
                 className={`press inline-flex h-11 flex-1 items-center justify-center rounded-btn border border-les-card-line px-4 text-[14px] font-medium ${INK} no-underline hover:bg-les-card ${FOCUS_RING}`}
               >
-                {chapter.enrolled ? `Naar de studie ${chapter.bookName}` : `Heel ${chapter.bookName} als studie volgen`}
+                {chapter.enrolled ? tr("components.study.flow.LessonCompleteCard.naar-de-studie", { bookName: chapter.bookName }) : tr("components.study.flow.LessonCompleteCard.heel-als-studie-volgen", { bookName: chapter.bookName })}
               </Link>
             )}
             <Link
               href={chapter.exitHref}
               className={`press inline-flex h-11 flex-1 items-center justify-center rounded-btn border border-les-card-line px-4 text-[14px] font-medium ${INK} no-underline hover:bg-les-card ${FOCUS_RING}`}
-            >
-              Terug naar lezen
-            </Link>
+            >{tr("components.study.flow.LessonCompleteCard.terug-naar-lezen")}</Link>
           </div>
           {chapter.next && (
-            <p className={`text-center text-[12px] ${INK_FAINT}`}>Hierna: {chapter.next.label}</p>
+            <p className={`text-center text-[12px] ${INK_FAINT}`}>{rich(tr("components.study.flow.LessonCompleteCard.hierna"), { label: chapter.next.label })}</p>
           )}
         </div>
       </div>

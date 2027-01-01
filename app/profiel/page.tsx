@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { useSession, getSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
@@ -96,7 +97,7 @@ export default function ProfilePage() {
         setDraftName(data.user.name || "")
         setDraftBio(data.user.bio || "")
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Onbekende fout")
+        setError(err instanceof Error ? err.message : tr("app.profiel.page.onbekende-fout"))
       } finally {
         setLoading(false)
       }
@@ -247,7 +248,7 @@ export default function ProfilePage() {
   const isAdmin = isPro && !!user?.isAdmin
 
   return (
-    <AppShell title="Profiel">
+    <AppShell title={tr("app.profiel.page.profiel")}>
       <ProfileStyles />
       <div className="pb-6">
         {error && (
@@ -310,10 +311,10 @@ export default function ProfilePage() {
             <InviteCard />
             <AccountCard
               rows={[
-                { label: "E-mailadres", value: user?.email ?? "-" },
-                { label: "Lid sinds", value: memberSince ?? "-" },
-                { label: "Dagen in de app dit jaar", value: reading?.days != null ? String(reading.days) : "-" },
-                { label: "Vriesdagen", value: waiting ? "-" : String(freezes) },
+                { label: tr("app.profiel.page.e-mailadres"), value: user?.email ?? "-" },
+                { label: tr("app.profiel.page.lid-sinds"), value: memberSince ?? "-" },
+                { label: tr("app.profiel.page.dagen-in-de-app-dit-jaar"), value: reading?.days != null ? String(reading.days) : "-" },
+                { label: tr("app.profiel.page.vriesdagen"), value: waiting ? "-" : String(freezes) },
               ]}
               level={
                 progressTree

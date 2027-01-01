@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useState, useRef, useEffect, useImperativeHandle } from 'react';
 import { Play, Pause, Square, Volume2, Settings2, Loader2, AlertCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -44,7 +45,7 @@ export interface SpeakButtonHandle {
 
 export default function SpeakButton({
   getText,
-  label = 'Voorlezen',
+  label = tr("components.study.SpeakButton.voorlezen"),
   compact = false,
   showSettings = true,
   className,
@@ -96,7 +97,7 @@ export default function SpeakButton({
 
   if (compact) {
     // One label for sight and for screen readers, following the state.
-    const compactLabel = tts.error ? tts.error : isPlaying ? 'Pauzeren' : tts.isPaused ? 'Hervatten' : label;
+    const compactLabel = tts.error ? tts.error : isPlaying ? tr("components.study.SpeakButton.pauzeren") : tts.isPaused ? tr("components.study.SpeakButton.hervatten") : label;
     return (
       <>
         {!(hideWhenIdle && status === 'idle') && <button
@@ -137,18 +138,18 @@ export default function SpeakButton({
       <div className="inline-flex items-center gap-1.5">
         <button type="button" onClick={handlePlayPause} disabled={tts.isLoading} className={btn(tts.isSpeaking ? 'p' : 's', 'sm')}>
           {tts.isLoading ? (
-            <><Loader2 size={16} className="animate-spin" aria-hidden /> Laden...</>
+            <><Loader2 size={16} className="animate-spin" aria-hidden />{tr("components.study.SpeakButton.laden")}</>
           ) : isPlaying ? (
-            <><Pause size={16} aria-hidden /> Pauze</>
+            <><Pause size={16} aria-hidden />{tr("components.study.SpeakButton.pauze")}</>
           ) : tts.isPaused ? (
-            <><Play size={16} aria-hidden /> Hervat</>
+            <><Play size={16} aria-hidden />{tr("components.study.SpeakButton.hervat")}</>
           ) : (
             <><Volume2 size={16} aria-hidden /> {label}</>
           )}
         </button>
 
         {tts.isSpeaking && (
-          <button type="button" onClick={tts.stop} title="Stoppen" aria-label="Stoppen" className={btn('s', 'sm', false, s.icon)}>
+          <button type="button" onClick={tts.stop} title={tr("components.study.SpeakButton.stoppen")} aria-label={tr("components.study.SpeakButton.stoppen")} className={btn('s', 'sm', false, s.icon)}>
             <Square size={15} aria-hidden />
           </button>
         )}
@@ -158,8 +159,8 @@ export default function SpeakButton({
             <button
               type="button"
               onClick={() => setSettingsOpen(o => !o)}
-              title="Stem en snelheid"
-              aria-label="Stem en snelheid"
+              title={tr("components.study.SpeakButton.stem-en-snelheid")}
+              aria-label={tr("components.study.SpeakButton.stem-en-snelheid")}
               aria-expanded={settingsOpen}
               className={btn('s', 'sm', false, s.icon)}
             >
@@ -167,7 +168,7 @@ export default function SpeakButton({
             </button>
 
             {settingsOpen && (
-              <div role="dialog" aria-label="Stem en snelheid" className={cn(s.pop, 'right-0 top-[calc(100%+6px)] z-50 max-h-[70vh] w-[min(340px,calc(100vw-2rem))] overflow-y-auto px-4 pb-4 pt-3.5 text-left')}>
+              <div role="dialog" aria-label={tr("components.study.SpeakButton.stem-en-snelheid")} className={cn(s.pop, 'right-0 top-[calc(100%+6px)] z-50 max-h-[70vh] w-[min(340px,calc(100vw-2rem))] overflow-y-auto px-4 pb-4 pt-3.5 text-left')}>
                 <VoiceSettings
                   speaker={speaker}
                   onRate={tts.setRate}

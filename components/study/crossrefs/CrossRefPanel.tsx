@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
@@ -94,7 +95,7 @@ export default function CrossRefPanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Kruisverwijzingen sluiten"
+          aria-label={tr("components.study.crossrefs.CrossRefPanel.kruisverwijzingen-sluiten")}
           className="bs-icon-btn -mr-2 h-8 w-8 flex-none"
         >
           <X size={17} aria-hidden />

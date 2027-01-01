@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Settings2, Square } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -181,11 +182,11 @@ export function ReaderSpeechBar() {
   const share = !reading.verses
     ? (at ?? 0) / Math.max(1, reading.text.length)
     : (controls.verse ?? 0) / Math.max(1, total);
-  const place = reading.kind === 'commentary' ? 'Commentaar' : controls.verse ? `Vers ${controls.verse} van ${total}` : '';
-  const label = playing ? 'Pauzeer voorlezen' : 'Hervat voorlezen';
+  const place = reading.kind === 'commentary' ? tr("components.study.ReaderSpeech.commentaar") : controls.verse ? tr("components.study.ReaderSpeech.vers-van", { verse: controls.verse, total: total }) : '';
+  const label = playing ? tr("components.study.ReaderSpeech.pauzeer-voorlezen") : tr("components.study.ReaderSpeech.hervat-voorlezen");
 
   return (
-    <div role="region" aria-label="Voorlezen" className="bs-a-rise relative z-10 flex flex-none items-center gap-3.5 border-t border-line bg-surface px-5 py-3 max-md:gap-2.5 max-md:px-3">
+    <div role="region" aria-label={tr("components.study.ReaderSpeech.voorlezen")} className="bs-a-rise relative z-10 flex flex-none items-center gap-3.5 border-t border-line bg-surface px-5 py-3 max-md:gap-2.5 max-md:px-3">
       <button type="button" onClick={controls.toggle} disabled={controls.status === 'loading'} aria-label={label} title={label} className={cn('bs-node flex-none', s.speak)}>
         {playing ? <Pause size={19} fill="currentColor" aria-hidden /> : <Play size={19} fill="currentColor" aria-hidden />}
       </button>
@@ -197,12 +198,12 @@ export function ReaderSpeechBar() {
         <div className="bs-bar bs-sm"><i style={{ width: `${Math.round(100 * share)}%` }} /></div>
       </div>
       <div ref={boxRef} className="flex-none">
-        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} title="Stem en snelheid" aria-label={`Stem en snelheid, nu ${rateLabel(speaker.tts.rate)}`} className="bs-chip">
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} title={tr("components.study.ReaderSpeech.stem-en-snelheid")} aria-label={tr("components.study.ReaderSpeech.stem-en-snelheid-nu", { rate: rateLabel(speaker.tts.rate) })} className="bs-chip">
           <Settings2 size={16} aria-hidden />
           {rateLabel(speaker.tts.rate)}
         </button>
         {open && (
-          <div role="dialog" aria-label="Stem en snelheid" className={cn(s.pop, 'bs-a-rise bottom-[calc(100%+8px)] right-4 max-h-[60vh] w-[min(340px,calc(100%-24px))] overflow-y-auto px-4 pb-4 pt-3.5 max-md:right-3')}>
+          <div role="dialog" aria-label={tr("components.study.ReaderSpeech.stem-en-snelheid")} className={cn(s.pop, 'bs-a-rise bottom-[calc(100%+8px)] right-4 max-h-[60vh] w-[min(340px,calc(100%-24px))] overflow-y-auto px-4 pb-4 pt-3.5 max-md:right-3')}>
             <VoiceSettings
               speaker={speaker}
               onRate={bar.onRate}
@@ -212,7 +213,7 @@ export function ReaderSpeechBar() {
           </div>
         )}
       </div>
-      <button type="button" onClick={controls.stop} aria-label="Stop voorlezen" title="Stop voorlezen" className="bs-icon-btn flex-none">
+      <button type="button" onClick={controls.stop} aria-label={tr("components.study.ReaderSpeech.stop-voorlezen")} title={tr("components.study.ReaderSpeech.stop-voorlezen")} className="bs-icon-btn flex-none">
         <Square size={17} fill="currentColor" aria-hidden />
       </button>
     </div>

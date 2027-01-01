@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Star } from "lucide-react";
@@ -67,7 +68,7 @@ function Stars({ value, size, animate }: { value: number; size: number; animate?
   ));
 
   return (
-    <span className="relative inline-flex flex-none" role="img" aria-label={`${nl(value)} van 5 sterren`}>
+    <span className="relative inline-flex flex-none" role="img" aria-label={tr("app.beoordelingen.page.van-5-sterren", { value: nl(value) })}>
       <span className="flex gap-0.5 text-bar-empty">{stars}</span>
       <span
         className="absolute inset-y-0 left-0 flex gap-0.5 overflow-hidden"
@@ -111,7 +112,7 @@ function ReviewCard({ card, repeat }: { card: Card | null; repeat: boolean }) {
             <Star key={i} className="h-[18px] w-[18px]" fill="currentColor" stroke="currentColor" />
           ))}
         </span>
-        <span className="text-[15px] font-bold text-ink-muted">Hier kan jouw beoordeling staan</span>
+        <span className="text-[15px] font-bold text-ink-muted">{tr("app.beoordelingen.page.hier-kan-jouw-beoordeling-staan")}</span>
       </div>
     );
   }
@@ -179,7 +180,7 @@ export default async function ReviewsPage() {
       rating: r.rating,
       title: r.title.trim(),
       body: r.body.trim(),
-      meta: [r.author.trim() || "Anoniem", reviewDate(r.submittedAt)].filter(Boolean).join(" · "),
+      meta: [r.author.trim() || tr("app.beoordelingen.page.anoniem"), reviewDate(r.submittedAt)].filter(Boolean).join(" · "),
     })),
     // No "Anoniem" here: an empty name means the reader was not asked to be named.
     ...testimonials.map((t) => ({
@@ -187,7 +188,7 @@ export default async function ReviewsPage() {
       rating: t.rating,
       title: "",
       body: t.quote,
-      meta: [t.name, "via de website"].filter(Boolean).join(" · "),
+      meta: [t.name, tr("app.beoordelingen.page.via-de-website")].filter(Boolean).join(" · "),
     })),
   ];
   const top = fillRow(cards.filter((_, i) => i % 2 === 0), false);
@@ -203,13 +204,10 @@ export default async function ReviewsPage() {
         <header className="flex h-16 flex-none items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-8">
           <Link href="/" className="flex items-center gap-2 font-bold text-ink no-underline">
             <BrandIcon size={28} className="flex-none" priority />
-            <span>
-              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+            <span>{rich(tr("app.beoordelingen.page.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("app.beoordelingen.page.studie")}</span> })}
             </span>
           </Link>
-          <Link href="/inloggen" className="btn-3d rounded-xl px-4 py-2.5 text-sm font-bold no-underline">
-            Gratis beginnen
-          </Link>
+          <Link href="/inloggen" className="btn-3d rounded-xl px-4 py-2.5 text-sm font-bold no-underline">{tr("app.beoordelingen.page.gratis-beginnen")}</Link>
         </header>
 
         <main className="relative flex min-h-0 flex-1 flex-col justify-evenly">
@@ -224,16 +222,13 @@ export default async function ReviewsPage() {
           </svg>
 
           <div className="rv-rise relative px-4 text-center">
-            <p className="text-[12px] font-bold tracking-[.12em] text-[#0F766E] dark:text-teal-400 [@media(max-height:700px)]:hidden">
-              BEOORDELINGEN
-            </p>
-            <h1 className="mt-[1svh] text-[length:clamp(26px,min(5.4svh,7.4vw),46px)] font-extrabold leading-[1.1] tracking-[-1px] text-ink">
-              Wat lezers <span className="text-[#0d7a66] dark:text-teal-300">ervan vinden</span>
+            <p className="text-[12px] font-bold tracking-[.12em] text-[#0F766E] dark:text-teal-400 [@media(max-height:700px)]:hidden">{tr("app.beoordelingen.page.beoordelingen")}</p>
+            <h1 className="mt-[1svh] text-[length:clamp(26px,min(5.4svh,7.4vw),46px)] font-extrabold leading-[1.1] tracking-[-1px] text-ink">{rich(tr("app.beoordelingen.page.wat-lezers"), { span: <span className="text-[#0d7a66] dark:text-teal-300">{tr("app.beoordelingen.page.ervan-vinden")}</span> })}
             </h1>
             <p className="mt-[1.2svh] text-[clamp(14px,2svh,17px)] text-ink-muted [@media(max-height:760px)]:hidden">
               {testimonials.length > 0
-                ? "Uit de appstores en van lezers op de website, ongewijzigd."
-                : "Uit de App Store en Google Play, ongewijzigd."}
+                ? tr("app.beoordelingen.page.uit-de-appstores-en-van-lezers")
+                : tr("app.beoordelingen.page.uit-de-app-store-en-google")}
             </p>
             {summary !== null && (
               <div className="mt-[2svh] inline-flex items-center gap-4 rounded-[20px] border border-line bg-surface px-6 py-[clamp(8px,1.6svh,16px)] shadow-[0_5px_0_var(--line)]">
@@ -243,30 +238,24 @@ export default async function ReviewsPage() {
                 <span className="flex flex-col items-start gap-1">
                   <Stars value={summary.average} size={21} animate />
                   <span className="text-[13.5px] text-ink-muted">
-                    {nl(summary.count)} {summary.count === 1 ? "beoordeling" : "beoordelingen"}
+                    {nl(summary.count)} {summary.count === 1 ? tr("app.beoordelingen.page.beoordeling") : tr("app.beoordelingen.page.beoordelingen-2")}
                   </span>
                 </span>
               </div>
             )}
             {hasLower && (
-              <p className="mt-[1.2svh] text-[12px] text-ink-faint">
-                De kaarten tonen {MIN_CARD_RATING} sterren en hoger; het cijfer telt alle beoordelingen.
-              </p>
+              <p className="mt-[1.2svh] text-[12px] text-ink-faint">{rich(tr("app.beoordelingen.page.de-kaarten-tonen-sterren-en-hoger"), { mIN_CARD_RATING: MIN_CARD_RATING })}</p>
             )}
           </div>
 
-          <section aria-label="Beoordelingen" className="rv-rise relative" style={{ animationDelay: "250ms" }}>
+          <section aria-label={tr("app.beoordelingen.page.beoordelingen-3")} className="rv-rise relative" style={{ animationDelay: "250ms" }}>
             <Row cards={top} />
             <Row cards={bottom} reverse />
           </section>
 
           <div className="relative px-4 text-center">
-            <p className="text-[clamp(18px,3svh,26px)] font-extrabold tracking-[-0.5px] text-ink [@media(max-height:760px)]:hidden">
-              Gebruik je de app al?
-            </p>
-            <p className="mb-[2svh] mt-1 text-[14px] text-ink-muted [@media(max-height:760px)]:hidden">
-              Laat weten wat je ervan vindt.
-            </p>
+            <p className="text-[clamp(18px,3svh,26px)] font-extrabold tracking-[-0.5px] text-ink [@media(max-height:760px)]:hidden">{tr("app.beoordelingen.page.gebruik-je-de-app-al")}</p>
+            <p className="mb-[2svh] mt-1 text-[14px] text-ink-muted [@media(max-height:760px)]:hidden">{tr("app.beoordelingen.page.laat-weten-wat-je-ervan-vindt")}</p>
             <div className="flex justify-center gap-3">
               <a
                 href={APP_STORE_URL}
@@ -274,8 +263,7 @@ export default async function ReviewsPage() {
                 rel="noopener noreferrer"
                 className="btn-3d rounded-[14px] px-5 py-3 text-sm font-bold no-underline sm:px-6 sm:text-base"
               >
-                <span className="hidden sm:inline">Beoordeel in de </span>App Store
-              </a>
+                {rich(tr("app.beoordelingen.page.app-store"), { span: <span className="hidden sm:inline">{tr("app.beoordelingen.page.beoordeel-in-de")}</span> })}</a>
               {PLAY_STORE_URL !== null && (
                 <a
                   href={PLAY_STORE_URL}
@@ -283,8 +271,7 @@ export default async function ReviewsPage() {
                   rel="noopener noreferrer"
                   className="btn-3d-line rounded-[14px] px-5 py-3 text-sm font-bold no-underline sm:px-6 sm:text-base"
                 >
-                  <span className="hidden sm:inline">Beoordeel in </span>Google Play
-                </a>
+                  {rich(tr("app.beoordelingen.page.google-play"), { span: <span className="hidden sm:inline">{tr("app.beoordelingen.page.beoordeel-in")}</span> })}</a>
               )}
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { generatePageMetadata } from "../../lib/pageMetadata";
@@ -33,14 +34,14 @@ export const dynamic = "force-static";
    fill, short of AA as type. On dark it lifts to teal-400. */
 
 const CRUMBS = [
-  { name: "Home", path: "/" },
-  { name: "Bijbelboeken", path: "/bijbelboeken" },
+  { name: tr("app.bijbelboeken.page.home"), path: "/" },
+  { name: tr("app.bijbelboeken.page.bijbelboeken"), path: "/bijbelboeken" },
 ];
 
-const TITLE = "Hoeveel bijbelboeken zijn er? Alle 66 op volgorde";
+const TITLE = tr("app.bijbelboeken.page.hoeveel-bijbelboeken-zijn-er-alle-66");
 
 const DESCRIPTION =
-  "De Bijbel heeft 66 boeken: 39 in het Oude en 27 in het Nieuwe Testament. Alle bijbelboeken op volgorde, met het aantal hoofdstukken, de schrijver en de inhoud.";
+  tr("app.bijbelboeken.page.de-bijbel-heeft-66-boeken-39");
 
 /*
  * The questions below are the ones Search Console shows people typing before
@@ -52,48 +53,48 @@ const DESCRIPTION =
  */
 const FAQS = [
   {
-    q: "Hoeveel boeken heeft de Bijbel?",
-    a: "De protestantse Bijbel heeft 66 boeken: 39 in het Oude Testament en 27 in het Nieuwe Testament. Rooms-katholieke bijbels tellen 73 boeken, omdat daar ook de deuterocanonieke boeken bij horen. Oosters-orthodoxe bijbels hebben er nog enkele meer.",
+    q: tr("app.bijbelboeken.page.hoeveel-boeken-heeft-de-bijbel"),
+    a: tr("app.bijbelboeken.page.de-protestantse-bijbel-heeft-66-boeken"),
   },
   {
-    q: "Hoeveel hoofdstukken en verzen heeft de Bijbel?",
-    a: "De Bijbel heeft 1.189 hoofdstukken: 929 in het Oude Testament en 260 in het Nieuwe Testament. Samen zijn dat ruim 31.000 verzen. Het precieze aantal verzen verschilt iets per vertaling, omdat niet elke vertaling de verzen gelijk nummert.",
+    q: tr("app.bijbelboeken.page.hoeveel-hoofdstukken-en-verzen-heeft-de"),
+    a: tr("app.bijbelboeken.page.de-bijbel-heeft-1-189-hoofdstukken"),
   },
   {
-    q: "Wat is het langste en het kortste boek van de Bijbel?",
-    a: "Psalmen is het langste bijbelboek, met 150 hoofdstukken en in de Statenvertaling ook de meeste woorden. Het kortste bijbelboek is 3 Johannes, gerekend in woorden; 2 Johannes heeft met 13 de minste verzen. In het Oude Testament is Obadja het kortst, met één hoofdstuk van 21 verzen.",
+    q: tr("app.bijbelboeken.page.wat-is-het-langste-en-het"),
+    a: tr("app.bijbelboeken.page.psalmen-is-het-langste-bijbelboek-met"),
   },
   {
-    q: "Wat is het eerste en het laatste boek van de Bijbel?",
-    a: "Genesis is het eerste boek van de Bijbel en Openbaring het laatste. Het Oude Testament eindigt met Maleachi en het Nieuwe Testament begint met Mattheüs.",
+    q: tr("app.bijbelboeken.page.wat-is-het-eerste-en-het"),
+    a: tr("app.bijbelboeken.page.genesis-is-het-eerste-boek-van"),
   },
   {
-    q: "Wat is het zeventiende bijbelboek?",
-    a: "Esther is het zeventiende boek van het Oude Testament, en daarmee ook van de hele Bijbel. Het staat na Nehemia en voor Job.",
+    q: tr("app.bijbelboeken.page.wat-is-het-zeventiende-bijbelboek"),
+    a: tr("app.bijbelboeken.page.esther-is-het-zeventiende-boek-van"),
   },
   {
-    q: "Welke vijf boeken zijn de boeken van Mozes?",
-    a: "Genesis, Exodus, Leviticus, Numeri en Deuteronomium. Samen heten ze de wet, de Thora of de Pentateuch. Deuteronomium is het vijfde bijbelboek.",
+    q: tr("app.bijbelboeken.page.welke-vijf-boeken-zijn-de-boeken"),
+    a: tr("app.bijbelboeken.page.genesis-exodus-leviticus-numeri-en-deuteronomium"),
   },
   {
-    q: "Wat zijn de vier evangeliën?",
-    a: "Mattheüs, Markus, Lukas en Johannes. Het zijn de eerste vier boeken van het Nieuwe Testament en ze vertellen over het leven, het sterven en de opstanding van Jezus. Markus is met 16 hoofdstukken het kortst.",
+    q: tr("app.bijbelboeken.page.wat-zijn-de-vier-evangelien"),
+    a: tr("app.bijbelboeken.page.mattheus-markus-lukas-en-johannes-het"),
   },
   {
-    q: "Welke bijbelboeken zijn door de kerk erkend?",
-    a: "Protestantse kerken erkennen de 66 boeken op deze pagina als canoniek. In de Nederlandse Geloofsbelijdenis staan ze opgesomd in artikel 4. De Rooms-Katholieke Kerk erkent daarnaast zeven deuterocanonieke boeken, waaronder Tobit en Judit.",
+    q: tr("app.bijbelboeken.page.welke-bijbelboeken-zijn-door-de-kerk"),
+    a: tr("app.bijbelboeken.page.protestantse-kerken-erkennen-de-66-boeken"),
   },
   {
-    q: "Wie heeft de Bijbel geschreven, en hoeveel schrijvers waren het?",
-    a: "De Bijbel is over ruim duizend jaar door tientallen schrijvers geschreven; vaak wordt een aantal van ongeveer veertig genoemd. Een exact getal is er niet, want veel boeken zijn anoniem overgeleverd. Sommige noemen hun schrijver zelf, zoals de brieven van Paulus. Bij elk boek staat op deze site wat er wel en niet over bekend is.",
+    q: tr("app.bijbelboeken.page.wie-heeft-de-bijbel-geschreven-en"),
+    a: tr("app.bijbelboeken.page.de-bijbel-is-over-ruim-duizend"),
   },
   {
-    q: "Hoeveel bladzijden heeft de Bijbel?",
-    a: "Dat verschilt per uitgave. De meeste Nederlandse bijbels hebben tussen de 1.000 en 1.500 bladzijden, afhankelijk van het formaat, de lettergrootte en de aantekeningen. Het aantal hoofdstukken is in vrijwel elke protestantse Bijbel gelijk: 1.189.",
+    q: tr("app.bijbelboeken.page.hoeveel-bladzijden-heeft-de-bijbel"),
+    a: tr("app.bijbelboeken.page.dat-verschilt-per-uitgave-de-meeste"),
   },
   {
-    q: "In welke volgorde lees je de bijbelboeken het beste?",
-    a: "Niet per se in de gedrukte volgorde. Voor een eerste kennismaking werkt Markus goed, daarna Genesis 1-12 voor de fundamenten en Filippenzen als eerste brief. Boeken als Leviticus, Ezechiël en Openbaring veronderstellen veel achtergrond en zijn beter voor later.",
+    q: tr("app.bijbelboeken.page.in-welke-volgorde-lees-je-de"),
+    a: tr("app.bijbelboeken.page.niet-per-se-in-de-gedrukte"),
   },
 ];
 
@@ -113,7 +114,7 @@ export default function BijbelboekenPage() {
     breadcrumbNode(CRUMBS, url),
     itemListNode({
       pageUrl: url,
-      name: "De 66 boeken van de Bijbel",
+      name: tr("app.bijbelboeken.page.de-66-boeken-van-de-bijbel"),
       items: BIBLE_BOOKS.map(book => ({
         name: book.name,
         path: `/bijbelboeken/${book.slug}`,
@@ -129,49 +130,42 @@ export default function BijbelboekenPage() {
       <div className={CONTENT_PAGE}>
         {/* The stat tiles sit beside the title from lg up, under it below. */}
         <ContentHeader
-          eyebrow="Naslag"
+          eyebrow={tr("app.bijbelboeken.page.naslag")}
           title={TITLE}
           lede={
-            <>
-              De Bijbel heeft 66 boeken: 39 in het Oude Testament en 27 in het
-              Nieuwe Testament, samen 1.189 hoofdstukken. Hieronder staan ze
-              allemaal op volgorde. Per boek lees je waar het over gaat, wie
-              het schreef en wanneer.
-            </>
+            <>{tr("app.bijbelboeken.page.de-bijbel-heeft-66-boeken-39-2")}</>
           }
           aside={
             <div className="grid grid-cols-3 gap-2 sm:gap-[13px]">
-              <Stat label="Boeken" value="66" />
-              <Stat label="Oude Testament" value={String(ot.length)} />
-              <Stat label="Nieuwe Testament" value={String(nt.length)} />
+              <Stat label={tr("app.bijbelboeken.page.boeken")} value="66" />
+              <Stat label={tr("app.bijbelboeken.page.oude-testament")} value={String(ot.length)} />
+              <Stat label={tr("app.bijbelboeken.page.nieuwe-testament")} value={String(nt.length)} />
             </div>
           }
         />
 
         <section id="op-volgorde" className="mt-8 scroll-mt-24 lg:mt-10">
-          <h2 className={`${CONTENT_H2} mb-4`}>De bijbelboeken op volgorde</h2>
+          <h2 className={`${CONTENT_H2} mb-4`}>{tr("app.bijbelboeken.page.de-bijbelboeken-op-volgorde")}</h2>
           <div className="grid gap-3 lg:grid-cols-2">
-            <OrderedBooks title="Oude Testament: boek 1 tot en met 39" books={ot} />
-            <OrderedBooks title="Nieuwe Testament: boek 40 tot en met 66" books={nt} />
+            <OrderedBooks title={tr("app.bijbelboeken.page.oude-testament-boek-1-tot-en")} books={ot} />
+            <OrderedBooks title={tr("app.bijbelboeken.page.nieuwe-testament-boek-40-tot-en")} books={nt} />
           </div>
         </section>
 
         <TestamentSection
-          title="Het Oude Testament"
-          description="Negenendertig boeken, geschreven over ruim duizend jaar, van de schepping tot de terugkeer uit de ballingschap."
+          title={tr("app.bijbelboeken.page.het-oude-testament")}
+          description={tr("app.bijbelboeken.page.negenendertig-boeken-geschreven-over-ruim-duizen")}
           books={ot}
         />
 
         <TestamentSection
-          title="Het Nieuwe Testament"
-          description="Zevenentwintig boeken uit de eerste eeuw: vier evangeliën, de geschiedenis van de eerste gemeenten, eenentwintig brieven en de Openbaring."
+          title={tr("app.bijbelboeken.page.het-nieuwe-testament")}
+          description={tr("app.bijbelboeken.page.zevenentwintig-boeken-uit-de-eerste-eeuw")}
           books={nt}
         />
 
         <section id="veelgestelde-vragen" className="mt-10 scroll-mt-24 lg:mt-12">
-          <h2 className={`${CONTENT_H2} mb-4`}>
-            Veelgestelde vragen over de bijbelboeken
-          </h2>
+          <h2 className={`${CONTENT_H2} mb-4`}>{tr("app.bijbelboeken.page.veelgestelde-vragen-over-de-bijbelboeken")}</h2>
           <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {FAQS.map(faq => (
               <div key={faq.q} className="rounded-card border border-line bg-surface p-5">
@@ -190,23 +184,23 @@ export default function BijbelboekenPage() {
           links={[
             {
               href: "/bijbelstudie",
-              label: "Bijbelstudie: de complete gids",
-              description: "Wat bijbelstudie is en hoe je het aanpakt.",
+              label: tr("app.bijbelboeken.page.bijbelstudie-de-complete-gids"),
+              description: tr("app.bijbelboeken.page.wat-bijbelstudie-is-en-hoe-je"),
             },
             {
               href: "/bijbelstudie/methoden",
-              label: "Bijbelstudie methoden",
-              description: "Zes methoden, waaronder de boekstudie.",
+              label: tr("app.bijbelboeken.page.bijbelstudie-methoden"),
+              description: tr("app.bijbelboeken.page.zes-methoden-waaronder-de-boekstudie"),
             },
             {
               href: "/studies",
-              label: "Begeleide studies",
-              description: "Uitgewerkte studies over personen en bijbelboeken.",
+              label: tr("app.bijbelboeken.page.begeleide-studies"),
+              description: tr("app.bijbelboeken.page.uitgewerkte-studies-over-personen-en-bijbelboeke"),
             },
             {
               href: "/bijbelstudie/beginnen",
-              label: "Bijbelstudie voor beginners",
-              description: "Een stappenplan van dertig dagen.",
+              label: tr("app.bijbelboeken.page.bijbelstudie-voor-beginners"),
+              description: tr("app.bijbelboeken.page.een-stappenplan-van-dertig-dagen"),
             },
           ]}
         />
@@ -271,7 +265,7 @@ function TestamentSection({
     <section className="mt-8 lg:mt-10">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className={CONTENT_H2}>{title}</h2>
-        <span className="text-[12.5px] text-ink-faint tabular-nums">{books.length} boeken</span>
+        <span className="text-[12.5px] text-ink-faint tabular-nums">{rich(tr("app.bijbelboeken.page.boeken-2"), { books: books.length })}</span>
       </div>
       <p className="mb-5 mt-1.5 max-w-[48rem] text-[13.5px] leading-[1.7] text-ink-muted">
         {description}
@@ -322,7 +316,7 @@ function GenreGroup({ genre, books }: { genre: BookGenre; books: BibleBook[] }) 
                   {book.name}
                 </span>
                 <span className="mt-0.5 block text-[12px] leading-[1.5] text-ink-muted">
-                  {book.chapters} {book.chapters === 1 ? "hoofdstuk" : "hoofdstukken"} · {book.theme}
+                  {book.chapters} {book.chapters === 1 ? tr("app.bijbelboeken.page.hoofdstuk") : tr("app.bijbelboeken.page.hoofdstukken")} · {book.theme}
                 </span>
               </span>
             </Link>

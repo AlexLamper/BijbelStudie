@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React from 'react';
 import { PathArt } from '../learn/art/PathArt';
 import { VerseSkeleton } from './ChapterViewer';
@@ -23,10 +24,10 @@ export default function EmptyState({
       <PathArt name="bookOpen" size={104} />
       <p className="bs-body max-w-[340px]">
         {!selectedVersion
-          ? 'Kies een vertaling om te beginnen.'
+          ? tr("components.study.EmptyState.kies-een-vertaling-om-te-beginnen")
           : !selectedBook
-            ? 'Kies een bijbelboek om te beginnen.'
-            : 'Kies een hoofdstuk.'}
+            ? tr("components.study.EmptyState.kies-een-bijbelboek-om-te-beginnen")
+            : tr("components.study.EmptyState.kies-een-hoofdstuk")}
       </p>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -66,9 +67,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
         <Link
           href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}
           className="bs-btn bs-btn-p bs-btn-sm flex-none"
-        >
-          Inloggen
-        </Link>
+        >{tr("components.shell.TopBar.inloggen")}</Link>
       )}
 
       {session?.user && (
@@ -82,7 +81,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
           <div className="relative flex-none max-md:hidden" ref={bellRef}>
             <button
               type="button"
-              aria-label="Meldingen"
+              aria-label={tr("components.shell.TopBar.meldingen")}
               aria-expanded={bellOpen}
               onClick={() => setBellOpen((v) => !v)}
               className="bs-icon-btn ml-[2px]"
@@ -90,9 +89,7 @@ export default function TopBar({ title, ownHeading = false }: { title: string; o
               <Bell size={20} strokeWidth={1.9} />
             </button>
             {bellOpen && (
-              <div className="bs-card bs-a-rise bs-meta absolute right-0 top-[49px] z-50 w-[240px] shadow-pop">
-                Geen nieuwe meldingen.
-              </div>
+              <div className="bs-card bs-a-rise bs-meta absolute right-0 top-[49px] z-50 w-[240px] shadow-pop">{tr("components.shell.TopBar.geen-nieuwe-meldingen")}</div>
             )}
           </div>
 
@@ -114,7 +111,7 @@ function ThemeButton() {
   return (
     <button
       type="button"
-      aria-label="Thema wisselen"
+      aria-label={tr("components.shell.TopBar.thema-wisselen")}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className="bs-icon-btn flex-none"
     >
@@ -163,14 +160,14 @@ function StreakCounter({ keyed = false }: { keyed?: boolean }) {
   const { data } = useProgressTree();
   if (!data) return null;
   const { streak } = data;
-  const days = `${streak} ${streak === 1 ? "dag" : "dagen"}`;
-  const label = streak > 0 ? `Reeks van ${days}` : "Nog geen reeks";
+  const days = `${streak} ${streak === 1 ? tr("components.shell.TopBar.dag") : tr("components.shell.TopBar.dagen")}`;
+  const label = streak > 0 ? tr("components.shell.TopBar.reeks-van", { days: days }) : tr("components.shell.TopBar.nog-geen-reeks");
   const frozen = data.freezeHolding && streak > 0;
   return (
     <Link
       href="/profiel"
       className={`bs-stat no-underline ${keyed ? "bs-stat-key" : "flex-none !gap-0 !px-[6px] !text-[15px] max-md:hidden"}`}
-      aria-label={frozen ? `${label}, bevroren met een vriesdag` : label}
+      aria-label={frozen ? tr("components.shell.TopBar.bevroren-met-een-vriesdag", { label: label }) : label}
       title={label}
     >
       {frozen ? (
@@ -222,17 +219,17 @@ function Counters() {
           type="button"
           className="bs-stat bs-stat-key"
           aria-expanded={open === "goal"}
-          aria-label={`Dagdoel: ${today.xp} van ${today.xpGoal} XP`}
-          title={`Dagdoel: ${today.xp} van ${today.xpGoal} XP`}
+          aria-label={tr("components.shell.TopBar.dagdoel-van-xp", { xp: today.xp, xpGoal: today.xpGoal })}
+          title={tr("components.shell.TopBar.dagdoel-van-xp", { xp: today.xp, xpGoal: today.xpGoal })}
           onClick={() => setOpen(open === "goal" ? null : "goal")}
         >
           <GoalDisc value={today.xp} goal={today.xpGoal} />
           <span className="bs-num">
             {today.xp}
             {today.xp >= today.xpGoal ? (
-              <span className="max-[940px]:hidden"> XP</span>
+              <span className="max-[940px]:hidden">{tr("components.shell.TopBar.xp")}</span>
             ) : (
-              <span className="font-semibold text-ink-muted max-[940px]:hidden">/{today.xpGoal} XP</span>
+              <span className="font-semibold text-ink-muted max-[940px]:hidden">{rich(tr("components.shell.TopBar.xp-2"), { xpGoal: today.xpGoal })}</span>
             )}
           </span>
         </button>
@@ -243,7 +240,7 @@ function Counters() {
           type="button"
           className="bs-stat bs-stat-key"
           aria-expanded={open === "energy"}
-          aria-label={energy.unlimited ? "Onbeperkte energie" : `Energie: ${energy.left} van ${energy.max}`}
+          aria-label={energy.unlimited ? tr("components.shell.TopBar.onbeperkte-energie") : tr("components.shell.TopBar.energie-van", { left: energy.left, max: energy.max })}
           onClick={() => setOpen(open === "energy" ? null : "energy")}
         >
           <PathArt name="bolt" size={20} ground={false} still />
@@ -256,8 +253,8 @@ function Counters() {
           <div className="bs-row">
             <PathArt name="bolt" size={48} ground={false} />
             <div className="flex-1">
-              <div className="bs-h3">Verdien {today.xpGoal} XP</div>
-              <div className="bs-meta">{todo > 0 ? `Nog ${todo} XP voor je dagdoel` : "Je dagdoel is gehaald"}</div>
+              <div className="bs-h3">{rich(tr("components.shell.TopBar.verdien-xp"), { xpGoal: today.xpGoal })}</div>
+              <div className="bs-meta">{todo > 0 ? tr("components.shell.TopBar.nog-xp-voor-je-dagdoel", { todo: todo }) : tr("components.shell.TopBar.je-dagdoel-is-gehaald")}</div>
             </div>
           </div>
           <div className="bs-bar">
@@ -267,20 +264,16 @@ function Counters() {
       )}
       {open === "energy" && energy && (
         <div className="bs-card bs-a-rise absolute right-0 top-[47px] z-50 flex w-[300px] flex-col gap-[10px] shadow-pop">
-          <div className="bs-h3">{energy.unlimited ? "Onbeperkte energie" : `${energy.left} van ${energy.max} energie`}</div>
+          <div className="bs-h3">{energy.unlimited ? tr("components.shell.TopBar.onbeperkte-energie") : tr("components.shell.TopBar.van-energie", { left: energy.left, max: energy.max })}</div>
           <div className="bs-bar">
             <i style={{ width: energy.unlimited ? "100%" : `${(energy.left / Math.max(1, energy.max)) * 100}%` }} />
           </div>
           {energy.unlimited ? (
-            <p className="bs-meta">Met Pro doe je zoveel lessen als je wilt.</p>
+            <p className="bs-meta">{tr("components.shell.TopBar.met-pro-doe-je-zoveel-lessen")}</p>
           ) : (
             <>
-              <p className="bs-meta">
-                Een nieuwe les kost energie. Morgen is je energie weer vol. Bijbellezen blijft altijd gratis.
-              </p>
-              <Link href="/abonnement" className={btn("p", "sm", true)}>
-                Onbeperkt met Pro
-              </Link>
+              <p className="bs-meta">{tr("components.shell.TopBar.een-nieuwe-les-kost-energie-morgen")}</p>
+              <Link href="/abonnement" className={btn("p", "sm", true)}>{tr("components.shell.TopBar.onbeperkt-met-pro")}</Link>
             </>
           )}
         </div>
@@ -375,7 +368,7 @@ function AccountMenu() {
         ref={buttonRef}
         type="button"
         id="account-menu-button"
-        aria-label="Account"
+        aria-label={tr("components.shell.TopBar.account")}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? "account-menu" : undefined}
@@ -395,13 +388,9 @@ function AccountMenu() {
           className="bs-a-rise absolute right-0 top-[48px] z-50 w-[210px] max-w-[calc(100vw-32px)] rounded-card border border-line bg-surface p-2 shadow-pop"
         >
           <Link href="/profiel" role="menuitem" className={MENU_ITEM} onClick={() => setOpen(false)}>
-            <User size={18} className="flex-none" aria-hidden />
-            Profiel
-          </Link>
+            <User size={18} className="flex-none" aria-hidden />{tr("components.shell.TopBar.profiel")}</Link>
           <Link href="/instellingen" role="menuitem" className={MENU_ITEM} onClick={() => setOpen(false)}>
-            <Settings size={18} className="flex-none" aria-hidden />
-            Instellingen
-          </Link>
+            <Settings size={18} className="flex-none" aria-hidden />{tr("components.shell.TopBar.instellingen")}</Link>
           <div role="separator" className="my-1.5 border-t border-line" />
           <button
             type="button"
@@ -409,9 +398,7 @@ function AccountMenu() {
             className={`${MENU_ITEM} w-full text-left`}
             onClick={() => signOut({ callbackUrl: "/" })}
           >
-            <LogOut size={18} className="flex-none" aria-hidden />
-            Uitloggen
-          </button>
+            <LogOut size={18} className="flex-none" aria-hidden />{tr("components.shell.TopBar.uitloggen")}</button>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import Link from "next/link";
 import {
   ArticleHeader,
@@ -56,23 +57,23 @@ export function TopicArticle({ topic }: { topic: Topic }) {
 
   const toc: TocItem[] = [
     ...topic.sections.map(s => ({ id: s.id, heading: s.heading })),
-    { id: "misverstanden", heading: `Wat de Bijbel niet zegt over ${topic.subject}` },
+    { id: "misverstanden", heading: tr("app.bijbel-over._components.TopicArticle.wat-de-bijbel-niet-zegt-over", { subject: topic.subject }) },
     { id: "in-de-praktijk", heading: topic.practiceHeading },
-    { id: "veelgestelde-vragen", heading: "Veelgestelde vragen" },
+    { id: "veelgestelde-vragen", heading: tr("app.bijbel-over._components.TopicArticle.veelgestelde-vragen") },
   ];
 
   const passages = topic.sections.flatMap(s => s.passages ?? []);
   const books = new Set(passages.map(p => p.book)).size;
   const facts: Fact[] = [
-    { label: "Leestijd", value: `${minutes} ${minutes === 1 ? "minuut" : "minuten"}` },
+    { label: tr("app.bijbel-over._components.TopicArticle.leestijd"), value: `${minutes} ${minutes === 1 ? "minuut" : "minuten"}` },
     {
-      label: "Bijbelteksten",
+      label: tr("app.bijbel-over._components.TopicArticle.bijbelteksten"),
       value: `${passages.length} ${passages.length === 1 ? "tekst" : "teksten"} uit ${books} ${
         books === 1 ? "boek" : "boeken"
       }`,
     },
     {
-      label: "Bijgewerkt",
+      label: tr("app.bijbel-over._components.TopicArticle.bijgewerkt"),
       value: <time dateTime={topic.dateModified}>{formatDutchDate(topic.dateModified)}</time>,
     },
   ];
@@ -88,11 +89,11 @@ export function TopicArticle({ topic }: { topic: Topic }) {
     <ArticleLayout
       toc={toc}
       header={
-        <ArticleHeader eyebrow="Bijbelse onderwerpen" title={heading} facts={facts}>
+        <ArticleHeader eyebrow={tr("app.bijbel-over._components.TopicArticle.bijbelse-onderwerpen")} title={heading} facts={facts}>
           {/* The direct answer. Kept as one plain paragraph right under the H1:
               this is the text a featured snippet would lift. */}
           <div className="mt-5 max-w-[46rem] rounded-btn border-l-4 p-5" style={TEAL_CALLOUT}>
-            <p className={`${EYEBROW} text-ink-muted`}>Kort antwoord</p>
+            <p className={`${EYEBROW} text-ink-muted`}>{tr("app.bijbel-over._components.TopicArticle.kort-antwoord")}</p>
             <p className="mt-1.5 text-[16px] leading-[1.7] text-ink sm:text-[17px]">{topic.answer}</p>
           </div>
         </ArticleHeader>
@@ -111,7 +112,7 @@ export function TopicArticle({ topic }: { topic: Topic }) {
         </ArticleSection>
       ))}
 
-      <ArticleSection id="misverstanden" heading={`Wat de Bijbel niet zegt over ${topic.subject}`}>
+      <ArticleSection id="misverstanden" heading={tr("app.bijbel-over._components.TopicArticle.wat-de-bijbel-niet-zegt-over", { subject: topic.subject })}>
         <ul className={`grid gap-3 ${tileColumns(topic.misunderstandings.length, "md")}`}>
           {topic.misunderstandings.map(item => (
             <li key={item.title} className={`min-w-0 ${TILE}`}>
@@ -131,26 +132,22 @@ export function TopicArticle({ topic }: { topic: Topic }) {
         )}
       </ArticleSection>
 
-      <FaqSection heading={`Veelgestelde vragen over ${topic.subject}`} faqs={topic.faqs} />
+      <FaqSection heading={tr("app.bijbel-over._components.TopicArticle.veelgestelde-vragen-over", { subject: topic.subject })} faqs={topic.faqs} />
 
       <CtaCard
-        title="Lees de teksten zelf, in hun context"
-        text="Met een gratis account lees je elk hoofdstuk in de Statenvertaling en andere vertalingen, met commentaar, grondtekst en je eigen notities ernaast."
+        title={tr("app.bijbel-over._components.TopicArticle.lees-de-teksten-zelf-in-hun")}
+        text={tr("app.bijbel-over._components.TopicArticle.met-een-gratis-account-lees-je")}
       >
-        <Link href="/registreren" className={BUTTON_PRIMARY} style={TEAL_FILL}>
-          Gratis account aanmaken
-        </Link>
-        <Link href="/studies" className={BUTTON_SECONDARY}>
-          Begeleide studies bekijken
-        </Link>
+        <Link href="/registreren" className={BUTTON_PRIMARY} style={TEAL_FILL}>{tr("app.bijbel-over._components.TopicArticle.gratis-account-aanmaken")}</Link>
+        <Link href="/studies" className={BUTTON_SECONDARY}>{tr("app.bijbel-over._components.TopicArticle.begeleide-studies-bekijken")}</Link>
       </CtaCard>
 
       <RelatedCards links={[...relatedTopics, ...topic.related]} />
 
       {/* Every other topic, so each page links the whole cluster and a crawler
           that lands on one topic reaches all of them without the hub. */}
-      <nav aria-label="Meer onderwerpen" className="pt-2">
-        <h2 className={`${EYEBROW} mb-3 text-ink-muted`}>Meer onderwerpen</h2>
+      <nav aria-label={tr("app.bijbel-over._components.TopicArticle.meer-onderwerpen")} className="pt-2">
+        <h2 className={`${EYEBROW} mb-3 text-ink-muted`}>{tr("app.bijbel-over._components.TopicArticle.meer-onderwerpen")}</h2>
         <ul className="flex flex-wrap gap-2">
           {otherTopics.map(t => (
             <li key={t.slug}>
@@ -166,18 +163,12 @@ export function TopicArticle({ topic }: { topic: Topic }) {
             <Link
               href="/bijbel-over"
               className={`inline-block rounded-full border border-line bg-surface px-3 py-[6px] text-[12.5px] font-semibold no-underline transition-colors hover:border-line-strong ${TEAL_TEXT}`}
-            >
-              Alle onderwerpen
-            </Link>
+            >{tr("app.bijbel-over._components.TopicArticle.alle-onderwerpen")}</Link>
           </li>
         </ul>
       </nav>
 
-      <p className="max-w-[46rem] text-[12px] leading-[1.6] text-ink-muted">
-        Bijbelcitaten uit de Statenvertaling (publiek domein). Verwijzingen volgen de
-        versnummering van de Statenvertaling; in sommige andere vertalingen, vooral Engelse,
-        wijkt de nummering van psalmverzen af.
-      </p>
+      <p className="max-w-[46rem] text-[12px] leading-[1.6] text-ink-muted">{tr("app.bijbel-over._components.TopicArticle.bijbelcitaten-uit-de-statenvertaling-publiek-dom")}</p>
     </ArticleLayout>
   );
 }
@@ -194,7 +185,7 @@ function Passage({ passage }: { passage: TopicPassage }) {
         <a
           href={href}
           rel="nofollow"
-          title={`Lees ${ref} in de Statenvertaling`}
+          title={tr("app.bijbel-over._components.TopicArticle.lees-in-de-statenvertaling", { ref: ref })}
           className={`${chip} no-underline hover:underline`}
         >
           {ref}

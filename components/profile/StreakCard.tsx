@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { Check } from "lucide-react"
 import { StreakFlame, StreakFrost } from "../kit/StreakIcons"
 
@@ -20,13 +21,13 @@ export default function StreakCard({
   week: WeekDay[]
 }) {
   return (
-    <section aria-label="Leesreeks" className="bs-card">
+    <section aria-label={tr("components.profile.StreakCard.leesreeks")} className="bs-card">
       <div className="bs-row">
         <StreakFlame size={44} quiet={streak === 0} className="text-line-strong" />
         <div className="min-w-0 flex-1">
-          <h2 className="bs-h3 text-ink">Je leesreeks</h2>
+          <h2 className="bs-h3 text-ink">{tr("components.profile.StreakCard.je-leesreeks")}</h2>
           <p className="bs-body font-bold !text-ink">
-            {streak === 0 ? "Nog geen reeks" : `${streak} ${streak === 1 ? "dag" : "dagen"} op rij`}
+            {streak === 0 ? tr("components.profile.StreakCard.nog-geen-reeks") : tr("components.profile.StreakCard.op-rij", { streak: streak, dagen: streak === 1 ? tr("components.profile.StreakCard.dag") : tr("components.profile.StreakCard.dagen") })}
           </p>
         </div>
       </div>
@@ -36,8 +37,8 @@ export default function StreakCard({
           return (
             <li key={i} className="flex flex-1 flex-col items-center gap-[5px]">
               <span
-                title={day.frozen ? "Vriesdag - je reeks bleef staan" : undefined}
-                aria-label={done ? "gelezen" : day.frozen ? "vriesdag" : "niet gelezen"}
+                title={day.frozen ? tr("components.profile.StreakCard.vriesdag-je-reeks-bleef-staan") : undefined}
+                aria-label={done ? tr("components.profile.StreakCard.gelezen") : day.frozen ? tr("components.profile.StreakCard.vriesdag") : tr("components.profile.StreakCard.niet-gelezen")}
                 className={`flex h-[34px] w-[34px] items-center justify-center rounded-full ${
                   done ? "bg-teal text-white" : "bg-line"
                 } ${day.isToday && !done ? "shadow-[inset_0_0_0_2px_#0D9488]" : ""}`}
@@ -55,8 +56,8 @@ export default function StreakCard({
         <StreakFrost size={16} className="mt-px" style={{ color: "var(--frost)" }} />
         <p className="bs-meta">
           {freezes === 0
-            ? "Nog geen vriesdagen. Lees zeven dagen op rij, dan krijg je er een: die vangt een dag op die je mist."
-            : `Je hebt ${freezes} ${freezes === 1 ? "vriesdag" : "vriesdagen"} gespaard: mis je een dag, dan blijft je reeks staan. Je krijgt er een bij elke zevende dag op rij.`}
+            ? tr("components.profile.StreakCard.nog-geen-vriesdagen-lees-zeven-dagen")
+            : tr("components.profile.StreakCard.je-hebt-gespaard-mis-je-een", { freezes: freezes, vriesdagen: freezes === 1 ? tr("components.profile.StreakCard.vriesdag") : tr("components.profile.StreakCard.vriesdagen") })}
         </p>
       </div>
     </section>

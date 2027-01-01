@@ -1,4 +1,5 @@
 /** Finishing a lesson: the same writes as the classic flow (StudyFlowShell). */
+import { tr } from "../../lib/i18n";
 import type { LearnState } from '../../lib/learn/state';
 import type { StepKey } from '../../lib/studyFlow';
 
@@ -24,7 +25,7 @@ export async function patchLesson({ studyId, day, entry }: Target, body: Record<
   });
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as { message?: string } | null;
-    throw new Error(data?.message ?? 'Opslaan is niet gelukt.');
+    throw new Error(data?.message ?? tr("components.leerpad.completion.opslaan-is-niet-gelukt"));
   }
   return (await res.json()) as Record<string, unknown>;
 }

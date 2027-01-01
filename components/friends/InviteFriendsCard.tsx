@@ -1,11 +1,12 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { PathArt } from "../learn/art/PathArt"
 import { InviteFields } from "./InviteFields"
 
-const TITLE = "Lees samen met vrienden"
-const TEXT = "Zie waar zij lezen en moedig elkaar aan. Deel je link, of vul de code van een vriend in."
-const APP = "In de app kun je ook je contacten laten zoeken wie BijbelStudie al gebruikt."
+const TITLE = tr("components.friends.InviteFriendsCard.lees-samen-met-vrienden")
+const TEXT = tr("components.friends.InviteFriendsCard.zie-waar-zij-lezen-en-moedig")
+const APP = tr("components.friends.InviteFriendsCard.in-de-app-kun-je-ook")
 
 /**
  * "Lees samen met vrienden": the card a reader without a vriendenkring sees, on

@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { BookOpen, Lock, MoreHorizontal, NotebookPen, Share } from "lucide-react"
@@ -45,16 +46,16 @@ const ROW_LIMIT = 12
 
 const FILTERS: { value: ActivityFilter; label: string; emptyTitle: string; emptyLine: string }[] = [
   {
-    value: "all", label: "Alle activiteit", emptyTitle: "Nog geen activiteit",
-    emptyLine: "Zodra je een vers markeert of een notitie schrijft, verschijnt het hier.",
+    value: "all", label: tr("components.profile.ActivityFeed.alle-activiteit"), emptyTitle: tr("components.profile.ActivityFeed.nog-geen-activiteit"),
+    emptyLine: tr("components.profile.ActivityFeed.zodra-je-een-vers-markeert-of"),
   },
   {
-    value: "highlights", label: "Markeringen", emptyTitle: "Nog geen markeringen",
-    emptyLine: "Je hebt nog geen vers gemarkeerd.",
+    value: "highlights", label: tr("components.profile.ActivityFeed.markeringen"), emptyTitle: tr("components.profile.ActivityFeed.nog-geen-markeringen"),
+    emptyLine: tr("components.profile.ActivityFeed.je-hebt-nog-geen-vers-gemarkeerd"),
   },
   {
-    value: "notes", label: "Notities", emptyTitle: "Nog geen notities",
-    emptyLine: "Je hebt nog geen notitie geschreven.",
+    value: "notes", label: tr("components.profile.ActivityFeed.notities"), emptyTitle: tr("components.profile.ActivityFeed.nog-geen-notities"),
+    emptyLine: tr("components.profile.ActivityFeed.je-hebt-nog-geen-notitie-geschreven"),
   },
 ]
 
@@ -79,7 +80,7 @@ function whenWritten(iso: string): string {
   const days = Math.round((midnight(new Date()) - midnight(then)) / 86_400_000)
   if (days <= 0) return "vandaag"
   if (days === 1) return "gisteren"
-  if (days < 7) return `${days} dagen geleden`
+  if (days < 7) return tr("components.profile.ActivityFeed.dagen-geleden", { days: days })
   if (days < 14) return "vorige week"
   if (days < 60) return `${Math.floor(days / 7)} weken geleden`
   return then.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" })
@@ -87,9 +88,9 @@ function whenWritten(iso: string): string {
 
 /** What the reader did, in the design's own words. */
 function whatHappened(type: ActivityNote["type"]): string {
-  if (type === "highlight") return "markeerde een vers"
-  if (type === "both") return "markeerde een vers en schreef er een notitie bij"
-  return "schreef een notitie"
+  if (type === "highlight") return tr("components.profile.ActivityFeed.markeerde-een-vers")
+  if (type === "both") return tr("components.profile.ActivityFeed.markeerde-een-vers-en-schreef-er")
+  return tr("components.profile.ActivityFeed.schreef-een-notitie")
 }
 
 /** The chapter in the reader, or null for a book the reader does not know. */
@@ -141,11 +142,11 @@ export default function ActivityFeed({
         ? note.type === "note" || note.type === "both"
         : true,
   )
-  const who = name?.trim() || "Jij"
+  const who = name?.trim() || tr("components.profile.ActivityFeed.jij")
 
   return (
-    <section aria-label="Activiteit" className="bs-card !p-0">
-      <div role="group" aria-label="Activiteit filteren" className="bs-tabs overflow-x-auto !px-2 [scrollbar-width:none]">
+    <section aria-label={tr("components.profile.ActivityFeed.activiteit")} className="bs-card !p-0">
+      <div role="group" aria-label={tr("components.profile.ActivityFeed.activiteit-filteren")} className="bs-tabs overflow-x-auto !px-2 [scrollbar-width:none]">
         {FILTERS.map(({ value, label }) => (
           <button
             key={value}
@@ -160,17 +161,17 @@ export default function ActivityFeed({
       </div>
 
       {loading ? (
-        <div role="status" aria-label="Activiteit laden" className="bs-rows">
+        <div role="status" aria-label={tr("components.profile.ActivityFeed.activiteit-laden")} className="bs-rows">
           {[0, 1].map(i => <FeedSkeletonRow key={i} />)}
         </div>
       ) : failed ? (
-        <p className="bs-body p-[18px] !text-danger">Je activiteit kon niet worden geladen.</p>
+        <p className="bs-body p-[18px] !text-danger">{tr("components.profile.ActivityFeed.je-activiteit-kon-niet-worden-geladen")}</p>
       ) : rows.length === 0 ? (
         <div className="flex flex-col items-center px-[18px] py-14 text-center">
           <PathArt name="letter" size={128} />
           <h3 className="bs-h2 mt-2.5 text-ink">{active.emptyTitle}</h3>
           <p className="bs-body mb-4 mt-1">{active.emptyLine}</p>
-          <Link href="/notities" className={btn("s")}>Bekijk je notities</Link>
+          <Link href="/notities" className={btn("s")}>{tr("components.profile.ActivityFeed.bekijk-je-notities")}</Link>
         </div>
       ) : (
         <>
@@ -179,9 +180,7 @@ export default function ActivityFeed({
               <ActivityRow key={note._id} note={note} who={who} image={session?.user?.image} />
             ))}
           </ul>
-          <Link href="/notities" className="bs-link flex min-h-12 items-center justify-center border-t border-line no-underline">
-            Bekijk al je notities en markeringen
-          </Link>
+          <Link href="/notities" className="bs-link flex min-h-12 items-center justify-center border-t border-line no-underline">{tr("components.profile.ActivityFeed.bekijk-al-je-notities-en-markeringen")}</Link>
         </>
       )}
     </section>
@@ -207,9 +206,7 @@ function ActivityRow({ note, who, image }: { note: ActivityNote; who: string; im
           {note.isPrivate && (
             <>
               <span aria-hidden>·</span>
-              <Lock size={12} aria-hidden />
-              Alleen jij
-            </>
+              <Lock size={12} aria-hidden />{tr("components.profile.ActivityFeed.alleen-jij")}</>
           )}
         </p>
         {note.verseReference &&
@@ -251,22 +248,21 @@ function EntryMenu({ note, verse }: { note: ActivityNote; verse: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`Meer bij ${note.verseReference}`} className="bs-icon-btn !absolute right-3 top-3">
+      <DropdownMenuTrigger aria-label={tr("components.profile.ActivityFeed.meer-bij", { verseReference: note.verseReference })} className="bs-icon-btn !absolute right-3 top-3">
         <MoreHorizontal size={20} aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[224px] rounded-[16px] border-line bg-surface p-2">
         {href && (
           <DropdownMenuItem asChild className={ITEM}>
-            <Link href={href}><BookOpen size={18} aria-hidden /> Openen in de lezer</Link>
+            <Link href={href}><BookOpen size={18} aria-hidden />{tr("components.profile.ActivityFeed.openen-in-de-lezer")}</Link>
           </DropdownMenuItem>
         )}
         {canShare && (
           <DropdownMenuItem className={ITEM} onSelect={() => void share()}>
-            <Share size={18} aria-hidden /> Delen
-          </DropdownMenuItem>
+            <Share size={18} aria-hidden />{tr("components.profile.ActivityFeed.delen")}</DropdownMenuItem>
         )}
         <DropdownMenuItem asChild className={ITEM}>
-          <Link href="/notities"><NotebookPen size={18} aria-hidden /> Naar je notities</Link>
+          <Link href="/notities"><NotebookPen size={18} aria-hidden />{tr("components.profile.ActivityFeed.naar-je-notities")}</Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

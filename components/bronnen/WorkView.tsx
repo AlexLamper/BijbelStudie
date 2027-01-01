@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -35,13 +36,13 @@ export function WorkView({ work, themes }: { work: WorkCard; themes: ThemeRange[
   const visibleRead = visible.filter(s => isRead(progress, work.slug, s.id)).length;
 
   const button = !target
-    ? { href: sectionPath(work.slug, ids[0]), label: "Opnieuw lezen" }
+    ? { href: sectionPath(work.slug, ids[0]), label: tr("components.bronnen.WorkView.opnieuw-lezen") }
     : !target.started || !targetSection
-      ? { href: sectionPath(work.slug, target.id), label: "Begin met lezen" }
-      : { href: sectionPath(work.slug, target.id), label: `Verder bij ${targetSection.kicker.toLowerCase()}` };
+      ? { href: sectionPath(work.slug, target.id), label: tr("components.bronnen.WorkView.begin-met-lezen") }
+      : { href: sectionPath(work.slug, target.id), label: tr("components.bronnen.WorkView.verder-bij", { lowerCase: targetSection.kicker.toLowerCase() }) };
 
   const themeNav = themes.length > 0;
-  const allLabel = `Alle ${plural}`;
+  const allLabel = tr("components.bronnen.WorkView.alle", { plural: plural });
 
   return (
     <>
@@ -54,8 +55,8 @@ export function WorkView({ work, themes }: { work: WorkCard; themes: ThemeRange[
         </div>
         <div className="w-full flex-none sm:w-[210px]">
           <div className="mb-1.5 flex justify-between gap-3">
-            <span className="bs-meta">Gelezen</span>
-            <span className="bs-meta bs-num font-bold" aria-label={`${read} van ${total} gelezen`}>
+            <span className="bs-meta">{tr("components.bronnen.WorkView.gelezen")}</span>
+            <span className="bs-meta bs-num font-bold" aria-label={tr("components.bronnen.WorkView.van-gelezen", { read: read, total: total })}>
               {read} / {total}
             </span>
           </div>
@@ -68,7 +69,7 @@ export function WorkView({ work, themes }: { work: WorkCard; themes: ThemeRange[
 
       <div className={`mt-[22px] grid items-start gap-[22px] ${themeNav ? "lg:grid-cols-[230px_minmax(0,1fr)]" : ""}`}>
         {themeNav && (
-          <nav aria-label="Thema's" className="min-w-0 lg:sticky lg:top-0">
+          <nav aria-label={tr("components.bronnen.WorkView.thema-s")} className="min-w-0 lg:sticky lg:top-0">
             {/* Phones and tablets: one scrolling row of chips. */}
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
               {[{ label: allLabel }, ...themes].map((t, i) => {
@@ -101,9 +102,7 @@ export function WorkView({ work, themes }: { work: WorkCard; themes: ThemeRange[
               {theme ? theme.label : allLabel}
             </h2>
             <span className="bs-meta bs-num">
-              {theme ? `${nounTitle(work.sectionNoun)} ${theme.range.replace(/–/g, "-")}` : `${total} ${plural}`} · {visibleRead} van{" "}
-              {visible.length} gelezen
-            </span>
+              {rich(tr("components.bronnen.WorkView.van-gelezen-2"), { plural: theme ? `${nounTitle(work.sectionNoun)} ${theme.range.replace(/–/g, "-")}` : `${total} ${plural}`, visibleRead: visibleRead, visible: visible.length })}</span>
           </div>
           <ol className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
             {visible.map(section => {
@@ -121,12 +120,10 @@ export function WorkView({ work, themes }: { work: WorkCard; themes: ThemeRange[
                         {section.kicker}
                       </span>
                       {current ? (
-                        <span className="bs-tag bs-teal flex-none">Verder lezen</span>
+                        <span className="bs-tag bs-teal flex-none">{tr("components.bronnen.WorkView.verder-lezen")}</span>
                       ) : done ? (
                         <span className="inline-flex flex-none items-center gap-1 text-[12px] font-bold text-[color:var(--accent-ink)]">
-                          <Check size={14} strokeWidth={3} aria-hidden />
-                          Gelezen
-                        </span>
+                          <Check size={14} strokeWidth={3} aria-hidden />{tr("components.bronnen.WorkView.gelezen")}</span>
                       ) : null}
                     </span>
                     {section.title && (

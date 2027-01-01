@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useState } from "react"
 import { friendsClient, type PublicProfileFlag } from "../../lib/friends/client"
 import type { FriendRequestView, FriendSummary } from "../../lib/friends/types"
@@ -26,7 +27,7 @@ export function FriendRequestRow({
   stacked?: boolean
 }) {
   const [busy, setBusy] = useState(false)
-  const name = request.user.name || "Iemand"
+  const name = request.user.name || tr("components.friends.FriendRequestRow.iemand")
 
   async function act(action: "accept" | "decline" | "cancel") {
     setBusy(true)
@@ -43,17 +44,11 @@ export function FriendRequestRow({
   const buttons =
     direction === "incoming" ? (
       <>
-        <button type="button" onClick={() => act("accept")} disabled={busy} className={btn("p", "sm", false, "mb-0")}>
-          Accepteren
-        </button>
-        <button type="button" onClick={() => act("decline")} disabled={busy} className={btn("t", "sm", false, stacked ? "" : "-ml-2")}>
-          Weigeren
-        </button>
+        <button type="button" onClick={() => act("accept")} disabled={busy} className={btn("p", "sm", false, "mb-0")}>{tr("components.friends.FriendRequestRow.accepteren")}</button>
+        <button type="button" onClick={() => act("decline")} disabled={busy} className={btn("t", "sm", false, stacked ? "" : "-ml-2")}>{tr("components.friends.FriendRequestRow.weigeren")}</button>
       </>
     ) : (
-      <button type="button" onClick={() => act("cancel")} disabled={busy} className={btn("s", "sm", false, "mb-0")}>
-        Intrekken
-      </button>
+      <button type="button" onClick={() => act("cancel")} disabled={busy} className={btn("s", "sm", false, "mb-0")}>{tr("components.friends.FriendRequestRow.intrekken")}</button>
     )
 
   return (
@@ -67,7 +62,7 @@ export function FriendRequestRow({
       </FriendLink>
       <div className="min-w-[130px] flex-1">
         <FriendLink person={request.user} className={NAME}>{name}</FriendLink>
-        <p className="bs-meta truncate">{direction === "incoming" ? "Wil vrienden worden" : "Verzoek verstuurd"}</p>
+        <p className="bs-meta truncate">{direction === "incoming" ? tr("components.friends.FriendRequestRow.wil-vrienden-worden") : tr("components.friends.FriendRequestRow.verzoek-verstuurd")}</p>
         {stacked ? <div className="mt-2 flex gap-1">{buttons}</div> : null}
       </div>
       {stacked ? null : <span className="flex items-center gap-3">{buttons}</span>}

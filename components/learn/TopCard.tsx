@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { BookOpen, ChevronDown } from 'lucide-react';
 import { BANNER, BANNER_CLIP, BannerPhoto } from './BannerSurface';
 
@@ -26,7 +27,7 @@ export default function TopCard({
       <button
         type="button"
         onClick={onChoose}
-        aria-label={`${eyebrow}, ${title}. Ander bijbelboek kiezen`}
+        aria-label={tr("components.learn.TopCard.ander-bijbelboek-kiezen", { eyebrow: eyebrow, title: title })}
         className={`relative flex min-w-0 flex-1 items-center gap-3.5 rounded-l-[18px] px-4 py-4 text-left hover:bg-white/5 md:py-0 md:pl-6 md:pr-5 ${FOCUS}`}
       >
         <span className="min-w-0 flex-1">
@@ -40,7 +41,7 @@ export default function TopCard({
       <button
         type="button"
         onClick={onGuide}
-        aria-label="Over deze les"
+        aria-label={tr("components.learn.TopCard.over-deze-les")}
         className={`relative flex w-[58px] flex-none items-center justify-center rounded-r-[18px] border-l-2 border-[rgba(8,63,58,.5)] hover:bg-white/10 md:w-[76px] ${FOCUS}`}
       >
         <BookOpen className="h-[23px] w-[23px] md:h-7 md:w-7" strokeWidth={2.2} />

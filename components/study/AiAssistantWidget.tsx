@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { Send, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -58,7 +59,7 @@ export default function AiAssistantWidget({ onAsk, className = '' }: AiAssistant
       {open && (
         <div
           role="dialog"
-          aria-label="Vraag aan de AI-assistent"
+          aria-label={tr("components.study.AiAssistantWidget.vraag-aan-de-ai-assistent")}
           className={cn(
             'bs-a-rise fixed bottom-[86px] right-5 z-40 w-[340px] max-w-[calc(100vw-32px)] rounded-2xl border border-line bg-surface px-4 pb-4 pt-3.5 shadow-pop',
             // Below md the shell has a tab bar across the bottom; sit above it.
@@ -67,12 +68,12 @@ export default function AiAssistantWidget({ onAsk, className = '' }: AiAssistant
           )}
         >
           <div className="bs-row">
-            <h2 className="bs-h3 flex-1 text-ink">AI-assistent</h2>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Sluiten" className="bs-icon-btn h-8 w-8 max-md:h-10 max-md:w-10">
+            <h2 className="bs-h3 flex-1 text-ink">{tr("components.study.AiAssistantWidget.ai-assistent")}</h2>
+            <button type="button" onClick={() => setOpen(false)} aria-label={tr("components.study.AiAssistantWidget.sluiten")} className="bs-icon-btn h-8 w-8 max-md:h-10 max-md:w-10">
               <X size={17} aria-hidden />
             </button>
           </div>
-          <p className="bs-meta mb-2.5 mt-1">Stel een vraag over de Bijbel. Het gesprek opent in het studiepaneel.</p>
+          <p className="bs-meta mb-2.5 mt-1">{tr("components.study.AiAssistantWidget.stel-een-vraag-over-de-bijbel")}</p>
           <div className="flex items-end gap-2.5">
             <textarea
               autoFocus
@@ -81,15 +82,15 @@ export default function AiAssistantWidget({ onAsk, className = '' }: AiAssistant
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               maxLength={MAX_MESSAGE_LENGTH}
-              placeholder="Stel een vraag over de Bijbel..."
-              aria-label="Stel een vraag over de Bijbel"
+              placeholder={tr("components.study.AiAssistantWidget.stel-een-vraag-over-de-bijbel-2")}
+              aria-label={tr("components.study.AiAssistantWidget.stel-een-vraag-over-de-bijbel-3")}
               className="bs-field min-w-0 flex-1 resize-none text-[14.5px] text-ink placeholder:text-ink-faint max-md:text-[16px]"
             />
             <button
               type="button"
               onClick={submit}
               disabled={!input.trim()}
-              aria-label="Vraag stellen"
+              aria-label={tr("components.study.AiAssistantWidget.vraag-stellen")}
               className={btn(input.trim() ? 'p' : 'off', 'md', false, 'w-12 flex-none px-0')}
             >
               <Send size={19} aria-hidden />
@@ -101,8 +102,8 @@ export default function AiAssistantWidget({ onAsk, className = '' }: AiAssistant
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        aria-label={open ? 'AI-assistent sluiten' : 'AI-assistent openen'}
-        title={open ? 'AI-assistent sluiten' : 'Vraag het de AI-assistent'}
+        aria-label={open ? tr("components.study.AiAssistantWidget.ai-assistent-sluiten") : tr("components.study.AiAssistantWidget.ai-assistent-openen")}
+        title={open ? tr("components.study.AiAssistantWidget.ai-assistent-sluiten") : tr("components.study.AiAssistantWidget.vraag-het-de-ai-assistent")}
         aria-expanded={open}
         className={cn(
           s.fab,

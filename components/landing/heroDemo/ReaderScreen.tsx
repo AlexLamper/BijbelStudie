@@ -1,3 +1,4 @@
+import { tr, rich } from "../../../lib/i18n";
 import { ChevronDown, Zap } from 'lucide-react';
 import { StreakFlame } from '../../kit/StreakIcons';
 import { NAV_GROUPS } from '../../shell/nav';
@@ -55,12 +56,10 @@ export default function ReaderScreen({ scene, moved }: { scene: HeroScene; moved
       <div className="flex min-w-0 flex-1 flex-col">
         <div aria-hidden className="flex h-10 flex-none items-center justify-between border-b border-line px-3.5 md:h-[46px] md:px-4">
           <span className="flex items-center gap-2 text-[15px] font-bold">
-            <span className="md:hidden"><BrandIcon size={22} /></span>
-            Lezen
-          </span>
+            {rich(tr("components.landing.heroDemo.ReaderScreen.lezen"), { span: <span className="md:hidden"><BrandIcon size={22} /></span> })}</span>
           <span className="flex items-center gap-3.5 text-[13px] font-bold tabular-nums">
             <span className="flex items-center gap-1"><StreakFlame size={16} className="text-warn" />5</span>
-            <span className="flex items-center gap-1"><Zap size={14} className="fill-current text-teal" />15 XP</span>
+            <span className="flex items-center gap-1"><Zap size={14} className="fill-current text-teal" />{tr("components.landing.heroDemo.ReaderScreen.15-xp")}</span>
           </span>
         </div>
 
@@ -69,7 +68,7 @@ export default function ReaderScreen({ scene, moved }: { scene: HeroScene; moved
             <div aria-hidden className="flex h-11 items-center gap-[7px] border-b border-line px-3.5 md:h-[46px]">
               <Pill>{book}</Pill>
               <Pill>{chapter}</Pill>
-              <Pill>SV</Pill>
+              <Pill>{tr("components.landing.heroDemo.ReaderScreen.sv")}</Pill>
             </div>
             <div key={key} className={`flex flex-col gap-1.5 px-4 pb-3 pt-3 md:gap-[9px] md:pb-0 md:pt-3.5 ${enter}`}>
               <p className="text-[15px] font-bold leading-6 md:text-[16px]">{book} {chapter}</p>
@@ -88,14 +87,14 @@ export default function ReaderScreen({ scene, moved }: { scene: HeroScene; moved
 
           <div className="min-w-0 flex-1 border-t border-line md:border-t-0">
             <div aria-hidden className="flex h-10 gap-[13px] overflow-hidden whitespace-nowrap border-b border-line px-4 text-[12px] font-semibold text-ink-muted md:h-[46px]">
-              <span className="flex items-center text-teal-dark shadow-[inset_0_-3px_0_#0D9488] dark:text-teal-400">Commentaar</span>
-              <span className="flex items-center">Verwijzingen</span>
-              <span className="flex items-center">Grondtekst</span>
+              <span className="flex items-center text-teal-dark shadow-[inset_0_-3px_0_#0D9488] dark:text-teal-400">{tr("components.landing.heroDemo.ReaderScreen.commentaar")}</span>
+              <span className="flex items-center">{tr("components.landing.heroDemo.ReaderScreen.verwijzingen")}</span>
+              <span className="flex items-center">{tr("components.landing.heroDemo.ReaderScreen.grondtekst")}</span>
             </div>
             <div key={key} className={`px-4 pt-[11px] md:pr-3 ${enter}`}>
               <div className="flex items-center justify-between">
-                <p className="text-[15px] font-bold md:text-[16px]">Vers {focus}</p>
-                <Pill>Matthew Henry</Pill>
+                <p className="text-[15px] font-bold md:text-[16px]">{rich(tr("components.landing.heroDemo.ReaderScreen.vers"), { focus: focus })}</p>
+                <Pill>{tr("components.landing.heroDemo.ReaderScreen.matthew-henry")}</Pill>
               </div>
               <div className="mt-[7px] text-[13px] leading-[1.58] text-ink-body">
                 {/* Keeps the lines beside the drawing short. */}

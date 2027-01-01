@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React, { useState } from 'react';
 
 import RoundPlayer from '../../learn/RoundPlayer';
@@ -34,11 +35,11 @@ export default function StepQuiz({
       <div className="flex h-full flex-col items-center justify-center overflow-auto bg-les-bg px-5 py-8 text-ink">
         <div className="flex w-full max-w-[420px] flex-col gap-3.5">
           <Medallion><Check size={28} /></Medallion>
-          <h1 className="text-center text-[26px] font-bold">Quiz gemaakt</h1>
+          <h1 className="text-center text-[26px] font-bold">{tr("components.study.flow.StepQuiz.quiz-gemaakt")}</h1>
           <div className="flex gap-2.5">
-            <Tile value={`${previousScore}/${previousTotal}`} label="goed" accent />
+            <Tile value={`${previousScore}/${previousTotal}`} label={tr("components.study.flow.StepQuiz.goed")} accent />
           </div>
-          <Btn kind="secondary" onClick={() => setDone(false)}>Nog een keer</Btn>
+          <Btn kind="secondary" onClick={() => setDone(false)}>{tr("components.study.flow.StepQuiz.nog-een-keer")}</Btn>
         </div>
       </div>
     );

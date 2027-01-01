@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { useEffect, useState } from "react"
 import { Check } from "lucide-react"
@@ -8,10 +9,10 @@ import { PRO_AI_DAILY_CAP, REVERSE_TRIAL_DAYS } from "../../lib/entitlements"
 
 /** What there is to try, kept to four lines. Each one is Pro on the website. */
 const TRY = [
-  "Alle vijf de commentaren bij elk hoofdstuk",
-  "De grondtekst in het Hebreeuws en Grieks",
-  `Tot ${PRO_AI_DAILY_CAP} vragen per dag aan de AI-assistent`,
-  "Voorlezen met natuurlijke stemmen",
+  tr("components.pricing.TrialAnnouncementDialog.alle-vijf-de-commentaren-bij-elk"),
+  tr("components.pricing.TrialAnnouncementDialog.de-grondtekst-in-het-hebreeuws-en"),
+  tr("components.pricing.TrialAnnouncementDialog.tot-vragen-per-dag-aan-de", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
+  tr("components.pricing.TrialAnnouncementDialog.voorlezen-met-natuurlijke-stemmen"),
 ]
 
 /**
@@ -45,15 +46,9 @@ export default function TrialAnnouncementDialog({ pending, daysUsed = 1 }: { pen
           aria-describedby="trial-announcement-summary"
           className="bs-modal fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-40px)] w-[calc(100%-40px)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
         >
-          <p className="bs-eyebrow">BijbelStudie Pro</p>
-          <DialogPrimitive.Title className="bs-h1 mt-[5px] text-ink">
-            Je hebt {REVERSE_TRIAL_DAYS} dagen Pro gekregen
-          </DialogPrimitive.Title>
-          <p id="trial-announcement-summary" className="bs-body mt-[5px] !text-ink-muted">
-            Op de eerste {REVERSE_TRIAL_DAYS} dagen waarop je BijbelStudie opent, kun je alles van Pro gebruiken.
-            {daysUsed <= 1 ? " Vandaag is de eerste." : ` Vandaag is dag ${Math.min(daysUsed, REVERSE_TRIAL_DAYS)}.`} Probeer
-            bijvoorbeeld:
-          </p>
+          <p className="bs-eyebrow">{tr("components.pricing.TrialAnnouncementDialog.bijbelstudie-pro")}</p>
+          <DialogPrimitive.Title className="bs-h1 mt-[5px] text-ink">{rich(tr("components.pricing.TrialAnnouncementDialog.je-hebt-dagen-pro-gekregen"), { rEVERSE_TRIAL_DAYS: REVERSE_TRIAL_DAYS })}</DialogPrimitive.Title>
+          <p id="trial-announcement-summary" className="bs-body mt-[5px] !text-ink-muted">{rich(tr("components.pricing.TrialAnnouncementDialog.op-de-eerste-dagen-waarop-je"), { rEVERSE_TRIAL_DAYS: REVERSE_TRIAL_DAYS, rEVERSE_TRIAL_DAYS2: daysUsed <= 1 ? tr("components.pricing.TrialAnnouncementDialog.vandaag-is-de-eerste") : tr("components.pricing.TrialAnnouncementDialog.vandaag-is-dag", { rEVERSE_TRIAL_DAYS: Math.min(daysUsed, REVERSE_TRIAL_DAYS) }) })}</p>
           <ul className="mt-4 space-y-[7px]">
             {TRY.map((line) => (
               <li key={line} className="flex items-start gap-2 text-[14px] text-ink-body">
@@ -62,13 +57,8 @@ export default function TrialAnnouncementDialog({ pending, daysUsed = 1 }: { pen
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[12.5px] leading-[1.5] text-ink-muted">
-            Daarna ga je vanzelf verder met de gratis versie. Van wat je het meest gebruikte, houd je dan een
-            klein dagelijks deel.
-          </p>
-          <DialogPrimitive.Close className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5 flex-none">
-            Aan de slag
-          </DialogPrimitive.Close>
+          <p className="mt-4 text-[12.5px] leading-[1.5] text-ink-muted">{tr("components.pricing.TrialAnnouncementDialog.daarna-ga-je-vanzelf-verder-met")}</p>
+          <DialogPrimitive.Close className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5 flex-none">{tr("components.pricing.TrialAnnouncementDialog.aan-de-slag")}</DialogPrimitive.Close>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

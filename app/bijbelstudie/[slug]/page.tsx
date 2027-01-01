@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { generatePageMetadata } from "../../../lib/pageMetadata";
@@ -54,8 +55,8 @@ export default async function GuidePage({ params }: PageProps) {
 
   const url = absoluteUrl(guide.path);
   const crumbs = [
-    { name: "Home", path: "/" },
-    { name: "Bijbelstudie", path: "/bijbelstudie" },
+    { name: tr("app.bijbelstudie.slug.page.home"), path: "/" },
+    { name: tr("app.bijbelstudie.slug.page.bijbelstudie"), path: "/bijbelstudie" },
     { name: guide.h1, path: guide.path },
   ];
 

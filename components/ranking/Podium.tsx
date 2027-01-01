@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import ProMark from './ProMark';
 import RankPhoto from './RankPhoto';
 import { points, type RankingRow } from './client';
@@ -25,7 +26,7 @@ const PLACES = [
 
 export default function Podium({ top }: { top: RankingRow[] }) {
   return (
-    <div className={css.podium} role="group" aria-label="Top 3">
+    <div className={css.podium} role="group" aria-label={tr("components.ranking.Podium.top-3")}>
       {PLACES.map(({ index, className }) => {
         const row = top[index];
         if (!row) return <span key={index} />;
@@ -37,7 +38,7 @@ export default function Podium({ top }: { top: RankingRow[] }) {
             </span>
             <b className="bs-trunc mt-2 max-w-full text-[14.5px] leading-[1.35] text-ink">{row.name}</b>
             <span className="flex items-center gap-1">
-              <span className="bs-meta bs-num font-semibold">{points(row.xp)} XP</span>
+              <span className="bs-meta bs-num font-semibold">{rich(tr("components.ranking.Podium.xp"), { xp: points(row.xp) })}</span>
               {/* Not behind the name: a long one would be cut off in this column. */}
               {row.pro && <ProMark className="-translate-y-[3px]" />}
             </span>

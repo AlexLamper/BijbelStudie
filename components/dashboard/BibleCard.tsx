@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link"
 import { useMemo } from "react"
 import { computeBibleProgress, type BookProgress } from "../../lib/bibleProgress"
@@ -28,12 +29,12 @@ export default function BibleCard({ readChapters }: { readChapters: Record<strin
   return (
     <Link
       href="/profiel/bijbel"
-      aria-label={`Je Bijbel, ${formatBiblePercent(totals.percent)} van alle hoofdstukken gelezen. ${totals.booksCompleted} van 66 boeken gelezen.`}
+      aria-label={tr("components.dashboard.BibleCard.je-bijbel-van-alle-hoofdstukken-gelezen", { percent: formatBiblePercent(totals.percent), booksCompleted: totals.booksCompleted })}
       className="bs-tile flex-none px-[18px] py-3.5 no-underline outline-none focus-visible:ring-2 focus-visible:ring-teal"
     >
       <span className="flex items-baseline">
-        <span className="bs-h3 flex-1">Je Bijbel</span>
-        <span className="bs-meta bs-num">{totals.booksCompleted} van 66 boeken</span>
+        <span className="bs-h3 flex-1">{tr("components.dashboard.BibleCard.je-bijbel")}</span>
+        <span className="bs-meta bs-num">{rich(tr("components.dashboard.BibleCard.van-66-boeken"), { booksCompleted: totals.booksCompleted })}</span>
       </span>
       <span className="bs-num mt-0.5 block text-[24px] font-bold leading-[1.25] tracking-[-0.4px] text-link">
         {formatBiblePercent(totals.percent)}
@@ -48,9 +49,9 @@ export default function BibleCard({ readChapters }: { readChapters: Record<strin
         ))}
       </span>
       <span className="bs-small mt-2 flex items-center justify-end gap-[3px]" aria-hidden="true">
-        <span className="mr-0.5">Minder</span>
+        <span className="mr-0.5">{tr("components.dashboard.BibleCard.minder")}</span>
         {STEPS.map((c) => <span key={c} className={`h-2.5 w-2.5 rounded-[3px] ${c}`} />)}
-        <span className="ml-0.5">Meer</span>
+        <span className="ml-0.5">{tr("components.dashboard.BibleCard.meer")}</span>
       </span>
     </Link>
   )

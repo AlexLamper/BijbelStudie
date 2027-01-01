@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Lock, X } from "lucide-react"
@@ -58,15 +59,15 @@ export function RewardsCard({ earned, loading, onOpen }: { earned: string[]; loa
   return (
     <button type="button" onClick={onOpen} aria-haspopup="dialog" className="bs-tile pr-tile">
       <span className="flex items-baseline gap-2">
-        <span className="bs-h3 flex-1 text-ink">Beloningen</span>
-        {!loading && <span className="bs-meta bs-num">{mine.length} van {BADGE_TOTAL}</span>}
+        <span className="bs-h3 flex-1 text-ink">{tr("components.profile.badges.beloningen")}</span>
+        {!loading && <span className="bs-meta bs-num">{rich(tr("components.profile.badges.van"), { mine: mine.length, bADGE_TOTAL: BADGE_TOTAL })}</span>}
       </span>
       {loading ? (
         <span className="skeleton-pulse my-3 block h-14 rounded-full bg-line" />
       ) : newest.length === 0 ? (
         <span className="bs-row my-3">
           <PathArt name="chestClosed" size={56} ground={false} />
-          <span className="bs-body">Je eerste beloning komt zodra je een les of studie afrondt.</span>
+          <span className="bs-body">{tr("components.profile.badges.je-eerste-beloning-komt-zodra-je")}</span>
         </span>
       ) : (
         <span className="mb-3 mt-3.5 flex justify-between">
@@ -80,9 +81,9 @@ export function RewardsCard({ earned, loading, onOpen }: { earned: string[]; loa
       )}
       <span className="flex items-center">
         <span className="bs-meta flex-1">
-          {loading ? "" : mine.length === 0 ? "Nog geen beloning verdiend" : `${left} nog te verdienen`}
+          {loading ? "" : mine.length === 0 ? tr("components.profile.badges.nog-geen-beloning-verdiend") : tr("components.profile.badges.nog-te-verdienen", { left: left })}
         </span>
-        <span className="bs-link">Alle beloningen</span>
+        <span className="bs-link">{tr("components.profile.badges.alle-beloningen")}</span>
       </span>
     </button>
   )
@@ -95,7 +96,7 @@ function Medal({ badge, earned }: { badge: BadgeInfo; earned: boolean }) {
         <PathArt name={badge.art} size={60} ground={false} awake={earned} />
         {!earned && (
           <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-muted">
-            <Lock size={14} aria-label="Nog niet verdiend" />
+            <Lock size={14} aria-label={tr("components.profile.badges.nog-niet-verdiend")} />
           </span>
         )}
       </span>
@@ -137,39 +138,37 @@ export function BadgesDialog({ open, onClose, earned }: { open: boolean; onClose
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Beloningen"
+        aria-label={tr("components.profile.badges.beloningen")}
         onClick={event => event.stopPropagation()}
         className="bs-modal flex max-h-[85vh] w-[660px] max-w-full flex-col overflow-hidden !p-0"
       >
         <header className="flex items-center gap-3 border-b border-line py-3.5 pl-6 pr-3.5">
-          <h2 className="bs-h2 flex-1 text-ink">Beloningen</h2>
-          <span className="bs-meta bs-num">{mine.length} van {BADGE_TOTAL} verdiend</span>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Sluiten" className="bs-icon-btn">
+          <h2 className="bs-h2 flex-1 text-ink">{tr("components.profile.badges.beloningen")}</h2>
+          <span className="bs-meta bs-num">{rich(tr("components.profile.badges.van-verdiend"), { mine: mine.length, bADGE_TOTAL: BADGE_TOTAL })}</span>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("components.profile.badges.sluiten")} className="bs-icon-btn">
             <X size={22} aria-hidden />
           </button>
         </header>
-        <div tabIndex={0} role="group" aria-label="Alle beloningen" className="min-h-0 flex-1 overflow-y-auto px-6 pb-7 pt-5 max-sm:px-4">
+        <div tabIndex={0} role="group" aria-label={tr("components.profile.badges.alle-beloningen")} className="min-h-0 flex-1 overflow-y-auto px-6 pb-7 pt-5 max-sm:px-4">
           <div className="bs-bar mb-5">
             <i style={{ width: `${(mine.length / BADGE_TOTAL) * 100}%` }} />
           </div>
           <div className="mb-3.5 flex items-baseline gap-2">
-            <h3 className="bs-h3 text-ink">Verdiend</h3>
+            <h3 className="bs-h3 text-ink">{tr("components.profile.badges.verdiend")}</h3>
             <span className="bs-meta bs-num">{word(mine.length)}</span>
           </div>
           {mine.length === 0 ? (
-            <p className="bs-body mb-[22px]">
-              Nog geen beloning verdiend. Elke dag die je leest en elke studie die je afrondt telt mee.
-            </p>
+            <p className="bs-body mb-[22px]">{tr("components.profile.badges.nog-geen-beloning-verdiend-elke-dag")}</p>
           ) : (
             <ul className="pr-medals">{mine.map(b => <Medal key={b.id} badge={b} earned />)}</ul>
           )}
           <div className="bs-divider mb-[18px] mt-[22px]" />
           <div className="mb-3.5 flex items-baseline gap-2">
-            <h3 className="bs-h3 text-ink">Nog te verdienen</h3>
+            <h3 className="bs-h3 text-ink">{tr("components.profile.badges.nog-te-verdienen-2")}</h3>
             <span className="bs-meta bs-num">{word(rest.length)}</span>
           </div>
           {rest.length === 0 ? (
-            <p className="bs-body">Alles verdiend. Nieuwe beloningen volgen.</p>
+            <p className="bs-body">{tr("components.profile.badges.alles-verdiend-nieuwe-beloningen-volgen")}</p>
           ) : (
             <ul className="pr-medals">{rest.map(b => <Medal key={b.id} badge={b} earned={false} />)}</ul>
           )}

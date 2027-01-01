@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Check } from "lucide-react"
@@ -55,7 +56,7 @@ export default function DailyGoalCard({
         <button
           type="button"
           onClick={() => setPicking(v => !v)}
-          aria-label={goal?.chosen ? "Doel aanpassen" : "Kies je doel"}
+          aria-label={goal?.chosen ? tr("components.dailyGoal.DailyGoalCard.doel-aanpassen") : tr("components.dailyGoal.DailyGoalCard.kies-je-doel")}
           aria-expanded={picking}
           className="flex-none cursor-pointer rounded-full transition hover:scale-105 hover:bg-teal-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
@@ -68,18 +69,18 @@ export default function DailyGoalCard({
           </GoalRing>
         </button>
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-bold text-ink">Dagdoel</div>
+          <div className="text-[15px] font-bold text-ink">{tr("components.dailyGoal.DailyGoalCard.dagdoel")}</div>
           <div className="mt-[2px] text-[13px] text-ink-muted tabular-nums">
             {goal?.reached
-              ? `${minutes} minuten gelezen vandaag`
-              : `${read} van ${minutes} minuten vandaag`}
+              ? tr("components.dailyGoal.DailyGoalCard.minuten-gelezen-vandaag", { minutes: minutes })
+              : tr("components.dailyGoal.DailyGoalCard.van-minuten-vandaag", { read: read, minutes: minutes })}
           </div>
           <button
             type="button"
             onClick={() => setPicking(v => !v)}
             className="mt-[5px] text-[12.5px] font-semibold text-teal hover:text-teal-dark dark:text-teal-400"
           >
-            {goal?.chosen ? "Doel aanpassen" : "Kies je doel"}
+            {goal?.chosen ? tr("components.dailyGoal.DailyGoalCard.doel-aanpassen") : tr("components.dailyGoal.DailyGoalCard.kies-je-doel")}
           </button>
         </div>
       </div>
@@ -88,13 +89,11 @@ export default function DailyGoalCard({
         <p
           role="status"
           className="mt-3 animate-slide-up rounded-btn bg-teal-tint px-3 py-2 text-[13px] font-semibold text-teal-dark dark:text-teal-300"
-        >
-          Dagdoel gehaald. +10 XP.
-        </p>
+        >{tr("components.dailyGoal.DailyGoalCard.dagdoel-gehaald-10-xp")}</p>
       )}
 
       {picking && (
-        <div className="mt-3 flex gap-2" role="group" aria-label="Dagdoel in minuten">
+        <div className="mt-3 flex gap-2" role="group" aria-label={tr("components.dailyGoal.DailyGoalCard.dagdoel-in-minuten")}>
           {DAILY_GOAL_OPTIONS.map(option => {
             const active = goal?.chosen && option === minutes
             return (
@@ -112,8 +111,7 @@ export default function DailyGoalCard({
                     : "border-line bg-surface text-ink-body hover:border-line-strong"
                 }`}
               >
-                {option} min
-              </button>
+                {rich(tr("components.dailyGoal.DailyGoalCard.min"), { option: option })}</button>
             )
           })}
         </div>
@@ -121,15 +119,14 @@ export default function DailyGoalCard({
 
       <Link href="/profiel" className="mt-4 block border-t border-line-soft pt-[13px] no-underline">
         <div className="flex items-center gap-[10px]">
-          <span className="text-[13.5px] font-semibold text-ink">Niveau {level}</span>
+          <span className="text-[13.5px] font-semibold text-ink">{rich(tr("components.dailyGoal.DailyGoalCard.niveau"), { level: level })}</span>
           <span className="ml-auto text-[12px] text-ink-faint tabular-nums">
-            {xpIntoLevel} / {xpForNextLevel} XP
-          </span>
+            {rich(tr("components.dailyGoal.DailyGoalCard.xp"), { xpIntoLevel: xpIntoLevel, xpForNextLevel: xpForNextLevel })}</span>
         </div>
         <div
           className="mt-[9px] h-[6px] overflow-hidden rounded-full bg-line"
           role="progressbar"
-          aria-label={`XP naar niveau ${level + 1}`}
+          aria-label={tr("components.dailyGoal.DailyGoalCard.xp-naar-niveau", { level: level + 1 })}
           aria-valuenow={xpPct}
           aria-valuemin={0}
           aria-valuemax={100}

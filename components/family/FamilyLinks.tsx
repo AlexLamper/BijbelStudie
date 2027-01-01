@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import { AL_DESIGN, BIJBELAPI_URL, FAMILY_PRODUCTS } from "../../lib/family";
 
 const LINK = "font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400";
@@ -11,12 +12,10 @@ const LINK = "font-semibold text-teal-dark no-underline hover:underline dark:tex
 export function FamilyStrip({ className = "" }: { className?: string }) {
   return (
     <aside
-      aria-label="Meer van AL Design"
+      aria-label={tr("components.family.FamilyLinks.meer-van-al-design")}
       className={`max-w-[60rem] border-t border-line pt-5 text-[12.5px] leading-[1.65] text-ink-muted ${className}`}
     >
-      <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">
-        Meer van AL Design
-      </p>
+      <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[1.1px] text-ink-faint">{tr("components.family.FamilyLinks.meer-van-al-design")}</p>
       <ul className="space-y-1">
         {FAMILY_PRODUCTS.map(({ name, url, description }) => (
           <li key={url}>
@@ -28,11 +27,9 @@ export function FamilyStrip({ className = "" }: { className?: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-1.5">
-        Een product van{" "}
-        <a href={AL_DESIGN.url} rel="noopener" className={LINK}>
+      <p className="mt-1.5">{rich(tr("components.family.FamilyLinks.een-product-van"), { a: <a href={AL_DESIGN.url} rel="noopener" className={LINK}>
           {AL_DESIGN.name}
-        </a>
+        </a> })}
       </p>
     </aside>
   );
@@ -63,12 +60,6 @@ export function BijbelApiNote({ slug, className = "" }: { slug?: string; classNa
   if (slug && !IN_BIJBELAPI.has(slug)) return null;
   return (
     <p className={`max-w-[60rem] text-[13px] leading-[1.6] text-ink-muted ${className}`}>
-      {slug ? "Deze tekst is" : "De belijdenissen, formulieren en gebeden zijn"} voor ontwikkelaars ook beschikbaar
-      als JSON via{" "}
-      <a href={BIJBELAPI_URL} rel="noopener" className={LINK}>
-        BijbelAPI
-      </a>
-      , de Nederlandse Bijbel API.
-    </p>
+      {rich(tr("components.family.FamilyLinks.voor-ontwikkelaars-ook-beschikbaar-als-json"), { zijn: slug ? tr("components.family.FamilyLinks.deze-tekst-is") : tr("components.family.FamilyLinks.de-belijdenissen-formulieren-en-gebeden-zijn"), a: <a href={BIJBELAPI_URL} rel="noopener" className={LINK}>{tr("components.family.FamilyLinks.bijbelapi")}</a> })}</p>
   );
 }

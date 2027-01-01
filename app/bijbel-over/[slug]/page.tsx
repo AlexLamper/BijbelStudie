@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "../../../lib/pageMetadata";
@@ -48,8 +49,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const topic = getTopic(slug);
   if (!topic) {
     return buildMetadata({
-      title: "Onderwerp niet gevonden",
-      description: "Dit onderwerp bestaat niet.",
+      title: tr("app.bijbel-over.slug.page.onderwerp-niet-gevonden"),
+      description: tr("app.bijbel-over.slug.page.dit-onderwerp-bestaat-niet"),
       path: TOPIC_HUB.path,
       indexable: false,
     });
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: topic.description,
     path: topicPath(topic),
     type: "article",
-    ogEyebrow: "Wat zegt de Bijbel",
+    ogEyebrow: tr("app.bijbel-over.slug.page.wat-zegt-de-bijbel"),
     keywords: topic.keywords,
     publishedTime: topic.datePublished,
     modifiedTime: topic.dateModified,
@@ -79,7 +80,7 @@ export default async function TopicPage({ params }: PageProps) {
   const heading = topicHeading(topic);
 
   const crumbs = [
-    { name: "Home", path: "/" },
+    { name: tr("app.bijbel-over.slug.page.home"), path: "/" },
     { name: TOPIC_HUB.crumb, path: TOPIC_HUB.path },
     { name: topic.label, path },
   ];

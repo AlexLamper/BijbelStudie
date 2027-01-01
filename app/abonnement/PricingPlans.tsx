@@ -10,6 +10,7 @@
  * resume are the same code paths as before (lib/startCheckout.ts).
  */
 
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link"
 import { Check, Loader2 } from "lucide-react"
 import { useSession } from "next-auth/react"
@@ -45,8 +46,8 @@ function spaced(amount: string): string {
 }
 
 const PLAN_COPY: Record<BillingInterval, { name: string; period: string }> = {
-  annual: { name: "Jaarlijks", period: "per jaar" },
-  weekly: { name: "Wekelijks", period: "per week" },
+  annual: { name: tr("app.abonnement.PricingPlans.jaarlijks"), period: "per jaar" },
+  weekly: { name: tr("app.abonnement.PricingPlans.wekelijks"), period: "per week" },
 }
 
 /** The filled or empty circle at the head of a plan card. Also marks the current plan for a Pro reader. */
@@ -100,9 +101,7 @@ function PlanOption({
       {/* Stays on Jaarlijks whichever card is selected: it compares the two
           tariffs, it does not describe the selection. */}
       {interval === "annual" && deal && (
-        <span className="bs-tag bs-pro absolute -top-3 right-4">
-          Bespaar {deal.savePercent}%
-          <span className="sr-only"> ten opzichte van wekelijks betalen</span>
+        <span className="bs-tag bs-pro absolute -top-3 right-4">{rich(tr("app.abonnement.PricingPlans.bespaar"), { savePercent: deal.savePercent, span: <span className="sr-only">{tr("app.abonnement.PricingPlans.ten-opzichte-van-wekelijks-betalen")}</span> })}
         </span>
       )}
 
@@ -113,7 +112,7 @@ function PlanOption({
         {interval === "annual" ? (
           <AnnualDealLine deal={deal} className="bs-meta mt-0.5" />
         ) : (
-          <span className="bs-meta mt-0.5 block">Wekelijks opzegbaar</span>
+          <span className="bs-meta mt-0.5 block">{tr("app.abonnement.PricingPlans.wekelijks-opzegbaar")}</span>
         )}
       </span>
 
@@ -128,7 +127,7 @@ function PlanOption({
 /** Stands in for the plan column only - the left column and the FAQ are server-rendered and never wait. */
 export function PricingSkeleton() {
   return (
-    <div role="status" aria-label="Abonnement laden" className="flex w-full flex-col gap-[14px]">
+    <div role="status" aria-label={tr("app.abonnement.PricingPlans.abonnement-laden")} className="flex w-full flex-col gap-[14px]">
       <Skeleton className="h-[22px] w-[116px]" />
       <Skeleton className="h-[91px] !rounded-[16px]" />
       <Skeleton className="h-[72px] !rounded-[16px]" />
@@ -143,20 +142,16 @@ function CurrentPlan() {
   return (
     <div className="w-full">
       <PathArt name="chestOpen" size={128} className="mx-auto mb-1.5" />
-      <h2 className="bs-h2 mb-[14px] text-center text-ink">Je huidige plan</h2>
+      <h2 className="bs-h2 mb-[14px] text-center text-ink">{tr("app.abonnement.PricingPlans.je-huidige-plan")}</h2>
       <div className="bs-tile bs-on !flex cursor-default items-center gap-[14px] !px-[19px] !py-[17px]">
         <RadioMark selected />
         <div className="min-w-0 flex-1">
-          <p className="bs-h3 text-ink">BijbelStudie Pro</p>
-          <p className="bs-meta">Actief op dit account</p>
+          <p className="bs-h3 text-ink">{tr("app.abonnement.PricingPlans.bijbelstudie-pro")}</p>
+          <p className="bs-meta">{tr("app.abonnement.PricingPlans.actief-op-dit-account")}</p>
         </div>
-        <span className="bs-tag bs-pro">PRO</span>
+        <span className="bs-tag bs-pro">{tr("app.abonnement.PricingPlans.pro")}</span>
       </div>
-      <p className="bs-meta mt-[14px] text-center">
-        Facturen, pauzeren of opzeggen:{" "}
-        <Link href="/instellingen?sectie=abonnement#instelling-abonnement" className="bs-link !text-[13px]">
-          Instellingen &rsaquo; Abonnement
-        </Link>
+      <p className="bs-meta mt-[14px] text-center">{rich(tr("app.abonnement.PricingPlans.facturen-pauzeren-of-opzeggen"), { link: <Link href="/instellingen?sectie=abonnement#instelling-abonnement" className="bs-link !text-[13px]">{tr("app.abonnement.PricingPlans.instellingen-abonnement")}</Link> })}
       </p>
     </div>
   )
@@ -248,11 +243,11 @@ export default function PricingPlans() {
       await requestCheckout(interval)
     } catch (err) {
       toast({
-        title: "Er ging iets mis",
+        title: tr("app.abonnement.PricingPlans.er-ging-iets-mis"),
         description:
           err instanceof Error && !(err instanceof TypeError)
             ? err.message
-            : "Afrekenen mislukt. Controleer je verbinding en probeer het opnieuw.",
+            : tr("app.abonnement.PricingPlans.afrekenen-mislukt-controleer-je-verbinding-en"),
         variant: "destructive",
       })
       setBusy(false)
@@ -288,18 +283,12 @@ export default function PricingPlans() {
   return (
     <div className="w-full">
       <PathArt name="chestClosed" size={128} className="mx-auto mb-1.5" />
-      <h2 id="kies-je-plan" className="bs-h2 text-center text-ink">
-        Kies je plan
-      </h2>
+      <h2 id="kies-je-plan" className="bs-h2 text-center text-ink">{tr("app.abonnement.PricingPlans.kies-je-plan")}</h2>
 
       {inReverseTrial && (
-        <p className="bs-meta mt-3 rounded-[12px] bg-teal-tint px-[14px] py-[11px] !text-ink-body">
-          Je gebruikt nu je gratis Pro-dagen
-          {trialDaysLeft > 0
-            ? ` (nog ${trialDaysLeft === 1 ? "1 dag" : `${trialDaysLeft} dagen`} waarop je BijbelStudie opent)`
-            : " (vandaag is je laatste dag)"}
-          . Kies je nu een plan, dan loopt Pro daarna gewoon door.
-        </p>
+        <p className="bs-meta mt-3 rounded-[12px] bg-teal-tint px-[14px] py-[11px] !text-ink-body">{rich(tr("app.abonnement.PricingPlans.je-gebruikt-nu-je-gratis-pro"), { dag: trialDaysLeft > 0
+            ? tr("app.abonnement.PricingPlans.nog-waarop-je-bijbelstudie-opent", { dagen: trialDaysLeft === 1 ? tr("app.abonnement.PricingPlans.1-dag") : tr("app.abonnement.PricingPlans.dagen", { trialDaysLeft: trialDaysLeft }) })
+            : tr("app.abonnement.PricingPlans.vandaag-is-je-laatste-dag") })}</p>
       )}
 
       <div role="radiogroup" aria-labelledby="kies-je-plan" className="mt-5 flex flex-col gap-[14px]">
@@ -324,13 +313,11 @@ export default function PricingPlans() {
         className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5"
       >
         {busy && <Loader2 size={18} strokeWidth={2.4} aria-hidden className="animate-spin" />}
-        {offersTrial ? `Probeer ${trial?.trialDays} dagen gratis` : "Start met Pro"}
+        {offersTrial ? tr("app.abonnement.PricingPlans.probeer-dagen-gratis", { trialDays: trial?.trialDays }) : tr("app.abonnement.PricingPlans.start-met-pro")}
       </button>
 
       <p className="bs-meta mt-3 text-center">
-        {offersTrial && <>Vandaag €&nbsp;0. </>}
-        Altijd opzegbaar. Prijzen incl. btw.
-      </p>
+        {rich(tr("app.abonnement.PricingPlans.altijd-opzegbaar-prijzen-incl-btw"), { nbsp: offersTrial && <>{tr("app.abonnement.PricingPlans.vandaag-0")}</> })}</p>
     </div>
   )
 }

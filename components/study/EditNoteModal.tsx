@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { tr } from "../../lib/i18n";
 import React, { useState, useEffect } from "react";
 import { X, Palette, Lock, Users } from "lucide-react";
 import { Button } from "../ui/button";
@@ -143,7 +144,7 @@ export function EditNoteModal({
     }
 
     if (!note) {
-      setError("No note selected");
+      setError(tr("components.study.EditNoteModal.no-note-selected"));
       return;
     }
 
@@ -281,7 +282,7 @@ export function EditNoteModal({
                 #{tag}
                 <button
                   type="button"
-                  aria-label={`Tag ${tag} verwijderen`}
+                  aria-label={tr("components.study.EditNoteModal.tag-verwijderen", { tag: tag })}
                   onClick={() => handleRemoveTag(tag)}
                   className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-foreground rounded outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
                 >
@@ -317,9 +318,7 @@ export function EditNoteModal({
 
         {/* Zichtbaarheid */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-muted-foreground mb-2">
-            Zichtbaarheid
-          </label>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-muted-foreground mb-2">{tr("components.study.EditNoteModal.zichtbaarheid")}</label>
           {loadingGroups ? (
             <div className="h-9 bg-gray-100 dark:bg-secondary rounded-lg animate-pulse" />
           ) : (
@@ -334,8 +333,8 @@ export function EditNoteModal({
               >
                 <Lock className={`h-4 w-4 flex-shrink-0 ${!selectedGroupId ? "text-[#0D9488] dark:text-teal-400" : "text-[#9CA3AF] dark:text-muted-foreground"}`} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-foreground">Alleen voor mij</p>
-                  <p className="text-xs text-gray-400 dark:text-muted-foreground">Alleen jij kunt deze notitie zien</p>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-foreground">{tr("components.study.EditNoteModal.alleen-voor-mij")}</p>
+                  <p className="text-xs text-gray-400 dark:text-muted-foreground">{tr("components.study.EditNoteModal.alleen-jij-kunt-deze-notitie-zien")}</p>
                 </div>
               </button>
 
@@ -351,8 +350,8 @@ export function EditNoteModal({
                   >
                     <Users className={`h-4 w-4 flex-shrink-0 ${selectedGroupId ? "text-[#0D9488] dark:text-teal-400" : "text-[#9CA3AF] dark:text-muted-foreground"}`} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900 dark:text-foreground">Bijbelgroep</p>
-                      <p className="text-xs text-gray-400 dark:text-muted-foreground">Gedeeld met de leden van een groep</p>
+                      <p className="text-sm font-semibold text-gray-900 dark:text-foreground">{tr("components.study.EditNoteModal.bijbelgroep")}</p>
+                      <p className="text-xs text-gray-400 dark:text-muted-foreground">{tr("components.study.EditNoteModal.gedeeld-met-de-leden-van-een")}</p>
                     </div>
                   </button>
                   {selectedGroupId !== undefined && (
@@ -361,7 +360,7 @@ export function EditNoteModal({
                       onChange={e => setGroupId(e.target.value)}
                       className="w-full mt-1.5 px-3 py-2 max-md:min-h-11 max-md:text-base border border-gray-200 dark:border-border rounded-lg text-sm bg-white dark:bg-card text-gray-900 dark:text-foreground focus:outline-none"
                     >
-                      <option value="">Kies een groep...</option>
+                      <option value="">{tr("components.study.EditNoteModal.kies-een-groep")}</option>
                       {myGroups.map(g => (
                         <option key={g._id} value={g._id}>{g.name}</option>
                       ))}

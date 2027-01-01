@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link";
 import { sectionPath } from "../../lib/content/bronnen/catalog";
 import { readCount } from "../../lib/content/bronnen/progress";
@@ -31,16 +32,13 @@ export function ReaderRail({
   const near = sections.slice(start, start + 4);
 
   return (
-    <aside aria-label="Inhoud" className="flex flex-col gap-3.5 lg:sticky lg:top-0 lg:self-start">
+    <aside aria-label={tr("components.bronnen.ReaderRail.inhoud")} className="flex flex-col gap-3.5 lg:sticky lg:top-0 lg:self-start">
       {sections.length > 1 && (
         <nav aria-labelledby="rail-inhoud" className="bs-card !p-4">
           <div className="mb-2.5 flex items-baseline justify-between gap-2">
-            <p id="rail-inhoud" className="bs-h3">
-              Inhoud
-            </p>
+            <p id="rail-inhoud" className="bs-h3">{tr("components.bronnen.ReaderRail.inhoud")}</p>
             <span className="bs-small bs-num">
-              {count} / {sections.length} gelezen
-            </span>
+              {rich(tr("components.bronnen.ReaderRail.gelezen"), { count: count, sections: sections.length })}</span>
           </div>
           <ol className="grid grid-cols-6 gap-[5px]">
             {sections.map((s, i) => {
@@ -51,7 +49,7 @@ export function ReaderRail({
                   <Link
                     href={sectionPath(slug, s.id)}
                     aria-current={isCurrent ? "page" : undefined}
-                    aria-label={`${s.title ? `${s.kicker} · ${s.title}` : s.kicker}${isDone ? " (gelezen)" : ""}`}
+                    aria-label={`${s.title ? `${s.kicker} · ${s.title}` : s.kicker}${isDone ? tr("components.bronnen.ReaderRail.gelezen-2") : ""}`}
                     title={s.title ? `${s.kicker} · ${s.title}` : s.kicker}
                     className={`bs-num flex items-center justify-center rounded-[10px] text-[13px] font-bold no-underline transition-colors ${
                       isCurrent
@@ -72,9 +70,7 @@ export function ReaderRail({
 
       {near.length > 1 && (
         <nav aria-labelledby="rail-dit-deel" className="bs-card !p-2">
-          <p id="rail-dit-deel" className="bs-h3 px-2.5 pb-1.5 pt-2">
-            Dit deel
-          </p>
+          <p id="rail-dit-deel" className="bs-h3 px-2.5 pb-1.5 pt-2">{tr("components.bronnen.ReaderRail.dit-deel")}</p>
           <ol className="flex flex-col gap-0.5">
             {near.map((s, j) => {
               const isCurrent = start + j === current;

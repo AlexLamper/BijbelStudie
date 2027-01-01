@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { ArrowRight, Bot, Check, Languages, MessageSquareText, NotebookPen } from "lucide-react"
@@ -15,10 +16,10 @@ import { FREE_AI_DAILY_CAP, FREE_NOTE_LIMIT, PRO_AI_DAILY_CAP } from "../../lib/
 
 /** What the purchase opens on the website. */
 const UNLOCKED = [
-  { icon: MessageSquareText, title: "Alle commentaren", text: "Matthew Henry, Calvijn, Dachsel en de kanttekeningen van de Statenvertaling bij elk hoofdstuk." },
-  { icon: Languages, title: "Grondtekst", text: "De originele tekst in het Hebreeuws en Grieks, woord voor woord." },
-  { icon: Bot, title: "Meer AI-vragen", text: `Tot ${PRO_AI_DAILY_CAP} vragen per dag in plaats van ${FREE_AI_DAILY_CAP}.` },
-  { icon: NotebookPen, title: "Onbeperkt notities", text: `Schrijf er zoveel als je wilt, in plaats van ${FREE_NOTE_LIMIT}.` },
+  { icon: MessageSquareText, title: tr("app.succes.page.alle-commentaren"), text: tr("app.succes.page.matthew-henry-calvijn-dachsel-en-de") },
+  { icon: Languages, title: tr("app.succes.page.grondtekst"), text: tr("app.succes.page.de-originele-tekst-in-het-hebreeuws") },
+  { icon: Bot, title: tr("app.succes.page.meer-ai-vragen"), text: tr("app.succes.page.tot-vragen-per-dag-in-plaats", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }) },
+  { icon: NotebookPen, title: tr("app.succes.page.onbeperkt-notities"), text: tr("app.succes.page.schrijf-er-zoveel-als-je-wilt", { fREE_NOTE_LIMIT: FREE_NOTE_LIMIT }) },
 ]
 
 /**
@@ -95,7 +96,7 @@ export default function SuccessPage() {
   }, [sessionId, router, update])
 
   return (
-    <AppShell title="Abonnement" ownHeading>
+    <AppShell title={tr("app.succes.page.abonnement")} ownHeading>
       {/* Clipped, so the falling confetti never adds a scrollbar. */}
       <div
         className="relative flex min-h-full flex-col items-center justify-center overflow-hidden"
@@ -111,12 +112,10 @@ export default function SuccessPage() {
             <section aria-labelledby="succes-titel">
               <WelcomeBurst />
               <div className="pw-in text-center" style={{ animationDelay: ".374s" }}>
-                <span className="bs-tag bs-pro">BijbelStudie Pro</span>
-                <h1 id="succes-titel" className="bs-h1 mt-2 text-ink">Welkom bij Pro</h1>
+                <span className="bs-tag bs-pro">{tr("app.succes.page.bijbelstudie-pro")}</span>
+                <h1 id="succes-titel" className="bs-h1 mt-2 text-ink">{tr("app.succes.page.welkom-bij-pro")}</h1>
               </div>
-              <p className="bs-body pw-in mt-1.5 text-center" style={{ animationDelay: ".51s" }}>
-                Dank je wel. Je abonnement is actief en dit staat nu allemaal voor je open.
-              </p>
+              <p className="bs-body pw-in mt-1.5 text-center" style={{ animationDelay: ".51s" }}>{tr("app.succes.page.dank-je-wel-je-abonnement-is")}</p>
               <ul className="bs-card bs-rows mt-[18px] !px-4 !py-1">
                 {UNLOCKED.map(({ icon: Icon, title, text }, i) => (
                   <li
@@ -150,8 +149,7 @@ export default function SuccessPage() {
               {/* Dutch routes: /study only resolved via a 308 and /courses
                   resolved to nothing at all. */}
               <div className="pw-in mt-4" style={{ animationDelay: "1.19s", animationDuration: ".51s" }}>
-                <Btn href="/studie" size="lg" full>
-                  Aan de slag <ArrowRight size={18} aria-hidden />
+                <Btn href="/studie" size="lg" full>{tr("app.succes.page.aan-de-slag")}<ArrowRight size={18} aria-hidden />
                 </Btn>
                 <Btn href="/studies" kind="t" full className="mt-1">
                   {t("cta_courses")}

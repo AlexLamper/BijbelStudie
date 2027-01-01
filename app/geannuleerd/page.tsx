@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getServerSession } from "next-auth";
@@ -34,7 +35,7 @@ export default async function CanceledPage({
 
   return (
     <SessionProvider session={session}>
-      <AppShell title="Abonnement">
+      <AppShell title={tr("app.geannuleerd.page.abonnement")}>
         <CanceledClient interval={interval === "annual" ? "annual" : "weekly"} />
       </AppShell>
     </SessionProvider>

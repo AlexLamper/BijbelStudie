@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import AppShell from "../../components/shell/AppShell"
 import { Skeleton } from "../../components/kit/primitives"
 
@@ -9,9 +10,9 @@ import { Skeleton } from "../../components/kit/primitives"
  */
 export default function SuccesLoading() {
   return (
-    <AppShell title="Abonnement">
+    <AppShell title={tr("app.succes.loading.abonnement")}>
       <div className="flex min-h-full flex-col items-center justify-center">
-        <div role="status" aria-label="Laden" className="w-full max-w-[38rem]">
+        <div role="status" aria-label={tr("app.succes.loading.laden")} className="w-full max-w-[38rem]">
           <Skeleton className="h-[26rem] w-full rounded-card" />
         </div>
       </div>

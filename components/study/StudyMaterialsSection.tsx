@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import TabComponent from './TabComponent';
@@ -75,9 +76,9 @@ export default function StudyMaterialsSection({
     { id: 'commentary', label: t('tabs.commentary') },
     { id: 'crossrefs',  label: c('tab') },
     { id: 'original',   label: t('tabs.original'), pro: showProMark },
-    { id: 'historical', label: 'Algemene info' },
-    { id: 'notes',      label: 'Mijn notities' },
-    { id: 'ai',         label: 'AI-assistent' },
+    { id: 'historical', label: tr("components.study.StudyMaterialsSection.algemene-info") },
+    { id: 'notes',      label: tr("components.study.StudyMaterialsSection.mijn-notities") },
+    { id: 'ai',         label: tr("components.study.StudyMaterialsSection.ai-assistent") },
   ];
   const activeRef = useRef<HTMLButtonElement>(null);
 
@@ -87,8 +88,8 @@ export default function StudyMaterialsSection({
   }, [activeTab]);
 
   return (
-    <section aria-label="Studiemateriaal" className="relative flex h-full min-w-0 flex-col overflow-hidden bg-surface">
-      <div className={s.tabs} role="tablist" aria-label="Studiemateriaal">
+    <section aria-label={tr("components.study.StudyMaterialsSection.studiemateriaal")} className="relative flex h-full min-w-0 flex-col overflow-hidden bg-surface">
+      <div className={s.tabs} role="tablist" aria-label={tr("components.study.StudyMaterialsSection.studiemateriaal")}>
         {tabs.map(({ id, label, pro }) => {
           const active = activeTab === id;
           return (
@@ -103,7 +104,7 @@ export default function StudyMaterialsSection({
               className={cn(s.tab, active && s.tabOn)}
             >
               {label}
-              {pro && <span className="bs-tag bs-pro h-[18px] px-[5px] text-[11px]">Pro</span>}
+              {pro && <span className="bs-tag bs-pro h-[18px] px-[5px] text-[11px]">{tr("components.study.StudyMaterialsSection.pro")}</span>}
             </button>
           );
         })}

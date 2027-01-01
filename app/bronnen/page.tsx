@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import type { Metadata } from "next";
 import AppShell from "../../components/shell/AppShell";
 import { JsonLd } from "../../components/seo/JsonLd";
@@ -25,10 +26,10 @@ export const metadata: Metadata = generatePageMetadata("bronnen");
 
 /** The filter chips' short names for the catalogue groups. */
 const CHIP_LABEL: Record<BronGroup, string> = {
-  belijdenis: "Belijdenissen",
-  catechese: "Catechese",
-  liturgie: "Formulieren en gebeden",
-  kerkorde: "Kerkorde",
+  belijdenis: tr("app.bronnen.page.belijdenissen"),
+  catechese: tr("app.bronnen.page.catechese"),
+  liturgie: tr("app.bronnen.page.formulieren-en-gebeden"),
+  kerkorde: tr("app.bronnen.page.kerkorde"),
 };
 
 export default async function BronnenPage() {
@@ -37,14 +38,14 @@ export default async function BronnenPage() {
   const pageGraph = graph(
     webPageNode({
       path: BRONNEN_PATH,
-      name: "Bibliotheek",
+      name: tr("app.bronnen.page.bibliotheek"),
       description:
-        "Belijdenisgeschriften, formulieren en catechismusboekjes van de gereformeerde kerken, met de Schriftplaatsen uit de Statenvertaling.",
+        tr("app.bronnen.page.belijdenisgeschriften-formulieren-en-catechismus"),
       type: "CollectionPage",
     }),
     itemListNode({
       pageUrl: absoluteUrl(BRONNEN_PATH),
-      name: "Bibliotheek",
+      name: tr("app.bronnen.page.bibliotheek"),
       items: works.map(work => ({ name: work.title, path: workPath(work.slug), description: work.description })),
     }),
   );
@@ -53,22 +54,17 @@ export default async function BronnenPage() {
   const groups = BRON_GROUPS.map(group => ({ ...group, chip: CHIP_LABEL[group.id] }));
 
   return (
-    <AppShell title="Bibliotheek" ownHeading>
+    <AppShell title={tr("app.bronnen.page.bibliotheek")} ownHeading>
       <JsonLd data={pageGraph} />
       <div className="w-full min-w-0">
         <header className="mb-5">
-          <p className="bs-eyebrow mb-1">Bibliotheek</p>
-          <h1 className="bs-h1">Belijdenis, catechismus en formulieren</h1>
-          <p className="bs-body mt-1.5 max-w-[660px]">
-            Wat de kerk door de eeuwen heen uit de Schrift beleden heeft, met bij elke verwijzing de tekst uit de
-            Statenvertaling.
-          </p>
+          <p className="bs-eyebrow mb-1">{tr("app.bronnen.page.bibliotheek")}</p>
+          <h1 className="bs-h1">{tr("app.bronnen.page.belijdenis-catechismus-en-formulieren")}</h1>
+          <p className="bs-body mt-1.5 max-w-[660px]">{tr("app.bronnen.page.wat-de-kerk-door-de-eeuwen")}</p>
         </header>
 
         {works.length === 0 ? (
-          <p className="bs-card bs-body">
-            De bibliotheek wordt op dit moment gevuld.
-          </p>
+          <p className="bs-card bs-body">{tr("app.bronnen.page.de-bibliotheek-wordt-op-dit-moment")}</p>
         ) : (
           <BronnenOverview groups={groups} works={cards} />
         )}

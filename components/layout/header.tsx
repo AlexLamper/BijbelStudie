@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState, useRef } from "react"
 import { useSession, signOut } from "next-auth/react"
 import { useRouter, usePathname } from "next/navigation"
@@ -32,7 +33,7 @@ function Wordmark() {
   return (
     <Link
       href="/dashboard"
-      aria-label="BijbelStudie"
+      aria-label={tr("components.layout.header.bijbelstudie")}
       className="flex items-center gap-2 no-underline"
     >
       <BrandIcon
@@ -40,31 +41,30 @@ function Wordmark() {
         className="flex-shrink-0"
         priority
       />
-      <span className="text-[15px] font-bold tracking-tight text-foreground whitespace-nowrap">
-        Bijbel<span style={{ color: LOGO_GREEN }}>Studie</span>
+      <span className="text-[15px] font-bold tracking-tight text-foreground whitespace-nowrap">{rich(tr("components.layout.header.bijbel"), { span: <span style={{ color: LOGO_GREEN }}>{tr("components.layout.header.studie")}</span> })}
       </span>
     </Link>
   )
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  dashboard: "Dashboard",
-  studie: "Bijbelstudie",
-  study: "Bijbelstudie",
-  studies: "Studie",
-  plans: "Leesplannen",
-  notities: "Notities",
-  notes: "Notities",
-  profiel: "Profiel",
-  profile: "Profiel",
-  instellingen: "Instellingen",
-  settings: "Instellingen",
-  groepen: "Groepen",
-  community: "Gemeenschap",
-  abonnement: "Abonnement",
-  subscribe: "Abonneren",
-  admin: "Beheer",
-  read: "Bijbel lezen",
+  dashboard: tr("components.layout.header.dashboard"),
+  studie: tr("components.layout.header.bijbelstudie-2"),
+  study: tr("components.layout.header.bijbelstudie-2"),
+  studies: tr("components.layout.header.studie"),
+  plans: tr("components.layout.header.leesplannen"),
+  notities: tr("components.layout.header.notities"),
+  notes: tr("components.layout.header.notities"),
+  profiel: tr("components.layout.header.profiel"),
+  profile: tr("components.layout.header.profiel"),
+  instellingen: tr("components.layout.header.instellingen"),
+  settings: tr("components.layout.header.instellingen"),
+  groepen: tr("components.layout.header.groepen"),
+  community: tr("components.layout.header.gemeenschap"),
+  abonnement: tr("components.layout.header.abonnement"),
+  subscribe: tr("components.layout.header.abonneren"),
+  admin: tr("components.layout.header.beheer"),
+  read: tr("components.layout.header.bijbel-lezen"),
 }
 
 /**
@@ -192,9 +192,7 @@ export function Header({ title, variant = "default" }: HeaderProps) {
             href={`/inloggen?next=${encodeURIComponent(pathname || "/")}`}
             className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-white no-underline transition-colors hover:opacity-90"
             style={{ backgroundColor: "#0D9488" }}
-          >
-            Inloggen
-          </Link>
+          >{tr("components.layout.header.inloggen")}</Link>
         </div>
       </header>
     )
@@ -286,26 +284,20 @@ export function Header({ title, variant = "default" }: HeaderProps) {
                   className={MENU_ITEM}
                   onClick={() => { router.push("/profiel"); setIsProfileOpen(false) }}
                 >
-                  <User className="h-4 w-4 mr-2 text-muted-foreground" />
-                  Profiel
-                </Button>
+                  <User className="h-4 w-4 mr-2 text-muted-foreground" />{tr("components.layout.header.profiel")}</Button>
                 <Button
                   variant="ghost"
                   className={MENU_ITEM}
                   onClick={() => { router.push("/instellingen"); setIsProfileOpen(false) }}
                 >
-                  <Settings className="h-4 w-4 mr-2 text-muted-foreground" />
-                  Instellingen
-                </Button>
+                  <Settings className="h-4 w-4 mr-2 text-muted-foreground" />{tr("components.layout.header.instellingen")}</Button>
                 <div className="border-t border-border my-1" />
                 <Button
                   variant="ghost"
                   className={scene ? MENU_SIGN_OUT_SCENE : MENU_SIGN_OUT}
                   onClick={() => signOut({ callbackUrl: "/" })}
                 >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Uitloggen
-                </Button>
+                  <LogOut className="h-4 w-4 mr-2" />{tr("components.layout.header.uitloggen")}</Button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -318,7 +310,7 @@ export function Header({ title, variant = "default" }: HeaderProps) {
         <span className="contents max-sm:hidden">
           <Wordmark />
         </span>
-        <Link href="/profiel" aria-label="Profiel" className="inline-flex items-center p-1">
+        <Link href="/profiel" aria-label={tr("components.layout.header.profiel")} className="inline-flex items-center p-1">
           <UserPhoto name={session?.user?.name} image={session?.user?.image} size={26} />
         </Link>
       </div>

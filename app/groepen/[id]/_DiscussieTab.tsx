@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../../lib/i18n";
 import { useEffect, useState, useRef } from "react"
 import { Send, Reply, Trash2, ChevronDown, BookOpen, X } from "lucide-react"
 import { FriendAvatar } from "../../../components/friends/FriendAvatar"
@@ -36,7 +37,7 @@ function relativeTime(iso: string) {
 
 function TypeBadge({ type }: { type: MsgType }) {
   if (type === "bericht") return null
-  const label = type === "gebedsverzoek" ? "Gebedsverzoek" : "Aankondiging"
+  const label = type === "gebedsverzoek" ? tr("app.groepen.id._DiscussieTab.gebedsverzoek") : tr("app.groepen.id._DiscussieTab.aankondiging")
   return <span className={type === "gebedsverzoek" ? "bs-tag bs-teal" : "bs-tag bs-warn"}>{label}</span>
 }
 
@@ -138,7 +139,7 @@ function ReplyThread({
           {r.userId ? <FriendAvatar name={r.userId.name} image={r.userId.image} size={24} /> : <div className="w-6 h-6 rounded-full bg-line" />}
           <div className="flex-1 min-w-0">
             {r.deletedAt ? (
-              <p className="text-xs text-ink-faint italic">Dit bericht is verwijderd.</p>
+              <p className="text-xs text-ink-faint italic">{tr("app.groepen.id._DiscussieTab.dit-bericht-is-verwijderd")}</p>
             ) : (
               <>
                 <div className="flex items-center gap-2 mb-0.5">
@@ -148,9 +149,7 @@ function ReplyThread({
                 <p className="text-sm text-ink-body leading-relaxed break-words">{r.content}</p>
                 {(r.userId?._id === currentUserId || currentUserRole === "leader") && (
                   <button onClick={() => handleDelete(r._id)}
-                    className="mt-0.5 text-[10px] max-md:min-h-8 max-md:text-xs text-ink-faint hover:text-danger transition-colors">
-                    Verwijderen
-                  </button>
+                    className="mt-0.5 text-[10px] max-md:min-h-8 max-md:text-xs text-ink-faint hover:text-danger transition-colors">{tr("app.groepen.id._DiscussieTab.verwijderen")}</button>
                 )}
               </>
             )}
@@ -178,7 +177,7 @@ function MessageCard({
   return (
     <div className="bs-card max-md:p-3">
       {msg.deletedAt ? (
-        <p className="text-sm text-ink-faint italic">Dit bericht is verwijderd.</p>
+        <p className="text-sm text-ink-faint italic">{tr("app.groepen.id._DiscussieTab.dit-bericht-is-verwijderd")}</p>
       ) : (
         <>
           <div className="flex items-start gap-3">
@@ -208,18 +207,17 @@ function MessageCard({
                 />
                 <button onClick={() => { onReply(msg) }}
                   className="flex items-center gap-1 max-md:min-h-8 text-xs text-ink-faint hover:text-ink-body transition-colors">
-                  <Reply size={11} /> Antwoord
-                </button>
+                  <Reply size={11} />{tr("app.groepen.id._DiscussieTab.antwoord")}</button>
                 {localReplyCount > 0 && (
                   <button onClick={() => setShowReplies(v => !v)}
                     className="flex items-center gap-1 max-md:min-h-8 text-xs text-ink-faint hover:text-ink-body transition-colors">
                     <ChevronDown size={11} className={showReplies ? "rotate-180" : ""} />
-                    {localReplyCount} {localReplyCount === 1 ? "antwoord" : "antwoorden"}
+                    {localReplyCount} {localReplyCount === 1 ? tr("app.groepen.id._DiscussieTab.antwoord-2") : tr("app.groepen.id._DiscussieTab.antwoorden")}
                   </button>
                 )}
                 {(msg.userId?._id === currentUserId || currentUserRole === "leader") && (
                   <button onClick={() => onDelete(msg._id)}
-                    aria-label="Bericht verwijderen"
+                    aria-label={tr("app.groepen.id._DiscussieTab.bericht-verwijderen")}
                     className="ml-auto flex items-center gap-1 max-md:h-9 max-md:w-9 max-md:justify-center text-xs text-ink-faint hover:text-danger transition-colors">
                     <Trash2 size={10} className="max-md:h-4 max-md:w-4" />
                   </button>
@@ -348,9 +346,9 @@ export default function DiscussieTab({
   }
 
   const MSG_TYPES: { type: MsgType; label: string }[] = [
-    { type: "bericht",        label: "Bericht" },
-    { type: "gebedsverzoek",  label: "Gebedsverzoek" },
-    ...(currentUserRole === "leader" ? [{ type: "aankondiging" as MsgType, label: "Aankondiging" }] : []),
+    { type: "bericht",        label: tr("app.groepen.id._DiscussieTab.bericht") },
+    { type: "gebedsverzoek",  label: tr("app.groepen.id._DiscussieTab.gebedsverzoek") },
+    ...(currentUserRole === "leader" ? [{ type: "aankondiging" as MsgType, label: tr("app.groepen.id._DiscussieTab.aankondiging") }] : []),
   ]
 
   return (
@@ -359,7 +357,7 @@ export default function DiscussieTab({
       {hasMore && (
         <button onClick={handleLoadMore} disabled={loadingMore}
           className="bs-btn bs-btn-t bs-btn-full">
-          {loadingMore ? "Laden..." : "Oudere berichten laden"}
+          {loadingMore ? tr("app.groepen.id._DiscussieTab.laden") : tr("app.groepen.id._DiscussieTab.oudere-berichten-laden")}
         </button>
       )}
 
@@ -379,10 +377,8 @@ export default function DiscussieTab({
         </div>
       ) : messages.length === 0 ? (
         <div className="content-in bs-card flex flex-col items-center text-center py-12 px-4">
-          <p className="bs-h3 text-ink mb-1">Nog geen berichten</p>
-          <p className="text-sm text-ink-muted">
-            Start de discussie - deel je gedachten over een bijbelgedeelte!
-          </p>
+          <p className="bs-h3 text-ink mb-1">{tr("app.groepen.id._DiscussieTab.nog-geen-berichten")}</p>
+          <p className="text-sm text-ink-muted">{tr("app.groepen.id._DiscussieTab.start-de-discussie-deel-je-gedachten")}</p>
         </div>
       ) : (
         <div className="stagger-in space-y-3">
@@ -409,10 +405,9 @@ export default function DiscussieTab({
         {replyTo && (
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-teal-faint text-xs">
             <Reply size={11} aria-hidden className="text-teal-dark dark:text-teal-400" />
-            <span className="text-ink-muted">
-              Antwoord op <span className="font-semibold text-ink">{replyTo.userId?.name}</span>
+            <span className="text-ink-muted">{rich(tr("app.groepen.id._DiscussieTab.antwoord-op"), { span: <span className="font-semibold text-ink">{replyTo.userId?.name}</span> })}
             </span>
-            <button onClick={() => setReplyTo(null)} aria-label="Antwoord annuleren" className="ml-auto max-md:-my-1 max-md:flex max-md:h-8 max-md:w-8 max-md:items-center max-md:justify-center text-ink-faint hover:text-ink-body">
+            <button onClick={() => setReplyTo(null)} aria-label={tr("app.groepen.id._DiscussieTab.antwoord-annuleren")} className="ml-auto max-md:-my-1 max-md:flex max-md:h-8 max-md:w-8 max-md:items-center max-md:justify-center text-ink-faint hover:text-ink-body">
               <X size={12} />
             </button>
           </div>
@@ -422,7 +417,7 @@ export default function DiscussieTab({
           value={composerText}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit() }}
-          placeholder={replyTo ? `Antwoord op ${replyTo.userId?.name}...` : "Schrijf een bericht..."}
+          placeholder={replyTo ? tr("app.groepen.id._DiscussieTab.antwoord-op-2", { name: replyTo.userId?.name }) : tr("app.groepen.id._DiscussieTab.schrijf-een-bericht")}
           rows={3}
           className="w-full text-sm max-md:text-base bg-transparent border-0 resize-none focus:outline-none text-ink placeholder:text-ink-faint"
           maxLength={2000}
@@ -443,7 +438,7 @@ export default function DiscussieTab({
             <button onClick={() => setShowVI(v => !v)}
               className="bs-chip">
               <BookOpen size={10} />
-              {showVerseInput ? "Verwijzing verbergen" : "Bijbelverwijzing"}
+              {showVerseInput ? tr("app.groepen.id._DiscussieTab.verwijzing-verbergen") : tr("app.groepen.id._DiscussieTab.bijbelverwijzing")}
             </button>
           </div>
 
@@ -452,7 +447,7 @@ export default function DiscussieTab({
             disabled={!composerText.trim() || submitting}
             className="bs-btn bs-btn-p bs-btn-sm max-md:ml-auto">
             <Send size={13} />
-            {submitting ? "..." : "Versturen"}
+            {submitting ? "..." : tr("app.groepen.id._DiscussieTab.versturen")}
           </button>
         </div>
 
@@ -460,19 +455,19 @@ export default function DiscussieTab({
         {showVerseInput && (
           <div className="flex items-end gap-2 pt-1 border-t border-line">
             <div className="flex-1 min-w-0">
-              <label className="text-[10px] text-ink-faint block mb-1">Boek</label>
+              <label className="text-[10px] text-ink-faint block mb-1">{tr("app.groepen.id._DiscussieTab.boek")}</label>
               <input value={verseBook} onChange={e => setVerseBook(e.target.value)}
-                placeholder="bijv. Johannes"
+                placeholder={tr("app.groepen.id._DiscussieTab.bijv-johannes")}
                 className="bs-field !px-3 text-[14.5px] text-ink outline-none max-md:!text-[16px]" />
             </div>
             <div className="w-16 max-md:w-[4.5rem]">
-              <label className="text-[10px] text-ink-faint block mb-1">Hfdst.</label>
+              <label className="text-[10px] text-ink-faint block mb-1">{tr("app.groepen.id._DiscussieTab.hfdst")}</label>
               <input type="number" value={verseChapter} onChange={e => setVerseChapter(e.target.value)}
                 placeholder="3"
                 className="bs-field !px-3 text-[14.5px] text-ink outline-none max-md:!text-[16px]" />
             </div>
             <div className="w-16 max-md:w-[4.5rem]">
-              <label className="text-[10px] text-ink-faint block mb-1">Vers</label>
+              <label className="text-[10px] text-ink-faint block mb-1">{tr("app.groepen.id._DiscussieTab.vers")}</label>
               <input type="number" value={verseVerse} onChange={e => setVerseVerse(e.target.value)}
                 placeholder="16"
                 className="bs-field !px-3 text-[14.5px] text-ink outline-none max-md:!text-[16px]" />
@@ -480,7 +475,7 @@ export default function DiscussieTab({
           </div>
         )}
 
-        <p className="text-[10px] text-ink-faint text-right">{composerText.length}/2000<span className="max-md:hidden"> · Ctrl+Enter om te versturen</span></p>
+        <p className="text-[10px] text-ink-faint text-right">{composerText.length}/2000<span className="max-md:hidden">{tr("app.groepen.id._DiscussieTab.ctrl-enter-om-te-versturen")}</span></p>
       </div>
     </div>
   )

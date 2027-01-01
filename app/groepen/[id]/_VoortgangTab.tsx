@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../../lib/i18n";
 import { useEffect, useState } from "react"
 import { Check } from "lucide-react"
 import { Skeleton } from "../../../components/kit/primitives"
@@ -50,7 +51,7 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
 
   if (loading) {
     return (
-      <div role="status" aria-label="Voortgang laden" className="bs-card space-y-2 max-md:p-4">
+      <div role="status" aria-label={tr("app.groepen.id._VoortgangTab.voortgang-laden")} className="bs-card space-y-2 max-md:p-4">
         {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-9 rounded-btn" />)}
       </div>
     )
@@ -58,9 +59,7 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
 
   if (!data) {
     return (
-      <p className="text-sm text-ink-muted py-10 text-center">
-        Voortgang kon niet worden geladen.
-      </p>
+      <p className="text-sm text-ink-muted py-10 text-center">{tr("app.groepen.id._VoortgangTab.voortgang-kon-niet-worden-geladen")}</p>
     )
   }
 
@@ -69,14 +68,9 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
   if (!assignment && !challenge) {
     return (
       <div className="bs-card flex flex-col items-center text-center py-16 px-4 content-in">
-        <p className="bs-h3 text-ink mb-1">Nog niets om te volgen</p>
-        <p className="text-sm text-ink-muted max-w-xs mb-4">
-          Zodra een groepsleider een weekopdracht of een challenge instelt, zie je hier
-          hoe ver iedereen is.
-        </p>
-        <div className="flex items-center gap-1.5 text-xs text-ink-faint">
-          Zijpaneel → Wekelijkse opdracht
-        </div>
+        <p className="bs-h3 text-ink mb-1">{tr("app.groepen.id._VoortgangTab.nog-niets-om-te-volgen")}</p>
+        <p className="text-sm text-ink-muted max-w-xs mb-4">{tr("app.groepen.id._VoortgangTab.zodra-een-groepsleider-een-weekopdracht-of")}</p>
+        <div className="flex items-center gap-1.5 text-xs text-ink-faint">{tr("app.groepen.id._VoortgangTab.zijpaneel-wekelijkse-opdracht")}</div>
       </div>
     )
   }
@@ -89,21 +83,17 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
         <section>
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div>
-              <p className={`bs-eyebrow`}>
-                Weekopdracht
-              </p>
+              <p className={`bs-eyebrow`}>{tr("app.groepen.id._VoortgangTab.weekopdracht")}</p>
               <p className="text-sm font-semibold text-ink mt-0.5">
                 {assignment.title || `${assignment.book} ${assignment.chapter}`}
               </p>
               {assignment.dueDate && (
-                <p className="text-xs text-ink-muted">
-                  Tot {formatDate(assignment.dueDate)}
+                <p className="text-xs text-ink-muted">{rich(tr("app.groepen.id._VoortgangTab.tot"), { dueDate: formatDate(assignment.dueDate) })}
                 </p>
               )}
             </div>
             <p className="text-xs font-semibold text-ink-muted tabular-nums">
-              {doneCount} van {members.length} klaar
-            </p>
+              {rich(tr("app.groepen.id._VoortgangTab.van-klaar"), { doneCount: doneCount, members: members.length })}</p>
           </div>
 
           <ul className="space-y-1.5">
@@ -113,10 +103,9 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
                 <span className="text-sm text-ink truncate max-md:min-w-0">{m.name}</span>
                 {m.assignmentDone ? (
                   <span className={`flex max-md:flex-shrink-0 items-center gap-1 text-xs font-semibold ${TEAL_TEXT}`}>
-                    <Check size={13} aria-hidden /> Bestudeerd
-                  </span>
+                    <Check size={13} aria-hidden />{tr("app.groepen.id._VoortgangTab.bestudeerd")}</span>
                 ) : (
-                  <span className="max-md:flex-shrink-0 text-xs text-ink-faint">Nog niet</span>
+                  <span className="max-md:flex-shrink-0 text-xs text-ink-faint">{tr("app.groepen.id._VoortgangTab.nog-niet")}</span>
                 )}
               </li>
             ))}
@@ -128,14 +117,12 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
         <section>
           <div className="mb-3">
             <div>
-              <p className={`bs-eyebrow`}>
-                Challenge
-              </p>
+              <p className={`bs-eyebrow`}>{tr("app.groepen.id._VoortgangTab.challenge")}</p>
               <p className="text-sm font-semibold text-ink mt-0.5">
-                {challenge.title || `${challenge.target} ${challenge.type === "chapters" ? "hoofdstukken" : "notities"}`}
+                {challenge.title || `${challenge.target} ${challenge.type === "chapters" ? tr("app.groepen.id._VoortgangTab.hoofdstukken") : tr("app.groepen.id._VoortgangTab.notities")}`}
                 {challenge.endDate && (
                   <span className="font-normal text-ink-muted">
-                    {" "}· tot {formatDate(challenge.endDate)}
+                    {rich(tr("app.groepen.id._VoortgangTab.tot-2"), { endDate: formatDate(challenge.endDate) })}
                   </span>
                 )}
               </p>

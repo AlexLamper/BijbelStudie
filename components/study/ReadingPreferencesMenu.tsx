@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import React, { useState } from 'react';
 import { Minus, Plus, RotateCcw, Type } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu';
@@ -13,7 +14,7 @@ interface PanelProps {
 }
 
 const SIZES = ['sm', 'base', 'lg', 'xl'];
-const SIZE_NAMES = ['Klein', 'Normaal', 'Groot', 'Extra groot'];
+const SIZE_NAMES = [tr("components.study.ReadingPreferencesMenu.klein"), tr("components.study.ReadingPreferencesMenu.normaal"), tr("components.study.ReadingPreferencesMenu.groot"), tr("components.study.ReadingPreferencesMenu.extra-groot")];
 /** The passage sizes of ChapterViewer, two up: "Aa" shows what you will get. */
 const SAMPLE = ['text-[17px]', 'text-[19px]', 'text-[21px]', 'text-[23px]'];
 const FAMILY: Record<string, string> = { sans: 'font-sans', serif: 'font-serif', mono: 'font-mono' };
@@ -49,8 +50,8 @@ export function ReadingPreferencesPanel({ preferences, onUpdate }: PanelProps) {
         <div className={cn(s.in, 'rounded-xl bg-[var(--surface-sunken)] px-3.5 py-3')}>
           <p className="bs-meta">{t('reset_confirm')}</p>
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={reset} className={btn('p', 'sm')}>Herstel</button>
-            <button type="button" onClick={() => setAsking(false)} className={btn('t', 'sm')}>Annuleren</button>
+            <button type="button" onClick={reset} className={btn('p', 'sm')}>{tr("components.study.ReadingPreferencesMenu.herstel")}</button>
+            <button type="button" onClick={() => setAsking(false)} className={btn('t', 'sm')}>{tr("components.study.ReadingPreferencesMenu.annuleren")}</button>
           </div>
         </div>
       )}
@@ -61,11 +62,11 @@ export function ReadingPreferencesPanel({ preferences, onUpdate }: PanelProps) {
           <span className="bs-small font-bold text-ink">{SIZE_NAMES[size]}</span>
         </div>
         <div className="bs-row gap-2">
-          <button type="button" disabled={size === 0} onClick={() => onUpdate({ fontSize: SIZES[size - 1] })} aria-label="Kleiner" className={btn('s', 'sm', false, 'flex-1')}>
+          <button type="button" disabled={size === 0} onClick={() => onUpdate({ fontSize: SIZES[size - 1] })} aria-label={tr("components.study.ReadingPreferencesMenu.kleiner")} className={btn('s', 'sm', false, 'flex-1')}>
             <Minus size={16} strokeWidth={2.4} aria-hidden />
           </button>
-          <span className={cn('w-14 text-center text-ink', FAMILY[preferences.fontFamily] ?? 'font-serif', SAMPLE[size])} aria-hidden>Aa</span>
-          <button type="button" disabled={size === SIZES.length - 1} onClick={() => onUpdate({ fontSize: SIZES[size + 1] })} aria-label="Groter" className={btn('s', 'sm', false, 'flex-1')}>
+          <span className={cn('w-14 text-center text-ink', FAMILY[preferences.fontFamily] ?? 'font-serif', SAMPLE[size])} aria-hidden>{tr("components.study.ReadingPreferencesMenu.aa")}</span>
+          <button type="button" disabled={size === SIZES.length - 1} onClick={() => onUpdate({ fontSize: SIZES[size + 1] })} aria-label={tr("components.study.ReadingPreferencesMenu.groter")} className={btn('s', 'sm', false, 'flex-1')}>
             <Plus size={16} strokeWidth={2.4} aria-hidden />
           </button>
         </div>

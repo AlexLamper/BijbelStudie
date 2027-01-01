@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { cn } from "../../lib/utils"
 
 /**
@@ -52,7 +53,7 @@ export type ProBadgeTone = keyof typeof TONES
 export function ProBadge({
   size = "sm",
   tone = "solid",
-  label = "Pro",
+  label = tr("components.ui.ProBadge.pro"),
   className,
 }: {
   size?: ProBadgeSize

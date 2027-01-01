@@ -1,6 +1,7 @@
 'use client';
 
 /** The steps that only tell or ask for words: info, outline, read, reflect. */
+import { tr, rich } from "../../lib/i18n";
 import React, { useState } from 'react';
 import type { Step } from '../../lib/leerpad/types';
 import { PathArt } from '../learn/art/PathArt';
@@ -81,7 +82,7 @@ export function Outline({ step, stage, chapter }: { step: Of<'outline'>; stage?:
               key={i}
               type="button"
               onClick={() => tap(i)}
-              aria-label={`${part.title}, hoofdstuk ${part.range}`}
+              aria-label={tr("components.leerpad.Steps.hoofdstuk", { title: part.title, range: part.range })}
               aria-pressed={i === open}
               style={{ flexGrow: lengthOf(part.range) + 1 }}
               className={`min-w-0 basis-0 overflow-hidden whitespace-nowrap text-center text-[13px] font-bold transition-colors duration-200 ${
@@ -92,7 +93,7 @@ export function Outline({ step, stage, chapter }: { step: Of<'outline'>; stage?:
             </button>
           ))}
         </div>
-        <p className="bs-small mt-1.5">Hoofdstukken</p>
+        <p className="bs-small mt-1.5">{tr("components.leerpad.Steps.hoofdstukken")}</p>
       </div>
       <div className="bs-card px-[18px] pb-1 pt-3.5">
         {step.parts.map((part, i) => (
@@ -109,8 +110,8 @@ export function Outline({ step, stage, chapter }: { step: Of<'outline'>; stage?:
             <span className="min-w-0 flex-1 pb-3.5">
               <span className="block text-[15px] font-bold leading-[1.3]">{part.title}</span>
               <span className="bs-small flex flex-wrap gap-x-2">
-                <span>Hoofdstuk {part.range.replace('-', ' t/m ')}</span>
-                {i === step.current ? <span className="font-medium text-ink-body">Je bent hier: hoofdstuk {chapter}</span> : null}
+                <span>{rich(tr("components.leerpad.Steps.hoofdstuk-2"), { m: part.range.replace('-', ' t/m ') })}</span>
+                {i === step.current ? <span className="font-medium text-ink-body">{rich(tr("components.leerpad.Steps.je-bent-hier-hoofdstuk"), { chapter: chapter })}</span> : null}
               </span>
               {part.desc ? (
                 <span aria-hidden={i !== open} className={`grid transition-[grid-template-rows] duration-[220ms] ease-[ease] ${i === open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
@@ -132,7 +133,7 @@ export function Read({ step, stage }: { step: Of<'read'>; stage?: string }) {
     <div>
       <Stage>{stage}</Stage>
       <div className="mb-3.5 mt-1">
-        <h1 className={TITLE}>Lees zelf</h1>
+        <h1 className={TITLE}>{tr("components.leerpad.Steps.lees-zelf")}</h1>
         {step.wise ? <p className={`mt-[3px] ${SOFT}`}>{step.wise}</p> : null}
       </div>
       <div className="space-y-3">
@@ -156,10 +157,10 @@ export function Reflect({ step, stage, value, onChange }: { step: Of<'reflect'>;
         maxLength={2000}
         aria-label={step.q}
         autoCapitalize="sentences"
-        placeholder="Schrijf op wat je bijblijft (mag ook leeg blijven)"
+        placeholder={tr("components.leerpad.Steps.schrijf-op-wat-je-bijblijft-mag")}
         className="mt-3.5 block w-full resize-y rounded-[14px] border border-line-strong bg-surface px-3.5 py-3 text-[15px] leading-[1.5] text-ink !outline-none placeholder:text-[14.5px] placeholder:text-ink-muted focus:border-teal focus:shadow-[0_0_0_3px_var(--teal-tint)] max-md:text-[16px]"
       />
-      <p className={`mt-2 ${SOFT}`}>Wat je opschrijft vind je terug bij Notities.</p>
+      <p className={`mt-2 ${SOFT}`}>{tr("components.leerpad.Steps.wat-je-opschrijft-vind-je-terug")}</p>
     </div>
   );
 }

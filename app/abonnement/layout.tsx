@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/authOptions";
@@ -20,8 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const CRUMBS = [
-  { name: "Home", path: "/" },
-  { name: "Abonnement", path: "/abonnement" },
+  { name: tr("app.abonnement.layout.home"), path: "/" },
+  { name: tr("app.abonnement.layout.abonnement"), path: "/abonnement" },
 ];
 
 /**
@@ -38,24 +39,24 @@ function pricingGraph() {
   return graph(
     webPageNode({
       path: "/abonnement",
-      name: "Prijzen en abonnement",
+      name: tr("app.abonnement.layout.prijzen-en-abonnement"),
       description:
-        `Wat gratis blijft en wat BijbelStudie Pro toevoegt: KingComments, begeleide studies en ${FREE_AI_DAILY_CAP} AI-vragen per dag zijn gratis. Pro ontgrendelt Matthew Henry, Calvijn, Dachsel en de kanttekeningen van de Statenvertaling, de grondtekst bij elk vers, ${PRO_AI_DAILY_CAP} AI-vragen per dag en onbeperkt notities.`,
+        tr("app.abonnement.layout.wat-gratis-blijft-en-wat-bijbelstudie", { fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP, pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
       breadcrumbId: `${url}#breadcrumb`,
     }),
     breadcrumbNode(CRUMBS, url),
     {
-      "@type": "Product",
+      "@type": tr("app.abonnement.layout.product"),
       "@id": `${url}#product`,
       name: "BijbelStudie Pro",
       description:
-        `De commentaren van Matthew Henry, Calvijn en Dachsel, de kanttekeningen van de Statenvertaling, ${PRO_AI_DAILY_CAP} AI-vragen per dag, onbeperkt notities en de volledige Hebreeuwse en Griekse grondtekst, boven op alles wat gratis blijft - inclusief KingComments.`,
+        tr("app.abonnement.layout.de-commentaren-van-matthew-henry-calvijn", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
       brand: { "@id": ORG_ID },
       url,
       offers: [
         {
-          "@type": "Offer",
-          name: "Pro wekelijks",
+          "@type": tr("app.abonnement.layout.offer"),
+          name: tr("app.abonnement.layout.pro-wekelijks"),
           price: (PLANS.weekly.amountCents / 100).toFixed(2),
           priceCurrency: "EUR",
           availability: "https://schema.org/InStock",
@@ -63,8 +64,8 @@ function pricingGraph() {
           seller: { "@id": ORG_ID },
         },
         {
-          "@type": "Offer",
-          name: "Pro jaarlijks",
+          "@type": tr("app.abonnement.layout.offer"),
+          name: tr("app.abonnement.layout.pro-jaarlijks"),
           price: (PLANS.annual.amountCents / 100).toFixed(2),
           priceCurrency: "EUR",
           availability: "https://schema.org/InStock",
@@ -72,8 +73,8 @@ function pricingGraph() {
           seller: { "@id": ORG_ID },
         },
         {
-          "@type": "Offer",
-          name: "Gratis",
+          "@type": tr("app.abonnement.layout.offer"),
+          name: tr("app.abonnement.layout.gratis"),
           price: "0",
           priceCurrency: "EUR",
           availability: "https://schema.org/InStock",

@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useRef, type KeyboardEvent } from "react"
 import { cn } from "../../lib/utils"
 
@@ -149,7 +150,7 @@ export function TimeWheel({
   return (
     <div
       role="group"
-      aria-label={`Leestijd, ${two(hour)}:${two(minute)}`}
+      aria-label={tr("components.onboarding.time-wheel.leestijd", { hour: two(hour), minute: two(minute) })}
       className={cn(
         "bs-card relative flex items-center justify-center gap-3 !px-[18px] !py-0 transition-opacity duration-200 motion-reduce:transition-none",
         dimmed && "opacity-45",
@@ -165,7 +166,7 @@ export function TimeWheel({
         values={HOURS}
         value={hour}
         onChange={h => onChange(h * 60 + minute)}
-        label="Uur"
+        label={tr("components.onboarding.time-wheel.uur")}
         unit="uur"
         pageStep={6}
       />
@@ -173,7 +174,7 @@ export function TimeWheel({
         values={MINUTES}
         value={minute}
         onChange={m => onChange(hour * 60 + m)}
-        label="Minuten"
+        label={tr("components.onboarding.time-wheel.minuten")}
         unit="minuten"
         pageStep={10}
       />

@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AppShell from "../../../../components/shell/AppShell";
@@ -66,7 +67,7 @@ export default async function SectionPage({ params }: PageProps) {
 
   const path = sectionPath(work.slug, section.id);
   const trail = [
-    { name: "Bibliotheek", path: BRONNEN_PATH },
+    { name: tr("app.bronnen.werk.deel.page.bibliotheek"), path: BRONNEN_PATH },
     { name: work.title, path: workPath(work.slug) },
     { name: section.label, path },
   ];
@@ -90,12 +91,12 @@ export default async function SectionPage({ params }: PageProps) {
   };
   const total = work.sections.length;
   const kicker =
-    total > 1 ? `${work.shortTitle} · ${nounTitle(work.sectionNoun)} ${index + 1} van ${total}` : work.shortTitle;
+    total > 1 ? tr("app.bronnen.werk.deel.page.van", { shortTitle: work.shortTitle, sectionNoun: nounTitle(work.sectionNoun), index: index + 1, total: total }) : work.shortTitle;
   const prevHref = prev ? sectionPath(work.slug, prev.id) : undefined;
   const nextHref = next ? sectionPath(work.slug, next.id) : undefined;
 
   return (
-    <AppShell title="Bibliotheek" ownHeading>
+    <AppShell title={tr("app.bronnen.werk.deel.page.bibliotheek")} ownHeading>
       <JsonLd data={pageGraph} />
       <div className="w-full">
         <BackLink href={workPath(work.slug)} label={work.title} />
@@ -119,7 +120,7 @@ export default async function SectionPage({ params }: PageProps) {
 
             {(prevHref || nextHref) && (
               <nav
-                aria-label={`Andere ${pluralNoun(work.sectionNoun)}`}
+                aria-label={tr("app.bronnen.werk.deel.page.andere", { sectionNoun: pluralNoun(work.sectionNoun) })}
                 className="bs-card mt-3.5 flex overflow-hidden !p-0"
               >
                 {prevHref && (
@@ -129,7 +130,7 @@ export default async function SectionPage({ params }: PageProps) {
                   >
                     <ArrowLeft size={18} className="flex-none text-[color:var(--accent-ink)]" aria-hidden />
                     <span className="min-w-0">
-                      <span className="bs-small block">Vorige</span>
+                      <span className="bs-small block">{tr("app.bronnen.werk.deel.page.vorige")}</span>
                       <span className="bs-trunc block font-bold text-ink">{navLabel(index - 1)}</span>
                     </span>
                   </Link>
@@ -141,7 +142,7 @@ export default async function SectionPage({ params }: PageProps) {
                     className="flex min-w-0 flex-1 items-center justify-end gap-3 px-[18px] py-3.5 no-underline transition-colors hover:bg-[var(--line-soft)]"
                   >
                     <span className="min-w-0 text-right">
-                      <span className="bs-small block">Volgende</span>
+                      <span className="bs-small block">{tr("app.bronnen.werk.deel.page.volgende")}</span>
                       <span className="bs-trunc block font-bold text-ink">{navLabel(index + 1)}</span>
                     </span>
                     <ArrowRight size={18} className="flex-none text-[color:var(--accent-ink)]" aria-hidden />
@@ -155,7 +156,7 @@ export default async function SectionPage({ params }: PageProps) {
             slug={work.slug}
             sections={card.sections}
             current={index}
-            credit={`${work.rights} Tekst via ${work.source.name}. Schriftteksten uit de Statenvertaling.`}
+            credit={tr("app.bronnen.werk.deel.page.tekst-via-schriftteksten-uit-de-statenvertaling", { rights: work.rights, name: work.source.name })}
           />
         </div>
         <BijbelApiNote slug={work.slug} className="mt-8" />

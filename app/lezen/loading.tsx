@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import AppShell from "../../components/shell/AppShell"
 import { Skeleton } from "../../components/kit/primitives"
 
@@ -8,8 +9,8 @@ import { Skeleton } from "../../components/kit/primitives"
  */
 export default function LezenLoading() {
   return (
-    <AppShell title="Lezen" padded={false}>
-      <div role="status" aria-label="Bijbel laden" className="flex min-h-0 w-full flex-1 overflow-hidden bg-surface">
+    <AppShell title={tr("app.lezen.loading.lezen")} padded={false}>
+      <div role="status" aria-label={tr("app.lezen.loading.bijbel-laden")} className="flex min-h-0 w-full flex-1 overflow-hidden bg-surface">
         <div className="flex min-w-0 flex-col max-lg:flex-1 lg:w-[51.22%]">
           <div className="flex h-16 flex-none items-center gap-2 border-b border-line px-4">
             <Skeleton className="h-9 w-9 flex-none rounded-[10px]" />

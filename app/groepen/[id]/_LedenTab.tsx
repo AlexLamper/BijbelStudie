@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../../lib/i18n";
 import { useState } from "react"
 import { Check, Copy, Shield, UserMinus } from "lucide-react"
 import { FriendAvatar } from "../../../components/friends/FriendAvatar"
@@ -64,7 +65,7 @@ export default function LedenTab({
   }
 
   const handleRemove = async (memberId: string, memberName: string) => {
-    if (!confirm(`Weet u zeker dat u ${memberName} wilt verwijderen uit de groep?`)) return
+    if (!confirm(tr("app.groepen.id._LedenTab.weet-u-zeker-dat-u-wilt", { memberName: memberName }))) return
     setActionLoading(memberId + "remove")
     try {
       const res = await fetch(`/api/groepen/${group._id}/members/${memberId}`, { method: "DELETE" })
@@ -86,13 +87,13 @@ export default function LedenTab({
       })
       if (!res.ok) {
         const err = await res.json()
-        throw new Error(err.error || "Opslaan mislukt")
+        throw new Error(err.error || tr("app.groepen.id._LedenTab.opslaan-mislukt"))
       }
       setSettingsSuccess(true)
       setTimeout(() => setSettingsSuccess(false), 2500)
       onGroupUpdate()
     } catch (e) {
-      setSettingsError(e instanceof Error ? e.message : "Opslaan mislukt")
+      setSettingsError(e instanceof Error ? e.message : tr("app.groepen.id._LedenTab.opslaan-mislukt"))
     } finally {
       setSettingsSaving(false)
     }
@@ -103,9 +104,7 @@ export default function LedenTab({
       {/* Member list */}
       <div className="bs-card overflow-hidden p-0">
         <div className="px-4 py-3 border-b border-line">
-          <p className="bs-h3 text-ink">
-            Leden ({group.members.length})
-          </p>
+          <p className="bs-h3 text-ink">{rich(tr("app.groepen.id._LedenTab.leden"), { members: group.members.length })}</p>
         </div>
         <div className="divide-y divide-line-soft">
           {group.members.map(m => {
@@ -122,12 +121,10 @@ export default function LedenTab({
                     </span>
                     {isLeader && (
                       <span className="bs-tag bs-teal flex-shrink-0">
-                        <Shield size={8} aria-hidden /> Leider
-                      </span>
+                        <Shield size={8} aria-hidden />{tr("app.groepen.id._LedenTab.leider")}</span>
                     )}
                   </div>
-                  <p className="text-xs text-ink-faint">
-                    Lid sinds {formatDate(m.joinedAt)}
+                  <p className="text-xs text-ink-faint">{rich(tr("app.groepen.id._LedenTab.lid-sinds"), { joinedAt: formatDate(m.joinedAt) })}
                   </p>
                 </div>
 
@@ -139,14 +136,14 @@ export default function LedenTab({
                       disabled={actionLoading === loadKey + (isLeader ? "member" : "leader")}
                       className="bs-btn bs-btn-s bs-btn-sm mb-0"
                     >
-                      {isLeader ? "Degraderen" : "Promoveren"}
+                      {isLeader ? tr("app.groepen.id._LedenTab.degraderen") : tr("app.groepen.id._LedenTab.promoveren")}
                     </button>
                     <button
                       onClick={() => handleRemove(m.userId._id, m.userId.name)}
                       disabled={actionLoading === loadKey + "remove"}
-                      aria-label="Verwijder lid"
+                      aria-label={tr("app.groepen.id._LedenTab.verwijder-lid")}
                       className="p-1.5 max-md:flex max-md:h-10 max-md:w-10 max-md:items-center max-md:justify-center rounded-md text-ink-faint hover:text-danger hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors disabled:opacity-50"
-                      title="Verwijder lid"
+                      title={tr("app.groepen.id._LedenTab.verwijder-lid")}
                     >
                       <UserMinus size={14} />
                     </button>
@@ -160,9 +157,7 @@ export default function LedenTab({
 
       {/* Invite code */}
       <div className="bs-card">
-        <p className="bs-h3 text-ink mb-3">
-          Uitnodigingscode
-        </p>
+        <p className="bs-h3 text-ink mb-3">{tr("app.groepen.id._LedenTab.uitnodigingscode")}</p>
         {group.inviteCode ? (
           <>
             <div className="flex max-md:flex-wrap items-center gap-3 mb-2">
@@ -172,28 +167,24 @@ export default function LedenTab({
               <button onClick={copyCode}
                 className="bs-btn bs-btn-s bs-btn-sm">
                 {copied ? <Check size={13} style={{ color: "#0D9488" }} /> : <Copy size={13} />}
-                {copied ? "Gekopieerd!" : "Kopieer"}
+                {copied ? tr("app.groepen.id._LedenTab.gekopieerd") : tr("app.groepen.id._LedenTab.kopieer")}
               </button>
             </div>
-            <p className="text-xs text-ink-muted">
-              Deel deze code om anderen uit te nodigen voor de groep.
-            </p>
+            <p className="text-xs text-ink-muted">{tr("app.groepen.id._LedenTab.deel-deze-code-om-anderen-uit")}</p>
           </>
         ) : (
-          <p className="text-sm text-ink-muted">Geen uitnodigingscode beschikbaar.</p>
+          <p className="text-sm text-ink-muted">{tr("app.groepen.id._LedenTab.geen-uitnodigingscode-beschikbaar")}</p>
         )}
       </div>
 
       {/* Group settings - leaders only */}
       {currentUserRole === "leader" && (
         <div className="bs-card">
-          <p className="bs-h3 text-ink mb-4">
-            Groepsinstellingen
-          </p>
+          <p className="bs-h3 text-ink mb-4">{tr("app.groepen.id._LedenTab.groepsinstellingen")}</p>
 
           <div className="space-y-3">
             <div>
-              <label className="text-xs font-semibold text-ink-body block mb-1">Naam</label>
+              <label className="text-xs font-semibold text-ink-body block mb-1">{tr("app.groepen.id._LedenTab.naam")}</label>
               <input
                 type="text"
                 value={settingsName}
@@ -203,7 +194,7 @@ export default function LedenTab({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-ink-body block mb-1">Beschrijving</label>
+              <label className="text-xs font-semibold text-ink-body block mb-1">{tr("app.groepen.id._LedenTab.beschrijving")}</label>
               <textarea
                 value={settingsDesc}
                 onChange={e => setSettingsDesc(e.target.value)}
@@ -214,12 +205,12 @@ export default function LedenTab({
 
             <div className="flex items-center justify-between max-md:gap-3">
               <div>
-                <p className="text-sm font-medium text-ink">Openbare groep</p>
-                <p className="text-xs text-ink-muted">Iedereen kan de groep zien en aanvragen</p>
+                <p className="text-sm font-medium text-ink">{tr("app.groepen.id._LedenTab.openbare-groep")}</p>
+                <p className="text-xs text-ink-muted">{tr("app.groepen.id._LedenTab.iedereen-kan-de-groep-zien-en")}</p>
               </div>
               <button
                 onClick={() => setSettingsPublic(!settingsPublic)}
-                aria-label="Openbare groep"
+                aria-label={tr("app.groepen.id._LedenTab.openbare-groep")}
                 aria-pressed={settingsPublic}
                 className={`relative w-10 h-6 rounded-full transition-colors flex-shrink-0 ${settingsPublic ? "bg-[#0D9488]" : "bg-line-strong"}`}
               >
@@ -231,20 +222,18 @@ export default function LedenTab({
               <p className="text-xs text-red-600 dark:text-red-400">{settingsError}</p>
             )}
             {settingsSuccess && (
-              <p className="text-xs text-teal-dark dark:text-teal-400">Instellingen opgeslagen!</p>
+              <p className="text-xs text-teal-dark dark:text-teal-400">{tr("app.groepen.id._LedenTab.instellingen-opgeslagen")}</p>
             )}
 
             <button
               onClick={handleSaveSettings}
               disabled={settingsSaving}
               className="bs-btn bs-btn-p">
-              {settingsSaving ? (
+              {rich(tr("app.groepen.id._LedenTab.opslaan"), { size: settingsSaving ? (
                 <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
               ) : (
                 <Check size={14} />
-              )}
-              Opslaan
-            </button>
+              ) })}</button>
           </div>
         </div>
       )}

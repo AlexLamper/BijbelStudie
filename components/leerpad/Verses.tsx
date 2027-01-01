@@ -1,6 +1,7 @@
 'use client';
 
 /** Scripture in the reader's own translation and type. */
+import { tr, rich } from "../../lib/i18n";
 import React, { createContext, useContext, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -63,16 +64,14 @@ function PassageText({ passage }: { passage: Passage }) {
   if (failed) {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p className="bs-meta">De tekst laadt niet.</p>
-        <button type="button" onClick={retry} className="bs-link rounded px-2 py-1">
-          Opnieuw
-        </button>
+        <p className="bs-meta">{tr("components.leerpad.Verses.de-tekst-laadt-niet")}</p>
+        <button type="button" onClick={retry} className="bs-link rounded px-2 py-1">{tr("components.leerpad.Verses.opnieuw")}</button>
       </div>
     );
   }
   if (!data) {
     return (
-      <div role="status" aria-label="Bijbeltekst laden" className="space-y-2.5 py-1">
+      <div role="status" aria-label={tr("components.leerpad.Verses.bijbeltekst-laden")} className="space-y-2.5 py-1">
         {[100, 92, 70].map((width) => (
           <div key={width} className="skeleton-pulse h-3.5 rounded bg-line" style={{ width: `${width}%` }} />
         ))}
@@ -84,7 +83,7 @@ function PassageText({ passage }: { passage: Passage }) {
       .filter(([n]) => n >= p.from && n <= p.to)
       .map(([n, text]): [string, string] => [pieces.length > 1 ? `${p.chapter}:${n}` : String(n), text]),
   );
-  if (verses.length === 0) return <p className="bs-meta">Deze verzen staan niet in deze vertaling.</p>;
+  if (verses.length === 0) return <p className="bs-meta">{tr("components.leerpad.Verses.deze-verzen-staan-niet-in-deze")}</p>;
 
   const restricted = isCopyRestricted(reader.version);
   const guard = copyGuardProps(restricted);
@@ -115,7 +114,7 @@ function PassageBody({ passage }: { passage: Passage }) {
     <>
       <PassageText passage={passage} />
       {labelIn(version, passage, book) !== inLesson ? (
-        <p className="bs-small mt-2">In de les: {inLesson}. Deze vertaling telt de verzen anders.</p>
+        <p className="bs-small mt-2">{rich(tr("components.leerpad.Verses.in-de-les-deze-vertaling-telt"), { inLesson: inLesson })}</p>
       ) : null}
     </>
   );
@@ -152,7 +151,7 @@ export function PassageChip({ passage }: { passage: Passage }) {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger onClick={tapFeel} className="bs-btn bs-btn-sm bs-btn-s max-w-full">
         <BookOpen size={16} className="flex-none text-ink-muted" aria-hidden />
-        <span className="bs-trunc min-w-0">Lees {label}</span>
+        <span className="bs-trunc min-w-0">{rich(tr("components.leerpad.Verses.lees"), { label: label })}</span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="bs-scrim fixed z-[110]">
@@ -174,10 +173,8 @@ export function PassageChip({ passage }: { passage: Passage }) {
               {panel}
             </div>
             <div className="flex gap-2.5">
-              <Link href={href} className="bs-btn bs-btn-s min-w-0 flex-1 px-3">
-                Open in de Bijbel
-              </Link>
-              <Dialog.Close className="bs-btn bs-btn-p min-w-0 flex-1 px-3">Sluiten</Dialog.Close>
+              <Link href={href} className="bs-btn bs-btn-s min-w-0 flex-1 px-3">{tr("components.leerpad.Verses.open-in-de-bijbel")}</Link>
+              <Dialog.Close className="bs-btn bs-btn-p min-w-0 flex-1 px-3">{tr("components.leerpad.Verses.sluiten")}</Dialog.Close>
             </div>
           </Dialog.Content>
         </Dialog.Overlay>

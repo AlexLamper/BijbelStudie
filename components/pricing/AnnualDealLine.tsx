@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import { euro, type AnnualDeal } from "../../lib/pricing"
 
 /**
@@ -11,11 +12,6 @@ export default function AnnualDealLine({ deal, className = "" }: { deal: AnnualD
   if (!deal) return null
   return (
     <span className={`block tabular-nums ${className}`}>
-      <span className="line-through decoration-1">{euro(deal.weeklyTimesFiftyTwoCents)}</span>{" "}
-      <span className="text-ink-faint">(52 x weekprijs)</span>{" "}
-      <span aria-hidden>→</span>
-      <span className="sr-only">nu</span> <span className="font-semibold text-ink">{euro(deal.annualCents)} per jaar</span>
-      {" - "}bespaar {deal.savePercent}%, {euro(deal.perMonthCents)} per maand
-    </span>
+      {rich(tr("components.pricing.AnnualDealLine.bespaar-per-maand"), { span: <span className="line-through decoration-1">{euro(deal.weeklyTimesFiftyTwoCents)}</span>, span2: <span className="text-ink-faint">{tr("components.pricing.AnnualDealLine.52-x-weekprijs")}</span>, span3: <span aria-hidden>→</span>, span4: <span className="sr-only">{tr("components.pricing.AnnualDealLine.nu")}</span>, span5: <span className="font-semibold text-ink">{rich(tr("components.pricing.AnnualDealLine.per-jaar"), { annualCents: euro(deal.annualCents) })}</span>, savePercent: deal.savePercent, perMonthCents: euro(deal.perMonthCents) })}</span>
   )
 }

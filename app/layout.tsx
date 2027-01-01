@@ -1,4 +1,5 @@
-﻿import type { Metadata, Viewport } from "next";
+﻿import { tr } from "../lib/i18n";
+import type { Metadata, Viewport } from "next";
 import { Inter, Lora, Merriweather } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "../components/providers/theme-provider";
@@ -129,7 +130,7 @@ export const metadata: Metadata = {
     template: `${TITLE_BRAND_PREFIX}%s`,
   },
   description:
-    "BijbelStudie is de plek voor bijbelstudie online en in de app. Lees de Bijbel in meerdere vertalingen, met bijbelcommentaren, de grondtekst, begeleide studies en een AI-assistent. Gratis te beginnen.",
+    tr("app.layout.bijbelstudie-is-de-plek-voor-bijbelstudie"),
   authors: [{ name: "BijbelStudie", url: BASE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -169,7 +170,7 @@ export const metadata: Metadata = {
     url: `${BASE_URL}/`,
     title: HOME_TITLE,
     description:
-      "Lees en bestudeer de Bijbel online: meerdere vertalingen, bijbelcommentaren, grondtekst, begeleide studies en een AI-assistent.",
+      tr("app.layout.lees-en-bestudeer-de-bijbel-online"),
     siteName: SITE_NAME,
     images: [HOME_OG_IMAGE],
   },
@@ -179,7 +180,7 @@ export const metadata: Metadata = {
     creator: TWITTER_HANDLE,
     title: HOME_TITLE,
     description:
-      "Bijbelstudie online: vertalingen, commentaren, grondtekst, begeleide studies en een AI-assistent.",
+      tr("app.layout.bijbelstudie-online-vertalingen-commentaren-gron"),
     images: [HOME_OG_IMAGE.url],
   },
 };

@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -92,7 +93,7 @@ function buildChapterText(verses: VerseData): SpokenChapter {
 /** The words of a chapter that is still on its way. */
 export function VerseSkeleton() {
   return (
-    <div role="status" aria-label="Laden" className="pt-2">
+    <div role="status" aria-label={tr("components.study.ChapterViewer.laden")} className="pt-2">
       {[60, 85, 70, 90, 55, 78].map(width => (
         <div key={width} className="mb-[22px] flex gap-3">
           <span className={s.sk} style={{ width: 16, height: 14 }} />
@@ -259,7 +260,7 @@ export default function ChapterViewer({
         setVerses(data.verses ?? {});
       } catch (err: unknown) {
         if (cancelled) return;
-        setError('De bijbeltekst kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.');
+        setError(tr("components.study.ChapterViewer.de-bijbeltekst-kon-niet-worden-geladen"));
         console.error('Chapter fetch error:', err);
       } finally {
         if (!cancelled) setLoading(false);
@@ -336,7 +337,7 @@ export default function ChapterViewer({
       { number: verse, text, reference: `${book} ${chapter}:${verse}`, translation: version || 'statenvertaling' },
       color,
     );
-    if (ok === false) toast({ title: 'Markering niet opgeslagen', description: 'Probeer het nog een keer.' });
+    if (ok === false) toast({ title: tr("components.study.ChapterViewer.markering-niet-opgeslagen"), description: tr("components.study.ChapterViewer.probeer-het-nog-een-keer") });
   };
 
   const verseLink = (verse: number) =>
@@ -385,10 +386,10 @@ export default function ChapterViewer({
       <div className={cn(s.in, 'flex flex-col items-center gap-3 px-5 py-[60px] text-center')}>
         <PathArt name="bookOpen" size={104} />
         <p className="bs-body max-w-[340px]">
-          {error ?? 'Geen bijbeltekst gevonden voor dit hoofdstuk. Probeer een ander hoofdstuk.'}
+          {error ?? tr("components.study.ChapterViewer.geen-bijbeltekst-gevonden-voor-dit-hoofdstuk")}
         </p>
         {error && (
-          <button type="button" onClick={() => setAttempt(n => n + 1)} className={btn('s')}>Probeer opnieuw</button>
+          <button type="button" onClick={() => setAttempt(n => n + 1)} className={btn('s')}>{tr("components.study.ChapterViewer.probeer-opnieuw")}</button>
         )}
       </div>
     );
@@ -451,8 +452,8 @@ export default function ChapterViewer({
                   <button
                     type="button"
                     onClick={onOpenNotes}
-                    aria-label={`${marks.notes === 1 ? 'Notitie' : `${marks.notes} notities`} bij vers ${verseNumber}`}
-                    title={`${marks.notes === 1 ? 'Notitie' : `${marks.notes} notities`} bij vers ${verseNumber}`}
+                    aria-label={tr("components.study.ChapterViewer.bij-vers", { notities: marks.notes === 1 ? tr("components.study.ChapterViewer.notitie") : tr("components.study.ChapterViewer.notities", { notes: marks.notes }), verseNumber: verseNumber })}
+                    title={tr("components.study.ChapterViewer.bij-vers", { notities: marks.notes === 1 ? tr("components.study.ChapterViewer.notitie") : tr("components.study.ChapterViewer.notities", { notes: marks.notes }), verseNumber: verseNumber })}
                     className="ml-[7px] align-[-2px] text-[var(--accent-ink)]"
                   >
                     <StickyNote size={15} aria-hidden />
@@ -517,9 +518,7 @@ export default function ChapterViewer({
       {/* End of the chapter: the natural moment to go deeper into it. */}
       {studyHref && (
         <div className="flex justify-center pt-[18px]">
-          <Link href={studyHref} data-track="chapter_study_reader_end" className={btn('s')}>
-            Bestudeer dit hoofdstuk
-            <ArrowRight size={17} aria-hidden />
+          <Link href={studyHref} data-track="chapter_study_reader_end" className={btn('s')}>{tr("components.study.ChapterViewer.bestudeer-dit-hoofdstuk")}<ArrowRight size={17} aria-hidden />
           </Link>
         </div>
       )}

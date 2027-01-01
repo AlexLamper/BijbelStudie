@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -45,23 +46,23 @@ type FrameKey = 'context' | 'story' | 'read' | 'quiz' | 'depth' | 'reflect' | 'd
 const FRAMES: FrameKey[] = ['context', 'story', 'read', 'quiz', 'depth', 'reflect', 'done'];
 
 const STEP_LABEL: Record<FrameKey, string> = {
-  context: 'Context',
-  story: 'Verhaallijn',
-  read: 'Lezen',
-  quiz: 'Begrip',
-  depth: 'Verdieping',
-  reflect: 'Toepassing',
-  done: 'Afgerond',
+  context: tr("components.landing.StudyFlowDemo.context"),
+  story: tr("components.landing.StudyFlowDemo.verhaallijn"),
+  read: tr("components.landing.StudyFlowDemo.lezen"),
+  quiz: tr("components.landing.StudyFlowDemo.begrip"),
+  depth: tr("components.landing.StudyFlowDemo.verdieping"),
+  reflect: tr("components.landing.StudyFlowDemo.toepassing"),
+  done: tr("components.landing.StudyFlowDemo.afgerond"),
 };
 
 /** What each step is for, in the path beside the frame. */
 const STEP_BLURB: Record<FrameKey, string> = {
-  context: 'Wie, waar en wanneer, voordat je leest.',
-  story: 'Loop in korte scènes mee door het hoofdstuk.',
-  read: 'Het bijbelgedeelte zelf.',
-  quiz: 'Korte vragen: heb je het begrepen?',
-  depth: 'Een laag dieper, met verwijzingen.',
-  reflect: 'Eén vraag voor jou.',
+  context: tr("components.landing.StudyFlowDemo.wie-waar-en-wanneer-voordat-je"),
+  story: tr("components.landing.StudyFlowDemo.loop-in-korte-scenes-mee-door"),
+  read: tr("components.landing.StudyFlowDemo.het-bijbelgedeelte-zelf"),
+  quiz: tr("components.landing.StudyFlowDemo.korte-vragen-heb-je-het-begrepen"),
+  depth: tr("components.landing.StudyFlowDemo.een-laag-dieper-met-verwijzingen"),
+  reflect: tr("components.landing.StudyFlowDemo.een-vraag-voor-jou"),
   done: '',
 };
 
@@ -113,7 +114,7 @@ const CARD = 'rounded-xl border bg-surface';
 
 function ContextFrame({ lesson }: { lesson: DemoLesson }) {
   return (
-    <Stage eyebrow="Context" title={lesson.context.title}>
+    <Stage eyebrow={tr("components.landing.StudyFlowDemo.context")} title={lesson.context.title}>
       <p className="mt-2 text-[12.5px] leading-relaxed" style={{ color: MUTED }}>
         {lesson.context.body}
       </p>
@@ -135,7 +136,7 @@ function ContextFrame({ lesson }: { lesson: DemoLesson }) {
 
 function StoryFrame({ lesson }: { lesson: DemoLesson }) {
   return (
-    <Stage eyebrow="Verhaallijn" title={lesson.story.title}>
+    <Stage eyebrow={tr("components.landing.StudyFlowDemo.verhaallijn")} title={lesson.story.title}>
       <p className="mt-0.5 text-[11px]" style={{ color: MUTED }}>
         {lesson.story.reference}
       </p>
@@ -160,7 +161,7 @@ function StoryFrame({ lesson }: { lesson: DemoLesson }) {
 
 function ReadFrame({ lesson }: { lesson: DemoLesson }) {
   return (
-    <Stage eyebrow="Lezen" title={lesson.read.reference}>
+    <Stage eyebrow={tr("components.landing.StudyFlowDemo.lezen")} title={lesson.read.reference}>
       <p className="mt-1 flex items-start gap-1.5 text-[12px]" style={{ color: MUTED }}>
         <BookOpen size={13} className="mt-0.5 flex-none" style={{ color: TEAL }} aria-hidden />
         {lesson.read.cue}
@@ -193,8 +194,8 @@ function QuizFrame({ lesson, reduce }: { lesson: DemoLesson; reduce: boolean }) 
   }, [reduce]);
 
   return (
-    <Stage eyebrow="Begrip" title={lesson.quiz.question}>
-      <div className="mt-3 space-y-2.5" role="group" aria-label="Antwoorden">
+    <Stage eyebrow={tr("components.landing.StudyFlowDemo.begrip")} title={lesson.quiz.question}>
+      <div className="mt-3 space-y-2.5" role="group" aria-label={tr("components.landing.StudyFlowDemo.antwoorden")}>
         {lesson.quiz.answers.map((answer, index) => {
           const right = picked && index === lesson.quiz.correct;
           return (
@@ -215,7 +216,7 @@ function QuizFrame({ lesson, reduce }: { lesson: DemoLesson; reduce: boolean }) 
       </div>
       {picked && (
         <div className="lp-demo-pop mt-3 rounded-xl px-3 py-2" style={{ backgroundColor: 'rgba(5,150,105,0.10)' }}>
-          <p className="text-[14px] font-extrabold" style={{ color: '#047857' }}>Mooi!</p>
+          <p className="text-[14px] font-extrabold" style={{ color: '#047857' }}>{tr("components.landing.StudyFlowDemo.mooi")}</p>
           <p className="text-[11.5px] leading-snug" style={{ color: TEXT }}>{lesson.quiz.explanation}</p>
         </div>
       )}
@@ -225,7 +226,7 @@ function QuizFrame({ lesson, reduce }: { lesson: DemoLesson; reduce: boolean }) 
 
 function DepthFrame({ lesson }: { lesson: DemoLesson }) {
   return (
-    <Stage eyebrow="Verdieping" title={lesson.depth.title}>
+    <Stage eyebrow={tr("components.landing.StudyFlowDemo.verdieping")} title={lesson.depth.title}>
       <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>
         {lesson.depth.body}
       </p>
@@ -257,12 +258,12 @@ function ReflectFrame({ lesson, reduce }: { lesson: DemoLesson; reduce: boolean 
   const finished = typed >= sample.length;
 
   return (
-    <Stage eyebrow="Toepassing" title={lesson.reflection.question}>
+    <Stage eyebrow={tr("components.landing.StudyFlowDemo.toepassing")} title={lesson.reflection.question}>
       <div className="mt-3 min-h-[5.5rem] rounded-xl border-2 bg-surface p-3 text-[12.5px] leading-relaxed" style={{ borderColor: finished ? BORDER : TEAL, color: TEXT }}>
         {sample.slice(0, typed)}
         {!finished && <span aria-hidden className="lp-demo-caret ml-px inline-block h-[1em] w-[2px] translate-y-[2px]" style={{ backgroundColor: TEAL }} />}
       </div>
-      <p className="mt-2 text-[11px]" style={{ color: FAINT }}>Alleen voor jou zichtbaar.</p>
+      <p className="mt-2 text-[11px]" style={{ color: FAINT }}>{tr("components.landing.StudyFlowDemo.alleen-voor-jou-zichtbaar")}</p>
     </Stage>
   );
 }
@@ -277,12 +278,11 @@ function DoneFrame({ lesson }: { lesson: DemoLesson }) {
         {lesson.title}
       </h3>
       <p className="mt-0.5 text-[11.5px]" style={{ color: MUTED }}>
-        {lesson.book} {lesson.chapter} afgerond
-      </p>
+        {rich(tr("components.landing.StudyFlowDemo.afgerond-2"), { book: lesson.book, chapter: lesson.chapter })}</p>
       <div className="mt-3 flex gap-3">
         {[
           { icon: Zap, color: TEAL, text: `+${lesson.xp} XP` },
-          { icon: Flame, color: '#EA580C', text: `${lesson.streak} dagen` },
+          { icon: Flame, color: '#EA580C', text: tr("components.landing.StudyFlowDemo.dagen", { streak: lesson.streak }) },
         ].map(({ icon: Icon, color, text }, i) => (
           <span key={text} className={`${CARD} lp-demo-pop flex items-center gap-2 px-4 py-2 text-[15px] font-extrabold`} style={{ borderColor: BORDER, color: TEXT, animationDelay: `${300 + i * 200}ms` }}>
             <Icon size={18} fill="currentColor" style={{ color }} aria-hidden /> {text}
@@ -384,7 +384,7 @@ export default function StudyFlowDemo({ lesson }: { lesson: DemoLesson }) {
     }
   })();
 
-  const nextLabel = frame === 'reflect' ? 'Les afronden' : frame === 'done' ? 'Terug naar je pad' : 'Doorgaan';
+  const nextLabel = frame === 'reflect' ? tr("components.landing.StudyFlowDemo.les-afronden") : frame === 'done' ? tr("components.landing.StudyFlowDemo.terug-naar-je-pad") : tr("components.landing.StudyFlowDemo.doorgaan");
 
   return (
     <div ref={root} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
@@ -420,7 +420,7 @@ export default function StudyFlowDemo({ lesson }: { lesson: DemoLesson }) {
               />
               <div
                 role="group"
-                aria-label="Voorbeeld van een les, stap voor stap"
+                aria-label={tr("components.landing.StudyFlowDemo.voorbeeld-van-een-les-stap-voor")}
                 className="relative flex aspect-[2/3] flex-col overflow-hidden rounded-[0.75rem] bg-surface text-left sm:aspect-[16/10] sm:rounded-[5px]"
                 style={{ color: TEXT }}
               >
@@ -498,7 +498,7 @@ export default function StudyFlowDemo({ lesson }: { lesson: DemoLesson }) {
             <button
               type="button"
               onClick={() => setHeld((value) => !value)}
-              aria-label={held ? 'Afspelen' : 'Pauzeren'}
+              aria-label={held ? tr("components.landing.StudyFlowDemo.afspelen") : tr("components.landing.StudyFlowDemo.pauzeren")}
               className="btn-3d flex h-11 w-11 flex-none items-center justify-center rounded-full"
             >
               {held
@@ -507,7 +507,7 @@ export default function StudyFlowDemo({ lesson }: { lesson: DemoLesson }) {
             </button>
           )}
           <p className="text-[12px]" style={{ color: MUTED }}>
-            {reduce ? 'Blader met Vorige en Volgende door de les.' : 'Speelt vanzelf af. Wijs of tik op het scherm om te pauzeren.'}
+            {reduce ? tr("components.landing.StudyFlowDemo.blader-met-vorige-en-volgende-door") : tr("components.landing.StudyFlowDemo.speelt-vanzelf-af-wijs-of-tik")}
           </p>
         </div>
       </div>
@@ -548,10 +548,10 @@ export default function StudyFlowDemo({ lesson }: { lesson: DemoLesson }) {
                 </span>
                 <span className="min-w-0">
                   <span className="block whitespace-nowrap text-[13px] font-bold leading-5 lg:text-[14px]" style={{ color: active ? TEAL_TEXT : TEXT }}>
-                    {isReward ? 'Les afgerond' : STEP_LABEL[key]}
+                    {isReward ? tr("components.landing.StudyFlowDemo.les-afgerond") : STEP_LABEL[key]}
                   </span>
                   <span className="hidden text-[12px] leading-snug lg:block" style={{ color: MUTED }}>
-                    {isReward ? 'XP, je leesreeks en de volgende les.' : STEP_BLURB[key]}
+                    {isReward ? tr("components.landing.StudyFlowDemo.xp-je-leesreeks-en-de-volgende") : STEP_BLURB[key]}
                   </span>
                 </span>
               </button>

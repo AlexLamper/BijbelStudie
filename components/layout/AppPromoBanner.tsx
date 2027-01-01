@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { BrandIcon } from '../ui/BrandIcon';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -29,8 +30,8 @@ const DISMISS_KEY = 'bijbelstudie-app-promo-dismissed';
 const DISMISS_MS = 30 * 24 * 60 * 60 * 1000;
 
 const COPY: Record<Exclude<MobileOs, 'other'>, { subtitle: string; button: string }> = {
-  ios: { subtitle: 'Studeer verder op je iPhone of iPad', button: 'Openen in App Store' },
-  android: { subtitle: 'Studeer verder op je telefoon', button: 'Openen in Google Play' },
+  ios: { subtitle: tr("components.layout.AppPromoBanner.studeer-verder-op-je-iphone-of"), button: tr("components.layout.AppPromoBanner.openen-in-app-store") },
+  android: { subtitle: tr("components.layout.AppPromoBanner.studeer-verder-op-je-telefoon"), button: tr("components.layout.AppPromoBanner.openen-in-google-play") },
 };
 
 function dismissedRecently(): boolean {
@@ -84,7 +85,7 @@ export default function AppPromoBanner() {
   return (
     <div
       role="region"
-      aria-label="BijbelStudie-app"
+      aria-label={tr("components.layout.AppPromoBanner.bijbelstudie-app")}
       className="fixed inset-x-0 bottom-0 z-[150] px-3 pt-2"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
@@ -95,9 +96,7 @@ export default function AppPromoBanner() {
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              BijbelStudie-app
-            </p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{tr("components.layout.AppPromoBanner.bijbelstudie-app")}</p>
             <p className="text-xs leading-snug text-slate-600 dark:text-slate-400">
               {copy.subtitle}
             </p>
@@ -115,7 +114,7 @@ export default function AppPromoBanner() {
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Sluiten"
+          aria-label={tr("components.layout.AppPromoBanner.sluiten")}
           className="-mr-1 shrink-0 rounded-md p-1.5 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">

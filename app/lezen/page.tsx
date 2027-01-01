@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useState, useEffect, Suspense, useMemo, useRef } from 'react';
 import { useTranslation } from '../i18n/client';
 import { useSearchParams } from 'next/navigation';
@@ -83,7 +84,7 @@ async function recordLesson(studyId: string, studyTitle: string, lesson: Lesson)
     if (data.xp?.awarded) {
       toast({
         title: `+${data.xp.awarded} XP`,
-        description: data.xp.levelledUp ? `Niveau ${data.xp.level} bereikt!` : studyTitle,
+        description: data.xp.levelledUp ? tr("app.lezen.page.niveau-bereikt", { level: data.xp.level }) : studyTitle,
       });
     }
     return data;
@@ -102,15 +103,11 @@ function CompletionOverlay({ study, onClose }: { study: ActiveStudy; onClose: ()
 
   return (
     <div className="bs-scrim fixed z-[60] p-5">
-      <div role="dialog" aria-modal="true" aria-label="Studie voltooid" className="bs-modal flex w-full max-w-[400px] flex-col items-center text-center">
+      <div role="dialog" aria-modal="true" aria-label={tr("app.lezen.page.studie-voltooid")} className="bs-modal flex w-full max-w-[400px] flex-col items-center text-center">
         <PathArt name="chestOpen" size={104} ground={false} />
-        <h2 className="bs-h1 mt-3 text-ink">Studie voltooid!</h2>
-        <p className="bs-body mt-2">
-          Je hebt alle {study.lessons.length} lessen afgerond van <b className="text-ink">{study.studyTitle}</b>.
-        </p>
-        <button type="button" autoFocus onClick={onClose} className={btn('p', 'lg', true, 'mt-5')}>
-          Sluiten
-        </button>
+        <h2 className="bs-h1 mt-3 text-ink">{tr("app.lezen.page.studie-voltooid-2")}</h2>
+        <p className="bs-body mt-2">{rich(tr("app.lezen.page.je-hebt-alle-lessen-afgerond-van"), { lessons: study.lessons.length, b: <b className="text-ink">{study.studyTitle}</b> })}</p>
+        <button type="button" autoFocus onClick={onClose} className={btn('p', 'lg', true, 'mt-5')}>{tr("app.lezen.page.sluiten")}</button>
       </div>
     </div>
   );
@@ -144,11 +141,11 @@ function MiniStudyBar({
   };
 
   const primaryLabel = isLast
-    ? (isDone ? 'Afronden' : 'Markeer & afronden')
-    : (isDone ? 'Volgende les' : 'Markeer & verder');
+    ? (isDone ? tr("app.lezen.page.afronden") : tr("app.lezen.page.markeer-afronden"))
+    : (isDone ? tr("app.lezen.page.volgende-les") : tr("app.lezen.page.markeer-verder"));
 
   return (
-    <div role="region" aria-label="Studie" className="flex flex-none items-center gap-3 border-t border-line bg-surface px-5 py-3 max-md:flex-wrap max-md:gap-y-2.5 max-md:px-3">
+    <div role="region" aria-label={tr("app.lezen.page.studie")} className="flex flex-none items-center gap-3 border-t border-line bg-surface px-5 py-3 max-md:flex-wrap max-md:gap-y-2.5 max-md:px-3">
       <div className="min-w-0 flex-1 max-md:basis-[calc(100%-52px)]">
         <div className="mb-[7px] flex items-baseline gap-2">
           <span className="bs-trunc min-w-0 font-bold text-ink" title={study.studyTitle}>{study.studyTitle}</span>
@@ -156,16 +153,16 @@ function MiniStudyBar({
             {lesson?.title}
             {lesson?.verseRange && ` · ${lesson.book} ${lesson.chapter}:${lesson.verseRange}`}
           </span>
-          <span className="bs-small bs-num flex-none">Les {lessonIdx + 1} van {total}</span>
+          <span className="bs-small bs-num flex-none">{rich(tr("app.lezen.page.les-van"), { lessonIdx: lessonIdx + 1, total: total })}</span>
         </div>
-        <div className="bs-bar bs-sm" title={`${progressPct}% voltooid`}><i style={{ width: `${progressPct}%` }} /></div>
+        <div className="bs-bar bs-sm" title={tr("app.lezen.page.voltooid", { progressPct: progressPct })}><i style={{ width: `${progressPct}%` }} /></div>
       </div>
       <button
         type="button"
         onClick={onDismiss}
         className="bs-icon-btn h-9 w-9 flex-none md:order-last"
-        title="Studiebalk verbergen"
-        aria-label="Studiebalk verbergen"
+        title={tr("app.lezen.page.studiebalk-verbergen")}
+        aria-label={tr("app.lezen.page.studiebalk-verbergen")}
       >
         <X size={18} aria-hidden />
       </button>
@@ -174,8 +171,8 @@ function MiniStudyBar({
         onClick={() => onGoto(lessonIdx - 1)}
         disabled={lessonIdx === 0}
         className={btn('s', 'sm', false, 'w-9 flex-none px-0')}
-        title="Vorige les"
-        aria-label="Vorige les"
+        title={tr("app.lezen.page.vorige-les")}
+        aria-label={tr("app.lezen.page.vorige-les")}
       >
         <ChevronLeft size={18} strokeWidth={2.4} aria-hidden />
       </button>
@@ -589,8 +586,8 @@ function StudyPageInner() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface">
         {/* Below lg there is room for one pane at a time. */}
         <div className="flex-none border-b border-line px-4 py-2 max-md:px-3 lg:hidden">
-          <div className="bs-seg grid w-full grid-cols-2" role="group" aria-label="Bijbel of studie">
-            {([['bible', 'Bijbel'], ['materials', 'Studie']] as const).map(([id, label]) => (
+          <div className="bs-seg grid w-full grid-cols-2" role="group" aria-label={tr("app.lezen.page.bijbel-of-studie")}>
+            {([['bible', tr("app.lezen.page.bijbel")], ['materials', tr("app.lezen.page.studie")]] as const).map(([id, label]) => (
               <button key={id} type="button" onClick={() => setMobileView(id)} aria-pressed={mobileView === id} className={mobileView === id ? 'bs-on' : undefined}>
                 {label}
               </button>
@@ -615,7 +612,7 @@ function StudyPageInner() {
           minRatio={28}
           maxRatio={72}
           minPaneWidth={280}
-          ariaLabel="Breedte van bijbeltekst en studiemateriaal aanpassen"
+          ariaLabel={tr("app.lezen.page.breedte-van-bijbeltekst-en-studiemateriaal-aanpa")}
         >
         <div
           className={[
@@ -719,7 +716,7 @@ function StudyPageInner() {
 
 export default function StudyPage() {
   return (
-    <AppShell title="Lezen" padded={false}>
+    <AppShell title={tr("app.lezen.page.lezen")} padded={false}>
       <Suspense fallback={null}>
         {/* One voice for both panes, and one bar for it under the text. */}
         <SpokenTextScope>

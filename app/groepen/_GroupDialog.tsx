@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
@@ -68,7 +69,7 @@ export function GroupDialog({
             </div>
             <DialogPrimitive.Close
               className="rounded-md p-1 max-md:-m-2 max-md:flex max-md:h-10 max-md:w-10 max-md:shrink-0 max-md:items-center max-md:justify-center text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
-              aria-label="Sluiten"
+              aria-label={tr("app.groepen._GroupDialog.sluiten")}
             >
               <X size={18} />
             </DialogPrimitive.Close>

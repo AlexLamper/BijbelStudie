@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { appEnv, currentDatabaseName, PRODUCTION_DATABASE } from '../../lib/appEnv';
 
 /**
@@ -31,8 +32,8 @@ export default function EnvironmentBanner() {
       // anyone who does land on it with a screen reader.
       role="status"
     >
-      {onProductionData ? 'LIVE DATA' : env.toUpperCase()}
-      {database ? ` · ${database}` : ' · geen db'}
+      {onProductionData ? tr("components.layout.EnvironmentBanner.live-data") : env.toUpperCase()}
+      {database ? ` · ${database}` : tr("components.layout.EnvironmentBanner.geen-db")}
       {branch ? ` · ${branch}` : ''}
     </div>
   );

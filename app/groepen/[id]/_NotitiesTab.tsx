@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
@@ -36,13 +37,10 @@ export default function NotitiesTab({ groupId }: { groupId: string }) {
       {/* CTA */}
       <div className="flex items-center justify-between bs-card bg-teal-faint p-3.5 max-md:flex-col max-md:items-start max-md:gap-2">
         <div className="flex items-center gap-2.5">
-          <p className="text-sm text-ink-body">
-            Deel een notitie via de bijbelstudie tool - selecteer een groep bij het opslaan.
-          </p>
+          <p className="text-sm text-ink-body">{tr("app.groepen.id._NotitiesTab.deel-een-notitie-via-de-bijbelstudie")}</p>
         </div>
         <Link href="/studie"
-          className="flex items-center gap-1 text-xs font-semibold whitespace-nowrap ml-3 flex-shrink-0 text-[var(--accent-ink)] max-md:ml-0 max-md:min-h-10 max-md:text-sm">
-          Open studie <ArrowRight size={12} aria-hidden />
+          className="flex items-center gap-1 text-xs font-semibold whitespace-nowrap ml-3 flex-shrink-0 text-[var(--accent-ink)] max-md:ml-0 max-md:min-h-10 max-md:text-sm">{tr("app.groepen.id._NotitiesTab.open-studie")}<ArrowRight size={12} aria-hidden />
         </Link>
       </div>
 
@@ -61,10 +59,8 @@ export default function NotitiesTab({ groupId }: { groupId: string }) {
         </div>
       ) : notes.length === 0 ? (
         <div className="content-in bs-card flex flex-col items-center text-center py-16 px-4">
-          <p className="bs-h3 text-ink mb-1">Nog geen gedeelde notities</p>
-          <p className="text-sm text-ink-muted max-w-xs">
-            Groepsleden kunnen notities delen vanuit de bijbelstudie tool.
-          </p>
+          <p className="bs-h3 text-ink mb-1">{tr("app.groepen.id._NotitiesTab.nog-geen-gedeelde-notities")}</p>
+          <p className="text-sm text-ink-muted max-w-xs">{tr("app.groepen.id._NotitiesTab.groepsleden-kunnen-notities-delen-vanuit-de")}</p>
         </div>
       ) : (
         <div className="stagger-in space-y-3">

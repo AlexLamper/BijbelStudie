@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
@@ -17,7 +18,7 @@ export type SpeakStatus = 'unsupported' | 'idle' | 'loading' | 'playing' | 'paus
 
 /** Why the natural voices are locked, said the same way wherever they are. */
 export const TTS_PRO_REASON =
-  'De natuurlijke voorleesstemmen horen bij Pro. Zonder Pro lees je voor met de stem van je browser.';
+  tr("components.study.useSpeaker.de-natuurlijke-voorleesstemmen-horen-bij-pro");
 
 /**
  * One voice and everything around it: the sign-in dialog, the Pro offer, the
@@ -143,15 +144,13 @@ export function SpeakErrorPanel({
     <div role="alert" className={cn('bs-card flex items-start gap-3 text-left', className)}>
       <AlertCircle size={18} className="mt-0.5 flex-none text-danger-ink" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="bs-meta font-bold text-ink">Voorlezen lukt niet</p>
+        <p className="bs-meta font-bold text-ink">{tr("components.study.useSpeaker.voorlezen-lukt-niet")}</p>
         <p className="bs-meta">{message}</p>
         {onFallback && (
-          <button type="button" onClick={onFallback} className="bs-link mt-1.5">
-            Wissel naar browser-stem
-          </button>
+          <button type="button" onClick={onFallback} className="bs-link mt-1.5">{tr("components.study.useSpeaker.wissel-naar-browser-stem")}</button>
         )}
       </div>
-      <button type="button" onClick={onDismiss} aria-label="Sluiten" className="bs-icon-btn -mr-1.5 -mt-1 h-8 w-8 flex-none">
+      <button type="button" onClick={onDismiss} aria-label={tr("components.study.useSpeaker.sluiten")} className="bs-icon-btn -mr-1.5 -mt-1 h-8 w-8 flex-none">
         <X size={17} aria-hidden />
       </button>
     </div>
@@ -182,21 +181,12 @@ function SpeakLoginDialog({ open, onClose }: { open: boolean; onClose: () => voi
       <DialogPortal>
         <DialogOverlay className="z-[80] bg-black/50" />
         <DialogPrimitive.Content className="bs-modal fixed left-1/2 top-1/2 z-[80] w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 outline-none">
-          <DialogTitle className="bs-h2 pr-9 text-ink">Log in om te laten voorlezen</DialogTitle>
-          <DialogDescription className="bs-body mt-2">
-            Voorlezen is alleen beschikbaar als je bent ingelogd. Met een gratis account
-            laat je elke Bijbeltekst en uitleg voorlezen door een natuurlijke Nederlandse stem.
-          </DialogDescription>
-          <Link href={`/inloggen?next=${target}`} onClick={onClose} className={btn('p', 'md', true, 'mt-5')}>
-            Inloggen
-          </Link>
-          <p className="bs-meta mt-3 text-center">
-            Nog geen account?{' '}
-            <Link href={`/registreren?next=${target}`} onClick={onClose} className="bs-link">
-              Gratis registreren
-            </Link>
+          <DialogTitle className="bs-h2 pr-9 text-ink">{tr("components.study.useSpeaker.log-in-om-te-laten-voorlezen")}</DialogTitle>
+          <DialogDescription className="bs-body mt-2">{tr("components.study.useSpeaker.voorlezen-is-alleen-beschikbaar-als-je")}</DialogDescription>
+          <Link href={`/inloggen?next=${target}`} onClick={onClose} className={btn('p', 'md', true, 'mt-5')}>{tr("components.study.useSpeaker.inloggen")}</Link>
+          <p className="bs-meta mt-3 text-center">{rich(tr("components.study.useSpeaker.nog-geen-account"), { link: <Link href={`/registreren?next=${target}`} onClick={onClose} className="bs-link">{tr("components.study.useSpeaker.gratis-registreren")}</Link> })}
           </p>
-          <DialogClose className="bs-icon-btn absolute right-4 top-4 h-9 w-9" aria-label="Sluiten">
+          <DialogClose className="bs-icon-btn absolute right-4 top-4 h-9 w-9" aria-label={tr("components.study.useSpeaker.sluiten")}>
             <X size={19} aria-hidden />
           </DialogClose>
         </DialogPrimitive.Content>

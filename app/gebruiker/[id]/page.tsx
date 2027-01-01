@@ -1,3 +1,4 @@
+import { tr, rich } from "../../../lib/i18n";
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -59,21 +60,21 @@ async function loadPublicUser(id: string): Promise<PublicUser | null> {
 }
 
 function firstName(name: string | undefined): string {
-  return (name ?? '').trim().split(/\s+/)[0] || 'Lezer';
+  return (name ?? '').trim().split(/\s+/)[0] || tr("app.gebruiker.id.page.lezer");
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
   const user = await loadPublicUser(id);
-  if (!user) return { title: { absolute: fullTitleFor('Niet gevonden') }, robots: robotsFor(false) };
+  if (!user) return { title: { absolute: fullTitleFor(tr("app.gebruiker.id.page.niet-gevonden")) }, robots: robotsFor(false) };
   const name = firstName(user.name);
   return buildMetadata({
-    title: `Het profiel van ${name}`,
-    description: `${name} leest en bestudeert de Bijbel op BijbelStudie en is nu op niveau ${levelForXp(user.xp ?? 0)}.`,
+    title: tr("app.gebruiker.id.page.het-profiel-van", { name: name }),
+    description: tr("app.gebruiker.id.page.leest-en-bestudeert-de-bijbel-op", { name: name, xp: levelForXp(user.xp ?? 0) }),
     path: `/gebruiker/${id}`,
     indexable: false,
     type: 'profile',
-    ogEyebrow: 'Profiel',
+    ogEyebrow: tr("app.gebruiker.id.page.profiel"),
   });
 }
 
@@ -96,16 +97,13 @@ export default async function PublicProfilePage({ params }: Params) {
           part of the product. */}
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-16 w-full max-w-[600px] items-center gap-3 px-5">
-          <Link href="/" className="text-[15px] font-bold tracking-[-0.2px] text-ink no-underline">
-            Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+          <Link href="/" className="text-[15px] font-bold tracking-[-0.2px] text-ink no-underline">{rich(tr("app.gebruiker.id.page.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("app.gebruiker.id.page.studie")}</span> })}
           </Link>
           <div className="flex-1" />
           <Link
             href="/registreren"
             className="text-[13px] font-semibold text-teal dark:text-teal-400 no-underline hover:text-teal-dark dark:hover:text-teal-300"
-          >
-            Gratis beginnen
-          </Link>
+          >{tr("app.gebruiker.id.page.gratis-beginnen")}</Link>
         </div>
       </header>
 
@@ -117,19 +115,19 @@ export default async function PublicProfilePage({ params }: Params) {
           <h1 className="mt-4 max-w-full break-words text-[26px] font-bold tracking-[-0.5px] text-ink">
             {name}
           </h1>
-          <p className="mt-[5px] text-[13.5px] text-ink-muted">Leest en bestudeert de Bijbel op BijbelStudie</p>
+          <p className="mt-[5px] text-[13.5px] text-ink-muted">{tr("app.gebruiker.id.page.leest-en-bestudeert-de-bijbel-op-2")}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <Pill label={`Niveau ${level}`} />
-            {since && <Pill label={`Lid sinds ${since}`} />}
+            <Pill label={tr("app.gebruiker.id.page.niveau", { level: level })} />
+            {since && <Pill label={tr("app.gebruiker.id.page.lid-sinds", { since: since })} />}
           </div>
         </Card>
 
         {badges.length > 0 && (
           <Card className="p-[15px]">
             <div className="flex items-baseline gap-2">
-              <span className="flex-1 text-[14.5px] font-bold text-ink">Badges</span>
+              <span className="flex-1 text-[14.5px] font-bold text-ink">{tr("app.gebruiker.id.page.badges")}</span>
               <span className="text-[21px] font-bold text-ink tabular-nums">{badges.length}</span>
-              <span className="text-[12.5px] text-ink-faint">verdiend</span>
+              <span className="text-[12.5px] text-ink-faint">{tr("app.gebruiker.id.page.verdiend")}</span>
             </div>
             <div className="mt-3 h-px bg-line" />
             <ul className="m-0 mt-[15px] flex list-none flex-wrap gap-2 p-0">
@@ -146,30 +144,21 @@ export default async function PublicProfilePage({ params }: Params) {
 
         {/* The way in for someone who arrived here without an account. */}
         <Card className="p-5">
-          <h2 className="text-[16px] font-bold text-ink">Begin zelf met BijbelStudie</h2>
-          <p className="mt-3 text-[13.5px] leading-[1.75] text-ink-body">
-            Lees de Bijbel met uitleg en volg stap voor stap korte lessen op je eigen pad. Gratis, op
-            de website en in de app.
-          </p>
+          <h2 className="text-[16px] font-bold text-ink">{tr("app.gebruiker.id.page.begin-zelf-met-bijbelstudie")}</h2>
+          <p className="mt-3 text-[13.5px] leading-[1.75] text-ink-body">{tr("app.gebruiker.id.page.lees-de-bijbel-met-uitleg-en")}</p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <Link
               href="/registreren"
               className="inline-flex h-11 items-center justify-center rounded-btn bg-teal px-5 text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
-            >
-              Maak zelf een gratis account
-            </Link>
+            >{tr("app.gebruiker.id.page.maak-zelf-een-gratis-account")}</Link>
             <Link
               href="/inloggen"
               className="text-[13px] font-semibold text-teal dark:text-teal-400 no-underline hover:text-teal-dark dark:hover:text-teal-300"
-            >
-              Ik heb al een account →
-            </Link>
+            >{tr("app.gebruiker.id.page.ik-heb-al-een-account")}</Link>
           </div>
         </Card>
 
-        <p className="mt-2 text-center text-[12px] text-ink-faint">
-          BijbelStudie · lees en bestudeer de Bijbel in het Nederlands
-        </p>
+        <p className="mt-2 text-center text-[12px] text-ink-faint">{tr("app.gebruiker.id.page.bijbelstudie-lees-en-bestudeer-de-bijbel")}</p>
       </main>
     </div>
   );

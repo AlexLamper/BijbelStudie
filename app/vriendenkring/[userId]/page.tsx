@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import { fullTitleFor } from "../../../lib/pageMetadata"
 import type { Metadata } from "next"
 import AppShell from "../../../components/shell/AppShell"
@@ -22,8 +23,8 @@ import { robotsFor } from "../../../lib/pageMetadata"
  * still be indexed URL-only, which is what this header is for.
  */
 export const metadata: Metadata = {
-  title: { absolute: fullTitleFor("Profiel") },
-  description: "Een vriend in je vriendenkring: waar ze lezen, en wie jullie samen kennen.",
+  title: { absolute: fullTitleFor(tr("app.vriendenkring.userId.page.profiel")) },
+  description: tr("app.vriendenkring.userId.page.een-vriend-in-je-vriendenkring-waar"),
   robots: robotsFor(false),
 }
 
@@ -34,7 +35,7 @@ export default async function FriendProfilePage({
 }) {
   const { userId } = await params
   return (
-    <AppShell title="Vriendenkring" ownHeading>
+    <AppShell title={tr("app.vriendenkring.userId.page.vriendenkring")} ownHeading>
       <FriendProfilePanel userId={userId} />
     </AppShell>
   )

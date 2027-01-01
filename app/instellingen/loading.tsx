@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import AppShell from "../../components/shell/AppShell"
 import { Skeleton } from "../../components/kit/primitives"
 
@@ -8,8 +9,8 @@ import { Skeleton } from "../../components/kit/primitives"
  */
 export default function InstellingenLoading() {
   return (
-    <AppShell title="Instellingen">
-      <div role="status" aria-label="Instellingen laden" className="flex min-h-full flex-col gap-[22px]">
+    <AppShell title={tr("app.instellingen.loading.instellingen")}>
+      <div role="status" aria-label={tr("app.instellingen.loading.instellingen-laden")} className="flex min-h-full flex-col gap-[22px]">
         <Skeleton className="h-[46px] w-[470px] rounded-[12px] max-md:w-full" />
         <div className="flex min-h-0 flex-1 gap-[18px] max-md:flex-col">
           <div className="flex min-w-0 flex-1 flex-col gap-[18px]">

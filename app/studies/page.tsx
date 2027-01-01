@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '../../lib/authOptions'
@@ -34,7 +35,7 @@ export default async function StudiesPage({ searchParams }: { searchParams: Prom
     boek && isBookStudy(boek) && boek !== state.study?.id && all.some((s) => s.id === boek) ? boek : null
 
   return (
-    <AppShell title="Studie" fit={Boolean(state.study)}>
+    <AppShell title={tr("app.studies.page.studie")} fit={Boolean(state.study)}>
       <PathScreen key={offer ?? 'path'} initial={state} all={all} progress={progress} offer={offer} />
     </AppShell>
   )

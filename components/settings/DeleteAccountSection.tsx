@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { signOut, useSession } from "next-auth/react"
@@ -14,12 +15,12 @@ import { ConfirmDialog } from "../ui/ConfirmDialog"
  */
 
 const DELETED = [
-  "Je profiel: naam, e-mailadres en profielfoto",
-  "Je voortgang: gelezen hoofdstukken, reeksen, XP, niveau en badges",
-  "Je notities, markeringen en bladwijzers",
-  "Je voortgang in studies en leesplannen",
-  "Je berichten in groepen; je verlaat alle groepen en leesplannen",
-  "Je inlogsessies op alle apparaten",
+  tr("components.settings.DeleteAccountSection.je-profiel-naam-e-mailadres-en"),
+  tr("components.settings.DeleteAccountSection.je-voortgang-gelezen-hoofdstukken-reeksen-xp"),
+  tr("components.settings.DeleteAccountSection.je-notities-markeringen-en-bladwijzers"),
+  tr("components.settings.DeleteAccountSection.je-voortgang-in-studies-en-leesplannen"),
+  tr("components.settings.DeleteAccountSection.je-berichten-in-groepen-je-verlaat"),
+  tr("components.settings.DeleteAccountSection.je-inlogsessies-op-alle-apparaten"),
 ]
 
 const FIELD = "bs-field text-[14.5px] text-ink outline-none disabled:cursor-not-allowed disabled:opacity-60"
@@ -72,14 +73,14 @@ export default function DeleteAccountSection() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(typeof data.error === "string" ? data.error : "Er ging iets mis. Probeer het opnieuw.")
+        setError(typeof data.error === "string" ? data.error : tr("components.settings.DeleteAccountSection.er-ging-iets-mis-probeer-het"))
         setPending(false)
         return
       }
       // A full navigation follows, so no toast: it would never be seen.
       await signOut({ callbackUrl: "/" })
     } catch {
-      setError("Er ging iets mis. Probeer het opnieuw.")
+      setError(tr("components.settings.DeleteAccountSection.er-ging-iets-mis-probeer-het"))
       setPending(false)
     }
   }
@@ -87,29 +88,19 @@ export default function DeleteAccountSection() {
   return (
     <section id="instelling-account-verwijderen" className="flex-none scroll-mt-6">
       <div className="bs-card">
-        <h2 className="bs-h2 text-ink">Account verwijderen</h2>
-        <p className="bs-meta mt-0.5">
-          Verwijdert je account en alles wat erbij hoort, op de website en in de app. Dit kun je niet ongedaan maken.
-        </p>
+        <h2 className="bs-h2 text-ink">{tr("components.settings.DeleteAccountSection.account-verwijderen")}</h2>
+        <p className="bs-meta mt-0.5">{tr("components.settings.DeleteAccountSection.verwijdert-je-account-en-alles-wat")}</p>
 
         {status?.isProtected && (
-          <p className="bs-meta mt-2.5">
-            Dit is een beheerdersaccount. Een beheerdersaccount kan niet worden verwijderd; haal eerst de beheerdersrol weg.
-          </p>
+          <p className="bs-meta mt-2.5">{tr("components.settings.DeleteAccountSection.dit-is-een-beheerdersaccount-een-beheerdersaccou")}</p>
         )}
 
         {status && !status.isProtected && status.stripeBlocking && (
-          <p className="bs-meta mt-2.5 !text-warn">
-            Je hebt nog een lopend abonnement. Zeg het eerst op onder Instellingen &gt; Abonnement; daarna kun je je
-            account verwijderen.
-          </p>
+          <p className="bs-meta mt-2.5 !text-warn">{tr("components.settings.DeleteAccountSection.je-hebt-nog-een-lopend-abonnement")}</p>
         )}
 
         {status && !status.isProtected && status.storeSubscription && (
-          <p className="bs-meta mt-2.5 !text-warn">
-            Je abonnement via de App Store of Google Play stopt niet vanzelf. Zeg het op in de instellingen van je
-            telefoon, anders blijft het doorlopen.{" "}
-            <Link href="/account-verwijderen" className="font-semibold underline">Zo zeg je het op</Link>
+          <p className="bs-meta mt-2.5 !text-warn">{rich(tr("components.settings.DeleteAccountSection.je-abonnement-via-de-app-store"), { link: <Link href="/account-verwijderen" className="font-semibold underline">{tr("components.settings.DeleteAccountSection.zo-zeg-je-het-op")}</Link> })}
           </p>
         )}
 
@@ -119,9 +110,7 @@ export default function DeleteAccountSection() {
             onClick={() => setOpen(true)}
             disabled={blocked}
             className={blocked ? "bs-btn bs-btn-off" : "bs-btn bs-btn-d"}
-          >
-            Account verwijderen
-          </button>
+          >{tr("components.settings.DeleteAccountSection.account-verwijderen")}</button>
         </div>
       </div>
 
@@ -129,9 +118,9 @@ export default function DeleteAccountSection() {
         open={open}
         onCancel={close}
         onConfirm={confirmDelete}
-        title="Account definitief verwijderen?"
-        description="Dit kun je niet ongedaan maken. Het volgende wordt verwijderd:"
-        confirmLabel="Account verwijderen"
+        title={tr("components.settings.DeleteAccountSection.account-definitief-verwijderen")}
+        description={tr("components.settings.DeleteAccountSection.dit-kun-je-niet-ongedaan-maken")}
+        confirmLabel={tr("components.settings.DeleteAccountSection.account-verwijderen")}
         pendingLabel="Verwijderen..."
         pending={pending}
         destructive
@@ -141,9 +130,7 @@ export default function DeleteAccountSection() {
           {DELETED.map(item => <li key={item}>{item}</li>)}
         </ul>
 
-        <label htmlFor="verwijder-email" className="mt-4 block text-[13px] font-medium text-ink">
-          Typ je e-mailadres ter bevestiging
-        </label>
+        <label htmlFor="verwijder-email" className="mt-4 block text-[13px] font-medium text-ink">{tr("components.settings.DeleteAccountSection.typ-je-e-mailadres-ter-bevestiging")}</label>
         <input
           id="verwijder-email"
           type="email"
@@ -156,9 +143,7 @@ export default function DeleteAccountSection() {
 
         {status?.hasPassword && (
           <>
-            <label htmlFor="verwijder-wachtwoord" className="mt-3 block text-[13px] font-medium text-ink">
-              Je wachtwoord
-            </label>
+            <label htmlFor="verwijder-wachtwoord" className="mt-3 block text-[13px] font-medium text-ink">{tr("components.settings.DeleteAccountSection.je-wachtwoord")}</label>
             <input
               id="verwijder-wachtwoord"
               type="password"

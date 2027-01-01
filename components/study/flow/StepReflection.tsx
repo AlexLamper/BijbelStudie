@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, CloudOff, RotateCcw } from 'lucide-react';
 
@@ -200,14 +201,14 @@ export default function StepReflection({
 
   return (
     <LessonLayout
-      eyebrow={eyebrow ?? 'Toepassing'}
+      eyebrow={eyebrow ?? tr("components.study.flow.StepReflection.toepassing")}
       heading={reflection.question}
       headingClassName="max-w-[30ch] sm:text-[27px] leading-[1.3] tracking-[-0.4px]"
       padTop={30}
       aside={
         <>
           {reflection.prompts && reflection.prompts.length > 0 ? (
-            <Marginal label="Als je vastloopt">
+            <Marginal label={tr("components.study.flow.StepReflection.als-je-vastloopt")}>
               <ul className="space-y-2">
                 {reflection.prompts.map((prompt, index) => (
                   <li key={index}>{prompt}</li>
@@ -217,13 +218,13 @@ export default function StepReflection({
           ) : null}
 
           {reflection.memoryVerse ? (
-            <Marginal label="Neem mee deze week">
+            <Marginal label={tr("components.study.flow.StepReflection.neem-mee-deze-week")}>
               <p className="tabular-nums">{reflection.memoryVerse}</p>
             </Marginal>
           ) : null}
 
           {passageReference ? (
-            <Marginal label="Gelezen">
+            <Marginal label={tr("components.study.flow.StepReflection.gelezen")}>
               <p className="tabular-nums">{passageReference}</p>
             </Marginal>
           ) : null}
@@ -235,9 +236,7 @@ export default function StepReflection({
           className="mt-5 rounded-lg border p-3 text-sm"
           style={{ borderColor: 'rgba(217,119,6,0.45)', backgroundColor: 'rgba(217,119,6,0.10)' }}
         >
-          <p className={`mb-2 ${INK}`}>
-            Er staat een nieuwere versie van je antwoord op dit apparaat, die niet is opgeslagen.
-          </p>
+          <p className={`mb-2 ${INK}`}>{tr("components.study.flow.StepReflection.er-staat-een-nieuwere-versie-van")}</p>
           <div className="flex gap-2">
             <button
               type="button"
@@ -248,8 +247,7 @@ export default function StepReflection({
               className={`press inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 ${FOCUS_RING}`}
               style={{ backgroundColor: AMBER_DEEP }}
             >
-              <RotateCcw size={12} /> Herstel die versie
-            </button>
+              <RotateCcw size={12} />{tr("components.study.flow.StepReflection.herstel-die-versie")}</button>
             <button
               type="button"
               onClick={() => {
@@ -261,9 +259,7 @@ export default function StepReflection({
                 setRecovered(null);
               }}
               className={`rounded-md border border-les-card-line px-2.5 py-1.5 text-xs font-medium ${INK} transition-colors hover:bg-les-card ${FOCUS_RING}`}
-            >
-              Negeren
-            </button>
+            >{tr("components.study.flow.StepReflection.negeren")}</button>
           </div>
         </div>
       )}
@@ -274,32 +270,28 @@ export default function StepReflection({
       <label
         htmlFor="study-reflection"
         className={`mt-7 block text-[10.5px] font-semibold uppercase tracking-[1.1px] ${INK_FAINT}`}
-      >
-        Jouw aantekening
-      </label>
+      >{tr("components.study.flow.StepReflection.jouw-aantekening")}</label>
       <textarea
         id="study-reflection"
         value={text}
         onChange={(event) => handleChange(event.target.value)}
         onBlur={() => void persist(latest.current)}
         maxLength={MAX_CHARS}
-        placeholder={reflection.placeholder ?? 'Schrijf hier je antwoord...'}
-        aria-label="Je antwoord"
+        placeholder={reflection.placeholder ?? tr("components.study.flow.StepReflection.schrijf-hier-je-antwoord")}
+        aria-label={tr("components.study.flow.StepReflection.je-antwoord")}
         className={`mt-2 h-[250px] w-full resize-y rounded-[12px] border border-les-card-line bg-les-card px-[17px] py-[15px] text-[14.5px] max-md:h-[200px] max-md:px-[14px] max-md:text-[16px] leading-[1.7] text-les-ink placeholder:text-les-faint ${FOCUS_RING}`}
       />
 
       <div className={`mt-2 flex items-center justify-between text-[12px] ${INK_FAINT}`}>
         <span aria-live="polite">
-          {saveState === 'saving' && 'Opslaan...'}
+          {saveState === 'saving' && tr("components.study.flow.StepReflection.opslaan")}
           {saveState === 'saved' && (
             <span className="inline-flex items-center gap-1 text-les-accent">
-              <Check size={12} /> Opgeslagen
-            </span>
+              <Check size={12} />{tr("components.study.flow.StepReflection.opgeslagen")}</span>
           )}
           {saveState === 'error' && (
             <span className="inline-flex items-center gap-1 text-[#B45309] dark:text-amber-400">
-              <CloudOff size={12} /> Niet opgeslagen - je tekst staat nog op dit apparaat
-            </span>
+              <CloudOff size={12} />{tr("components.study.flow.StepReflection.niet-opgeslagen-je-tekst-staat-nog")}</span>
           )}
         </span>
         <span className="tabular-nums">
@@ -312,12 +304,8 @@ export default function StepReflection({
           from a list, not applying anything. */}
       {practices.length > 0 ? (
         <fieldset className="mt-8 border-t border-les-line pt-6">
-          <legend className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${INK_FAINT}`}>
-            Deze week
-          </legend>
-          <p className={`mt-2 max-w-[34rem] text-[13px] leading-[1.6] ${INK_MUTED}`}>
-            Kies wat je echt gaat doen. Wat je aanvinkt komt onder je aantekening te staan.
-          </p>
+          <legend className={`text-[10.5px] font-semibold uppercase tracking-[1.1px] ${INK_FAINT}`}>{tr("components.study.flow.StepReflection.deze-week")}</legend>
+          <p className={`mt-2 max-w-[34rem] text-[13px] leading-[1.6] ${INK_MUTED}`}>{tr("components.study.flow.StepReflection.kies-wat-je-echt-gaat-doen")}</p>
           <ul className="mt-3 space-y-2">
             {practices.map((practice) => {
               const checked = practicesDone.includes(practice);
@@ -345,9 +333,7 @@ export default function StepReflection({
         </fieldset>
       ) : null}
 
-      <p className={`mt-6 max-w-[30rem] text-[12px] leading-[1.55] ${INK_MUTED}`}>
-        Schrijf je iets op, dan wordt het bij het afronden bewaard als notitie, terug te vinden bij Notities.
-      </p>
+      <p className={`mt-6 max-w-[30rem] text-[12px] leading-[1.55] ${INK_MUTED}`}>{tr("components.study.flow.StepReflection.schrijf-je-iets-op-dan-wordt")}</p>
     </LessonLayout>
   );
 }

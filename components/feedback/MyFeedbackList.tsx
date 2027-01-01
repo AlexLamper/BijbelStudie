@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import { Card } from "../kit/primitives"
 import type { MineItem, MineStatus } from "../../lib/feedbackMine"
@@ -13,10 +14,10 @@ import type { MineItem, MineStatus } from "../../lib/feedbackMine"
  */
 
 const STEPS: { key: MineStatus; label: string }[] = [
-  { key: "ontvangen", label: "Ontvangen" },
-  { key: "bekeken", label: "Bekeken" },
-  { key: "gepland", label: "Gepland" },
-  { key: "opgelost", label: "Opgelost" },
+  { key: "ontvangen", label: tr("components.feedback.MyFeedbackList.ontvangen") },
+  { key: "bekeken", label: tr("components.feedback.MyFeedbackList.bekeken") },
+  { key: "gepland", label: tr("components.feedback.MyFeedbackList.gepland") },
+  { key: "opgelost", label: tr("components.feedback.MyFeedbackList.opgelost") },
 ]
 
 function formatDate(iso: string): string {
@@ -55,7 +56,7 @@ export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {
   if (error) {
     return (
       <Card className="!p-[22px]">
-        <p className="text-[13.5px] text-ink-muted">Je feedback kon niet worden geladen. Probeer het later opnieuw.</p>
+        <p className="text-[13.5px] text-ink-muted">{tr("components.feedback.MyFeedbackList.je-feedback-kon-niet-worden-geladen")}</p>
       </Card>
     )
   }
@@ -72,10 +73,8 @@ export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {
   if (items.length === 0) {
     return (
       <Card className="!p-[22px]">
-        <h2 className="text-[16px] font-bold text-ink">Nog geen feedback</h2>
-        <p className="mt-1.5 text-[13.5px] leading-[1.6] text-ink-muted">
-          Wat je hier via het formulier stuurt, verschijnt in deze lijst. Je ziet dan ook wat ermee gebeurt.
-        </p>
+        <h2 className="text-[16px] font-bold text-ink">{tr("components.feedback.MyFeedbackList.nog-geen-feedback")}</h2>
+        <p className="mt-1.5 text-[13.5px] leading-[1.6] text-ink-muted">{tr("components.feedback.MyFeedbackList.wat-je-hier-via-het-formulier")}</p>
       </Card>
     )
   }
@@ -99,7 +98,7 @@ export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {
               <p className="bs-body mt-1 line-clamp-3 whitespace-pre-wrap break-words">{item.message}</p>
             )}
 
-            <ol className="mt-4 grid grid-cols-4 gap-2" aria-label={`Status: ${item.statusLabel}`}>
+            <ol className="mt-4 grid grid-cols-4 gap-2" aria-label={tr("components.feedback.MyFeedbackList.status", { statusLabel: item.statusLabel })}>
               {STEPS.map((step, i) => (
                 <li key={step.key} aria-current={i === stepIndex ? "step" : undefined} className="min-w-0">
                   <div className="bs-bar bs-sm">
@@ -117,8 +116,7 @@ export default function MyFeedbackList({ onSeen }: { onSeen?: () => void }) {
 
             {item.replies.map((reply, i) => (
               <div key={i} className="mt-[14px] rounded-[14px] bg-teal-faint px-4 py-3">
-                <p className="bs-eyebrow !text-[12px] !normal-case !tracking-normal">
-                  Antwoord van de maker · {formatDate(reply.at)}
+                <p className="bs-eyebrow !text-[12px] !normal-case !tracking-normal">{rich(tr("components.feedback.MyFeedbackList.antwoord-van-de-maker"), { at: formatDate(reply.at) })}
                 </p>
                 <p className="bs-body mt-1 whitespace-pre-wrap break-words !text-ink">{reply.body}</p>
               </div>

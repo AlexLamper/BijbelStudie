@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
@@ -67,8 +68,8 @@ function useChapterMarks() {
 }
 
 const TESTAMENTS = [
-  { id: 'oude-testament', label: 'Oude Testament' },
-  { id: 'nieuwe-testament', label: 'Nieuwe Testament' },
+  { id: 'oude-testament', label: tr("components.learn.ChapterDialog.oude-testament") },
+  { id: 'nieuwe-testament', label: tr("components.learn.ChapterDialog.nieuwe-testament") },
 ] as const;
 
 /** "Kies een hoofdstuk": a book, a chapter, and straight into that one lesson. */
@@ -88,19 +89,18 @@ export default function ChapterDialog({
   const book = useMemo(() => books.find((b) => b.slug === slug) ?? null, [books, slug]);
 
   return (
-    <LearnModal label="Kies een hoofdstuk" onClose={onClose} width={576} side="right" className="flex !max-h-[85vh] flex-col !overflow-hidden !p-0">
+    <LearnModal label={tr("components.learn.ChapterDialog.kies-een-hoofdstuk")} onClose={onClose} width={576} side="right" className="flex !max-h-[85vh] flex-col !overflow-hidden !p-0">
       <div className="flex-none border-b border-line py-5 pb-3.5 pl-6 pr-16">
-        <h2 className="bs-h2">{book ? book.title : 'Kies een hoofdstuk'}</h2>
+        <h2 className="bs-h2">{book ? book.title : tr("components.learn.ChapterDialog.kies-een-hoofdstuk")}</h2>
         <p className="bs-meta">
-          {book ? 'Bestudeer één hoofdstuk, zonder een hele studie te starten.' : 'Kies eerst een bijbelboek.'}
+          {book ? tr("components.learn.ChapterDialog.bestudeer-een-hoofdstuk-zonder-een-hele") : tr("components.learn.ChapterDialog.kies-eerst-een-bijbelboek")}
         </p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-3.5">
         {book ? (
           <>
             <button type="button" onClick={() => setSlug(null)} className="bs-link mb-3 inline-flex items-center gap-1.5">
-              <ArrowLeft size={16} strokeWidth={2.4} aria-hidden /> Alle boeken
-            </button>
+              <ArrowLeft size={16} strokeWidth={2.4} aria-hidden />{tr("components.learn.ChapterDialog.alle-boeken")}</button>
             <div className="grid grid-cols-8 gap-2 max-sm:grid-cols-5">
               {Array.from({ length: book.chapters }, (_, i) => i + 1).map((chapter) => {
                 const isStudied = studied.get(codeOf(book.title))?.has(chapter) ?? false;
@@ -110,7 +110,7 @@ export default function ChapterDialog({
                     key={chapter}
                     type="button"
                     data-track="chapter_study_picker_choose"
-                    aria-label={`${book.title} ${chapter}${isStudied ? ', bestudeerd' : isRead ? ', gelezen' : ''}`}
+                    aria-label={`${book.title} ${chapter}${isStudied ? tr("components.learn.ChapterDialog.bestudeerd") : isRead ? tr("components.learn.ChapterDialog.gelezen") : ''}`}
                     onClick={() => {
                       onClose();
                       router.push(`/studie/hoofdstuk/${book.slug}/${chapter}`);
@@ -130,11 +130,9 @@ export default function ChapterDialog({
             </div>
             <div className="bs-small mt-3.5 flex gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden className="h-3.5 w-3.5 rounded-[5px] border-2 border-teal" /> Gelezen
-              </span>
+                <span aria-hidden className="h-3.5 w-3.5 rounded-[5px] border-2 border-teal" />{tr("components.learn.ChapterDialog.gelezen-2")}</span>
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden className="h-3.5 w-3.5 rounded-[5px] bg-teal" /> Bestudeerd
-              </span>
+                <span aria-hidden className="h-3.5 w-3.5 rounded-[5px] bg-teal" />{tr("components.learn.ChapterDialog.bestudeerd-2")}</span>
             </div>
           </>
         ) : (

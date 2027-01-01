@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useState } from "react"
 import Link from "next/link"
 
@@ -20,13 +21,7 @@ export default function UnsubscribeButton({ u, k, t }: { u: string; k: string; t
 
   if (state === "done") {
     return (
-      <p className="mt-5 text-[15px] leading-[1.6] text-ink">
-        Gelukt, je bent afgemeld. Wil je het later weer aanzetten? Dat kan bij{" "}
-        <Link href="/instellingen" className="font-semibold text-teal">
-          Instellingen
-        </Link>
-        .
-      </p>
+      <p className="mt-5 text-[15px] leading-[1.6] text-ink">{rich(tr("app.afmelden.UnsubscribeButton.gelukt-je-bent-afgemeld-wil-je"), { link: <Link href="/instellingen" className="font-semibold text-teal">{tr("app.afmelden.UnsubscribeButton.instellingen")}</Link> })}</p>
     )
   }
 
@@ -38,12 +33,10 @@ export default function UnsubscribeButton({ u, k, t }: { u: string; k: string; t
         disabled={state === "busy"}
         className="inline-flex h-11 items-center rounded-btn bg-teal px-5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        {state === "busy" ? "Bezig..." : "Afmelden"}
+        {state === "busy" ? tr("app.afmelden.UnsubscribeButton.bezig") : tr("app.afmelden.UnsubscribeButton.afmelden")}
       </button>
       {state === "error" && (
-        <p className="mt-3 text-[13.5px] text-ink-muted">
-          Dat lukte niet. Probeer het nog eens, of zet het uit bij Instellingen.
-        </p>
+        <p className="mt-3 text-[13.5px] text-ink-muted">{tr("app.afmelden.UnsubscribeButton.dat-lukte-niet-probeer-het-nog")}</p>
       )}
     </div>
   )

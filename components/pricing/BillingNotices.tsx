@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { AlertTriangle, CalendarClock, Loader2, PauseCircle, X } from "lucide-react"
@@ -101,17 +102,10 @@ export function BillingNotices() {
       <div className={`${NOTICE} border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/30`}>
         <AlertTriangle size={18} aria-hidden className="mt-0.5 flex-shrink-0 text-danger dark:text-red-400" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-ink">
-            Je betaling is niet gelukt
-          </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-            We konden je laatste betaling niet verwerken - meestal is de kaart verlopen.
-            Werk je gegevens bij om je toegang te behouden.
-          </p>
+          <p className="text-sm font-semibold text-ink">{tr("components.pricing.BillingNotices.je-betaling-is-niet-gelukt")}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{tr("components.pricing.BillingNotices.we-konden-je-laatste-betaling-niet")}</p>
           <button onClick={openPortal} disabled={busy} className="bs-btn bs-btn-bad bs-btn-sm mt-2.5">
-            {busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null}
-            Betaalgegevens bijwerken
-          </button>
+            {rich(tr("components.pricing.BillingNotices.betaalgegevens-bijwerken"), { null: busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null })}</button>
         </div>
       </div>
     )
@@ -137,16 +131,12 @@ export function BillingNotices() {
       <div className={`${NOTICE} border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-950/30`}>
         <PauseCircle size={18} aria-hidden className="mt-0.5 flex-shrink-0 text-warn dark:text-amber-400" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-ink">
-            Je abonnement is gepauzeerd
-          </p>
+          <p className="text-sm font-semibold text-ink">{tr("components.pricing.BillingNotices.je-abonnement-is-gepauzeerd")}</p>
           <p className="mt-0.5 text-xs text-ink-muted">
-            {resumesAt ? `Het hervat automatisch op ${resumesAt}.` : "Het hervat automatisch."}
+            {resumesAt ? tr("components.pricing.BillingNotices.het-hervat-automatisch-op", { resumesAt: resumesAt }) : tr("components.pricing.BillingNotices.het-hervat-automatisch")}
           </p>
           <button onClick={resume} disabled={busy} className={ACTION}>
-            {busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null}
-            Nu hervatten
-          </button>
+            {rich(tr("components.pricing.BillingNotices.nu-hervatten"), { null: busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null })}</button>
         </div>
       </div>
     )
@@ -175,23 +165,15 @@ export function BillingNotices() {
       <div className={`relative ${NOTICE} border-line bg-teal-faint`}>
         <CalendarClock size={18} aria-hidden className="mt-0.5 flex-shrink-0 text-teal-dark dark:text-teal-400" />
         <div className="min-w-0 flex-1 pr-6">
-          <p className="text-sm font-semibold text-ink">
-            Stap over op jaarlijks en bespaar {annualSavingVsLegacyMonthly()}
+          <p className="text-sm font-semibold text-ink">{rich(tr("components.pricing.BillingNotices.stap-over-op-jaarlijks-en-bespaar"), { annualSavingVsLegacyMonthly: annualSavingVsLegacyMonthly() })}
           </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-            Je gebruikt BijbelStudie al een tijd. Op het jaarplan betaal je{" "}
-            {effectivePerMonth(PLANS.annual)} per maand in plaats van{" "}
-            {euro(LEGACY_MONTHLY_CENTS)}. Wat je deze maand al betaald hebt,
-            wordt verrekend.
-          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{rich(tr("components.pricing.BillingNotices.je-gebruikt-bijbelstudie-al-een-tijd"), { annual: effectivePerMonth(PLANS.annual), lEGACY_MONTHLY_CENTS: euro(LEGACY_MONTHLY_CENTS) })}</p>
           <button onClick={accept} disabled={busy} className={ACTION}>
-            {busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null}
-            Overstappen naar jaarlijks
-          </button>
+            {rich(tr("components.pricing.BillingNotices.overstappen-naar-jaarlijks"), { null: busy ? <Loader2 size={12} aria-hidden className="animate-spin" /> : null })}</button>
         </div>
         <button
           onClick={dismiss}
-          aria-label="Sluiten"
+          aria-label={tr("components.pricing.BillingNotices.sluiten")}
           className="absolute right-3 top-3 max-md:right-1 max-md:top-1 max-md:flex max-md:h-10 max-md:w-10 max-md:items-center max-md:justify-center rounded-btn text-ink-faint outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-[#0D9488]"
         >
           <X size={14} aria-hidden />

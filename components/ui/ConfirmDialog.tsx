@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 
@@ -37,8 +38,8 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = "Bevestigen",
-  cancelLabel = "Annuleren",
+  confirmLabel = tr("components.ui.ConfirmDialog.bevestigen"),
+  cancelLabel = tr("components.ui.ConfirmDialog.annuleren"),
   pendingLabel,
   pending = false,
   destructive = false,

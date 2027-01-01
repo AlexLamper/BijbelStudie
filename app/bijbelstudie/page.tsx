@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import type { Metadata } from "next";
 import { generatePageMetadata } from "../../lib/pageMetadata";
 import { GUIDE_HUB } from "../../lib/content/guides";
@@ -23,8 +24,8 @@ export const metadata: Metadata = generatePageMetadata("guideHub");
 export const dynamic = "force-static";
 
 const CRUMBS = [
-  { name: "Home", path: "/" },
-  { name: "Bijbelstudie", path: "/bijbelstudie" },
+  { name: tr("app.bijbelstudie.page.home"), path: "/" },
+  { name: tr("app.bijbelstudie.page.bijbelstudie"), path: "/bijbelstudie" },
 ];
 
 export default function BijbelstudieHubPage() {

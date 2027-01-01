@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import { LayoutGrid, List } from "lucide-react";
@@ -46,14 +47,14 @@ export function BronnenOverview({ groups, works }: { groups: OverviewGroup[]; wo
     );
 
   const chips: { id: Filter; label: string; count: number }[] = [
-    { id: "alles", label: "Alles", count: works.length },
+    { id: "alles", label: tr("components.bronnen.BronnenOverview.alles"), count: works.length },
     ...present.map(g => ({ id: g.id, label: g.chip, count: g.works.length })),
   ];
 
   return (
     <div className="min-w-0">
       <div className="mb-[22px] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter op soort">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={tr("components.bronnen.BronnenOverview.filter-op-soort")}>
           {chips.map(chip => (
             <button
               key={chip.id}
@@ -67,11 +68,11 @@ export function BronnenOverview({ groups, works }: { groups: OverviewGroup[]; wo
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Weergave" className="bs-seg">
+        <div role="group" aria-label={tr("components.bronnen.BronnenOverview.weergave")} className="bs-seg">
           {(
             [
-              { value: "grid", label: "Rasterweergave", Icon: LayoutGrid },
-              { value: "list", label: "Lijstweergave", Icon: List },
+              { value: "grid", label: tr("components.bronnen.BronnenOverview.rasterweergave"), Icon: LayoutGrid },
+              { value: "list", label: tr("components.bronnen.BronnenOverview.lijstweergave"), Icon: List },
             ] as const
           ).map(({ value, label, Icon }) => {
             const active = (value === "list") === list;
@@ -144,7 +145,7 @@ export function BronnenOverview({ groups, works }: { groups: OverviewGroup[]; wo
                       <span className="mt-auto flex min-h-[22px] items-center justify-between gap-2.5">
                         <span className="bs-small bs-trunc bs-num">{work.countLabel}</span>
                         {busy && (
-                          <span className="bs-small bs-num font-bold" aria-label={`${pct(read, total)}% gelezen`}>
+                          <span className="bs-small bs-num font-bold" aria-label={tr("components.bronnen.BronnenOverview.gelezen", { total: pct(read, total) })}>
                             {pct(read, total)}%
                           </span>
                         )}

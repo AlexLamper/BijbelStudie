@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Btn } from '../../components/kit/Btn';
@@ -34,18 +35,14 @@ export default function StudyError({
     <div className="bs flex min-h-[100dvh] items-center justify-center bg-ground px-5 py-12">
       <div className="flex w-full max-w-md flex-col items-center text-center">
         <PathArt name="hourglass" size={112} />
-        <h1 className="bs-h1 mt-3">De studie kon even niet worden geladen</h1>
-        <p className="bs-body mt-1.5">
-          Dit is bijna altijd tijdelijk. Je voortgang, je reflectie en je quizantwoorden zijn
-          bewaard - probeer het opnieuw.
-        </p>
+        <h1 className="bs-h1 mt-3">{tr("app.studies.error.de-studie-kon-even-niet-worden")}</h1>
+        <p className="bs-body mt-1.5">{tr("app.studies.error.dit-is-bijna-altijd-tijdelijk-je")}</p>
         <div className="mt-5 flex justify-center gap-2.5 max-sm:w-full max-sm:flex-col">
           <Btn onClick={reset}>
-            <RotateCcw size={16} aria-hidden /> Opnieuw proberen
-          </Btn>
-          <Btn kind="s" href="/studies">Alle studies</Btn>
+            <RotateCcw size={16} aria-hidden />{tr("app.studies.error.opnieuw-proberen")}</Btn>
+          <Btn kind="s" href="/studies">{tr("app.studies.error.alle-studies")}</Btn>
         </div>
-        {error.digest ? <p className="bs-small mt-5">Foutcode: {error.digest}</p> : null}
+        {error.digest ? <p className="bs-small mt-5">{rich(tr("app.studies.error.foutcode"), { digest: error.digest })}</p> : null}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import type { Metadata } from "next"
 import LandingPage from "../components/landing/LandingPage"
 import { reviewsDataFromSummary } from "../components/landing/ReviewsRow"
@@ -13,7 +14,7 @@ import { graph, webPageNode, faqNode } from "../lib/seo/structuredData"
 // bijbelstudie") belongs to /bijbelstudie, which links back here.
 // Kept under ~155 characters: Google cuts a longer snippet off mid-sentence.
 const HOME_DESCRIPTION =
-  "BijbelStudie: bijbelstudie online en in de app. Lees de Bijbel met uitleg, commentaren, grondtekst, begeleide studies en een AI-assistent. Gratis beginnen."
+  tr("app.page.bijbelstudie-bijbelstudie-online-en-in-de")
 
 export const metadata: Metadata = {
   // `absolute` bypasses the "BijbelStudie - %s" template so the homepage title

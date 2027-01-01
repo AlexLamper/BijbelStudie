@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Check } from "lucide-react"
@@ -41,7 +42,7 @@ export default function GoalCard({
   const minutes = goal?.minutes ?? 10
   const read = Math.min(goal?.minutesRead ?? 0, 999)
   const xpPct = xpForNextLevel > 0 ? Math.min(100, Math.round((xpIntoLevel / xpForNextLevel) * 100)) : 0
-  const pickLabel = goal && !goal.chosen ? "Kies je doel" : "Doel aanpassen"
+  const pickLabel = goal && !goal.chosen ? tr("components.dashboard.GoalCard.kies-je-doel") : tr("components.dashboard.GoalCard.doel-aanpassen")
 
   return (
     <section className="bs-card">
@@ -62,9 +63,9 @@ export default function GoalCard({
           </GoalRing>
         </button>
         <div className="min-w-0 flex-1">
-          <h2 className="bs-h3">Dagdoel lezen</h2>
+          <h2 className="bs-h3">{tr("components.dashboard.GoalCard.dagdoel-lezen")}</h2>
           <p className="bs-meta bs-num">
-            {goal?.reached ? `${minutes} minuten gelezen vandaag` : `${read} van ${minutes} minuten vandaag`}
+            {goal?.reached ? tr("components.dashboard.GoalCard.minuten-gelezen-vandaag", { minutes: minutes }) : tr("components.dashboard.GoalCard.van-minuten-vandaag", { read: read, minutes: minutes })}
           </p>
           <button type="button" onClick={() => setPicking(v => !v)} className="bs-link mt-0.5">
             {pickLabel}
@@ -73,13 +74,11 @@ export default function GoalCard({
       </div>
 
       {celebrate && (
-        <p role="status" className="bs-a-rise mt-3 rounded-[12px] bg-teal-tint px-3 py-2 text-[13px] font-bold text-link">
-          Dagdoel gehaald. +10 XP.
-        </p>
+        <p role="status" className="bs-a-rise mt-3 rounded-[12px] bg-teal-tint px-3 py-2 text-[13px] font-bold text-link">{tr("components.dashboard.GoalCard.dagdoel-gehaald-10-xp")}</p>
       )}
 
       {picking && (
-        <div className="bs-a-rise mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Dagdoel in minuten">
+        <div className="bs-a-rise mt-3 grid grid-cols-2 gap-2" role="group" aria-label={tr("components.dashboard.GoalCard.dagdoel-in-minuten")}>
           {DAILY_GOAL_OPTIONS.map(option => {
             const active = Boolean(goal?.chosen) && option === minutes
             return (
@@ -93,8 +92,7 @@ export default function GoalCard({
                 }}
                 className={active ? "bs-btn bs-btn-p bs-btn-sm px-0" : "bs-btn bs-btn-s bs-btn-sm px-0"}
               >
-                {option} min
-              </button>
+                {rich(tr("components.dashboard.GoalCard.min"), { option: option })}</button>
             )
           })}
         </div>
@@ -102,13 +100,13 @@ export default function GoalCard({
 
       <Link href="/profiel" className="mt-3.5 block border-t border-line pt-3 no-underline">
         <span className="flex items-baseline">
-          <b className="flex-1 text-[14.5px] text-ink">Niveau {level}</b>
-          <span className="bs-meta bs-num">{xpIntoLevel} / {xpForNextLevel} XP</span>
+          <b className="flex-1 text-[14.5px] text-ink">{rich(tr("components.dashboard.GoalCard.niveau"), { level: level })}</b>
+          <span className="bs-meta bs-num">{rich(tr("components.dashboard.GoalCard.xp"), { xpIntoLevel: xpIntoLevel, xpForNextLevel: xpForNextLevel })}</span>
         </span>
         <span
           className="bs-bar bs-sm mt-2 block"
           role="progressbar"
-          aria-label={`XP naar niveau ${level + 1}`}
+          aria-label={tr("components.dashboard.GoalCard.xp-naar-niveau", { level: level + 1 })}
           aria-valuenow={xpPct}
           aria-valuemin={0}
           aria-valuemax={100}

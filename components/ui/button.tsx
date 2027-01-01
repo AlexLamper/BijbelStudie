@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -51,6 +52,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     )
   }
 )
-Button.displayName = "Button"
+Button.displayName = tr("components.ui.button.button")
 
 export { Button, buttonVariants }

@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import ThumbsSignal from "./ThumbsSignal"
 
 /**
@@ -22,10 +23,10 @@ export default function LessonThumbs({
 }) {
   return (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${className}`}>
-      <span className="text-[12px] text-ink-muted">Was deze les goed?</span>
+      <span className="text-[12px] text-ink-muted">{tr("components.feedback.LessonThumbs.was-deze-les-goed")}</span>
       <ThumbsSignal
         kind="lesson_quality"
-        label="Was deze les goed?"
+        label={tr("components.feedback.LessonThumbs.was-deze-les-goed")}
         payload={{ studyId, lessonDay, path: `/studie/${studyId}` }}
       />
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Brain, Check, Lock, Play, RotateCcw } from 'lucide-react';
@@ -64,7 +65,7 @@ function sectionLabels(nodes: LearnNode[]): Map<number, string> {
     const count = end - i;
     const blocks = Math.ceil(count / MAX_BLOCK);
     const size = Math.ceil(count / blocks);
-    for (let b = 0; b < blocks; b += 1) labels.set(i + b * size, b === 0 ? `Deel ${number}` : `Deel ${number} · vervolg`);
+    for (let b = 0; b < blocks; b += 1) labels.set(i + b * size, b === 0 ? tr("components.learn.PathNodes.deel", { number: number }) : tr("components.learn.PathNodes.deel-vervolg", { number: number }));
     i = end;
   }
   return labels;
@@ -250,9 +251,7 @@ export default function PathNodes({
                   <span
                     className="bs-a-bob border border-line bg-surface text-center font-bold leading-[1.5] text-link shadow-[0_2px_8px_rgba(17,24,39,.10)]"
                     style={{ borderRadius: px(10), padding: `${px(5.5)}px 0`, width: px(73), fontSize: scale * 13.2 }}
-                  >
-                    START
-                  </span>
+                  >{tr("components.learn.PathNodes.start")}</span>
                 </div>
               </>
             ) : null}
@@ -271,7 +270,7 @@ export default function PathNodes({
                 setLockedId(null);
                 setOpenId(open && !current ? currentId : node.id);
               }}
-              aria-label={`${node.title}${locked ? ', op slot' : node.state === 'done' ? ', klaar' : ''}`}
+              aria-label={`${node.title}${locked ? tr("components.learn.PathNodes.op-slot") : node.state === 'done' ? tr("components.learn.PathNodes.klaar") : ''}`}
               aria-expanded={locked ? bubble : open}
               className={`absolute flex items-start rounded-full outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 ${locked ? '[--edge:#b8babe] [--face:var(--line)] dark:[--edge:#2d2d2d] dark:[--face:#454545]' : '[--edge:var(--teal-edge)] [--face:#0D9488]'} group`}
               style={{ left: x - size / 2, top: -size / 2, width: size, height: size + 1 }}
@@ -319,9 +318,7 @@ export default function PathNodes({
                   transformOrigin: `${x - cardLeft}px 0`,
                 }}
               >
-                <Caret at={x - cardLeft} size={px(12)} className="bg-surface dark:bg-[#333]" />
-                Rond eerst alle stappen hierboven af om deze te openen
-              </motion.div>
+                <Caret at={x - cardLeft} size={px(12)} className="bg-surface dark:bg-[#333]" />{tr("components.learn.PathNodes.rond-eerst-alle-stappen-hierboven-af")}</motion.div>
             ) : null}
           </div>
         );

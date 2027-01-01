@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import AppShell from "../../components/shell/AppShell"
 import { Card, Skeleton } from "../../components/kit/primitives"
 
@@ -11,8 +12,8 @@ import { Card, Skeleton } from "../../components/kit/primitives"
  */
 export default function GroepenLoading() {
   return (
-    <AppShell title="Groepen">
-      <div role="status" aria-label="Groepen laden" className="max-w-[64rem]">
+    <AppShell title={tr("app.groepen.loading.groepen")}>
+      <div role="status" aria-label={tr("app.groepen.loading.groepen-laden")} className="max-w-[64rem]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-3">
             <Skeleton className="h-3 w-20" />

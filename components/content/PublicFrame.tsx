@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link";
 import { BrandIcon } from "../ui/BrandIcon";
 import { Footer } from "../landing/footer";
@@ -35,17 +36,14 @@ export function PublicFrame({
             className="flex min-w-0 items-center gap-2 text-[15px] font-bold tracking-[-0.2px] text-ink no-underline"
           >
             <BrandIcon size={26} className="flex-none" priority />
-            <span className="truncate">
-              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+            <span className="truncate">{rich(tr("components.content.PublicFrame.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.content.PublicFrame.studie")}</span> })}
             </span>
           </Link>
           <div className="flex-1" />
           <Link
             href="/"
             className="flex-none text-[13px] font-semibold text-teal no-underline hover:text-teal-dark dark:text-teal-400 dark:hover:text-teal-300"
-          >
-            Terug naar home
-          </Link>
+          >{tr("components.content.PublicFrame.terug-naar-home")}</Link>
         </div>
       </header>
 

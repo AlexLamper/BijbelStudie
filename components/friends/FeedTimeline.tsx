@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Ban, ChevronLeft, ChevronRight, Copy, Ellipsis, Flag, Heart, MessageSquare } from "lucide-react"
@@ -28,19 +29,19 @@ const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(
 
 function dayTitle(day: Date): string {
   const diff = Math.round((midnight(new Date()).getTime() - day.getTime()) / 86_400_000)
-  if (diff === 0) return "Vandaag"
-  if (diff === 1) return "Gisteren"
+  if (diff === 0) return tr("components.friends.FeedTimeline.vandaag")
+  if (diff === 1) return tr("components.friends.FeedTimeline.gisteren")
   const name = WEEKDAYS[day.getDay()]
   return name[0].toUpperCase() + name.slice(1)
 }
 
 const REASONS: Record<ReportReason, string> = {
-  spam: "Spam of reclame",
-  inappropriate: "Ongepast",
-  hate: "Haatdragend",
-  harassment: "Pesten of lastigvallen",
-  misinformation: "Onjuiste informatie",
-  other: "Iets anders",
+  spam: tr("components.friends.FeedTimeline.spam-of-reclame"),
+  inappropriate: tr("components.friends.FeedTimeline.ongepast"),
+  hate: tr("components.friends.FeedTimeline.haatdragend"),
+  harassment: tr("components.friends.FeedTimeline.pesten-of-lastigvallen"),
+  misinformation: tr("components.friends.FeedTimeline.onjuiste-informatie"),
+  other: tr("components.friends.FeedTimeline.iets-anders"),
 }
 
 /** The dots: copy the text, report the post or block its author. */
@@ -48,7 +49,7 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
   const [open, setOpen] = useState<null | "menu" | "report" | "block" | "done">(null)
   const box = useRef<HTMLSpanElement>(null)
   const [message, setMessage] = useState("")
-  const name = post.authorName.trim() || "Deze persoon"
+  const name = post.authorName.trim() || tr("components.friends.FeedTimeline.deze-persoon")
 
   useEffect(() => {
     if (!open) return
@@ -64,13 +65,13 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
 
   async function report(reason: ReportReason) {
     const result = await friendsClient.report(post.id, { reason })
-    setMessage(result.ok ? "Bedankt, we kijken ernaar." : result.message)
+    setMessage(result.ok ? tr("components.friends.FeedTimeline.bedankt-we-kijken-ernaar") : result.message)
     setOpen("done")
   }
   async function block() {
     const result = await friendsClient.block(post.authorId)
     if (result.ok) onBlocked?.()
-    setMessage(result.ok ? `${name} is geblokkeerd.` : result.message)
+    setMessage(result.ok ? tr("components.friends.FeedTimeline.is-geblokkeerd", { name: name }) : result.message)
     setOpen("done")
   }
 
@@ -79,7 +80,7 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
     <span ref={box} className="relative ml-auto">
       <button
         type="button"
-        aria-label="Meer"
+        aria-label={tr("components.friends.FeedTimeline.meer")}
         aria-expanded={open !== null}
         onClick={() => setOpen(open ? null : "menu")}
         className="-mr-2.5 inline-flex h-10 w-10 items-center justify-center rounded-[12px] text-ink-muted outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
@@ -98,20 +99,17 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
                   setOpen(null)
                 }}
               >
-                <Copy size={17} className="text-ink-muted" /> Tekst kopiëren
-              </button>
+                <Copy size={17} className="text-ink-muted" />{tr("components.friends.FeedTimeline.tekst-kopieren")}</button>
               <button type="button" className={row} onClick={() => setOpen("report")}>
-                <Flag size={17} className="text-ink-muted" /> Melden
-              </button>
+                <Flag size={17} className="text-ink-muted" />{tr("components.friends.FeedTimeline.melden")}</button>
               <button type="button" className={row} onClick={() => setOpen("block")}>
-                <Ban size={17} className="text-ink-muted" /> <span className="truncate">{name} blokkeren</span>
+                <Ban size={17} className="text-ink-muted" /> <span className="truncate">{rich(tr("components.friends.FeedTimeline.blokkeren"), { name: name })}</span>
               </button>
             </>
           ) : open === "report" ? (
             <>
               <button type="button" className={`${row} font-semibold`} onClick={() => setOpen("menu")}>
-                <ChevronLeft size={17} className="text-ink-muted" /> Waarom meld je dit?
-              </button>
+                <ChevronLeft size={17} className="text-ink-muted" />{tr("components.friends.FeedTimeline.waarom-meld-je-dit")}</button>
               {REPORT_REASONS.map((reason) => (
                 <button key={reason} type="button" className={row} onClick={() => void report(reason)}>
                   {REASONS[reason]}
@@ -120,17 +118,11 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
             </>
           ) : open === "block" ? (
             <span className="block px-2.5 pb-1.5 pt-2">
-              <span className="bs-h3 block text-ink">{name} blokkeren?</span>
-              <span className="bs-meta mt-1 block">
-                Jullie zijn dan geen vrienden meer en zien elkaars berichten niet.
-              </span>
+              <span className="bs-h3 block text-ink">{rich(tr("components.friends.FeedTimeline.blokkeren-2"), { name: name })}</span>
+              <span className="bs-meta mt-1 block">{tr("components.friends.FeedTimeline.jullie-zijn-dan-geen-vrienden-meer")}</span>
               <span className="mt-3 flex gap-2">
-                <button type="button" onClick={() => setOpen(null)} className={btn("s", "sm", false, "flex-1")}>
-                  Annuleren
-                </button>
-                <button type="button" onClick={() => void block()} className={btn("bad", "sm", false, "flex-1")}>
-                  Blokkeren
-                </button>
+                <button type="button" onClick={() => setOpen(null)} className={btn("s", "sm", false, "flex-1")}>{tr("components.friends.FeedTimeline.annuleren")}</button>
+                <button type="button" onClick={() => void block()} className={btn("bad", "sm", false, "flex-1")}>{tr("components.friends.FeedTimeline.blokkeren-3")}</button>
               </span>
             </span>
           ) : (
@@ -186,7 +178,7 @@ function Content({ post }: { post: FriendPost }) {
       <p className={`bs-body max-w-[860px] whitespace-pre-line text-ink ${expanded ? "" : "line-clamp-4"}`}>{body}</p>
       {body.length > 320 ? (
         <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="mt-1 text-[13.5px] font-bold text-[var(--accent-ink)]">
-          {expanded ? "Minder lezen" : "Meer lezen"}
+          {expanded ? tr("components.friends.FeedTimeline.minder-lezen") : tr("components.friends.FeedTimeline.meer-lezen")}
         </button>
       ) : null}
     </div>
@@ -232,7 +224,7 @@ function Comments({ post, onSent }: { post: FriendPost; onSent: () => void }) {
         <div key={comment.id} className="flex gap-2.5">
           <FriendAvatar name={comment.authorName} image={comment.authorImage} size={28} />
           <p className="bs-body min-w-0 flex-1 text-ink">
-            <b className="block text-[13px]">{comment.authorName || "Een vriend"}</b>
+            <b className="block text-[13px]">{comment.authorName || tr("components.friends.FeedTimeline.een-vriend")}</b>
             {comment.body}
           </p>
         </div>
@@ -243,15 +235,13 @@ function Comments({ post, onSent }: { post: FriendPost; onSent: () => void }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && void send()}
-            placeholder="Schrijf een reactie"
-            aria-label="Schrijf een reactie"
+            placeholder={tr("components.friends.FeedTimeline.schrijf-een-reactie")}
+            aria-label={tr("components.friends.FeedTimeline.schrijf-een-reactie")}
             maxLength={500}
             className="text-ink placeholder:text-ink-muted max-md:!text-[16px]"
           />
         </label>
-        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className={btn(text.trim() && !busy ? "p" : "off", "md", false, "disabled:opacity-100")}>
-          Plaatsen
-        </button>
+        <button type="button" onClick={() => void send()} disabled={busy || !text.trim()} className={btn(text.trim() && !busy ? "p" : "off", "md", false, "disabled:opacity-100")}>{tr("components.friends.FeedTimeline.plaatsen")}</button>
       </div>
       {error ? <p role="alert" className="text-[13px] text-danger">{error}</p> : null}
     </div>
@@ -263,7 +253,7 @@ function PostRow({ post, last, onChanged }: { post: FriendPost; last: boolean; o
   const [likes, setLikes] = useState(post.likeCount)
   const [comments, setComments] = useState(post.commentCount)
   const [open, setOpen] = useState(false)
-  const name = post.authorName.trim() || "Een vriend"
+  const name = post.authorName.trim() || tr("components.friends.FeedTimeline.een-vriend")
   const author = { userId: post.authorId }
   const when = new Date(post.createdAt)
   const clock = `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`
@@ -297,10 +287,10 @@ function PostRow({ post, last, onChanged }: { post: FriendPost; last: boolean; o
         </div>
         <Content post={post} />
         <div className="-ml-[9px] mt-1 flex items-center gap-1">
-          <button type="button" onClick={toggleLike} aria-pressed={liked} aria-label={liked ? "Hart weghalen" : "Hart geven"} className={STAT}>
+          <button type="button" onClick={toggleLike} aria-pressed={liked} aria-label={liked ? tr("components.friends.FeedTimeline.hart-weghalen") : tr("components.friends.FeedTimeline.hart-geven")} className={STAT}>
             <Heart size={18} className={liked ? "fill-current text-danger" : ""} /> {likes}
           </button>
-          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Reageren" className={STAT}>
+          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={tr("components.friends.FeedTimeline.reageren")} className={STAT}>
             <MessageSquare size={18} /> {comments}
           </button>
           <MoreMenu post={post} onBlocked={onChanged} />

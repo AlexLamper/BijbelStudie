@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React from 'react';
 import { Play } from 'lucide-react';
 
@@ -17,10 +18,10 @@ import type { ReadingPreferences } from '../../../hooks/useReadingPreferences';
 
 /** Group headings for the translation picker, Dutch first. */
 const LANGUAGE_LABELS: Record<string, string> = {
-  nl: 'Nederlands',
-  en: 'English',
-  de: 'Deutsch',
-  af: 'Afrikaans',
+  nl: tr("components.study.flow.StepWord.nederlands"),
+  en: tr("components.study.flow.StepWord.english"),
+  de: tr("components.study.flow.StepWord.deutsch"),
+  af: tr("components.study.flow.StepWord.afrikaans"),
 };
 
 /**
@@ -57,16 +58,16 @@ function TranslationPicker({
 
   return (
     <label className="block">
-      <span className="sr-only">Bijbelvertaling</span>
+      <span className="sr-only">{tr("components.study.flow.StepWord.bijbelvertaling")}</span>
       <select
         value={value ?? ''}
         onChange={(event) => onChange(event.target.value)}
-        title="Bijbelvertaling"
+        title={tr("components.study.flow.StepWord.bijbelvertaling")}
         data-track="study_word_version"
         className={`h-9 w-full cursor-pointer rounded-[9px] border border-les-card-line bg-les-bg px-[11px] text-[13px] font-medium text-les-ink transition-colors hover:border-les-line ${FOCUS_RING}`}
       >
         {languages.map((language) => (
-          <optgroup key={language} label={LANGUAGE_LABELS[language] ?? 'Overige vertalingen'}>
+          <optgroup key={language} label={LANGUAGE_LABELS[language] ?? tr("components.study.flow.StepWord.overige-vertalingen")}>
             {groups.get(language)!.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.name}
@@ -142,7 +143,7 @@ export default function StepWord({
     // lights up are rendered by PassageReader in the column.
     <SpokenTextScope>
       <LessonLayout
-        eyebrow={eyebrow ?? 'Lezen'}
+        eyebrow={eyebrow ?? tr("components.study.flow.StepWord.lezen")}
         heading={reference}
         // The passage takes the full width of the column; the scroller's own
         // side padding keeps it off the edges.
@@ -150,12 +151,12 @@ export default function StepWord({
         aside={
           <>
             {readingCue ? (
-              <Marginal label="Leeswijzer">
+              <Marginal label={tr("components.study.flow.StepWord.leeswijzer")}>
                 <p className="italic">{readingCue}</p>
               </Marginal>
             ) : null}
 
-            <Marginal label="Vertaling">
+            <Marginal label={tr("components.study.flow.StepWord.vertaling")}>
               {onVersionChange && (
                 <TranslationPicker
                   versions={versions}
@@ -178,13 +179,11 @@ export default function StepWord({
                       .filter(Boolean)
                       .join(' ');
                   }}
-                  label="Lees het gedeelte voor"
+                  label={tr("components.study.flow.StepWord.lees-het-gedeelte-voor")}
                   className="h-[34px] flex-1 rounded-[9px] border border-les-card-line bg-les-bg p-0 text-[12px] font-semibold text-les-ink hover:bg-les-card"
                   icon={
                     <span className="inline-flex items-center gap-[7px]">
-                      <Play size={13} className="text-les-accent" fill="currentColor" />
-                      Voorlezen
-                    </span>
+                      <Play size={13} className="text-les-accent" fill="currentColor" />{tr("components.study.flow.StepWord.voorlezen")}</span>
                   }
                 />
                 {onUpdatePreferences && (
@@ -206,7 +205,7 @@ export default function StepWord({
             </Marginal>
 
             {reflectionQuestion ? (
-              <Marginal label="Straks de vraag">
+              <Marginal label={tr("components.study.flow.StepWord.straks-de-vraag")}>
                 <p className="font-serif text-[13px] italic leading-[1.6] text-les-muted">
                   {reflectionQuestion}
                 </p>
@@ -215,10 +214,7 @@ export default function StepWord({
 
             {/* The line that used to sit under the passage. It belongs in the
                 rail with the other notes about how to read, not in the measure. */}
-            <Marginal label="Markeren">
-              Selecteer een vers om het te markeren of er een notitie bij te schrijven. Via het
-              versnummer vind je ook de verwijzingen en de grondtekst van dat vers.
-            </Marginal>
+            <Marginal label={tr("components.study.flow.StepWord.markeren")}>{tr("components.study.flow.StepWord.selecteer-een-vers-om-het-te")}</Marginal>
           </>
         }
       >

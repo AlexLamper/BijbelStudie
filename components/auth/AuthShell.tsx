@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
@@ -49,7 +50,7 @@ export function AuthField({
           <button
             type="button"
             onClick={() => setShown(v => !v)}
-            aria-label={shown ? "Wachtwoord verbergen" : "Wachtwoord tonen"}
+            aria-label={shown ? tr("components.auth.AuthShell.wachtwoord-verbergen") : tr("components.auth.AuthShell.wachtwoord-tonen")}
             className="bs-icon-btn flex-none !h-[34px] !w-[34px] !rounded-[9px]"
           >
             {shown ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
@@ -98,7 +99,7 @@ export function SubmitButton({
   )
 }
 
-const FEATURES = ["5 commentaren", "Grondtekst", "Begeleide studies"]
+const FEATURES = ["5 commentaren", tr("components.auth.AuthShell.grondtekst"), tr("components.auth.AuthShell.begeleide-studies")]
 
 const GOOGLE_SVG = (
   <svg width="18" height="18" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -128,7 +129,7 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
     <>
       <div className="mb-[18px] mt-3 flex items-center gap-3">
         <div className="h-px flex-1 bg-line" />
-        <span className="bs-small">of</span>
+        <span className="bs-small">{tr("components.auth.AuthShell.of")}</span>
         <div className="h-px flex-1 bg-line" />
       </div>
       {providers ? (
@@ -144,18 +145,17 @@ export function OAuthButtons({ callbackUrl }: { callbackUrl: string }) {
                 className="bs-btn bs-btn-s bs-btn-full disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loadingProvider === provider.id ? (
-                  <><Spinner /> Verbinden...</>
+                  <><Spinner />{tr("components.auth.AuthShell.verbinden")}</>
                 ) : (
                   <>
-                    {provider.name === "Google" && GOOGLE_SVG}
-                    Verdergaan met {provider.name}
+                    {rich(tr("components.auth.AuthShell.verdergaan-met"), { gOOGLE_SVG: provider.name === "Google" && GOOGLE_SVG, name: provider.name })}
                   </>
                 )}
               </button>
             ))}
         </div>
       ) : (
-        <div role="status" aria-label="Inlogopties laden">
+        <div role="status" aria-label={tr("components.auth.AuthShell.inlogopties-laden")}>
           <div className="skeleton-pulse h-11 w-full rounded-[12px] bg-line-soft" />
         </div>
       )}
@@ -171,14 +171,10 @@ function PhotoPanel() {
             never downloads the photo. */}
         <Image src="/images/study-photos/p-35462851.webp" alt="" fill sizes="50vw" className="object-cover" />
         <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.28)_45%,rgba(0,0,0,.72))]" />
-        <p className="relative text-[11px] font-bold uppercase tracking-[.08em]">Onderzoek de Schriften</p>
+        <p className="relative text-[11px] font-bold uppercase tracking-[.08em]">{tr("components.auth.AuthShell.onderzoek-de-schriften")}</p>
         <figure className="relative m-auto max-w-[620px] text-center [text-shadow:0_1px_12px_rgba(0,0,0,.35)]">
-          <blockquote className="font-lora text-[27px] leading-[1.55] xl:text-[32px]">
-            &ldquo;Onderzoekt de Schriften; want gij meent in dezelve het eeuwige leven te hebben.&rdquo;
-          </blockquote>
-          <figcaption className="mt-4 text-[14.5px] font-bold">
-            Johannes 5:39 <span aria-hidden>·</span> Statenvertaling
-          </figcaption>
+          <blockquote className="font-lora text-[27px] leading-[1.55] xl:text-[32px]">{tr("components.auth.AuthShell.onderzoekt-de-schriften-want-gij-meent")}</blockquote>
+          <figcaption className="mt-4 text-[14.5px] font-bold">{rich(tr("components.auth.AuthShell.johannes-5-39-statenvertaling"), { span: <span aria-hidden>·</span> })}</figcaption>
         </figure>
         <ul className="relative flex flex-wrap justify-center gap-2">
           {FEATURES.map((feature) => (
@@ -195,7 +191,7 @@ function PhotoPanel() {
 export default function AuthShell({
   children,
   agreeAction,
-  back = { href: "/", label: "Terug" },
+  back = { href: "/", label: tr("components.auth.AuthShell.terug") },
 }: {
   children: React.ReactNode
   /** Completes "Door ... ga je akkoord", e.g. "in te loggen". No terms line without it. */
@@ -216,19 +212,13 @@ export default function AuthShell({
         <div className="my-auto w-full max-w-[380px]">
           <div className="mb-7 flex items-center gap-2.5">
             <BrandIcon alt="" size={32} priority />
-            <span className="text-[18px] font-bold leading-none tracking-[-.2px]">
-              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+            <span className="text-[18px] font-bold leading-none tracking-[-.2px]">{rich(tr("components.auth.AuthShell.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.auth.AuthShell.studie")}</span> })}
             </span>
           </div>
           {children}
         </div>
         {agreeAction && (
-          <p className="bs-small mt-6 text-center">
-            Door {agreeAction} ga je akkoord met onze{" "}
-            <Link href="/algemene-voorwaarden" className={termsLink}>servicevoorwaarden</Link>
-            {" "}en{" "}
-            <Link href="/privacybeleid" className={termsLink}>privacybeleid</Link>.
-          </p>
+          <p className="bs-small mt-6 text-center">{rich(tr("components.auth.AuthShell.door-ga-je-akkoord-met-onze"), { agreeAction: agreeAction, link: <Link href="/algemene-voorwaarden" className={termsLink}>{tr("components.auth.AuthShell.servicevoorwaarden")}</Link>, link2: <Link href="/privacybeleid" className={termsLink}>{tr("components.auth.AuthShell.privacybeleid")}</Link> })}</p>
         )}
       </section>
 

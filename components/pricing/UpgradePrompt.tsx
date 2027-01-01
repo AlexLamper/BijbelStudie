@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { PLANS, perWeek } from "../../lib/pricing"
@@ -30,7 +31,7 @@ export function UpgradePrompt({
   surface,
   title,
   body,
-  cta = "Bekijk Pro",
+  cta = tr("components.pricing.UpgradePrompt.bekijk-pro"),
   compact = false,
 }: {
   surface: PaywallSurface
@@ -104,15 +105,11 @@ export function UpgradePrompt({
 
       {/* The price, answered here. The billed amount stays attached to the
           per-week figure wherever that figure appears. */}
-      <p className={`mb-3.5 text-xs text-ink-muted ${pricesLoaded ? "" : "invisible"}`}>
-        Vanaf{" "}
-        <span className="font-bold text-ink tabular-nums">
+      <p className={`mb-3.5 text-xs text-ink-muted ${pricesLoaded ? "" : "invisible"}`}>{rich(tr("components.pricing.UpgradePrompt.vanaf-per-week"), { span: <span className="font-bold text-ink tabular-nums">
           {perWeek(annual)}
-        </span>{" "}
-        per week
-        <span className="mt-0.5 block text-[11px] text-ink-faint">
+        </span>, span2: <span className="mt-0.5 block text-[11px] text-ink-faint">
           {annual.billedLabel}
-        </span>
+        </span> })}
       </p>
 
       <button
@@ -127,9 +124,7 @@ export function UpgradePrompt({
           type="button"
           onClick={handleDecline}
           className="mt-2 block w-full text-[12px] font-semibold text-ink-muted hover:underline"
-        >
-          Niet nu
-        </button>
+        >{tr("components.pricing.UpgradePrompt.niet-nu")}</button>
       )}
 
       {whyPrompt && (

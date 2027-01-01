@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useState, useEffect, useCallback } from "react"
 import { GROEPEN_ACTIES, INTENT_EVENT, consumeIntent, readIntent } from "../../lib/commands/deepLink"
 import Link from "next/link"
@@ -67,12 +68,10 @@ function GroupRow({ group, isMember, onJoin, first }: {
             ? <Globe size={12} className="shrink-0 text-ink-faint" aria-hidden />
             : <Lock size={12} className="shrink-0 text-ink-faint" aria-hidden />}
           <span className="bs-tag">
-            {group.isPublic ? "Openbaar" : "Privé"}
+            {group.isPublic ? tr("app.groepen.page.openbaar") : tr("app.groepen.page.prive")}
           </span>
           {isMember && (
-            <span className="bs-tag bs-teal">
-              Lid
-            </span>
+            <span className="bs-tag bs-teal">{tr("app.groepen.page.lid")}</span>
           )}
         </div>
 
@@ -92,20 +91,18 @@ function GroupRow({ group, isMember, onJoin, first }: {
             ))}
           </div>
           <span className="text-[12px] text-ink-faint">
-            {group.members.length} {group.members.length === 1 ? "lid" : "leden"}
+            {group.members.length} {group.members.length === 1 ? tr("app.groepen.page.lid-2") : tr("app.groepen.page.leden")}
           </span>
         </div>
       </div>
 
       <div className="mt-3 flex-shrink-0 sm:mt-0">
         {isMember ? (
-          <Link href={`/groepen/${group._id}`} className={`${BTN_SECONDARY} bs-btn-sm`}>
-            Bekijken <ChevronRight size={14} aria-hidden />
+          <Link href={`/groepen/${group._id}`} className={`${BTN_SECONDARY} bs-btn-sm`}>{tr("app.groepen.page.bekijken")}<ChevronRight size={14} aria-hidden />
           </Link>
         ) : (
           <button onClick={() => onJoin(group)} className={`${BTN_PRIMARY} bs-btn-sm`}>
-            <UserPlus size={14} aria-hidden /> Deelnemen
-          </button>
+            <UserPlus size={14} aria-hidden />{tr("app.groepen.page.deelnemen")}</button>
         )}
       </div>
     </li>
@@ -132,7 +129,7 @@ function JoinModal({ group, onClose, onJoined }: {
         body: JSON.stringify(body),
       })
       const data = await res.json()
-      if (!res.ok) { setError(data.error || "Deelnemen mislukt"); return }
+      if (!res.ok) { setError(data.error || tr("app.groepen.page.deelnemen-mislukt")); return }
       onJoined()
     } finally { setLoading(false) }
   }
@@ -141,18 +138,18 @@ function JoinModal({ group, onClose, onJoined }: {
     <GroupDialog
       open
       onOpenChange={o => { if (!o) onClose() }}
-      title="Deelnemen aan groep"
+      title={tr("app.groepen.page.deelnemen-aan-groep")}
       description={group.isPublic
-        ? `Wilt u deelnemen aan "${group.name}"? U kunt daarna meelezen, meepraten en notities delen.`
-        : `Voer de uitnodigingscode in voor "${group.name}".`}
+        ? tr("app.groepen.page.wilt-u-deelnemen-aan-u-kunt", { name: group.name })
+        : tr("app.groepen.page.voer-de-uitnodigingscode-in-voor", { name: group.name })}
       className="max-w-sm"
     >
       <div>
         {!group.isPublic && (
           <input
             value={code} onChange={e => setCode(e.target.value.toUpperCase())}
-            aria-label="Uitnodigingscode"
-            placeholder="Bijv. ABC123"
+            aria-label={tr("app.groepen.page.uitnodigingscode")}
+            placeholder={tr("app.groepen.page.bijv-abc123")}
             maxLength={6}
             className={`${DIALOG_FIELD} mb-3 text-center font-mono tracking-widest`}
           />
@@ -160,7 +157,7 @@ function JoinModal({ group, onClose, onJoined }: {
         {error && <p className="mb-3 text-sm text-danger">{error}</p>}
         <button onClick={handleJoin} disabled={loading || (!group.isPublic && code.length < 6)}
           className={`${BTN_PRIMARY} bs-btn-full`}>
-          {loading ? "Bezig..." : "Deelnemen"}
+          {loading ? tr("app.groepen.page.bezig") : tr("app.groepen.page.deelnemen-2")}
         </button>
       </div>
     </GroupDialog>
@@ -177,7 +174,7 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
   const [needsPro, setNeedsPro] = useState(false)
 
   const handleCreate = async () => {
-    if (!form.name.trim()) { setError("Naam is verplicht"); return }
+    if (!form.name.trim()) { setError(tr("app.groepen.page.naam-is-verplicht")); return }
     setError(""); setNeedsPro(false); setLoading(true)
     try {
       const res = await fetch("/api/groepen", {
@@ -194,7 +191,7 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
           setNeedsPro(true)
           openProOffer({ surface: "group_limit", reason: GROUP_LIMIT_MESSAGE })
         }
-        else setError(data.error || "Aanmaken mislukt")
+        else setError(data.error || tr("app.groepen.page.aanmaken-mislukt"))
         return
       }
       onCreated()
@@ -210,22 +207,22 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
     <GroupDialog
       open
       onOpenChange={o => { if (!o) onClose() }}
-      title="Nieuwe groep aanmaken"
-      description="Een studiegroep leest samen hetzelfde gedeelte: u zet een wekelijkse opdracht klaar, bespreekt de tekst en deelt notities met elkaar."
+      title={tr("app.groepen.page.nieuwe-groep-aanmaken")}
+      description={tr("app.groepen.page.een-studiegroep-leest-samen-hetzelfde-gedeelte")}
     >
       <div>
         <div className="space-y-4">
           <div>
-            <label htmlFor="groep-naam" className={`mb-1.5 block ${EYEBROW}`}>Naam *</label>
+            <label htmlFor="groep-naam" className={`mb-1.5 block ${EYEBROW}`}>{tr("app.groepen.page.naam")}</label>
             <input id="groep-naam" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-              placeholder="Bijv. Zondagsgroep Amsterdam"
+              placeholder={tr("app.groepen.page.bijv-zondagsgroep-amsterdam")}
               className={DIALOG_FIELD}
             />
           </div>
           <div>
-            <label htmlFor="groep-beschrijving" className={`mb-1.5 block ${EYEBROW}`}>Beschrijving</label>
+            <label htmlFor="groep-beschrijving" className={`mb-1.5 block ${EYEBROW}`}>{tr("app.groepen.page.beschrijving")}</label>
             <textarea id="groep-beschrijving" value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
-              placeholder="Vertel iets over de groep..."
+              placeholder={tr("app.groepen.page.vertel-iets-over-de-groep")}
               rows={3}
               className={`${DIALOG_FIELD} !h-auto resize-none py-3`}
             />
@@ -238,11 +235,8 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
               className={visibilityOption(form.isPublic)}>
               {/* Identifies the visibility - a data type, not decoration. */}
               <span className={`flex items-center gap-2 whitespace-nowrap text-sm font-semibold ${form.isPublic ? TEAL_TEXT : "text-ink"}`}>
-                <Globe size={14} className="shrink-0" aria-hidden /> Openbaar
-              </span>
-              <span className="text-xs leading-snug text-ink-muted">
-                Iedereen kan de groep vinden en meedoen
-              </span>
+                <Globe size={14} className="shrink-0" aria-hidden />{tr("app.groepen.page.openbaar-2")}</span>
+              <span className="text-xs leading-snug text-ink-muted">{tr("app.groepen.page.iedereen-kan-de-groep-vinden-en")}</span>
             </button>
             <button
               type="button"
@@ -250,11 +244,8 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
               onClick={() => setForm(p => ({ ...p, isPublic: false }))}
               className={visibilityOption(!form.isPublic)}>
               <span className={`flex items-center gap-2 whitespace-nowrap text-sm font-semibold ${!form.isPublic ? TEAL_TEXT : "text-ink"}`}>
-                <Lock size={14} className="shrink-0" aria-hidden /> Privé
-              </span>
-              <span className="text-xs leading-snug text-ink-muted">
-                Alleen met uitnodigingscode
-              </span>
+                <Lock size={14} className="shrink-0" aria-hidden />{tr("app.groepen.page.prive-2")}</span>
+              <span className="text-xs leading-snug text-ink-muted">{tr("app.groepen.page.alleen-met-uitnodigingscode")}</span>
             </button>
           </div>
         </div>
@@ -266,18 +257,14 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
               {GROUP_LIMIT_MESSAGE}
             </p>
             <Link href="/abonnement"
-              className={`mt-2 inline-block text-sm font-semibold underline underline-offset-2 ${TEAL_TEXT}`}>
-              Bekijk Pro
-            </Link>
+              className={`mt-2 inline-block text-sm font-semibold underline underline-offset-2 ${TEAL_TEXT}`}>{tr("app.groepen.page.bekijk-pro")}</Link>
           </div>
         )}
 
         <div className="mt-5 flex gap-3">
-          <button onClick={onClose} className={`${BTN_SECONDARY} flex-1`}>
-            Annuleren
-          </button>
+          <button onClick={onClose} className={`${BTN_SECONDARY} flex-1`}>{tr("app.groepen.page.annuleren")}</button>
           <button onClick={handleCreate} disabled={loading} className={`${BTN_PRIMARY} flex-1`}>
-            {loading ? "Aanmaken..." : "Aanmaken"}
+            {loading ? tr("app.groepen.page.aanmaken") : tr("app.groepen.page.aanmaken-2")}
           </button>
         </div>
       </div>
@@ -304,7 +291,7 @@ function InviteJoinBar({ onJoined }: { onJoined: () => void }) {
         body: JSON.stringify({ inviteCode: code.trim().toUpperCase() }),
       })
       const data = await res.json()
-      if (!res.ok) { setError(data.error || "Deelnemen mislukt"); return }
+      if (!res.ok) { setError(data.error || tr("app.groepen.page.deelnemen-mislukt")); return }
       setSuccess(true)
       onJoined()
     } finally { setLoading(false) }
@@ -312,7 +299,7 @@ function InviteJoinBar({ onJoined }: { onJoined: () => void }) {
 
   return (
     <div className="min-w-0">
-      <label htmlFor="groepen-code" className={EYEBROW}>Uitnodigingscode</label>
+      <label htmlFor="groepen-code" className={EYEBROW}>{tr("app.groepen.page.uitnodigingscode")}</label>
       <div className="mt-2 flex gap-2">
         <input id="groepen-code" value={code} onChange={e => setCode(e.target.value.toUpperCase())}
           placeholder="ABC123" maxLength={6}
@@ -321,11 +308,11 @@ function InviteJoinBar({ onJoined }: { onJoined: () => void }) {
         />
         <button onClick={handleJoin} disabled={loading || code.length < 6}
           className={`${BTN_PRIMARY} flex-shrink-0 px-4`}>
-          {loading ? "..." : "Deelnemen"}
+          {loading ? "..." : tr("app.groepen.page.deelnemen-2")}
         </button>
       </div>
       {error && <p className="mt-2 text-[12px] text-danger">{error}</p>}
-      {success && <p className={`mt-2 text-[12px] font-medium ${TEAL_TEXT}`}>Succesvol lid geworden!</p>}
+      {success && <p className={`mt-2 text-[12px] font-medium ${TEAL_TEXT}`}>{tr("app.groepen.page.succesvol-lid-geworden")}</p>}
     </div>
   )
 }
@@ -427,37 +414,32 @@ export default function GroepenPage() {
   // public group yet" - which also hid the free way in: an invite code.
   const empty = query
     ? {
-        title: "Geen groepen gevonden",
-        body: `Geen groep met "${query}" in de naam of beschrijving. Probeer een andere zoekterm.`,
+        title: tr("app.groepen.page.geen-groepen-gevonden"),
+        body: tr("app.groepen.page.geen-groep-met-in-de-naam", { query: query }),
       }
     : tab === "mine"
       ? {
-          title: "U bent nog geen lid van een groep",
-          body: "Neem deel aan een openbare groep via het tabblad Ontdekken, of gebruik een uitnodigingscode. Deelnemen is gratis.",
+          title: tr("app.groepen.page.u-bent-nog-geen-lid-van"),
+          body: tr("app.groepen.page.neem-deel-aan-een-openbare-groep"),
         }
       : {
-          title: "Er zijn nog geen openbare groepen",
-          body: "Zodra iemand een openbare groep aanmaakt, verschijnt die hier. Heeft u een uitnodigingscode gekregen? Vul die hierboven in - deelnemen is gratis.",
+          title: tr("app.groepen.page.er-zijn-nog-geen-openbare-groepen"),
+          body: tr("app.groepen.page.zodra-iemand-een-openbare-groep-aanmaakt"),
         }
 
   return (
-    <AppShell title="Groepen">
+    <AppShell title={tr("app.groepen.page.groepen")}>
       <div className="max-w-[64rem]">
         {/* -- The intro --------------------------------------------------- */}
         {/* The top bar already carries the page's h1, so the intro starts at h2. */}
         <section aria-labelledby="groepen-titel" className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="min-w-0 max-w-[40rem]">
-            <p className={EYEBROW}>Groepen</p>
-            <h2 id="groepen-titel" className="mt-2 bs-h1 text-ink">
-              Samen lezen
-            </h2>
-            <p className="bs-body mt-2">
-              Een kleine groep leest hetzelfde gedeelte en praat er samen over door. Deelnemen is gratis.
-            </p>
+            <p className={EYEBROW}>{tr("app.groepen.page.groepen")}</p>
+            <h2 id="groepen-titel" className="mt-2 bs-h1 text-ink">{tr("app.groepen.page.samen-lezen")}</h2>
+            <p className="bs-body mt-2">{tr("app.groepen.page.een-kleine-groep-leest-hetzelfde-gedeelte")}</p>
           </div>
           <button onClick={() => setShowCreate(true)} className={`${BTN_PRIMARY}`}>
-            <Plus size={16} aria-hidden /> Groep aanmaken
-          </button>
+            <Plus size={16} aria-hidden />{tr("app.groepen.page.groep-aanmaken")}</button>
         </section>
 
         {/* -- The toolbar: the two ways in -------------------------------- */}
@@ -465,13 +447,13 @@ export default function GroepenPage() {
           <InviteJoinBar onJoined={loadGroups} />
 
           <div className="min-w-0">
-            <label htmlFor="groepen-zoeken" className={EYEBROW}>Zoeken</label>
+            <label htmlFor="groepen-zoeken" className={EYEBROW}>{tr("app.groepen.page.zoeken")}</label>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <div className="bs-field min-w-0 flex-1">
                 {/* Identifies the field, not decoration. */}
                 <Search size={15} aria-hidden className="flex-none text-ink-muted" />
                 <input id="groepen-zoeken" type="search" value={search} onChange={e => setSearch(e.target.value)}
-                  placeholder="Zoek groepen..."
+                  placeholder={tr("app.groepen.page.zoek-groepen")}
                   className="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-ink outline-none placeholder:text-ink-faint max-md:text-base"
                 />
               </div>
@@ -480,7 +462,7 @@ export default function GroepenPage() {
                 {(["discover", "mine"] as const).map(t => (
                   <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
                     className={`outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] max-md:flex-1 ${tab === t ? "bs-on" : ""}`}>
-                    {t === "discover" ? "Ontdekken" : `Mijn groepen (${myGroups.length})`}
+                    {t === "discover" ? tr("app.groepen.page.ontdekken") : tr("app.groepen.page.mijn-groepen", { myGroups: myGroups.length })}
                   </button>
                 ))}
               </div>
@@ -491,11 +473,11 @@ export default function GroepenPage() {
         {/* -- The list ---------------------------------------------------- */}
         <div className="mt-8">
           <SectionHeading
-            title={tab === "discover" ? "Openbare groepen" : "Mijn groepen"}
+            title={tab === "discover" ? tr("app.groepen.page.openbare-groepen") : tr("app.groepen.page.mijn-groepen-2")}
             meta={
               !loading && !loadFailed && filtered.length > 0 ? (
                 <span className="tabular-nums">
-                  {filtered.length} {filtered.length === 1 ? "groep" : "groepen"}
+                  {filtered.length} {filtered.length === 1 ? tr("app.groepen.page.groep") : tr("app.groepen.page.groepen-2")}
                 </span>
               ) : undefined
             }
@@ -503,7 +485,7 @@ export default function GroepenPage() {
 
           {loading ? (
             <Card className="mt-3 overflow-hidden">
-              <ul role="status" aria-label="Groepen laden">
+              <ul role="status" aria-label={tr("app.groepen.page.groepen-laden")}>
                 {Array.from({ length: 4 }).map((_, i) => (
                   <li key={i} className={`space-y-2 px-[18px] py-4 max-md:px-4 ${i === 0 ? "" : "border-t border-line-soft"}`}>
                     <Skeleton className="h-3 w-20" />
@@ -516,14 +498,10 @@ export default function GroepenPage() {
           ) : loadFailed ? (
             <Card className="content-in mt-3 p-[22px] max-md:p-4">
               <div className="max-w-xl">
-                <h3 className="bs-h3 text-ink">Groepen konden niet worden geladen</h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-                  Er ging iets mis bij het ophalen van de groepen. Dit betekent niet dat er geen
-                  groepen zijn - probeer het opnieuw.
-                </p>
+                <h3 className="bs-h3 text-ink">{tr("app.groepen.page.groepen-konden-niet-worden-geladen")}</h3>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">{tr("app.groepen.page.er-ging-iets-mis-bij-het")}</p>
                 <button onClick={loadGroups} className={`${BTN_PRIMARY} mt-5`}>
-                  <RefreshCw size={15} aria-hidden /> Opnieuw proberen
-                </button>
+                  <RefreshCw size={15} aria-hidden />{tr("app.groepen.page.opnieuw-proberen")}</button>
               </div>
             </Card>
           ) : filtered.length === 0 ? (
@@ -538,17 +516,13 @@ export default function GroepenPage() {
                 {!query && (
                   <>
                     <div className="mt-6 border-t border-line pt-5">
-                      <h4 className="text-[14px] font-semibold text-ink">Wat is een bijbelstudiegroep?</h4>
-                      <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-                        Een kleine groep die hetzelfde bijbelgedeelte leest en er samen over doorpraat.
-                        De groepsleider zet een wekelijkse opdracht klaar, iedereen leest die en deelt
-                        wat opvalt.
-                      </p>
+                      <h4 className="text-[14px] font-semibold text-ink">{tr("app.groepen.page.wat-is-een-bijbelstudiegroep")}</h4>
+                      <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">{tr("app.groepen.page.een-kleine-groep-die-hetzelfde-bijbelgedeelte")}</p>
                       <dl className="mt-4 grid gap-3 sm:grid-cols-3">
                         {[
-                          { title: "Wekelijkse opdracht", body: "Een hoofdstuk of gedeelte voor de hele groep" },
-                          { title: "Bespreking",          body: "Stel vragen en reageer op elkaar" },
-                          { title: "Gedeelde notities",   body: "Deel wat u ontdekt met de groep" },
+                          { title: tr("app.groepen.page.wekelijkse-opdracht"), body: tr("app.groepen.page.een-hoofdstuk-of-gedeelte-voor-de") },
+                          { title: tr("app.groepen.page.bespreking"),          body: tr("app.groepen.page.stel-vragen-en-reageer-op-elkaar") },
+                          { title: tr("app.groepen.page.gedeelde-notities"),   body: tr("app.groepen.page.deel-wat-u-ontdekt-met-de") },
                         ].map(({ title, body }) => (
                           <div key={title} className="min-w-0 rounded-btn border border-line bg-sunken px-3.5 py-3">
                             <dt className="text-[13.5px] font-semibold text-ink">{title}</dt>
@@ -558,8 +532,7 @@ export default function GroepenPage() {
                       </dl>
                     </div>
                     <button onClick={() => setShowCreate(true)} className={`${BTN_PRIMARY} mt-6`}>
-                      <Plus size={15} aria-hidden /> Groep aanmaken
-                    </button>
+                      <Plus size={15} aria-hidden />{tr("app.groepen.page.groep-aanmaken")}</button>
                   </>
                 )}
               </div>

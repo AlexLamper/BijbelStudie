@@ -4,6 +4,7 @@
  * The chapter as a walk. A picture on top travels along; below it the scene
  * unfolds one beat per tap, with now and then a question back at the reader.
  */
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, CircleCheck, CircleX, X } from 'lucide-react';
@@ -111,7 +112,7 @@ export default function Journey({
       </div>
       <Foot>
         <MainButton
-          label={waiting ? 'Kies eerst een antwoord' : !sceneDone ? 'Verder' : last ? 'Verhaal uit' : `Naar: ${scenes[scene + 1].title}`}
+          label={waiting ? tr("components.leerpad.Journey.kies-eerst-een-antwoord") : !sceneDone ? tr("components.leerpad.Journey.verder") : last ? tr("components.leerpad.Journey.verhaal-uit") : tr("components.leerpad.Journey.naar", { title: scenes[scene + 1].title })}
           off={waiting}
           onClick={advance}
         />
@@ -123,7 +124,7 @@ export default function Journey({
 /** The scenes as stops on a road: behind you a check, here a ring, ahead a thin line. */
 function Trail({ scenes, current }: { scenes: Scene[]; current: number }) {
   return (
-    <div className="flex h-10 flex-none items-center px-5" role="img" aria-label={`Deel ${current + 1} van ${scenes.length}`}>
+    <div className="flex h-10 flex-none items-center px-5" role="img" aria-label={tr("components.leerpad.Journey.deel-van", { current: current + 1, scenes: scenes.length })}>
       {scenes.map((s, i) => (
         <React.Fragment key={i}>
           {i > 0 ? (
@@ -238,7 +239,7 @@ function AskCard({ beat, picked, onPick }: { beat: Ask; picked: number | undefin
         <div role="status">
           <p className={`mt-1 flex items-center gap-[7px] text-[15px] font-bold ${good ? 'text-success' : 'text-danger-ink'}`}>
             {good ? <CircleCheck size={18} aria-hidden /> : <CircleX size={18} aria-hidden />}
-            {good ? 'Goed!' : 'Net niet'}
+            {good ? tr("components.leerpad.Journey.goed") : tr("components.leerpad.Journey.net-niet")}
           </p>
           <p className="mt-[3px] text-[14.5px] leading-[1.55] text-ink-body">{beat.reply}</p>
         </div>

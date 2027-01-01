@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { PathArt } from '../../learn/art/PathArt';
@@ -92,7 +93,7 @@ export default function HeroDemo() {
     <div
       ref={root}
       role="group"
-      aria-label="Voorbeeld: een vers met uitleg in BijbelStudie"
+      aria-label={tr("components.landing.heroDemo.HeroDemo.voorbeeld-een-vers-met-uitleg-in")}
       className="relative w-full text-left"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setHover(true)}
       onPointerLeave={(event) => event.pointerType === 'mouse' && setHover(false)}
@@ -157,7 +158,7 @@ export default function HeroDemo() {
           <button
             type="button"
             onClick={() => setHeld((value) => !value)}
-            aria-label={held ? 'Afspelen' : 'Pauze'}
+            aria-label={held ? tr("components.landing.heroDemo.HeroDemo.afspelen") : tr("components.landing.heroDemo.HeroDemo.pauze")}
             className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
           >
             {held ? <Play size={13} fill="currentColor" strokeWidth={0} aria-hidden /> : <Pause size={13} fill="currentColor" strokeWidth={0} aria-hidden />}

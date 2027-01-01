@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useState, useEffect, useCallback, useContext } from "react";
 import { SessionContext } from "next-auth/react";
 import { Plus } from "lucide-react";
@@ -74,7 +75,7 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
     try {
       const res = await fetch(`/api/notes?book=${encodeURIComponent(book)}&chapter=${chapter}`);
       if (!res.ok) {
-        setError('Notities konden niet worden geladen.');
+        setError(tr("components.study.ChapterNotes.notities-konden-niet-worden-geladen"));
         return;
       }
       const data = await res.json();
@@ -93,7 +94,7 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
       setNotes(bookNotes);
       setScope(bookNotes.length > 0 ? 'book' : 'chapter');
     } catch {
-      setError('Fout bij het laden van notities.');
+      setError(tr("components.study.ChapterNotes.fout-bij-het-laden-van-notities"));
     } finally {
       setLoading(false);
     }
@@ -120,7 +121,7 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
   );
 
   const elsewhere = scope === 'book' && (
-    <p className="bs-meta">Nog geen notities voor {book} {chapter}. Dit schreef je eerder in {book}:</p>
+    <p className="bs-meta">{rich(tr("components.study.ChapterNotes.nog-geen-notities-voor-dit-schreef"), { book: book, chapter: chapter, book2: book })}</p>
   );
 
   const list = (
@@ -160,11 +161,9 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
 
         {!loading && !error && notes.length === 0 && (
           <div className="content-in">
-            <p className="bs-body mb-3">Je hebt nog geen notities bij {book} {chapter}.</p>
+            <p className="bs-body mb-3">{rich(tr("components.study.ChapterNotes.je-hebt-nog-geen-notities-bij"), { book: book, chapter: chapter })}</p>
             <button type="button" onClick={() => setShowModal(true)} className={btn('p', 'sm')}>
-              <Plus size={16} strokeWidth={2.6} aria-hidden />
-              Notitie maken
-            </button>
+              <Plus size={16} strokeWidth={2.6} aria-hidden />{tr("components.study.ChapterNotes.notitie-maken")}</button>
           </div>
         )}
 
@@ -173,9 +172,7 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
             {elsewhere && <div className="mb-3">{elsewhere}</div>}
             {list}
             <button type="button" onClick={() => setShowModal(true)} className={btn('t', 'sm', false, 'mt-2')}>
-              <Plus size={16} strokeWidth={2.6} aria-hidden />
-              Notitie toevoegen
-            </button>
+              <Plus size={16} strokeWidth={2.6} aria-hidden />{tr("components.study.ChapterNotes.notitie-toevoegen")}</button>
           </div>
         )}
 
@@ -192,9 +189,7 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
           {notes.length > 0 && <span className="bs-tag bs-teal bs-num">{notes.length}</span>}
           <span className="flex-1" />
           <button type="button" onClick={() => setShowModal(true)} className={btn('p', 'sm')}>
-            <Plus size={16} strokeWidth={2.6} aria-hidden />
-            Nieuwe notitie
-          </button>
+            <Plus size={16} strokeWidth={2.6} aria-hidden />{tr("components.study.ChapterNotes.nieuwe-notitie")}</button>
         </div>
 
         <div className={cn(s.scroll, 'px-5 pb-[90px] pt-1.5 max-md:px-4')}>
@@ -205,8 +200,8 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
           ) : notes.length === 0 ? (
             <div className={cn(s.in, 'flex flex-col items-center gap-3 px-5 py-11 text-center')}>
               <PathArt name="letter" size={104} />
-              <p className="bs-body">Nog geen notities voor {book} {chapter}</p>
-              <button type="button" onClick={() => setShowModal(true)} className={btn('p')}>Schrijf je eerste notitie</button>
+              <p className="bs-body">{rich(tr("components.study.ChapterNotes.nog-geen-notities-voor"), { book: book, chapter: chapter })}</p>
+              <button type="button" onClick={() => setShowModal(true)} className={btn('p')}>{tr("components.study.ChapterNotes.schrijf-je-eerste-notitie")}</button>
             </div>
           ) : (
             <div className={s.in}>

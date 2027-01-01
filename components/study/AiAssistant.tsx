@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { SessionContext } from 'next-auth/react';
@@ -74,10 +75,10 @@ interface StreamEvent {
 }
 
 const STARTER_QUESTIONS = [
-  'Wat is de kernboodschap van dit hoofdstuk?',
-  'Leg de historische achtergrond van dit hoofdstuk uit',
-  'Wat betekent dit hoofdstuk voor mijn leven vandaag?',
-  'Welke andere bijbelgedeelten sluiten hierop aan?',
+  tr("components.study.AiAssistant.wat-is-de-kernboodschap-van-dit"),
+  tr("components.study.AiAssistant.leg-de-historische-achtergrond-van-dit"),
+  tr("components.study.AiAssistant.wat-betekent-dit-hoofdstuk-voor-mijn"),
+  tr("components.study.AiAssistant.welke-andere-bijbelgedeelten-sluiten-hierop-aan"),
 ];
 
 const MAX_MESSAGE_LENGTH = 2000;
@@ -98,15 +99,15 @@ const MAX_MESSAGE_LENGTH = 2000;
  * fact is that the request is still open.
  */
 const WAIT_STAGES = [
-  { afterMs: 0, text: 'Bezig met antwoorden...' },
-  { afterMs: 4_000, text: 'Het antwoord wordt opgesteld...' },
+  { afterMs: 0, text: tr("components.study.AiAssistant.bezig-met-antwoorden") },
+  { afterMs: 4_000, text: tr("components.study.AiAssistant.het-antwoord-wordt-opgesteld") },
   {
     afterMs: 10_000,
-    text: 'Dit duurt wat langer dan gewoonlijk. Blijf gerust op deze pagina - het antwoord verschijnt vanzelf.',
+    text: tr("components.study.AiAssistant.dit-duurt-wat-langer-dan-gewoonlijk"),
   },
   {
     afterMs: 25_000,
-    text: 'Het kan nu druk zijn bij de AI-dienst. Je vraag staat nog open; sluit dit venster niet.',
+    text: tr("components.study.AiAssistant.het-kan-nu-druk-zijn-bij"),
   },
 ] as const;
 
@@ -258,7 +259,7 @@ export default function AiAssistant({
                   // server's own words; the offer leads with the reader's numbers.
                   reason: data.personal
                     ? personalLimitReason('ai')
-                    : `Je hebt je ${data.cap ?? FREE_AI_DAILY_CAP} gratis AI-vragen voor vandaag gebruikt. Met Pro stel je er ${PRO_AI_DAILY_CAP} per dag.`,
+                    : tr("components.study.AiAssistant.je-hebt-je-gratis-ai-vragen", { fREE_AI_DAILY_CAP: data.cap ?? FREE_AI_DAILY_CAP, pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
                 });
               }
               setQuota((q) => (q ? { ...q, used: data.used ?? q.used } : q));
@@ -270,7 +271,7 @@ export default function AiAssistant({
               undoSend();
               setLoginPromptOpen(true);
             } else {
-              setError(data?.error || 'Er ging iets mis. Probeer het opnieuw.');
+              setError(data?.error || tr("components.study.AiAssistant.er-ging-iets-mis-probeer-het"));
               undoSend();
             }
             return;
@@ -341,7 +342,7 @@ export default function AiAssistant({
             case 'error':
               // Words that already arrived are kept: half an answer is worth
               // more than a panel that erases itself and blames the network.
-              setError(event.error || 'Er ging iets mis. Probeer het opnieuw.');
+              setError(event.error || tr("components.study.AiAssistant.er-ging-iets-mis-probeer-het"));
               if (!event.partial) undoSend();
               break;
           }
@@ -371,11 +372,11 @@ export default function AiAssistant({
         // The connection ended without ever producing a token - a dropped
         // stream rather than a refusal. Hand the question back.
         if (!started) {
-          setError('Er ging iets mis. Probeer het opnieuw.');
+          setError(tr("components.study.AiAssistant.er-ging-iets-mis-probeer-het"));
           undoSend();
         }
       } catch {
-        setError('Er ging iets mis. Controleer je verbinding en probeer het opnieuw.');
+        setError(tr("components.study.AiAssistant.er-ging-iets-mis-controleer-je"));
         // Only the user's own message is rolled back; a partial answer that
         // already arrived stays on screen.
         setMessages((prev) =>
@@ -440,16 +441,11 @@ export default function AiAssistant({
       <div ref={scrollRef} className={cn(s.scroll, 'px-5 pb-3 pt-[18px] max-md:px-4')}>
         <div className="mb-3.5 border-b border-line pb-3.5">
           <h2 className="bs-h3 flex items-center gap-2 text-ink">
-            <AiAssistantIcon size={19} className="flex-none text-[#0D9488]" />
-            AI-assistent
-          </h2>
-          <p className="bs-meta mt-[5px]">
-            Stel vragen over {book ? `${book} ${chapter}` : 'de Bijbel'} of over de Bijbel in
-            het algemeen. Antwoorden kunnen fouten bevatten, toets alles aan de Schrift.
-          </p>
+            <AiAssistantIcon size={19} className="flex-none text-[#0D9488]" />{tr("components.study.AiAssistant.ai-assistent")}</h2>
+          <p className="bs-meta mt-[5px]">{rich(tr("components.study.AiAssistant.stel-vragen-over-of-over-de"), { bijbel: book ? `${book} ${chapter}` : tr("components.study.AiAssistant.de-bijbel") })}</p>
         </div>
 
-        {notConfigured && <p className="bs-body">De AI-assistent is momenteel niet beschikbaar.</p>}
+        {notConfigured && <p className="bs-body">{tr("components.study.AiAssistant.de-ai-assistent-is-momenteel-niet")}</p>}
 
         {/* Starter questions (empty state) */}
         {!notConfigured && messages.length === 0 && !quotaHit && (
@@ -519,7 +515,7 @@ export default function AiAssistant({
           ) : (
             <>
               {quota && !quota.unlimited && (
-                <p className="bs-small bs-num mb-2">{quota.used} van {quota.cap} vragen vandaag</p>
+                <p className="bs-small bs-num mb-2">{rich(tr("components.study.AiAssistant.van-vragen-vandaag"), { used: quota.used, cap: quota.cap })}</p>
               )}
               <div className="flex items-end gap-2.5">
                 <textarea
@@ -532,8 +528,8 @@ export default function AiAssistant({
                   }}
                   onKeyDown={handleKeyDown}
                   maxLength={MAX_MESSAGE_LENGTH}
-                  placeholder="Stel een vraag over de Bijbel..."
-                  aria-label="Stel een vraag over de Bijbel"
+                  placeholder={tr("components.study.AiAssistant.stel-een-vraag-over-de-bijbel")}
+                  aria-label={tr("components.study.AiAssistant.stel-een-vraag-over-de-bijbel-2")}
                   disabled={loading}
                   className="bs-field min-h-[47px] min-w-0 flex-1 resize-none text-[14.5px] text-ink placeholder:text-ink-faint disabled:opacity-60 max-md:text-[16px]"
                 />
@@ -541,7 +537,7 @@ export default function AiAssistant({
                   type="button"
                   onClick={() => sendMessage(input)}
                   disabled={!canSend}
-                  aria-label="Versturen"
+                  aria-label={tr("components.study.AiAssistant.versturen")}
                   className={btn(canSend ? 'p' : 'off', 'md', false, 'w-12 flex-none px-0')}
                 >
                   {loading ? <Loader2 size={19} className="animate-spin motion-reduce:animate-none" aria-hidden /> : <Send size={19} aria-hidden />}
@@ -560,7 +556,7 @@ export default function AiAssistant({
 
 /** The day's questions are used up. Counted like every other Pro prompt. */
 function AiLimit({ cap }: { cap: number }) {
-  const body = `Je hebt je ${cap === 1 ? 'gratis vraag' : `${cap} gratis vragen`} voor vandaag gesteld. Morgen kun je weer verder, of stel er tot ${PRO_AI_DAILY_CAP} per dag met Pro.`;
+  const body = tr("components.study.AiAssistant.je-hebt-je-voor-vandaag-gesteld", { vragen: cap === 1 ? 'gratis vraag' : `${cap} gratis vragen`, pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP });
   const reported = useRef(false);
   useEffect(() => {
     if (reported.current) return;
@@ -570,7 +566,7 @@ function AiLimit({ cap }: { cap: number }) {
 
   return (
     <div className="px-2.5 pt-1.5 text-center">
-      <h3 className="bs-h3 text-ink">Dagelijkse limiet bereikt</h3>
+      <h3 className="bs-h3 text-ink">{tr("components.study.AiAssistant.dagelijkse-limiet-bereikt")}</h3>
       <p className="bs-meta mx-auto mb-3 mt-1 max-w-[380px]">{body}</p>
       <button
         type="button"
@@ -579,9 +575,7 @@ function AiLimit({ cap }: { cap: number }) {
           openProOffer({ surface: 'ai_limit', reason: body });
         }}
         className="bs-btn bs-btn-pro"
-      >
-        Meer vragen met Pro
-      </button>
+      >{tr("components.study.AiAssistant.meer-vragen-met-pro")}</button>
     </div>
   );
 }
@@ -618,23 +612,19 @@ function AiLoginDialog({ open, onClose }: { open: boolean; onClose: () => void }
           className="bs-modal fixed left-1/2 top-1/2 z-[80] w-[calc(100%-2rem)] max-w-[400px] -translate-x-1/2 -translate-y-1/2 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
         >
           <div className="flex items-start gap-3">
-            <DialogTitle className="bs-h2 flex-1 text-ink">Log in om de AI-assistent te gebruiken</DialogTitle>
-            <DialogClose className="bs-icon-btn -mr-2 -mt-2 flex-none" aria-label="Sluiten">
+            <DialogTitle className="bs-h2 flex-1 text-ink">{tr("components.study.AiAssistant.log-in-om-de-ai-assistent")}</DialogTitle>
+            <DialogClose className="bs-icon-btn -mr-2 -mt-2 flex-none" aria-label={tr("components.study.AiAssistant.sluiten")}>
               <X size={20} aria-hidden />
             </DialogClose>
           </div>
-          <DialogDescription className="bs-body mt-2">
-            Met een gratis account stel je meteen vragen over de Bijbel en dit hoofdstuk.
-          </DialogDescription>
+          <DialogDescription className="bs-body mt-2">{tr("components.study.AiAssistant.met-een-gratis-account-stel-je")}</DialogDescription>
           <div className="mt-5 flex justify-end gap-2.5">
             <DialogClose asChild>
-              <button type="button" className={btn('s')}>Annuleren</button>
+              <button type="button" className={btn('s')}>{tr("components.study.AiAssistant.annuleren")}</button>
             </DialogClose>
-            <Link href={`/inloggen?next=${target}`} onClick={onClose} className={btn('p')}>Inloggen</Link>
+            <Link href={`/inloggen?next=${target}`} onClick={onClose} className={btn('p')}>{tr("components.study.AiAssistant.inloggen")}</Link>
           </div>
-          <p className="bs-meta mt-4 text-right">
-            Nog geen account?{' '}
-            <Link href={`/registreren?next=${target}`} onClick={onClose} className="bs-link">Gratis registreren</Link>
+          <p className="bs-meta mt-4 text-right">{rich(tr("components.study.AiAssistant.nog-geen-account"), { link: <Link href={`/registreren?next=${target}`} onClick={onClose} className="bs-link">{tr("components.study.AiAssistant.gratis-registreren")}</Link> })}
           </p>
         </DialogPrimitive.Content>
       </DialogPortal>

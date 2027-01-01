@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useState } from "react"
 import { X } from "lucide-react"
 import { friendsClient, mutualLabel } from "../../lib/friends/client"
@@ -47,7 +48,7 @@ export function PersonRow({
   line?: string | null
 }) {
   const { relation, busy, error, act } = useRelation(person.id, person.relation ?? "none", onChanged)
-  const name = person.name.trim() || "Een lezer"
+  const name = person.name.trim() || tr("components.friends.PersonRow.een-lezer")
   const line = error ?? (shared === undefined ? mutualLabel(person) : shared)
   return (
     <div className={ROW}>
@@ -59,18 +60,18 @@ export function PersonRow({
         {line ? <p role={error ? "alert" : undefined} className={`bs-meta truncate ${error ? "text-danger" : ""}`}>{line}</p> : null}
       </div>
       {relation === "friend" ? (
-        <span className="bs-meta">Vriend</span>
+        <span className="bs-meta">{tr("components.friends.PersonRow.vriend")}</span>
       ) : relation === "requestSent" ? (
-        <span className="bs-meta">{onHide ? "Verstuurd" : "Verzonden"}</span>
+        <span className="bs-meta">{onHide ? tr("components.friends.PersonRow.verstuurd") : tr("components.friends.PersonRow.verzonden")}</span>
       ) : busy ? (
-        <span className="bs-meta">Versturen...</span>
+        <span className="bs-meta">{tr("components.friends.PersonRow.versturen")}</span>
       ) : relation === "requestReceived" ? (
-        <button type="button" onClick={() => void act()} className={btn("p", "sm", false, "mb-0")}>Accepteren</button>
+        <button type="button" onClick={() => void act()} className={btn("p", "sm", false, "mb-0")}>{tr("components.friends.PersonRow.accepteren")}</button>
       ) : (
-        <button type="button" onClick={() => void act()} className={btn("s", "sm", false, "mb-0")}>Toevoegen</button>
+        <button type="button" onClick={() => void act()} className={btn("s", "sm", false, "mb-0")}>{tr("components.friends.PersonRow.toevoegen")}</button>
       )}
       {onHide ? (
-        <button type="button" onClick={onHide} aria-label={`Verberg ${name}`} title="Verberg" className="-ml-1 -mr-2 grid h-9 w-7 flex-none place-items-center rounded-[10px] text-ink-muted outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]">
+        <button type="button" onClick={onHide} aria-label={tr("components.friends.PersonRow.verberg", { name: name })} title={tr("components.friends.PersonRow.verberg-2")} className="-ml-1 -mr-2 grid h-9 w-7 flex-none place-items-center rounded-[10px] text-ink-muted outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]">
           <X size={16} />
         </button>
       ) : null}

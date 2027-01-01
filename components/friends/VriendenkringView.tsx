@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react"
 import { btn } from "../kit/Btn"
 import { PathArt } from "../learn/art/PathArt"
@@ -22,9 +23,9 @@ import { GRID, PANEL, PanelHead } from "./ui"
  * narrow one they come first.
  */
 const TABS = [
-  { key: "overzicht", label: "Overzicht" },
-  { key: "vrienden", label: "Je vrienden" },
-  { key: "ontdek", label: "Ontdek" },
+  { key: "overzicht", label: tr("components.friends.VriendenkringView.overzicht") },
+  { key: "vrienden", label: tr("components.friends.VriendenkringView.je-vrienden") },
+  { key: "ontdek", label: tr("components.friends.VriendenkringView.ontdek") },
 ] as const
 type Tab = (typeof TABS)[number]["key"]
 
@@ -99,7 +100,7 @@ export function VriendenkringView() {
   return (
     <div ref={scroller} className="flex-1 overflow-y-auto">
       <div className="sticky top-0 z-30 border-b border-line bg-surface px-7 max-md:px-0">
-        <div role="tablist" aria-label="Vriendenkring" className="relative flex h-12 max-w-[540px]">
+        <div role="tablist" aria-label={tr("components.friends.VriendenkringView.vriendenkring")} className="relative flex h-12 max-w-[540px]">
           {TABS.map((item) => (
             <button
               key={item.key}
@@ -128,7 +129,7 @@ export function VriendenkringView() {
             <aside className="flex min-w-0 flex-col gap-3.5 min-[1101px]:col-start-2 min-[1101px]:row-start-1 min-[1101px]:empty:hidden">
               {incoming.length > 0 ? (
                 <section className={PANEL}>
-                  <PanelHead title={`Verzoeken (${incoming.length})`} />
+                  <PanelHead title={tr("components.friends.VriendenkringView.verzoeken", { incoming: incoming.length })} />
                   {incoming.map((r) => <FriendRequestRow key={r.id} request={r} direction="incoming" onChanged={load} stacked />)}
                 </section>
               ) : null}
@@ -137,7 +138,7 @@ export function VriendenkringView() {
             </aside>
             <div className="min-w-0 min-[1101px]:col-start-1 min-[1101px]:row-start-1">
               {loading ? (
-                <div className="flex flex-col gap-3.5" role="status" aria-label="Berichten laden">
+                <div className="flex flex-col gap-3.5" role="status" aria-label={tr("components.friends.VriendenkringView.berichten-laden")}>
                   <div className="skeleton-pulse h-[150px] rounded-card bg-line" />
                   <div className="skeleton-pulse h-[150px] rounded-card bg-line" />
                 </div>
@@ -149,7 +150,7 @@ export function VriendenkringView() {
                     hasMore ? (
                       <div className="border-t border-line p-1.5">
                         <button type="button" onClick={() => void more()} disabled={paging} className={btn("t", "md", true)}>
-                          {paging ? "Laden..." : "Meer laden"}
+                          {paging ? tr("components.friends.VriendenkringView.laden") : tr("components.friends.VriendenkringView.meer-laden")}
                         </button>
                       </div>
                     ) : null
@@ -158,14 +159,12 @@ export function VriendenkringView() {
               ) : failed ? (
                 <div className="bs-card flex flex-col items-center gap-3 p-7 text-center">
                   <p className="bs-body">{failed}</p>
-                  <button type="button" onClick={() => void load()} className={btn("s", "sm")}>Opnieuw proberen</button>
+                  <button type="button" onClick={() => void load()} className={btn("s", "sm")}>{tr("components.friends.VriendenkringView.opnieuw-proberen")}</button>
                 </div>
               ) : friendly ? (
                 <div className="bs-card flex flex-col items-center gap-2.5 p-7 text-center">
                   <PathArt name="readingSill" size={128} />
-                  <p className="bs-body max-w-[440px]">
-                    Nog niets te zien in je kring. Zodra iemand een studie afrondt of een tekst bewaart, staat het hier.
-                  </p>
+                  <p className="bs-body max-w-[440px]">{tr("components.friends.VriendenkringView.nog-niets-te-zien-in-je")}</p>
                 </div>
               ) : (
                 <InviteFriendsCard onJoined={load} wide />

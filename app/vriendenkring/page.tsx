@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import AppShell from "../../components/shell/AppShell"
 import { VriendenkringView } from "../../components/friends/VriendenkringView"
 
@@ -15,7 +16,7 @@ import { VriendenkringView } from "../../components/friends/VriendenkringView"
  */
 export default function VriendenkringPage() {
   return (
-    <AppShell title="Vriendenkring" padded={false}>
+    <AppShell title={tr("app.vriendenkring.page.vriendenkring")} padded={false}>
       <VriendenkringView />
     </AppShell>
   )

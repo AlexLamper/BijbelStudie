@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { cn } from "../../lib/utils"
 
 /**
@@ -55,7 +56,7 @@ export function SkeletonList({
   itemClassName?: string
 }) {
   return (
-    <div className={cn("space-y-3", className)} role="status" aria-label="Laden">
+    <div className={cn("space-y-3", className)} role="status" aria-label={tr("components.ui.skeletons.laden")}>
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
@@ -79,7 +80,7 @@ export function SkeletonList({
  */
 export function SkeletonChapter({ verses = 8, className }: { verses?: number; className?: string }) {
   return (
-    <div className={cn("space-y-6", className)} role="status" aria-label="Bijbeltekst laden">
+    <div className={cn("space-y-6", className)} role="status" aria-label={tr("components.ui.skeletons.bijbeltekst-laden")}>
       <div className="space-y-2">
         <SkeletonBlock className="h-6 w-48" />
         <SkeletonBlock className="h-3 w-28" />
@@ -106,7 +107,7 @@ export function SkeletonChapter({ verses = 8, className }: { verses?: number; cl
  */
 export function SkeletonRows({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <div className={cn("divide-y divide-gray-100 dark:divide-border", className)} role="status" aria-label="Laden">
+    <div className={cn("divide-y divide-gray-100 dark:divide-border", className)} role="status" aria-label={tr("components.ui.skeletons.laden")}>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-center justify-between gap-6 py-4">
           <div className="space-y-2 min-w-0 flex-1">

@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { ChevronRight, Snowflake } from "lucide-react";
 
@@ -388,7 +389,7 @@ export function WeekBars({
             <div
               key={i}
               className="relative flex-1 rounded-t-[7px]"
-              title={isFrozen ? "Vriesdag - je reeks bleef staan" : undefined}
+              title={isFrozen ? tr("components.kit.primitives.vriesdag-je-reeks-bleef-staan") : undefined}
               style={{
                 height: h,
                 backgroundColor: isFrozen

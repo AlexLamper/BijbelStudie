@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { Check, Share } from "lucide-react"
@@ -204,7 +205,7 @@ export default function BadgeReward({ id, onClose }: { id: string; onClose: () =
   }, [copied])
 
   async function share() {
-    const text = `Ik heb de beloning "${label}" behaald in BijbelStudie: ${description.charAt(0).toLowerCase()}${description.slice(1)}. https://www.bijbelstudie.io`
+    const text = tr("components.profile.BadgeReward.ik-heb-de-beloning-behaald-in", { label: label, lowerCase: description.charAt(0).toLowerCase(), slice: description.slice(1) })
     try {
       if (typeof navigator.share === "function") await navigator.share({ title: "BijbelStudie", text })
       else {
@@ -227,7 +228,7 @@ export default function BadgeReward({ id, onClose }: { id: string; onClose: () =
             <div className="bl-schaal">
               <div className="bl-podium">
 <div className="bl-mid" aria-hidden="true"><div className="bl-open"><div className="bl-straal bl-s1"></div><div className="bl-straal bl-s2"></div><div className="bl-gloed"></div></div><div className="bl-ring"></div><div className="bl-ring twee"></div><div className="bl-flits"></div></div>
-<button type="button" className="bl-medaille" ref={medal} onClick={() => setTik(t => t + 1)} aria-label={`Medaille ${label}, tik om hem te draaien`}><span className="bl-vol bl-zweef"><span className="bl-vol bl-val"><span className="bl-vol bl-plof"><span className="bl-vol bl-diep"><span className={`bl-vol bl-as${tik ? ` bl-as tik${tik % 2}` : ""}`}><span className="bl-vol bl-as bl-draai">
+<button type="button" className="bl-medaille" ref={medal} onClick={() => setTik(t => t + 1)} aria-label={tr("components.profile.BadgeReward.medaille-tik-om-hem-te-draaien", { label: label })}><span className="bl-vol bl-zweef"><span className="bl-vol bl-val"><span className="bl-vol bl-plof"><span className="bl-vol bl-diep"><span className={`bl-vol bl-as${tik ? ` bl-as tik${tik % 2}` : ""}`}><span className="bl-vol bl-as bl-draai">
 <span className="bl-lint"><span className="bl-zwaai bl-za" style={{ transformOrigin: "126.36px 187.92px" }}><span className="bl-wieg bl-wa" style={{ transformOrigin: "126.36px 187.92px" }}><span className="bl-baan" style={{ left: "85.86px", top: "197.64px", width: "71.28px", height: "136.08px", transformOrigin: "35.64px 12.96px", transform: "rotate(9.19deg)" }}><span className="bl-rol bl-ra"><span className="bl-knip"><span className="bl-tegen bl-ra"><svg width="291.6" height="340.2" viewBox="0 0 180 210" style={{ position: "absolute", left: "-85.86px", top: "-197.64px", transformOrigin: "121.5px 210.6px", transform: "rotate(-9.19deg)" }}><path d="M64 126L86 134L76 200L64 189L52 197Z" fill={t1}></path></svg></span></span><span className="bl-klos bl-ra" style={{ left: "13.77px", bottom: "-6.48px", width: "43.74px", height: "16.2px", borderRadius: "8.1px", background: t1 }}></span></span></span></span></span></span>
 <span className="bl-lint"><span className="bl-zwaai bl-zb" style={{ transformOrigin: "165.24px 187.92px" }}><span className="bl-wieg bl-wb" style={{ transformOrigin: "165.24px 187.92px" }}><span className="bl-baan" style={{ left: "134.46px", top: "197.64px", width: "71.28px", height: "136.08px", transformOrigin: "35.64px 12.96px", transform: "rotate(-9.19deg)" }}><span className="bl-rol bl-rb"><span className="bl-knip"><span className="bl-tegen bl-rb"><svg width="291.6" height="340.2" viewBox="0 0 180 210" style={{ position: "absolute", left: "-134.46px", top: "-197.64px", transformOrigin: "170.1px 210.6px", transform: "rotate(9.19deg)" }}><path d="M116 126L94 134L104 200L116 189L128 197Z" fill={t2}></path></svg></span></span><span className="bl-klos bl-rb" style={{ left: "13.77px", bottom: "-6.48px", width: "43.74px", height: "16.2px", borderRadius: "8.1px", background: t2 }}></span></span></span></span></span></span>
 <span className="bl-kant" style={{ transform: "translateZ(-2px)" }}></span><span className="bl-kant" style={{ transform: "translateZ(-4px)" }}></span><span className="bl-kant" style={{ transform: "translateZ(-6px)" }}></span><span className="bl-kant" style={{ transform: "translateZ(-8px)" }}></span><span className="bl-kant" style={{ transform: "translateZ(-10px)" }}></span>
@@ -246,16 +247,16 @@ export default function BadgeReward({ id, onClose }: { id: string; onClose: () =
 </div>
             </div>
             <div role="status" className="mt-3.5 text-center">
-              <p className="bs-h3 bl-regel !text-link" style={{ animationDelay: "1.45s" }}>Gefeliciteerd!</p>
+              <p className="bs-h3 bl-regel !text-link" style={{ animationDelay: "1.45s" }}>{tr("components.profile.BadgeReward.gefeliciteerd")}</p>
               <Dialog.Title className="bs-h1 bl-regel mt-1 text-ink" style={{ animationDelay: "1.53s" }}>{label}</Dialog.Title>
               <p className="bs-body bl-regel mt-1" style={{ animationDelay: "1.61s" }}>{description}</p>
             </div>
             <div className="bl-regel mt-[26px] flex gap-3" style={{ animationDelay: "1.9s" }}>
               <Btn kind="s" size="lg" className="w-[152px]" onClick={share}>
                 {copied ? <Check size={18} strokeWidth={2.6} className="text-link" aria-hidden /> : <Share size={18} aria-hidden />}
-                {copied ? "Gekopieerd" : "Delen"}
+                {copied ? tr("components.profile.BadgeReward.gekopieerd") : tr("components.profile.BadgeReward.delen")}
               </Btn>
-              <Btn size="lg" className="w-[208px] max-[420px]:!w-[150px]" onClick={onClose}>Verder</Btn>
+              <Btn size="lg" className="w-[208px] max-[420px]:!w-[150px]" onClick={onClose}>{tr("components.profile.BadgeReward.verder")}</Btn>
             </div>
           </div>
           <canvas ref={voor} className="bl-doek" aria-hidden />

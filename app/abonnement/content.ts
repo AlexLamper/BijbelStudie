@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { PLANS, annualSaving, perYear } from "../../lib/pricing";
 import {
   FREE_AI_DAILY_CAP,
@@ -55,39 +56,39 @@ const ANNUAL = PLANS.annual;
  */
 export const ABONNEMENT_FAQ: { q: string; a: string }[] = [
   {
-    q: "Is BijbelStudie gratis te gebruiken?",
-    a: `Ja. Met een gratis account lees je de Bijbel in alle beschikbare vertalingen, volg je alle begeleide studies, lees je het KingComments-commentaar volledig, stel je ${FREE_AI_DAILY_CAP} vragen per dag aan de AI-assistent, schrijf je ${FREE_NOTE_LIMIT} notities en doe je mee met elke studiegroep. Er zit geen tijdslimiet aan. Pro voegt de volledige commentaren van Matthew Henry, Calvijn en Dachsel toe, en de kanttekeningen van de Statenvertaling, de grondtekst bij elk vers, alle kruisverwijzingen, ${PRO_AI_DAILY_CAP} AI-vragen per dag, onbeperkt notities, meer dan ${groupsLed} leiden, voorlezen met natuurlijke stemmen en streakbescherming.`,
+    q: tr("app.abonnement.content.is-bijbelstudie-gratis-te-gebruiken"),
+    a: tr("app.abonnement.content.ja-met-een-gratis-account-lees", { fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP, fREE_NOTE_LIMIT: FREE_NOTE_LIMIT, pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, groupsLed: groupsLed }),
   },
   {
-    q: "Ik had eerder gratis Pro-dagen. Hoe zit dat nu?",
-    a: `Nieuwe accounts krijgen geen gratis Pro-dagen meer. Had je ze wel, dan verandert er voor jou niets aan wat je daarna houdt. ${PERSONAL_LIMIT_SUMMARY}`,
+    q: tr("app.abonnement.content.ik-had-eerder-gratis-pro-dagen"),
+    a: tr("app.abonnement.content.nieuwe-accounts-krijgen-geen-gratis-pro", { pERSONAL_LIMIT_SUMMARY: PERSONAL_LIMIT_SUMMARY }),
   },
   {
-    q: "Wat kost BijbelStudie Pro?",
-    a: `Pro kost ${WEEKLY.billedLabel}, of ${ANNUAL.billedLabel}. De prijzen zijn inclusief btw. Wie een jaar lang wekelijks betaalt, is ${perYear(WEEKLY)} kwijt; het jaarplan is daarmee ${annualSaving()} goedkoper. Het abonnement verlengt automatisch aan het einde van elke periode, totdat je opzegt.`,
+    q: tr("app.abonnement.content.wat-kost-bijbelstudie-pro"),
+    a: tr("app.abonnement.content.pro-kost-of-de-prijzen-zijn", { billedLabel: WEEKLY.billedLabel, billedLabel2: ANNUAL.billedLabel, wEEKLY: perYear(WEEKLY), annualSaving: annualSaving() }),
   },
   {
-    q: "Kan ik Pro eerst gratis proberen?",
-    a: "Er is geen proefperiode. Het gratis account is er wel zonder tijdslimiet: daarmee lees je de Bijbel in alle vertalingen, volg je alle begeleide studies en gebruik je elke dag een deel van de AI-assistent, zo lang je wilt. Kies je Pro, dan betaal je meteen en gaat je abonnement direct in. Opzeggen kan altijd via Instellingen, en je houdt Pro tot het einde van de periode die je betaald hebt.",
+    q: tr("app.abonnement.content.kan-ik-pro-eerst-gratis-proberen"),
+    a: tr("app.abonnement.content.er-is-geen-proefperiode-het-gratis"),
   },
   {
-    q: "Hoe zeg ik mijn abonnement op?",
-    a: "Via Instellingen, onder Abonnement. Je hoeft geen reden op te geven en niemand te bellen of te mailen. Je houdt Pro tot het einde van de periode die je al betaald hebt; daarna wordt er niets meer afgeschreven. Je notities en voortgang blijven bewaard.",
+    q: tr("app.abonnement.content.hoe-zeg-ik-mijn-abonnement-op"),
+    a: tr("app.abonnement.content.via-instellingen-onder-abonnement-je-hoeft"),
   },
   {
-    q: "Kan ik mijn abonnement pauzeren in plaats van opzeggen?",
-    a: "Ja, voor een, twee of drie maanden, ook via Instellingen onder Abonnement. Tijdens de pauze betaal je niets, je notities en voortgang blijven bewaard en daarna loopt het abonnement vanzelf weer door. Pauzeren kan bij een abonnement dat je op de website hebt afgesloten.",
+    q: tr("app.abonnement.content.kan-ik-mijn-abonnement-pauzeren-in"),
+    a: tr("app.abonnement.content.ja-voor-een-twee-of-drie"),
   },
   {
-    q: "Welke betaalmethoden kan ik gebruiken?",
-    a: "iDEAL, Bancontact, SEPA-incasso en creditcard. De betaling verloopt via Stripe.",
+    q: tr("app.abonnement.content.welke-betaalmethoden-kan-ik-gebruiken"),
+    a: tr("app.abonnement.content.ideal-bancontact-sepa-incasso-en-creditcard"),
   },
   {
-    q: "Ik heb Pro in de app gekocht. Werkt dat ook op de website?",
-    a: "Ja. Log op de website in met hetzelfde account, dan wordt je abonnement uit de App Store of Google Play herkend. Opzeggen of wijzigen doe je in dat geval in je Apple- of Google-account, niet op de website.",
+    q: tr("app.abonnement.content.ik-heb-pro-in-de-app"),
+    a: tr("app.abonnement.content.ja-log-op-de-website-in"),
   },
   {
-    q: "Kan ik mijn geld terugkrijgen?",
-    a: "Binnen 14 dagen na het afsluiten kun je de overeenkomst zonder opgave van reden herroepen, via info@bijbelstudie.io. Omdat je direct toegang tot Pro krijgt, betaal je dan alleen naar verhouding voor de dagen dat je het al gebruikte; de rest krijg je binnen 14 dagen terug. Daarna worden betaalde periodes niet terugbetaald, tenzij de wet anders bepaalt.",
+    q: tr("app.abonnement.content.kan-ik-mijn-geld-terugkrijgen"),
+    a: tr("app.abonnement.content.binnen-14-dagen-na-het-afsluiten"),
   },
 ];

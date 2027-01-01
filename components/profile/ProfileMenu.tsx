@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { signOut } from "next-auth/react"
@@ -25,18 +26,18 @@ const ITEM = "bs-nav-row cursor-pointer no-underline"
 type Entry = { label: string; href: string; icon: LucideIcon }
 
 const PLACES: Entry[] = [
-  { label: "Bijbelstudies", href: "/studies", icon: GraduationCap },
-  { label: "Notities en markeringen", href: "/notities", icon: NotebookPen },
-  { label: "Je boekenkast", href: "/profiel/bijbel", icon: BookMarked },
-  { label: "Bibliotheek", href: "/bronnen", icon: LibraryBig },
+  { label: tr("components.profile.ProfileMenu.bijbelstudies"), href: "/studies", icon: GraduationCap },
+  { label: tr("components.profile.ProfileMenu.notities-en-markeringen"), href: "/notities", icon: NotebookPen },
+  { label: tr("components.profile.ProfileMenu.je-boekenkast"), href: "/profiel/bijbel", icon: BookMarked },
+  { label: tr("components.profile.ProfileMenu.bibliotheek"), href: "/bronnen", icon: LibraryBig },
   { label: "BijbelStudie Pro", href: "/abonnement", icon: Crown },
 ]
 
 const SUPPORT: Entry[] = [
-  { label: "Help", href: "/help", icon: HelpCircle },
-  { label: "Feedback", href: "/feedback", icon: MessageSquare },
-  { label: "Privacybeleid", href: "/privacybeleid", icon: ShieldCheck },
-  { label: "Gebruiksvoorwaarden", href: "/algemene-voorwaarden", icon: FileText },
+  { label: tr("components.profile.ProfileMenu.help"), href: "/help", icon: HelpCircle },
+  { label: tr("components.profile.ProfileMenu.feedback"), href: "/feedback", icon: MessageSquare },
+  { label: tr("components.profile.ProfileMenu.privacybeleid"), href: "/privacybeleid", icon: ShieldCheck },
+  { label: tr("components.profile.ProfileMenu.gebruiksvoorwaarden"), href: "/algemene-voorwaarden", icon: FileText },
 ]
 
 function Entries({ items }: { items: Entry[] }) {
@@ -61,7 +62,7 @@ export default function ProfileMenu() {
   // The product, not the reader: the personal invite link has its own card.
   async function shareApp() {
     const url = `${window.location.origin}/app`
-    const text = "Met BijbelStudie lees je de Bijbel met uitleg erbij, maak je aantekeningen en volg je begeleide studies. Kijk zelf even:"
+    const text = tr("components.profile.ProfileMenu.met-bijbelstudie-lees-je-de-bijbel")
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title: "BijbelStudie", text, url })
@@ -77,16 +78,16 @@ export default function ProfileMenu() {
   return (
     <div className="flex items-center gap-0.5">
       <span role="status" className={copied ? "bs-tag bs-teal bs-a-rise absolute right-1 top-11 whitespace-nowrap" : "sr-only"}>
-        {copied ? "Link gekopieerd" : ""}
+        {copied ? tr("components.profile.ProfileMenu.link-gekopieerd") : ""}
       </span>
-      <button type="button" onClick={shareApp} aria-label="Deel de app" title="Deel de app" className="bs-icon-btn">
+      <button type="button" onClick={shareApp} aria-label={tr("components.profile.ProfileMenu.deel-de-app")} title={tr("components.profile.ProfileMenu.deel-de-app")} className="bs-icon-btn">
         {copied ? <Check size={20} className="text-link" aria-hidden /> : <Share size={20} aria-hidden />}
       </button>
-      <Link href="/instellingen" aria-label="Instellingen" title="Instellingen" className="bs-icon-btn">
+      <Link href="/instellingen" aria-label={tr("components.profile.ProfileMenu.instellingen")} title={tr("components.profile.ProfileMenu.instellingen")} className="bs-icon-btn">
         <Settings size={20} aria-hidden />
       </Link>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label="Menu" title="Menu" className="bs-icon-btn">
+        <DropdownMenuTrigger aria-label={tr("components.profile.ProfileMenu.menu")} title={tr("components.profile.ProfileMenu.menu")} className="bs-icon-btn">
           <Menu size={21} aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[264px] rounded-[16px] border-line bg-surface p-2">
@@ -95,8 +96,7 @@ export default function ProfileMenu() {
           <Entries items={SUPPORT} />
           <DropdownMenuSeparator className="bg-line" />
           <DropdownMenuItem onSelect={() => void signOut({ callbackUrl: "/" })} className={`${ITEM} !text-danger`}>
-            <LogOut size={18} aria-hidden /> Uitloggen
-          </DropdownMenuItem>
+            <LogOut size={18} aria-hidden />{tr("components.profile.ProfileMenu.uitloggen")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useState, Suspense } from "react"
 import Link from "next/link"
 import { signIn } from "next-auth/react"
@@ -27,16 +28,16 @@ function RegisterPageInner() {
 
   const validate = () => {
     if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
-      setError("Vul alle velden in."); return false
+      setError(tr("app.registreren.page.vul-alle-velden-in")); return false
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError("Voer een geldig e-mailadres in."); return false
+      setError(tr("app.registreren.page.voer-een-geldig-e-mailadres-in")); return false
     }
     if (formData.password.length < 8) {
-      setError("Wachtwoord moet minimaal 8 tekens bevatten."); return false
+      setError(tr("app.registreren.page.wachtwoord-moet-minimaal-8-tekens-bevatten")); return false
     }
     if (formData.password !== formData.confirmPassword) {
-      setError("Wachtwoorden komen niet overeen."); return false
+      setError(tr("app.registreren.page.wachtwoorden-komen-niet-overeen")); return false
     }
     return true
   }
@@ -68,23 +69,19 @@ function RegisterPageInner() {
           router.push(`/inloggen?registered=true&next=${encodeURIComponent(nextTarget)}`)
         }
       } else {
-        setError(data.error || "Registratie mislukt. Probeer het opnieuw.")
+        setError(data.error || tr("app.registreren.page.registratie-mislukt-probeer-het-opnieuw"))
       }
     } catch {
-      setError("Er is iets misgegaan. Probeer het opnieuw.")
+      setError(tr("app.registreren.page.er-is-iets-misgegaan-probeer-het"))
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <AuthShell agreeAction="te registreren">
-      <h1 className="bs-h1">Account aanmaken</h1>
-      <p className="bs-body mt-[5px] !text-ink-muted mb-5">
-        Heb je al een account?{" "}
-        <Link href={rawNext ? `/inloggen?next=${encodeURIComponent(rawNext)}` : "/inloggen"} className={LINK}>
-          Log in
-        </Link>
+    <AuthShell agreeAction={tr("app.registreren.page.te-registreren")}>
+      <h1 className="bs-h1">{tr("app.registreren.page.account-aanmaken")}</h1>
+      <p className="bs-body mt-[5px] !text-ink-muted mb-5">{rich(tr("app.registreren.page.heb-je-al-een-account"), { link: <Link href={rawNext ? `/inloggen?next=${encodeURIComponent(rawNext)}` : "/inloggen"} className={LINK}>{tr("app.registreren.page.log-in")}</Link> })}
       </p>
 
       {error && (
@@ -94,12 +91,12 @@ function RegisterPageInner() {
       {/* Form */}
       <form onSubmit={handleSubmit}>
         <div className="space-y-3.5">
-          <AuthField id="name" label="Naam" required autoComplete="name" value={formData.name} onChange={handleChange} placeholder="Jouw naam" />
-          <AuthField id="email" label="E-mailadres" type="email" required autoComplete="email" value={formData.email} onChange={handleChange} placeholder="jouw@email.nl" />
-          <AuthField id="password" label="Wachtwoord" reveal required autoComplete="new-password" value={formData.password} onChange={handleChange} placeholder="Minimaal 8 tekens" />
-          <AuthField id="confirmPassword" label="Bevestig wachtwoord" reveal required autoComplete="new-password" value={formData.confirmPassword} onChange={handleChange} placeholder="Herhaal wachtwoord" />
+          <AuthField id="name" label={tr("app.registreren.page.naam")} required autoComplete="name" value={formData.name} onChange={handleChange} placeholder={tr("app.registreren.page.jouw-naam")} />
+          <AuthField id="email" label={tr("app.registreren.page.e-mailadres")} type="email" required autoComplete="email" value={formData.email} onChange={handleChange} placeholder={tr("app.registreren.page.jouw-email-nl")} />
+          <AuthField id="password" label={tr("app.registreren.page.wachtwoord")} reveal required autoComplete="new-password" value={formData.password} onChange={handleChange} placeholder={tr("app.registreren.page.minimaal-8-tekens")} />
+          <AuthField id="confirmPassword" label={tr("app.registreren.page.bevestig-wachtwoord")} reveal required autoComplete="new-password" value={formData.confirmPassword} onChange={handleChange} placeholder={tr("app.registreren.page.herhaal-wachtwoord")} />
         </div>
-        <SubmitButton busy={isLoading} busyLabel="Account aanmaken...">Account aanmaken</SubmitButton>
+        <SubmitButton busy={isLoading} busyLabel="Account aanmaken...">{tr("app.registreren.page.account-aanmaken")}</SubmitButton>
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />

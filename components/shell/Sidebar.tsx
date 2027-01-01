@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link";
 import { BrandIcon } from "../ui/BrandIcon";
 import { usePathname } from "next/navigation";
@@ -69,7 +70,7 @@ function AccountMenu() {
     <div className="relative flex-none" ref={ref}>
       <button
         type="button"
-        aria-label="Accountmenu"
+        aria-label={tr("components.shell.Sidebar.accountmenu")}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="bs-icon-btn h-8 w-8"
@@ -82,25 +83,19 @@ function AccountMenu() {
             href="/profiel"
             onClick={() => setOpen(false)}
             className="bs-nav-row no-underline"
-          >
-            Profiel
-          </Link>
+          >{tr("components.shell.Sidebar.profiel")}</Link>
           <Link
             href="/instellingen"
             onClick={() => setOpen(false)}
             className="bs-nav-row no-underline"
-          >
-            Instellingen
-          </Link>
+          >{tr("components.shell.Sidebar.instellingen")}</Link>
           <div className="my-1.5 h-px bg-line" />
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}
             className="bs-nav-row w-full text-left"
           >
-            <LogOut size={18} />
-            Uitloggen
-          </button>
+            <LogOut size={18} />{tr("components.shell.Sidebar.uitloggen")}</button>
         </div>
       )}
     </div>
@@ -142,8 +137,7 @@ export default function Sidebar({
         className="block"
         priority
       />
-      <span className="text-[16px] font-bold tracking-[-0.2px] text-ink">
-        Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+      <span className="text-[16px] font-bold tracking-[-0.2px] text-ink">{rich(tr("components.shell.Sidebar.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.shell.Sidebar.studie")}</span> })}
       </span>
     </Link>
   );
@@ -162,7 +156,7 @@ export default function Sidebar({
           {brand}
           <button
             type="button"
-            aria-label="Menu sluiten"
+            aria-label={tr("components.shell.Sidebar.menu-sluiten")}
             onClick={onClose}
             className="flex h-10 w-10 flex-none items-center justify-center rounded-btn text-ink-muted hover:bg-line-soft"
           >
@@ -210,10 +204,10 @@ export default function Sidebar({
               name. */}
           <div className="min-w-0 flex-1">
             <div className="truncate text-[13.5px] font-bold text-ink">
-              {session.user.name ?? "Gebruiker"}
+              {session.user.name ?? tr("components.shell.Sidebar.gebruiker")}
             </div>
             <div className="bs-small truncate">
-              {isPro ? "Pro" : "Gratis account"}
+              {isPro ? tr("components.shell.Sidebar.pro") : tr("components.shell.Sidebar.gratis-account")}
             </div>
           </div>
           {drawer ? (
@@ -224,9 +218,7 @@ export default function Sidebar({
               onClick={() => signOut({ callbackUrl: "/" })}
               className="flex h-10 flex-none items-center gap-2 rounded-btn px-3 text-[13px] font-medium text-danger hover:bg-line-soft dark:text-red-400"
             >
-              <LogOut size={15} />
-              Uitloggen
-            </button>
+              <LogOut size={15} />{tr("components.shell.Sidebar.uitloggen")}</button>
           ) : (
             <AccountMenu />
           )}
@@ -239,15 +231,11 @@ export default function Sidebar({
               : "flex-none border-t border-line p-[11px]"
           }
         >
-          <p className="px-1 text-[12px] leading-snug text-ink-muted">
-            Log in om te lezen en te studeren.
-          </p>
+          <p className="px-1 text-[12px] leading-snug text-ink-muted">{tr("components.shell.Sidebar.log-in-om-te-lezen-en")}</p>
           <Link
             href={`/inloggen?next=${encodeURIComponent(pathname ?? "/")}`}
             className="bs-btn bs-btn-p bs-btn-sm bs-btn-full mt-[9px]"
-          >
-            Inloggen
-          </Link>
+          >{tr("components.shell.Sidebar.inloggen")}</Link>
         </div>
       )}
     </aside>

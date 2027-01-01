@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import * as Dialog from "@radix-ui/react-dialog"
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
@@ -10,10 +11,10 @@ import UserPhoto from "../kit/UserPhoto"
 import { PathArt } from "../learn/art/PathArt"
 
 const OPEN = [
-  { icon: Zap, label: "Onbeperkte energie" },
-  { icon: MessageSquareText, label: "Alle commentaren" },
-  { icon: Languages, label: "Grondtekst" },
-  { icon: NotebookPen, label: "Onbeperkt notities" },
+  { icon: Zap, label: tr("components.pricing.ProGiftDialog.onbeperkte-energie") },
+  { icon: MessageSquareText, label: tr("components.pricing.ProGiftDialog.alle-commentaren") },
+  { icon: Languages, label: tr("components.pricing.ProGiftDialog.grondtekst") },
+  { icon: NotebookPen, label: tr("components.pricing.ProGiftDialog.onbeperkt-notities") },
 ]
 
 /** Where the confetti lands, from the middle of the chest: x, y, turn, colour, shape. Fixed, so it was looked at. */
@@ -54,9 +55,9 @@ const CSS = `
 
 /** The two lines and the text under the shut chest. */
 function shutCopy(from: ProGift["from"]): [string, string, string] {
-  if (from?.role === "inviter") return [`${from.name} heeft een cadeau`, "voor je", "Omdat je de uitnodiging hebt aangenomen."]
-  if (from?.role === "friend") return [`${from.name} doet mee`, "dankzij jou", "Daar hoort een cadeau bij."]
-  return ["Er ligt een cadeau", "voor je klaar", "Van BijbelStudie, speciaal voor jou."]
+  if (from?.role === "inviter") return [tr("components.pricing.ProGiftDialog.heeft-een-cadeau", { name: from.name }), tr("components.pricing.ProGiftDialog.voor-je"), tr("components.pricing.ProGiftDialog.omdat-je-de-uitnodiging-hebt-aangenomen")]
+  if (from?.role === "friend") return [`${from.name} doet mee`, "dankzij jou", tr("components.pricing.ProGiftDialog.daar-hoort-een-cadeau-bij")]
+  return [tr("components.pricing.ProGiftDialog.er-ligt-een-cadeau"), tr("components.pricing.ProGiftDialog.voor-je-klaar"), tr("components.pricing.ProGiftDialog.van-bijbelstudie-speciaal-voor-jou")]
 }
 
 /** The last day that is still Pro, in Dutch time: "24 januari". */
@@ -149,7 +150,7 @@ export default function ProGiftDialog({
             className={`bs bs-modal pg ${from ? "pg-friend" : ""} relative flex min-h-[min(620px,calc(100dvh-32px))] w-[440px] max-w-[calc(100%-32px)] flex-col overflow-y-auto overflow-x-hidden !p-6 outline-none max-h-[calc(100dvh-32px)] sm:!px-8`}
           >
             <style>{CSS}</style>
-            <Dialog.Close aria-label="Sluiten" className="bs-icon-btn absolute right-3 top-3 z-[2]">
+            <Dialog.Close aria-label={tr("components.pricing.ProGiftDialog.sluiten")} className="bs-icon-btn absolute right-3 top-3 z-[2]">
               <X size={22} />
             </Dialog.Close>
 
@@ -171,20 +172,18 @@ export default function ProGiftDialog({
                 </div>
                 <div className={`pg-rise relative text-center ${from ? "mt-3" : "mt-6"}`}>
                   {from && (
-                    <div className="mb-2 flex justify-center" role="img" aria-label={`${from.name} en jij`}>
+                    <div className="mb-2 flex justify-center" role="img" aria-label={tr("components.pricing.ProGiftDialog.en-jij", { name: from.name })}>
                       <UserPhoto name={from.name} image={from.image} size={56} className="border-4 border-surface" />
                       <UserPhoto name={me?.name} image={me?.image} size={56} fill="#0F766E" className="-ml-3.5 border-4 border-surface" />
                     </div>
                   )}
                   <p className="text-[14px] font-semibold text-ink-muted">
-                    {from?.both ? `Jij en ${from.name} krijgen allebei` : "Je krijgt cadeau"}
+                    {from?.both ? tr("components.pricing.ProGiftDialog.jij-en-krijgen-allebei", { name: from.name }) : tr("components.pricing.ProGiftDialog.je-krijgt-cadeau")}
                   </p>
                   <Dialog.Title className="mt-1 text-[34px] font-extrabold leading-[40px] tracking-[-0.4px] text-ink [word-spacing:2px]">
                     {proGiftTitle(shown)}
                   </Dialog.Title>
-                  <p id="pro-gift-text" className="mt-1.5 text-[15px] leading-[22px] text-ink-body">
-                    Tot {until(shown.until)} staat alles voor je open.
-                  </p>
+                  <p id="pro-gift-text" className="mt-1.5 text-[15px] leading-[22px] text-ink-body">{rich(tr("components.pricing.ProGiftDialog.tot-staat-alles-voor-je-open"), { until: until(shown.until) })}</p>
                 </div>
                 <ul className="relative mt-5 grid grid-cols-2 gap-2.5">
                   {OPEN.map(({ icon: Icon, label }, i) => (
@@ -199,15 +198,13 @@ export default function ProGiftDialog({
                   ))}
                 </ul>
                 <div className="flex-1" />
-                <p className="relative mt-5 text-center text-[13px] leading-[18px] text-ink-muted">Stopt vanzelf. Je hoeft niets te doen.</p>
-                <button ref={mainButton} type="button" onClick={close} className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-3 flex-none">
-                  Aan de slag
-                </button>
+                <p className="relative mt-5 text-center text-[13px] leading-[18px] text-ink-muted">{tr("components.pricing.ProGiftDialog.stopt-vanzelf-je-hoeft-niets-te")}</p>
+                <button ref={mainButton} type="button" onClick={close} className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-3 flex-none">{tr("components.pricing.ProGiftDialog.aan-de-slag")}</button>
               </>
             ) : (
               <>
                 <div className="flex flex-1 flex-col items-center justify-center text-center">
-                  <button type="button" onClick={unpack} aria-label="Open je cadeau" tabIndex={-1} className="relative flex-none">
+                  <button type="button" onClick={unpack} aria-label={tr("components.pricing.ProGiftDialog.open-je-cadeau")} tabIndex={-1} className="relative flex-none">
                     <span className={`pg-chest block ${phase === "shaking" ? "pg-shake" : "pg-wait"}`}>
                       <PathArt name="chestClosed" size={220} ground={false} still />
                     </span>
@@ -222,9 +219,7 @@ export default function ProGiftDialog({
                   </Dialog.Title>
                   <p id="pro-gift-text" className="mt-2 text-[16px] leading-6 text-ink-body">{title[2]}</p>
                 </div>
-                <button ref={mainButton} type="button" onClick={unpack} className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5 flex-none">
-                  Open je cadeau
-                </button>
+                <button ref={mainButton} type="button" onClick={unpack} className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5 flex-none">{tr("components.pricing.ProGiftDialog.open-je-cadeau")}</button>
               </>
             )}
           </Dialog.Content>

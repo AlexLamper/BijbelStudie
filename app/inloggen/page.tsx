@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useState, Suspense } from "react"
 import Link from "next/link"
 import { signIn } from "next-auth/react"
@@ -22,7 +23,7 @@ function SignInPageInner() {
     e.preventDefault()
     setError("")
     if (!formData.email || !formData.password) {
-      setError("Vul je e-mail en wachtwoord in.")
+      setError(tr("app.inloggen.page.vul-je-e-mail-en-wachtwoord"))
       return
     }
     setEmailLoading(true)
@@ -33,25 +34,21 @@ function SignInPageInner() {
         redirect: false,
       })
       if (result?.error) {
-        setError("Onjuist e-mailadres of wachtwoord.")
+        setError(tr("app.inloggen.page.onjuist-e-mailadres-of-wachtwoord"))
       } else if (result?.ok) {
         window.location.href = nextTarget
       }
     } catch {
-      setError("Er is iets misgegaan. Probeer het opnieuw.")
+      setError(tr("app.inloggen.page.er-is-iets-misgegaan-probeer-het"))
     } finally {
       setEmailLoading(false)
     }
   }
 
   return (
-    <AuthShell agreeAction="in te loggen">
-      <h1 className="bs-h1">Welkom terug</h1>
-      <p className="bs-body mt-[5px] !text-ink-muted mb-6">
-        Nog geen account?{" "}
-        <Link href={rawNext ? `/registreren?next=${encodeURIComponent(rawNext)}` : "/registreren"} className={LINK}>
-          Maak er gratis een aan
-        </Link>
+    <AuthShell agreeAction={tr("app.inloggen.page.in-te-loggen")}>
+      <h1 className="bs-h1">{tr("app.inloggen.page.welkom-terug")}</h1>
+      <p className="bs-body mt-[5px] !text-ink-muted mb-6">{rich(tr("app.inloggen.page.nog-geen-account"), { link: <Link href={rawNext ? `/registreren?next=${encodeURIComponent(rawNext)}` : "/registreren"} className={LINK}>{tr("app.inloggen.page.maak-er-gratis-een-aan")}</Link> })}
       </p>
 
       {error && (
@@ -62,17 +59,17 @@ function SignInPageInner() {
       <form onSubmit={handleEmailSignIn}>
         <AuthField
           id="email"
-          label="E-mailadres"
+          label={tr("app.inloggen.page.e-mailadres")}
           type="email"
           autoComplete="email"
           required
           value={formData.email}
           onChange={e => { setFormData(p => ({ ...p, email: e.target.value })); setError("") }}
-          placeholder="jouw@email.nl"
+          placeholder={tr("app.inloggen.page.jouw-email-nl")}
         />
         <AuthField
           id="password"
-          label="Wachtwoord"
+          label={tr("app.inloggen.page.wachtwoord")}
           className="mt-4"
           reveal
           autoComplete="current-password"
@@ -81,12 +78,10 @@ function SignInPageInner() {
           onChange={e => { setFormData(p => ({ ...p, password: e.target.value })); setError("") }}
           placeholder="••••••••"
           labelAction={
-            <Link href="/wachtwoord-vergeten" className="bs-link !text-[13px] no-underline hover:underline">
-              Vergeten?
-            </Link>
+            <Link href="/wachtwoord-vergeten" className="bs-link !text-[13px] no-underline hover:underline">{tr("app.inloggen.page.vergeten")}</Link>
           }
         />
-        <SubmitButton busy={emailLoading} busyLabel="Inloggen...">Inloggen</SubmitButton>
+        <SubmitButton busy={emailLoading} busyLabel="Inloggen...">{tr("app.inloggen.page.inloggen")}</SubmitButton>
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />

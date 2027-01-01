@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
@@ -102,7 +103,7 @@ export default function ResizableSplit({
   enabled = true,
   className,
   lineClassName = 'bg-line',
-  ariaLabel = 'Verdeling van de panelen aanpassen',
+  ariaLabel = tr("components.ui.resizable-split.verdeling-van-de-panelen-aanpassen"),
   keyboardStep = 2,
   children,
 }: ResizableSplitProps) {
@@ -341,7 +342,7 @@ export default function ResizableSplit({
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
       onDoubleClick={onDoubleClick}
-      title="Sleep om de panelen breder of smaller te maken"
+      title={tr("components.ui.resizable-split.sleep-om-de-panelen-breder-of")}
       className={[
         // A hairline, and nothing else, until it is touched - it stands where
         // the panel border used to and should read as the same rule.

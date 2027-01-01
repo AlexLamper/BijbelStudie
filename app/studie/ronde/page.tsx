@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n";
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 
@@ -18,7 +19,7 @@ export default async function RoundPage({ searchParams }: PageProps) {
   const { kind, studie, ref } = await searchParams;
 
   if (kind === 'review') {
-    const info: RoundInfo = { kind: 'review', studyId: null, ref: null, studyTitle: 'Herhalen', intro: null };
+    const info: RoundInfo = { kind: 'review', studyId: null, ref: null, studyTitle: tr("app.studie.ronde.page.herhalen"), intro: null };
     return <RoundPlayer info={info} />;
   }
 
@@ -31,17 +32,17 @@ export default async function RoundPage({ searchParams }: PageProps) {
     const index = study.lessons.findIndex((l) => l.day === number);
     if (index < 0) redirect('/studies');
     intro = {
-      title: `Oefenen: les ${index + 1}`,
-      text: 'Korte vragen over wat je net las. Zo blijft het hangen.',
+      title: tr("app.studie.ronde.page.oefenen-les", { index: index + 1 }),
+      text: tr("app.studie.ronde.page.korte-vragen-over-wat-je-net"),
     };
   } else {
     const parts = partsOf(study.lessons.map((l) => l.day));
     if (!parts[number - 1]) redirect('/studies');
     const mark = passMark(TEST_SIZE);
     intro = {
-      title: 'Test je Bijbelkennis',
-      text: `${TEST_SIZE === 10 ? 'Tien' : TEST_SIZE} vragen over deel ${number}. Heb je er ${mark} goed, dan ${parts[number] ? 'ga je door' : 'is de studie af'}.`,
-      note: `Nog geen ${mark} goed? Dan oefen je die vragen en probeer je het opnieuw. Je verliest niets.`,
+      title: tr("app.studie.ronde.page.test-je-bijbelkennis"),
+      text: tr("app.studie.ronde.page.vragen-over-deel-heb-je-er", { tEST_SIZE: TEST_SIZE === 10 ? tr("app.studie.ronde.page.tien") : TEST_SIZE, number: number, mark: mark, af: parts[number] ? tr("app.studie.ronde.page.ga-je-door") : tr("app.studie.ronde.page.is-de-studie-af") }),
+      note: tr("app.studie.ronde.page.nog-geen-goed-dan-oefen-je", { mark: mark }),
     };
   }
 

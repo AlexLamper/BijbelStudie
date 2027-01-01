@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
@@ -29,58 +30,58 @@ interface OptionItem { id: string; name: string; language?: string }
 
 const AVAILABLE_VERSIONS: OptionItem[] = [
   // Nederlands
-  { id: 'statenvertaling',      name: 'Statenvertaling',         language: 'nl' },
-  { id: 'hsv',                  name: 'Herziene Statenvertaling', language: 'nl' },
+  { id: 'statenvertaling',      name: tr("app.instellingen.page.statenvertaling"),         language: 'nl' },
+  { id: 'hsv',                  name: tr("app.instellingen.page.herziene-statenvertaling"), language: 'nl' },
   { id: 'openvertaling',        name: 'OpenVertaling',           language: 'nl' },
-  { id: 'canisiusbijbel',       name: 'Canisiusvertaling',       language: 'nl' },
-  { id: 'heilige_schrift_1917', name: 'De Heilige Schrift',      language: 'nl' },
+  { id: 'canisiusbijbel',       name: tr("app.instellingen.page.canisiusvertaling"),       language: 'nl' },
+  { id: 'heilige_schrift_1917', name: tr("app.instellingen.page.de-heilige-schrift"),      language: 'nl' },
   // English
-  { id: 'kjv',       name: 'King James Version',        language: 'en' },
-  { id: 'asv',       name: 'American Standard Version', language: 'en' },
-  { id: 'net',       name: 'NET Bible',                 language: 'en' },
-  { id: 'web',       name: 'World English Bible',       language: 'en' },
-  { id: 'geneva',    name: 'Geneva Bible (1599)',       language: 'en' },
-  { id: 'coverdale', name: 'Coverdale Bible (1535)',    language: 'en' },
+  { id: 'kjv',       name: tr("app.instellingen.page.king-james-version"),        language: tr("app.instellingen.page.en") },
+  { id: 'asv',       name: tr("app.instellingen.page.american-standard-version"), language: tr("app.instellingen.page.en") },
+  { id: 'net',       name: tr("app.instellingen.page.net-bible"),                 language: tr("app.instellingen.page.en") },
+  { id: 'web',       name: tr("app.instellingen.page.world-english-bible"),       language: tr("app.instellingen.page.en") },
+  { id: 'geneva',    name: tr("app.instellingen.page.geneva-bible-1599"),       language: tr("app.instellingen.page.en") },
+  { id: 'coverdale', name: tr("app.instellingen.page.coverdale-bible-1535"),    language: tr("app.instellingen.page.en") },
 ]
 
 const LANGUAGE_LABELS: Record<string, string> = {
-  nl: 'Nederlands',
-  en: 'English',
-  de: 'Deutsch',
-  af: 'Afrikaans',
+  nl: tr("app.instellingen.page.nederlands"),
+  en: tr("app.instellingen.page.english"),
+  de: tr("app.instellingen.page.deutsch"),
+  af: tr("app.instellingen.page.afrikaans"),
 }
 
 const FONT_SIZES = ["sm", "base", "lg", "xl"] as const
 
 /** The stored value is an internal token; the row shows the Dutch word for it. */
 const FONT_SIZE_LABELS: Record<string, string> = {
-  sm: "Klein",
-  base: "Normaal",
-  lg: "Groot",
-  xl: "Extra groot",
+  sm: tr("app.instellingen.page.klein"),
+  base: tr("app.instellingen.page.normaal"),
+  lg: tr("app.instellingen.page.groot"),
+  xl: tr("app.instellingen.page.extra-groot"),
 }
 
 const FONT_FAMILIES = [
-  { value: "serif", label: "Schreef" },
-  { value: "sans", label: "Schreefloos" },
-  { value: "mono", label: "Monospaced" },
+  { value: "serif", label: tr("app.instellingen.page.schreef") },
+  { value: "sans", label: tr("app.instellingen.page.schreefloos") },
+  { value: "mono", label: tr("app.instellingen.page.monospaced") },
 ] as const
 const LINE_HEIGHTS = [
-  { value: "normal", label: "Compact" },
-  { value: "relaxed", label: "Normaal" },
-  { value: "loose", label: "Ruim" },
+  { value: "normal", label: tr("app.instellingen.page.compact") },
+  { value: "relaxed", label: tr("app.instellingen.page.normaal") },
+  { value: "loose", label: tr("app.instellingen.page.ruim") },
 ] as const
 const LETTER_SPACINGS = [
-  { value: "tight", label: "Strak" },
-  { value: "normal", label: "Normaal" },
-  { value: "wide", label: "Breed" },
+  { value: "tight", label: tr("app.instellingen.page.strak") },
+  { value: "normal", label: tr("app.instellingen.page.normaal") },
+  { value: "wide", label: tr("app.instellingen.page.breed") },
 ] as const
 
 // Fallback verse text per translation in case fetch fails
 const FALLBACK_VERSE: Record<string, string> = {
-  statenvertaling: "Want alzo lief heeft God de wereld gehad, dat Hij Zijn eniggeboren Zoon gegeven heeft, opdat een iegelijk die in Hem gelooft, niet verderve, maar het eeuwige leven hebbe.",
-  canisiusbijbel: "Want God had de wereld zo lief, dat Hij zijn eniggeboren Zoon gegeven heeft, opdat ieder die in Hem gelooft niet verloren gaat, maar eeuwig leven heeft.",
-  heilige_schrift_1917: "Want alzo lief heeft God de wereld gehad, dat Hij zijn eniggeboren Zoon gegeven heeft, opdat een ieder, die in Hem gelooft, niet verloren ga, maar eeuwig leven hebbe.",
+  statenvertaling: tr("app.instellingen.page.want-alzo-lief-heeft-god-de"),
+  canisiusbijbel: tr("app.instellingen.page.want-god-had-de-wereld-zo"),
+  heilige_schrift_1917: tr("app.instellingen.page.want-alzo-lief-heeft-god-de-2"),
 }
 
 /** A closing line of explanation under a panel's rows. */
@@ -106,12 +107,12 @@ type Section = "lezen" | "meldingen" | "vriendenkring" | "account" | "abonnement
  * on purpose after a verzoek arrives.
  */
 const SECTIONS: { id: Section; label: string }[] = [
-  { id: "lezen", label: "Leesweergave" },
-  { id: "meldingen", label: "Meldingen" },
-  { id: "vriendenkring", label: "Vriendenkring" },
-  { id: "account", label: "Account" },
-  { id: "abonnement", label: "Abonnement" },
-  { id: "over", label: "Over" },
+  { id: "lezen", label: tr("app.instellingen.page.leesweergave") },
+  { id: "meldingen", label: tr("app.instellingen.page.meldingen") },
+  { id: "vriendenkring", label: tr("app.instellingen.page.vriendenkring") },
+  { id: "account", label: tr("app.instellingen.page.account") },
+  { id: "abonnement", label: tr("app.instellingen.page.abonnement") },
+  { id: "over", label: tr("app.instellingen.page.over") },
 ]
 
 /**
@@ -239,10 +240,10 @@ export default function SettingsPage() {
   const activeCommentary = commentaries.find(c => c.id === settings.commentary)
 
   return (
-    <AppShell title="Instellingen">
+    <AppShell title={tr("app.instellingen.page.instellingen")}>
       <div className="flex flex-col gap-[22px]">
         {/* The sections, as tabs above the panels. */}
-        <div className="bs-tabs flex-none max-md:overflow-x-auto max-md:overflow-y-hidden" role="tablist" aria-label="Instellingen">
+        <div className="bs-tabs flex-none max-md:overflow-x-auto max-md:overflow-y-hidden" role="tablist" aria-label={tr("app.instellingen.page.instellingen")}>
           {SECTIONS.map(item => {
             const active = item.id === section
             return (
@@ -268,14 +269,14 @@ export default function SettingsPage() {
           {/* ── The panels ───────────────────────────────────────── */}
           <div className="flex min-w-0 flex-col gap-[14px]">
             {section === "lezen" && (
-              <SectionCard title="Weergave">
-                <Row id="instelling-thema" label="Thema" hint="Volgt je systeem als je 'Systeem' kiest.">
+              <SectionCard title={tr("app.instellingen.page.weergave")}>
+                <Row id="instelling-thema" label={tr("app.instellingen.page.thema")} hint={tr("app.instellingen.page.volgt-je-systeem-als-je-systeem")}>
                   {mounted && (
-                    <div className="bs-seg" role="group" aria-label="Thema">
+                    <div className="bs-seg" role="group" aria-label={tr("app.instellingen.page.thema")}>
                       {[
-                        { value: "light", label: "Licht", icon: Sun },
-                        { value: "dark", label: "Donker", icon: Moon },
-                        { value: "system", label: "Systeem", icon: Monitor },
+                        { value: "light", label: tr("app.instellingen.page.licht"), icon: Sun },
+                        { value: "dark", label: tr("app.instellingen.page.donker"), icon: Moon },
+                        { value: "system", label: tr("app.instellingen.page.systeem"), icon: Monitor },
                       ].map(opt => {
                         const active = theme === opt.value
                         const Icon = opt.icon
@@ -293,10 +294,10 @@ export default function SettingsPage() {
                     </div>
                   )}
                 </Row>
-                <Row label="Huidig thema" hint="Wat de app op dit moment toont">
+                <Row label={tr("app.instellingen.page.huidig-thema")} hint={tr("app.instellingen.page.wat-de-app-op-dit-moment")}>
                   {mounted && (
                     <p className="font-bold text-ink">
-                      {resolvedTheme === "dark" ? "Donker" : "Licht"}
+                      {resolvedTheme === "dark" ? tr("app.instellingen.page.donker") : tr("app.instellingen.page.licht")}
                     </p>
                   )}
                 </Row>
@@ -305,11 +306,11 @@ export default function SettingsPage() {
 
             {section === "lezen" && (
               <>
-                <SectionCard title="Bijbel & commentaren">
+                <SectionCard title={tr("app.instellingen.page.bijbel-commentaren")}>
                   <Row
                     id="instelling-vertaling"
-                    label="Standaard bijbelvertaling"
-                    hint="Wordt geopend als je een nieuw hoofdstuk start"
+                    label={tr("app.instellingen.page.standaard-bijbelvertaling")}
+                    hint={tr("app.instellingen.page.wordt-geopend-als-je-een-nieuw")}
                   >
                     <NativeSelect
                       value={settings.translation}
@@ -323,7 +324,7 @@ export default function SettingsPage() {
                           if (!byLang.has(lang)) byLang.set(lang, [])
                           byLang.get(lang)!.push(v)
                         }
-                        const order = ['nl', 'en', 'de', 'af']
+                        const order = ['nl', tr("app.instellingen.page.en"), tr("app.instellingen.page.de"), 'af']
                         return [...byLang.keys()]
                           .sort((a, b) => order.indexOf(a) - order.indexOf(b))
                           .map(lang => ({
@@ -331,52 +332,49 @@ export default function SettingsPage() {
                             options: byLang.get(lang)!.map(v => ({ value: v.id, label: v.name })),
                           }))
                       })()}
-                      fallbackLabel={settingsLoading ? "Laden..." : "Selecteer vertaling"}
+                      fallbackLabel={settingsLoading ? tr("app.instellingen.page.laden") : tr("app.instellingen.page.selecteer-vertaling")}
                       ariaLabel="Standaard bijbelvertaling"
                     />
                   </Row>
 
                   <Row
                     id="instelling-commentaar"
-                    label="Standaard commentaar"
-                    hint="Wordt geladen naast de tekst voor uitleg en context"
+                    label={tr("app.instellingen.page.standaard-commentaar")}
+                    hint={tr("app.instellingen.page.wordt-geladen-naast-de-tekst-voor")}
                   >
                     <NativeSelect
                       value={settings.commentary}
                       onChange={(val) => updateSettings({ commentary: val })}
                       disabled={settingsLoading || commentariesLoading}
                       options={commentaries.map(c => ({ value: c.id, label: c.name }))}
-                      fallbackLabel={settingsLoading || commentariesLoading ? "Laden..." : "Selecteer commentaar"}
+                      fallbackLabel={settingsLoading || commentariesLoading ? tr("app.instellingen.page.laden") : tr("app.instellingen.page.selecteer-commentaar")}
                       ariaLabel="Standaard commentaar"
                     />
                   </Row>
 
                   {settings.translation === "statenvertaling" && !settingsLoading && (
-                    <p className={FOOTNOTE}>
-                      De <strong className="font-semibold text-ink">Statenvertaling</strong> is de standaard vertaling.
-                      Hierin worden de meeste klassieke commentaren ook geschreven.
-                    </p>
+                    <p className={FOOTNOTE}>{rich(tr("app.instellingen.page.de-is-de-standaard-vertaling-hierin"), { strong: <strong className="font-semibold text-ink">{tr("app.instellingen.page.statenvertaling")}</strong> })}</p>
                   )}
                 </SectionCard>
 
-                <SectionCard title="Leesweergave">
-                  <Row id="instelling-tekstgrootte" label="Tekstgrootte" hint={`Huidig: ${FONT_SIZE_LABELS[preferences.fontSize] || preferences.fontSize}`}>
-                    <div className="bs-seg items-center" role="group" aria-label="Tekstgrootte">
+                <SectionCard title={tr("app.instellingen.page.leesweergave")}>
+                  <Row id="instelling-tekstgrootte" label={tr("app.instellingen.page.tekstgrootte")} hint={tr("app.instellingen.page.huidig", { fontSize: FONT_SIZE_LABELS[preferences.fontSize] || preferences.fontSize })}>
+                    <div className="bs-seg items-center" role="group" aria-label={tr("app.instellingen.page.tekstgrootte")}>
                       <button
                         type="button"
                         onClick={() => adjustFontSize(-1)}
                         disabled={preferences.fontSize === FONT_SIZES[0]}
-                        aria-label="Tekstgrootte verkleinen"
+                        aria-label={tr("app.instellingen.page.tekstgrootte-verkleinen")}
                         className="!w-8 !px-0 !text-ink disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <Minus size={16} strokeWidth={2.4} aria-hidden />
                       </button>
-                      <span aria-hidden className="!w-[46px] !px-0 select-none font-serif text-lg font-medium !text-ink">Aa</span>
+                      <span aria-hidden className="!w-[46px] !px-0 select-none font-serif text-lg font-medium !text-ink">{tr("app.instellingen.page.aa")}</span>
                       <button
                         type="button"
                         onClick={() => adjustFontSize(1)}
                         disabled={preferences.fontSize === FONT_SIZES[FONT_SIZES.length - 1]}
-                        aria-label="Tekstgrootte vergroten"
+                        aria-label={tr("app.instellingen.page.tekstgrootte-vergroten")}
                         className="!w-8 !px-0 !text-ink disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <Plus size={16} strokeWidth={2.4} aria-hidden />
@@ -384,18 +382,18 @@ export default function SettingsPage() {
                     </div>
                   </Row>
 
-                  <Row id="instelling-regelafstand" label="Regelafstand">
+                  <Row id="instelling-regelafstand" label={tr("app.instellingen.page.regelafstand")}>
                     <SegmentedControl
-                      label="Regelafstand"
+                      label={tr("app.instellingen.page.regelafstand")}
                       value={preferences.lineHeight}
                       onChange={(v) => updatePreferences({ lineHeight: v })}
                       options={LINE_HEIGHTS.map(l => ({ value: l.value, label: l.label }))}
                     />
                   </Row>
 
-                  <Row id="instelling-lettertype" label="Lettertype" hint="Schreef voor bijbeltekst, schreefloos voor de rest.">
+                  <Row id="instelling-lettertype" label={tr("app.instellingen.page.lettertype")} hint={tr("app.instellingen.page.schreef-voor-bijbeltekst-schreefloos-voor-de")}>
                     <SegmentedControl
-                      label="Lettertype"
+                      label={tr("app.instellingen.page.lettertype")}
                       value={preferences.fontFamily}
                       onChange={(v) => updatePreferences({ fontFamily: v })}
                       options={FONT_FAMILIES.map(f => ({
@@ -406,31 +404,31 @@ export default function SettingsPage() {
                     />
                   </Row>
 
-                  <Row id="instelling-letterafstand" label="Letterafstand">
+                  <Row id="instelling-letterafstand" label={tr("app.instellingen.page.letterafstand")}>
                     <SegmentedControl
-                      label="Letterafstand"
+                      label={tr("app.instellingen.page.letterafstand")}
                       value={preferences.letterSpacing}
                       onChange={(v) => updatePreferences({ letterSpacing: v })}
                       options={LETTER_SPACINGS.map(l => ({ value: l.value, label: l.label }))}
                     />
                   </Row>
 
-                  <Row id="instelling-versnummers" label="Versnummers tonen">
+                  <Row id="instelling-versnummers" label={tr("app.instellingen.page.versnummers-tonen")}>
                     <Switch
                       checked={preferences.showVerseNumbers}
                       onCheckedChange={(v) => updatePreferences({ showVerseNumbers: v })}
-                      aria-label="Versnummers tonen"
+                      aria-label={tr("app.instellingen.page.versnummers-tonen")}
                     />
                   </Row>
                 </SectionCard>
 
-                <SectionCard title="Voorlezen">
+                <SectionCard title={tr("app.instellingen.page.voorlezen")}>
                   <Row
                     id="instelling-stem"
-                    label="Standaard stem"
-                    hint="Wordt gebruikt zodra je op een voorlees-knop klikt"
+                    label={tr("app.instellingen.page.standaard-stem")}
+                    hint={tr("app.instellingen.page.wordt-gebruikt-zodra-je-op-een")}
                   >
-                    <div className="bs-seg" role="group" aria-label="Standaard stem">
+                    <div className="bs-seg" role="group" aria-label={tr("app.instellingen.page.standaard-stem")}>
                       {CLOUD_VOICES.map(v => {
                         const active = settings.ttsVoice === v.id
                         return (
@@ -441,34 +439,29 @@ export default function SettingsPage() {
                             aria-pressed={active}
                             className={`disabled:opacity-50 ${active ? "bs-on" : ""}`}
                           >
-                            {v.gender === "F" ? "Vrouw" : "Man"}
+                            {v.gender === "F" ? tr("app.instellingen.page.vrouw") : tr("app.instellingen.page.man")}
                           </button>
                         )
                       })}
                     </div>
                   </Row>
 
-                  <p className={FOOTNOTE}>
-                    Je kunt de stem altijd per onderdeel wijzigen via het tandwiel-icoon naast de voorlees-knop.
-                    Deze keuze is je <strong className="font-semibold text-ink">standaard</strong> over alle apparaten waar je inlogt.
-                  </p>
+                  <p className={FOOTNOTE}>{rich(tr("app.instellingen.page.je-kunt-de-stem-altijd-per"), { strong: <strong className="font-semibold text-ink">{tr("app.instellingen.page.standaard")}</strong> })}</p>
                   {/* app/api/tts serves these voices to Pro only; a free
                       account reads with the browser's own voice. */}
                   {!isPro && (
                     <div className="flex items-center gap-6 py-[14px] last:pb-0 max-sm:flex-col max-sm:items-start max-sm:gap-3">
-                      <p className="bs-meta flex-1">De natuurlijke stemmen horen bij Pro. Zonder Pro lees je voor met de stem van je browser.</p>
+                      <p className="bs-meta flex-1">{tr("app.instellingen.page.de-natuurlijke-stemmen-horen-bij-pro")}</p>
                       <button
                         type="button"
                         onClick={() =>
                           openProOffer({
                             surface: "tts",
-                            reason: "De natuurlijke voorleesstemmen horen bij Pro. Zonder Pro lees je voor met de stem van je browser.",
+                            reason: tr("app.instellingen.page.de-natuurlijke-voorleesstemmen-horen-bij-pro"),
                           })
                         }
                         className="bs-btn bs-btn-p bs-btn-sm flex-none"
-                      >
-                        Bekijk Pro
-                      </button>
+                      >{tr("app.instellingen.page.bekijk-pro")}</button>
                     </div>
                   )}
                 </SectionCard>
@@ -476,24 +469,24 @@ export default function SettingsPage() {
             )}
 
             {section === "meldingen" && (
-              <SectionCard title="Meldingen">
+              <SectionCard title={tr("app.instellingen.page.meldingen")}>
                 <Row
                   id="instelling-herinneringen"
-                  label="Herinneringen"
-                  hint="Hooguit één per dag, op jouw moment."
+                  label={tr("app.instellingen.page.herinneringen")}
+                  hint={tr("app.instellingen.page.hooguit-een-per-dag-op-jouw")}
                 >
                   <Switch
                     checked={reminderEnabled}
                     onCheckedChange={(v) => saveReminder({ reminderEnabled: v })}
-                    aria-label="Herinneringen"
+                    aria-label={tr("app.instellingen.page.herinneringen")}
                   />
                 </Row>
 
                 <Row
                   id="instelling-herinneringstijd"
-                  label="Studieherinnering"
+                  label={tr("app.instellingen.page.studieherinnering")}
                   labelFor="instellingen-tijdstip"
-                  hint={reminderEnabled ? `Elke dag om ${reminderTime}` : "Zet de herinnering aan om een tijd te kiezen"}
+                  hint={reminderEnabled ? tr("app.instellingen.page.elke-dag-om", { reminderTime: reminderTime }) : tr("app.instellingen.page.zet-de-herinnering-aan-om-een")}
                 >
                   <div className="flex items-center gap-[14px]">
                     <input
@@ -512,10 +505,7 @@ export default function SettingsPage() {
                   </div>
                 </Row>
 
-                <p className={FOOTNOTE}>
-                  De herinnering wordt door de mobiele app op je toestel ingepland. Op de website
-                  verschijnt er geen melding - deze instelling bepaalt wél welk tijdstip de app gebruikt.
-                </p>
+                <p className={FOOTNOTE}>{tr("app.instellingen.page.de-herinnering-wordt-door-de-mobiele")}</p>
               </SectionCard>
             )}
 
@@ -536,7 +526,7 @@ export default function SettingsPage() {
             )}
 
             {section === "account" && (
-              <SectionCard title="Privacy" subtitle="Of anderen je profielpagina kunnen openen">
+              <SectionCard title={tr("app.instellingen.page.privacy")} subtitle={tr("app.instellingen.page.of-anderen-je-profielpagina-kunnen-openen")}>
                 <PublicProfileSection />
                 <RankingToggle />
               </SectionCard>
@@ -546,7 +536,7 @@ export default function SettingsPage() {
             {section === "account" && <DeleteAccountSection />}
 
             {section === "abonnement" && (
-              <SectionCard id="instelling-abonnement" title="Abonnement" subtitle="Je plan, facturen en opzeggen">
+              <SectionCard id="instelling-abonnement" title={tr("app.instellingen.page.abonnement")} subtitle={tr("app.instellingen.page.je-plan-facturen-en-opzeggen")}>
                 <div>
                   <SubscriptionSection />
                 </div>
@@ -554,13 +544,13 @@ export default function SettingsPage() {
             )}
 
             {section === "over" && (
-              <SectionCard id="instelling-over" title="Over BijbelStudie">
+              <SectionCard id="instelling-over" title={tr("app.instellingen.page.over-bijbelstudie")}>
                 <div>
-                  <AboutRow href="/privacybeleid" label="Privacybeleid" />
-                  <AboutRow href="/algemene-voorwaarden" label="Algemene voorwaarden" />
-                  <AboutRow href="/help" label="Help" />
-                  <AboutRow href="/contact" label="Contact" />
-                  <AboutRow href={APP_STORE_URL} label="Ook als iPhone-app" external />
+                  <AboutRow href="/privacybeleid" label={tr("app.instellingen.page.privacybeleid")} />
+                  <AboutRow href="/algemene-voorwaarden" label={tr("app.instellingen.page.algemene-voorwaarden")} />
+                  <AboutRow href="/help" label={tr("app.instellingen.page.help")} />
+                  <AboutRow href="/contact" label={tr("app.instellingen.page.contact")} />
+                  <AboutRow href={APP_STORE_URL} label={tr("app.instellingen.page.ook-als-iphone-app")} external />
                 </div>
               </SectionCard>
             )}
@@ -569,9 +559,9 @@ export default function SettingsPage() {
           {/* ── The rail ─────────────────────────────────────────── */}
           <aside className="flex min-w-0 flex-col gap-[14px] lg:sticky lg:top-0">
             <div className="bs-card">
-              <h2 className="bs-h3 text-ink">Voorbeeld</h2>
+              <h2 className="bs-h3 text-ink">{tr("app.instellingen.page.voorbeeld")}</h2>
               {previewLoading ? (
-                <div className="mt-2 space-y-2" role="status" aria-label="Voorbeeld laden">
+                <div className="mt-2 space-y-2" role="status" aria-label={tr("app.instellingen.page.voorbeeld-laden")}>
                   <Skeleton className="h-3.5 w-full" />
                   <Skeleton className="h-3.5 w-5/6" />
                   <Skeleton className="h-3.5 w-4/5" />
@@ -598,22 +588,20 @@ export default function SettingsPage() {
                   {previewVerse}
                 </p>
               )}
-              <p className="bs-small mt-3">Het voorbeeld verandert mee met de instellingen hiernaast.</p>
+              <p className="bs-small mt-3">{tr("app.instellingen.page.het-voorbeeld-verandert-mee-met-de")}</p>
               {!settingsLoading && (
                 <>
                   <div className="bs-divider my-3" />
-                  <p className="bs-meta truncate">Vertaling · <b className="text-ink">{activeVersion?.name || settings.translation}</b></p>
-                  <p className="bs-meta mt-0.5 truncate">Commentaar · <b className="text-ink">{activeCommentary?.name || settings.commentary}</b></p>
+                  <p className="bs-meta truncate">{rich(tr("app.instellingen.page.vertaling"), { b: <b className="text-ink">{activeVersion?.name || settings.translation}</b> })}</p>
+                  <p className="bs-meta mt-0.5 truncate">{rich(tr("app.instellingen.page.commentaar"), { b: <b className="text-ink">{activeCommentary?.name || settings.commentary}</b> })}</p>
                 </>
               )}
             </div>
 
             <div id="instelling-standaard-herstellen" className="bs-card scroll-mt-6">
-              <h2 className="bs-h3 text-ink">Snel terugzetten</h2>
-              <p className="bs-meta mb-3 mt-0.5">Zet de leesweergave terug naar de standaardinstellingen.</p>
-              <button type="button" onClick={() => setConfirmReset(true)} className="bs-btn bs-btn-s bs-btn-full">
-                Standaard herstellen
-              </button>
+              <h2 className="bs-h3 text-ink">{tr("app.instellingen.page.snel-terugzetten")}</h2>
+              <p className="bs-meta mb-3 mt-0.5">{tr("app.instellingen.page.zet-de-leesweergave-terug-naar-de")}</p>
+              <button type="button" onClick={() => setConfirmReset(true)} className="bs-btn bs-btn-s bs-btn-full">{tr("app.instellingen.page.standaard-herstellen")}</button>
             </div>
           </aside>
         </div>
@@ -623,9 +611,9 @@ export default function SettingsPage() {
         open={confirmReset}
         onCancel={() => setConfirmReset(false)}
         onConfirm={resetReadingPrefs}
-        title="Standaard herstellen"
-        description="Weet je zeker dat je de leesvoorkeuren wilt terugzetten naar standaard?"
-        confirmLabel="Terugzetten"
+        title={tr("app.instellingen.page.standaard-herstellen")}
+        description={tr("app.instellingen.page.weet-je-zeker-dat-je-de")}
+        confirmLabel={tr("app.instellingen.page.terugzetten")}
       />
     </AppShell>
   )

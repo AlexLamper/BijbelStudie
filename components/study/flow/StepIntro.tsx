@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React from 'react';
 
 import LessonLayout, { INK_MUTED, Marginal } from './lesson-layout';
@@ -36,7 +37,7 @@ export default function StepIntro({
       heading={intro.headline}
       aside={
         intro.watchFor && intro.watchFor.length > 0 ? (
-          <Marginal label="Let hierop">
+          <Marginal label={tr("components.study.flow.StepIntro.let-hierop")}>
             <ul className="space-y-2">
               {intro.watchFor.map((item, index) => (
                 <li key={index} className="flex gap-2">

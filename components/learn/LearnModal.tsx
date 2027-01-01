@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
@@ -33,7 +34,7 @@ export default function LearnModal({
             <Dialog.Title className="sr-only">{label}</Dialog.Title>
             {children}
             <Dialog.Close
-              aria-label="Sluiten"
+              aria-label={tr("components.learn.LearnModal.sluiten")}
               className={`bs-icon-btn absolute z-[1] ${side === 'left' ? 'left-3 top-3' : 'right-3.5 top-4'}`}
             >
               <X size={22} />

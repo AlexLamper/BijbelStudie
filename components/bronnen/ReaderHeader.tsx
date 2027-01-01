@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Bookmark, Check, Minus, NotebookPen, Plus, Share2, Type } from "lucide-react";
 import {
@@ -91,32 +92,32 @@ export function ReaderHeader({
           {subtitle && <p className="mt-[3px] font-lora text-[16px] italic leading-[1.4] text-ink-muted">{subtitle}</p>}
         </div>
 
-        <div className="relative flex flex-none gap-1.5" role="toolbar" aria-label="Leesopties">
+        <div className="relative flex flex-none gap-1.5" role="toolbar" aria-label={tr("components.bronnen.ReaderHeader.leesopties")}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className={ICON_BTN} aria-label="Tekstgrootte" title="Tekstgrootte">
+              <button type="button" className={ICON_BTN} aria-label={tr("components.bronnen.ReaderHeader.tekstgrootte")} title={tr("components.bronnen.ReaderHeader.tekstgrootte")}>
                 <Type size={18} aria-hidden />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="bs w-[280px] !rounded-[16px] p-2">
-              <DropdownMenuLabel className="bs-meta font-bold">Tekstgrootte</DropdownMenuLabel>
+              <DropdownMenuLabel className="bs-meta font-bold">{tr("components.bronnen.ReaderHeader.tekstgrootte")}</DropdownMenuLabel>
               <div className="flex items-center gap-1 px-2 pb-2">
                 <button
                   type="button"
                   className={ICON_BTN}
-                  aria-label="Kleiner"
+                  aria-label={tr("components.bronnen.ReaderHeader.kleiner")}
                   disabled={sizeIndex === 0}
                   onClick={() => setSize(SIZES[sizeIndex - 1])}
                 >
                   <Minus size={16} aria-hidden />
                 </button>
                 <span className="flex-1 text-center font-lora leading-10 text-ink" aria-live="polite">
-                  <span style={{ fontSize: `${TEXT_SIZES[SIZES[sizeIndex]]}px` }}>Aa</span>
+                  <span style={{ fontSize: `${TEXT_SIZES[SIZES[sizeIndex]]}px` }}>{tr("components.bronnen.ReaderHeader.aa")}</span>
                 </span>
                 <button
                   type="button"
                   className={ICON_BTN}
-                  aria-label="Groter"
+                  aria-label={tr("components.bronnen.ReaderHeader.groter")}
                   disabled={sizeIndex === SIZES.length - 1}
                   onClick={() => setSize(SIZES[sizeIndex + 1])}
                 >
@@ -128,10 +129,8 @@ export function ReaderHeader({
                   <DropdownMenuSeparator />
                   <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[7px] px-2 py-2 transition-colors hover:bg-line-soft">
                     <span className="min-w-0">
-                      <span className="block text-[14.5px] font-semibold text-ink">Schriftteksten voluit</span>
-                      <span className="bs-small block">
-                        Toon de bijbelverzen direct onder de tekst
-                      </span>
+                      <span className="block text-[14.5px] font-semibold text-ink">{tr("components.bronnen.ReaderHeader.schriftteksten-voluit")}</span>
+                      <span className="bs-small block">{tr("components.bronnen.ReaderHeader.toon-de-bijbelverzen-direct-onder-de")}</span>
                     </span>
                     <Switch
                       checked={refsOpen === "1"}
@@ -148,8 +147,8 @@ export function ReaderHeader({
             type="button"
             className={ICON_BTN}
             aria-pressed={bookmarked}
-            aria-label={bookmarked ? "Bladwijzer verwijderen" : "Bladwijzer toevoegen"}
-            title={bookmarked ? "Bladwijzer verwijderen" : "Bladwijzer"}
+            aria-label={bookmarked ? tr("components.bronnen.ReaderHeader.bladwijzer-verwijderen") : tr("components.bronnen.ReaderHeader.bladwijzer-toevoegen")}
+            title={bookmarked ? tr("components.bronnen.ReaderHeader.bladwijzer-verwijderen") : tr("components.bronnen.ReaderHeader.bladwijzer")}
             onClick={() => toggleBookmark(slug, sectionId)}
           >
             <Bookmark
@@ -164,8 +163,8 @@ export function ReaderHeader({
             className={`${ICON_BTN} relative`}
             aria-expanded={noteOpen}
             aria-controls="bron-notitie"
-            aria-label="Notitie"
-            title="Notitie"
+            aria-label={tr("components.bronnen.ReaderHeader.notitie")}
+            title={tr("components.bronnen.ReaderHeader.notitie")}
             onClick={() => setNoteOpen(v => !v)}
           >
             <NotebookPen size={18} aria-hidden />
@@ -174,7 +173,7 @@ export function ReaderHeader({
             )}
           </button>
 
-          <button type="button" className={ICON_BTN} aria-label="Delen" title="Delen" onClick={share}>
+          <button type="button" className={ICON_BTN} aria-label={tr("components.bronnen.ReaderHeader.delen")} title={tr("components.bronnen.ReaderHeader.delen")} onClick={share}>
             {copied ? (
               <Check size={18} strokeWidth={2.6} className="text-[color:var(--accent-ink)]" aria-hidden />
             ) : (
@@ -189,7 +188,7 @@ export function ReaderHeader({
                 : "sr-only"
             }
           >
-            {copied ? "Link gekopieerd" : ""}
+            {copied ? tr("components.bronnen.ReaderHeader.link-gekopieerd") : ""}
           </span>
         </div>
       </div>
@@ -197,8 +196,8 @@ export function ReaderHeader({
       {noteOpen && (
         <div id="bron-notitie" className="bs-a-rise mt-[18px]">
           <label htmlFor="bron-notitie-tekst" className="mb-1.5 flex items-baseline justify-between gap-3">
-            <span className="bs-eyebrow !text-ink-muted">Notitie</span>
-            <span className="bs-small">Alleen bewaard in deze browser</span>
+            <span className="bs-eyebrow !text-ink-muted">{tr("components.bronnen.ReaderHeader.notitie")}</span>
+            <span className="bs-small">{tr("components.bronnen.ReaderHeader.alleen-bewaard-in-deze-browser")}</span>
           </label>
           <textarea
             id="bron-notitie-tekst"
@@ -206,7 +205,7 @@ export function ReaderHeader({
             value={note}
             onChange={e => setNote(e.target.value)}
             rows={4}
-            placeholder="Wat valt je op in dit onderdeel?"
+            placeholder={tr("components.bronnen.ReaderHeader.wat-valt-je-op-in-dit")}
             className="bs-field !text-[14.5px] !leading-[1.55]"
           />
         </div>

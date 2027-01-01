@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -34,11 +35,11 @@ function GoalRing({ value, goal }: { value: number; goal: number }) {
 }
 
 const HOW = [
-  { art: 'bookOpen', title: 'Les afronden: +15 XP', text: 'De volgende stap gaat open' },
-  { art: 'lamp', title: 'Oefenen: +10 XP', text: 'Vragen over de les die je net deed' },
-  { art: 'trail', title: 'Test je Bijbelkennis: +30 XP', text: '8 van de 10 goed om door te gaan' },
-  { art: 'chestClosed', title: 'Beloning na 3 lessen', text: 'Extra XP en een reeks-bevriezer' },
-  { art: null, title: 'Reeks', text: 'Minstens 1 les of ronde per dag' },
+  { art: 'bookOpen', title: tr("components.learn.PathScreen.les-afronden-15-xp"), text: tr("components.learn.PathScreen.de-volgende-stap-gaat-open") },
+  { art: 'lamp', title: tr("components.learn.PathScreen.oefenen-10-xp"), text: tr("components.learn.PathScreen.vragen-over-de-les-die-je") },
+  { art: 'trail', title: tr("components.learn.PathScreen.test-je-bijbelkennis-30-xp"), text: tr("components.learn.PathScreen.8-van-de-10-goed-om") },
+  { art: 'chestClosed', title: tr("components.learn.PathScreen.beloning-na-3-lessen"), text: tr("components.learn.PathScreen.extra-xp-en-een-reeks-bevriezer") },
+  { art: null, title: tr("components.learn.PathScreen.reeks"), text: tr("components.learn.PathScreen.minstens-1-les-of-ronde-per") },
 ];
 
 export default function PathScreen({
@@ -91,7 +92,7 @@ export default function PathScreen({
       setShowPath(false);
       router.refresh();
     } catch {
-      setError('Kiezen is niet gelukt. Probeer het opnieuw.');
+      setError(tr("components.learn.PathScreen.kiezen-is-niet-gelukt-probeer-het"));
     } finally {
       setBusy(false);
     }
@@ -183,15 +184,15 @@ export default function PathScreen({
         <Dialog.Root open onOpenChange={(open) => !open && setSheet(null)}>
           <Dialog.Portal>
             <Dialog.Content aria-describedby={undefined} className="bs fixed inset-0 z-[111] bg-surface outline-none">
-              <Dialog.Title className="sr-only">Je energie is op</Dialog.Title>
+              <Dialog.Title className="sr-only">{tr("components.learn.PathScreen.je-energie-is-op")}</Dialog.Title>
               <EnergyOffer onClose={() => setSheet(null)} />
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
       ) : null}
       {sheet === 'how' ? (
-        <LearnModal label="Zo maak je vooruitgang" side="right" onClose={() => setSheet(null)}>
-          <h2 className="bs-h1 mb-3 pr-10">Zo maak je vooruitgang</h2>
+        <LearnModal label={tr("components.learn.PathScreen.zo-maak-je-vooruitgang")} side="right" onClose={() => setSheet(null)}>
+          <h2 className="bs-h1 mb-3 pr-10">{tr("components.learn.PathScreen.zo-maak-je-vooruitgang")}</h2>
           <div className="bs-rows">
             {HOW.map(({ art, title, text }) => (
               <div key={title} className="bs-row py-2.5">
@@ -205,20 +206,20 @@ export default function PathScreen({
               </div>
             ))}
           </div>
-          <p className="bs-meta mb-4 mt-2.5">Geen hartjes: van een fout leer je.</p>
-          <Btn onClick={() => setSheet(null)}>Begrepen</Btn>
+          <p className="bs-meta mb-4 mt-2.5">{tr("components.learn.PathScreen.geen-hartjes-van-een-fout-leer")}</p>
+          <Btn onClick={() => setSheet(null)}>{tr("components.learn.PathScreen.begrepen")}</Btn>
         </LearnModal>
       ) : null}
       {sheet === 'chest' && chest ? (
-        <LearnModal label="Beloning" width={420} onClose={() => setSheet(null)}>
+        <LearnModal label={tr("components.learn.PathScreen.beloning")} width={420} onClose={() => setSheet(null)}>
           <PathArt name="chestOpen" size={132} className="mx-auto" />
-          <h2 className="bs-h1 mt-2 text-center">Beloning!</h2>
+          <h2 className="bs-h1 mt-2 text-center">{tr("components.learn.PathScreen.beloning-2")}</h2>
           <p className="bs-body mt-0.5 text-center">{chest.subtitle}.</p>
           <div className="my-4 flex gap-2.5">
-            <Tile value="+20" label="extra XP" />
+            <Tile value="+20" label={tr("components.learn.PathScreen.extra-xp")} />
             <Tile value="1" label="reeks-bevriezer" accent />
           </div>
-          <Btn onClick={() => void claim()} disabled={busy}>Pak je beloning</Btn>
+          <Btn onClick={() => void claim()} disabled={busy}>{tr("components.learn.PathScreen.pak-je-beloning")}</Btn>
         </LearnModal>
       ) : null}
     </>
@@ -234,26 +235,26 @@ export default function PathScreen({
             <img src={study.image} alt="" className="h-[170px] w-full rounded-card object-cover" />
           ) : null}
           <div>
-            <Eyebrow>Na les {count}</Eyebrow>
-            <h1 className="bs-h1">{study.title} afgerond</h1>
+            <Eyebrow>{rich(tr("components.learn.PathScreen.na-les"), { count: count })}</Eyebrow>
+            <h1 className="bs-h1">{rich(tr("components.learn.PathScreen.afgerond"), { title: study.title })}</h1>
           </div>
           <div className="flex gap-2.5">
-            <Tile value={`${count}`} label={count === 1 ? 'les' : 'lessen'} accent />
+            <Tile value={`${count}`} label={count === 1 ? tr("components.learn.PathScreen.les") : tr("components.learn.PathScreen.lessen")} accent />
             <Tile value={state.xp.toLocaleString('nl-NL')} label="XP" />
-            {state.finished.percentCorrect != null ? <Tile value={`${state.finished.percentCorrect}%`} label="goed" /> : null}
+            {state.finished.percentCorrect != null ? <Tile value={`${state.finished.percentCorrect}%`} label={tr("components.learn.PathScreen.goed")} /> : null}
           </div>
           {next ? (
             <Card>
-              <Eyebrow>Volgende op je pad</Eyebrow>
+              <Eyebrow>{tr("components.learn.PathScreen.volgende-op-je-pad")}</Eyebrow>
               <div className="bs-h3 mt-0.5">{next.title}</div>
-              <div className="bs-meta">Je kunt ook zelf iets anders kiezen</div>
+              <div className="bs-meta">{tr("components.learn.PathScreen.je-kunt-ook-zelf-iets-anders")}</div>
             </Card>
           ) : null}
           {error ? <p role="alert" className="bs-meta text-center !text-danger-ink">{error}</p> : null}
           <div className="mt-3 flex flex-col gap-1.5">
-            {next ? <Btn onClick={() => void choose(next.id)} disabled={busy}>Begin met {next.title}</Btn> : null}
-            <Btn kind="secondary" onClick={() => setChoosing(true)}>Ander bijbelboek kiezen</Btn>
-            <Btn kind="text" onClick={() => setShowPath(true)}>Bekijk je pad</Btn>
+            {next ? <Btn onClick={() => void choose(next.id)} disabled={busy}>{rich(tr("components.learn.PathScreen.begin-met"), { title: next.title })}</Btn> : null}
+            <Btn kind="secondary" onClick={() => setChoosing(true)}>{tr("components.learn.PathScreen.ander-bijbelboek-kiezen")}</Btn>
+            <Btn kind="text" onClick={() => setShowPath(true)}>{tr("components.learn.PathScreen.bekijk-je-pad")}</Btn>
           </div>
         </div>
       </div>
@@ -274,14 +275,14 @@ export default function PathScreen({
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-3.5 md:-mb-[26px]">
         {/* From md the top bar has these. */}
         <div className="-mt-2 flex flex-none items-center justify-end gap-1 md:hidden">
-          <button type="button" onClick={() => setSheet('how')} className="bs-stat" aria-label={`Dagdoel: ${state.xpToday} van ${state.xpGoal} XP`}>
+          <button type="button" onClick={() => setSheet('how')} className="bs-stat" aria-label={tr("components.learn.PathScreen.dagdoel-van-xp", { xpToday: state.xpToday, xpGoal: state.xpGoal })}>
             <GoalRing value={state.xpToday} goal={state.xpGoal} />
             <span className="bs-num">
               {state.xpToday}
-              <span className="font-semibold text-ink-muted">/{state.xpGoal} XP</span>
+              <span className="font-semibold text-ink-muted">{rich(tr("components.learn.PathScreen.xp"), { xpGoal: state.xpGoal })}</span>
             </span>
           </button>
-          <button type="button" onClick={() => setSheet('reeks')} className="bs-stat" aria-label={`Leesreeks: ${state.streak}`}>
+          <button type="button" onClick={() => setSheet('reeks')} className="bs-stat" aria-label={tr("components.learn.PathScreen.leesreeks", { streak: state.streak })}>
             {state.reeks.freezeHolding && state.streak > 0 ? (
               <StreakFrost size={22} style={{ color: 'var(--frost)' }} />
             ) : (
@@ -293,7 +294,7 @@ export default function PathScreen({
             type="button"
             onClick={() => !energy.unlimited && setSheet('energy')}
             className="bs-stat"
-            aria-label={energy.unlimited ? 'Onbeperkte energie' : `Energie: ${energy.left} van ${energy.max}`}
+            aria-label={energy.unlimited ? tr("components.learn.PathScreen.onbeperkte-energie") : tr("components.learn.PathScreen.energie-van", { left: energy.left, max: energy.max })}
           >
             <PathArt name="bolt" size={20} ground={false} still />
             <span className="bs-num">{energy.unlimited ? '∞' : energy.left}</span>

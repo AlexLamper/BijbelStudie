@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { friendsClient, mutualLabel } from "../../lib/friends/client"
 import type { FriendSummary } from "../../lib/friends/types"
@@ -30,13 +31,13 @@ export function SuggestionsCard({ onAll, onChanged }: { onAll: () => void; onCha
   return (
     <section className={PANEL}>
       <PanelHead
-        title="Mensen die je misschien kent"
-        aside={<button type="button" onClick={onAll} className={TEXT_BTN}>Alles</button>}
+        title={tr("components.friends.SuggestionsCard.mensen-die-je-misschien-kent")}
+        aside={<button type="button" onClick={onAll} className={TEXT_BTN}>{tr("components.friends.SuggestionsCard.alles")}</button>}
       />
       {shown.length === 0 ? (
         <div className={ROW}>
-          <p className="bs-body flex-1">Je bent helemaal bij.</p>
-          <button type="button" onClick={() => setHidden([])} className={`${TEXT_BTN} h-9`}>Herstel</button>
+          <p className="bs-body flex-1">{tr("components.friends.SuggestionsCard.je-bent-helemaal-bij")}</p>
+          <button type="button" onClick={() => setHidden([])} className={`${TEXT_BTN} h-9`}>{tr("components.friends.SuggestionsCard.herstel")}</button>
         </div>
       ) : (
         shown.map((person) => (

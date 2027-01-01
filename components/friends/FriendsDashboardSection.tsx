@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from "react"
 import { SectionHeading, Skeleton } from "../kit/primitives"
 import { friendsClient } from "../../lib/friends/client"
@@ -33,7 +34,7 @@ export function FriendsDashboardSection({ maxPosts = 2 }: { maxPosts?: number })
 
   return (
     <>
-      <SectionHeading title="Bij je vrienden" action={{ label: "Alles bekijken", href: "/vriendenkring" }} />
+      <SectionHeading title={tr("components.friends.FriendsDashboardSection.bij-je-vrienden")} action={{ label: tr("components.friends.FriendsDashboardSection.alles-bekijken"), href: "/vriendenkring" }} />
       {loading ? (
         <Skeleton className="h-28 w-full rounded-card" />
       ) : posts.length > 0 ? (

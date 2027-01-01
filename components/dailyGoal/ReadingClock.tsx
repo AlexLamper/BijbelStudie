@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { toast } from "../../hooks/use-toast"
@@ -55,7 +56,7 @@ export default function ReadingClock() {
         if (data?.goal) window.dispatchEvent(new CustomEvent(GOAL_EVENT, { detail: data.goal }))
         if (data?.justReached && data.goal) {
           toast({
-            title: "Dagdoel gehaald",
+            title: tr("components.dailyGoal.ReadingClock.dagdoel-gehaald"),
             description: `${data.goal.minutes} minuten gelezen vandaag. +10 XP.`,
           })
         }

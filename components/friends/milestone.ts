@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import {
   Award,
   BadgeCheck,
@@ -35,26 +36,26 @@ const make = (label: string, description: string, icon: LucideIcon, tone: keyof 
 
 /** The copy of the app's friend_milestone_tile.dart, keyed by badge id. */
 const BADGES: Record<string, Milestone> = {
-  streak30: make("30-dagenreeks", "30 dagen op rij gelezen", Flame, "flame"),
-  streak60: make("60-dagenreeks", "60 dagen op rij gelezen", Flame, "flame"),
-  streak90: make("90-dagenreeks", "90 dagen op rij gelezen", Flame, "flame"),
-  streak120: make("120-dagenreeks", "120 dagen op rij gelezen", Flame, "flame"),
-  verified: make("Geverifieerd", "Geverifieerd account", BadgeCheck, "teal"),
-  contributor: make("Bijdrager", "Schreef mee aan een studie", HeartHandshake, "teal"),
-  completed1: make("Studie af", "Een bijbelstudie voltooid", Award, "ai"),
-  completed5: make("Vijf studies af", "5 studies voltooid", GraduationCap, "ai"),
-  completed10: make("Tien studies af", "10 studies voltooid", GraduationCap, "ai"),
-  bibleyear: make("Hele Bijbel gelezen", "In een jaar de Bijbel door", BookOpen, "teal"),
+  streak30: make("30-dagenreeks", tr("components.friends.milestone.30-dagen-op-rij-gelezen"), Flame, "flame"),
+  streak60: make("60-dagenreeks", tr("components.friends.milestone.60-dagen-op-rij-gelezen"), Flame, "flame"),
+  streak90: make("90-dagenreeks", tr("components.friends.milestone.90-dagen-op-rij-gelezen"), Flame, "flame"),
+  streak120: make("120-dagenreeks", tr("components.friends.milestone.120-dagen-op-rij-gelezen"), Flame, "flame"),
+  verified: make(tr("components.friends.milestone.geverifieerd"), tr("components.friends.milestone.geverifieerd-account"), BadgeCheck, "teal"),
+  contributor: make(tr("components.friends.milestone.bijdrager"), tr("components.friends.milestone.schreef-mee-aan-een-studie"), HeartHandshake, "teal"),
+  completed1: make(tr("components.friends.milestone.studie-af"), tr("components.friends.milestone.een-bijbelstudie-voltooid"), Award, "ai"),
+  completed5: make(tr("components.friends.milestone.vijf-studies-af"), "5 studies voltooid", GraduationCap, "ai"),
+  completed10: make(tr("components.friends.milestone.tien-studies-af"), "10 studies voltooid", GraduationCap, "ai"),
+  bibleyear: make(tr("components.friends.milestone.hele-bijbel-gelezen"), tr("components.friends.milestone.in-een-jaar-de-bijbel-door"), BookOpen, "teal"),
   points100: make("100 XP", "100 XP verdiend", Zap, "positive"),
   points500: make("500 XP", "500 XP verdiend", Zap, "positive"),
   points1000: make("1000 XP", "1000 XP verdiend", Zap, "positive"),
-  premium: make("BijbelStudie Pro", "Leest en studeert nu met Pro", Award, "teal"),
-  invite: make("Uitnodiger", "Nodigde een vriend uit", UserPlus, "teal"),
-  commenter: make("Deelnemer", "Plaatste een bericht", MessageSquare, "ai"),
-  profilepic: make("Profielfoto", "Stelde een profielfoto in", Camera, "teal"),
-  firstlesson: make("Eerste les", "Eerste les gedaan", GraduationCap, "ai"),
-  tester: make("Bètatester", "Test BijbelStudie mee", FlaskConical, "ai"),
-  anniversary: make("Eén jaar lid", "Al een jaar bij BijbelStudie", PartyPopper, "positive"),
+  premium: make("BijbelStudie Pro", tr("components.friends.milestone.leest-en-studeert-nu-met-pro"), Award, "teal"),
+  invite: make(tr("components.friends.milestone.uitnodiger"), tr("components.friends.milestone.nodigde-een-vriend-uit"), UserPlus, "teal"),
+  commenter: make(tr("components.friends.milestone.deelnemer"), tr("components.friends.milestone.plaatste-een-bericht"), MessageSquare, "ai"),
+  profilepic: make(tr("components.friends.milestone.profielfoto"), tr("components.friends.milestone.stelde-een-profielfoto-in"), Camera, "teal"),
+  firstlesson: make(tr("components.friends.milestone.eerste-les"), tr("components.friends.milestone.eerste-les-gedaan"), GraduationCap, "ai"),
+  tester: make(tr("components.friends.milestone.betatester"), tr("components.friends.milestone.test-bijbelstudie-mee"), FlaskConical, "ai"),
+  anniversary: make(tr("components.friends.milestone.een-jaar-lid"), tr("components.friends.milestone.al-een-jaar-bij-bijbelstudie"), PartyPopper, "positive"),
 }
 
 /** The id in `study:<id>`, or null for any other post. */
@@ -70,29 +71,29 @@ export function milestoneOf(post: FriendPost): Milestone {
   const reference = post.reference?.trim() ?? ""
   const body = post.body.trim()
   if (source.startsWith("badge:")) {
-    return BADGES[source.slice("badge:".length)] ?? make(reference || "Nieuwe badge", "", Award, "ai")
+    return BADGES[source.slice("badge:".length)] ?? make(reference || tr("components.friends.milestone.nieuwe-badge"), "", Award, "ai")
   }
   const days = source.startsWith("streak:")
     ? Number.parseInt(source.slice("streak:".length), 10)
     : Number.parseInt(/^(\d+) dagen op rij/.exec(body)?.[1] ?? "", 10)
-  if (Number.isFinite(days)) return make(`${days} dagen op rij`, "Elke dag in de Bijbel gelezen", Flame, "flame")
+  if (Number.isFinite(days)) return make(tr("components.friends.milestone.dagen-op-rij", { days: days }), tr("components.friends.milestone.elke-dag-in-de-bijbel-gelezen"), Flame, "flame")
   if (source.startsWith("study:")) {
-    return make(reference || "Studie afgerond", reference ? "Studie afgerond" : "", GraduationCap, "ai")
+    return make(reference || tr("components.friends.milestone.studie-afgerond"), reference ? tr("components.friends.milestone.studie-afgerond") : "", GraduationCap, "ai")
   }
-  return make(body || "Een mijlpaal", "", Trophy, "teal")
+  return make(body || tr("components.friends.milestone.een-mijlpaal"), "", Trophy, "teal")
 }
 
 /** What the line says after the name, word for word the app's. */
 export function sentenceOf(post: FriendPost): string {
   const source = post.sourceId ?? ""
-  if (post.kind === "verse") return "deelde een tekst"
-  if (post.kind === "note") return post.reference ? `deelde een notitie bij ${post.reference}` : "deelde een notitie"
+  if (post.kind === "verse") return tr("components.friends.milestone.deelde-een-tekst")
+  if (post.kind === "note") return post.reference ? tr("components.friends.milestone.deelde-een-notitie-bij", { reference: post.reference }) : tr("components.friends.milestone.deelde-een-notitie")
   if (post.kind === "milestone") {
-    if (source === "badge:premium") return "is nu Pro-lid"
-    if (source.startsWith("badge:")) return "verdiende een badge"
-    if (source.startsWith("streak:")) return "houdt de leesreeks vol"
-    if (source.startsWith("study:")) return "rondde een studie af"
-    return "bereikte een mijlpaal"
+    if (source === "badge:premium") return tr("components.friends.milestone.is-nu-pro-lid")
+    if (source.startsWith("badge:")) return tr("components.friends.milestone.verdiende-een-badge")
+    if (source.startsWith("streak:")) return tr("components.friends.milestone.houdt-de-leesreeks-vol")
+    if (source.startsWith("study:")) return tr("components.friends.milestone.rondde-een-studie-af")
+    return tr("components.friends.milestone.bereikte-een-mijlpaal")
   }
   return "deelde iets"
 }

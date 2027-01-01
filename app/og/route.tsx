@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { clientIp, consume } from "../../lib/rateLimit";
@@ -27,12 +28,12 @@ function clamp(value: string | null, max: number): string {
 
 export async function GET(req: NextRequest) {
   if (consume({ scope: "og", limit: 60, windowMs: 60_000 }, clientIp(req)).limited) {
-    return new Response("Too many requests", { status: 429 });
+    return new Response(tr("app.og.route.too-many-requests"), { status: 429 });
   }
 
   const { searchParams } = new URL(req.url);
 
-  const title = clamp(searchParams.get("title"), 90) || "Bijbelstudie online";
+  const title = clamp(searchParams.get("title"), 90) || tr("app.og.route.bijbelstudie-online");
   const subtitle = clamp(searchParams.get("subtitle"), 150);
   const eyebrow = clamp(searchParams.get("eyebrow"), 40) || "BijbelStudie";
 
@@ -67,9 +68,7 @@ export async function GET(req: NextRequest) {
             </svg>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 30, fontWeight: 700, color: INK }}>
-              BijbelStudie
-            </span>
+            <span style={{ fontSize: 30, fontWeight: 700, color: INK }}>{tr("app.og.route.bijbelstudie")}</span>
             <span style={{ fontSize: 19, color: MUTED, letterSpacing: 0.4 }}>
               {eyebrow}
             </span>
@@ -116,12 +115,8 @@ export async function GET(req: NextRequest) {
             paddingTop: 26,
           }}
         >
-          <span style={{ fontSize: 26, fontWeight: 600, color: TEAL }}>
-            www.bijbelstudie.io
-          </span>
-          <span style={{ fontSize: 24, color: MUTED }}>
-            Gratis beginnen · Nederlandstalig
-          </span>
+          <span style={{ fontSize: 26, fontWeight: 600, color: TEAL }}>{tr("app.og.route.www-bijbelstudie-io")}</span>
+          <span style={{ fontSize: 24, color: MUTED }}>{tr("app.og.route.gratis-beginnen-nederlandstalig")}</span>
         </div>
       </div>
     ),

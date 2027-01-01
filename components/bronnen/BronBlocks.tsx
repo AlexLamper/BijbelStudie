@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
 import type { Block, Ref, ResolvedRef } from "../../lib/content/bronnen/types";
@@ -49,8 +50,7 @@ function RefPanel({ refItem, n, id, open }: { refItem: Ref; n: number; id: strin
           prefetch={false}
           className="bs-link mt-[3px] inline-block !text-[13px] no-underline"
         >
-          {refItem.bookName === "Psalmen" ? "Psalm" : refItem.bookName} {refItem.chapter} lezen
-        </Link>
+          {rich(tr("components.bronnen.BronBlocks.lezen"), { bookName: refItem.bookName === "Psalmen" ? "Psalm" : refItem.bookName, chapter: refItem.chapter })}</Link>
       )}
     </div>
   );
@@ -98,7 +98,7 @@ function WithRefs({
                 onClick={() => toggle(i)}
                 aria-expanded={isOpen(i)}
                 aria-controls={`${blockKey}-ref-${i}`}
-                aria-label={`Schrifttekst ${ref.label}`}
+                aria-label={tr("components.bronnen.BronBlocks.schrifttekst", { label: ref.label })}
                 title={ref.label}
                 className={`ml-1 inline-flex h-[18px] min-w-[20px] items-center justify-center rounded-[6px] px-1 align-[0.35em] font-sans text-[11px] font-bold leading-none tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                   isOpen(i)
@@ -151,7 +151,7 @@ export function BronBlocks({ blocks }: { blocks: Block[] }) {
               <div className="flex gap-3.5 sm:gap-4">
                 {block.number != null && (
                   <span
-                    aria-label={`Vraag ${block.number}`}
+                    aria-label={tr("components.bronnen.BronBlocks.vraag", { number: block.number })}
                     className="bs-num flex h-[30px] min-w-[30px] flex-none items-center justify-center rounded-full bg-[var(--teal-tint)] px-1.5 text-[13px] font-bold text-[color:var(--accent-ink)]"
                   >
                     {block.number}

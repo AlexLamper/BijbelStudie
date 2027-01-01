@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useState, useEffect, useCallback, useMemo } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
@@ -43,7 +44,7 @@ interface Note {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-  note: "Notitie", highlight: "Markering", both: "Notitie & markering",
+  note: tr("app.notities.page.notitie"), highlight: tr("app.notities.page.markering"), both: tr("app.notities.page.notitie-markering"),
 }
 
 /** The reader's stored highlight colour, as the design's dot. Data, not styling. */
@@ -58,10 +59,10 @@ const GRID = "grid items-start gap-[22px] max-md:grid-cols-1 md:grid-cols-[minma
  *  "saved" is not a note filter but the studies saved on /studies/[id]. */
 const SAVED_TAB = "saved"
 const TABS: { value: string; label: string }[] = [
-  { value: "all", label: "Alles" },
-  { value: "note", label: "Notities" },
-  { value: "highlight", label: "Markeringen" },
-  { value: SAVED_TAB, label: "Bewaard" },
+  { value: "all", label: tr("app.notities.page.alles") },
+  { value: "note", label: tr("app.notities.page.notities") },
+  { value: "highlight", label: tr("app.notities.page.markeringen") },
+  { value: SAVED_TAB, label: tr("app.notities.page.bewaard") },
 ]
 
 /**
@@ -151,13 +152,13 @@ export default function NotesPage() {
       const res  = await fetch(`/api/notes?${params}`)
       const data = await res.json().catch(() => null)
       if (!res.ok || !data || !Array.isArray(data.notes)) {
-        throw new Error(typeof data?.error === "string" ? data.error : "Notities konden niet worden geladen.")
+        throw new Error(typeof data?.error === "string" ? data.error : tr("app.notities.page.notities-konden-niet-worden-geladen"))
       }
       setNotes(data.notes)
       setTotalPages(typeof data.pagination?.totalPages === "number" ? data.pagination.totalPages : 1)
       setError(null)
     } catch {
-      setError("Notities konden niet worden geladen.")
+      setError(tr("app.notities.page.notities-konden-niet-worden-geladen"))
     } finally {
       setLoading(false)
     }
@@ -206,7 +207,7 @@ export default function NotesPage() {
       setNotes(prev => prev.filter(n => n._id !== id))
       setError(null)
     } catch {
-      setError("Verwijderen mislukt.")
+      setError(tr("app.notities.page.verwijderen-mislukt"))
     } finally {
       setDeleting(false)
       setPendingDeleteId(null)
@@ -243,8 +244,8 @@ export default function NotesPage() {
 
   if (status === "loading" || !session) {
     return (
-      <AppShell title="Notities">
-        <div role="status" aria-label="Notities laden" className={GRID}>
+      <AppShell title={tr("app.notities.page.notities")}>
+        <div role="status" aria-label={tr("app.notities.page.notities-laden")} className={GRID}>
           <Skeleton className="min-h-[640px] rounded-card max-md:min-h-[320px]" />
           <div className="flex flex-col gap-3.5 max-md:order-first">
             <Skeleton className="h-11 rounded-[12px]" />
@@ -275,10 +276,10 @@ export default function NotesPage() {
   }
 
   return (
-    <AppShell title="Notities">
+    <AppShell title={tr("app.notities.page.notities")}>
       <div className={GRID}>
         {/* ── The list ─────────────────────────────────────────────── */}
-        <section aria-label="Je notities" className="bs-card min-h-[640px] min-w-0 p-0 max-md:min-h-0">
+        <section aria-label={tr("app.notities.page.je-notities")} className="bs-card min-h-[640px] min-w-0 p-0 max-md:min-h-0">
           <div className="flex items-center border-b border-line pl-2 pr-5 max-md:flex-wrap max-md:pr-2">
             <Tabs items={TABS} value={selectedType} onChange={pickTab} className="flex-1 border-b-0 max-md:gap-0" />
             {!loading && !showSaved && <span className="bs-small bs-num max-md:basis-full max-md:px-3 max-md:pb-2">{rowLabel}</span>}
@@ -295,7 +296,7 @@ export default function NotesPage() {
           )}
 
           {loading ? (
-            <div role="status" aria-label="Notities laden" className="bs-rows">
+            <div role="status" aria-label={tr("app.notities.page.notities-laden")} className="bs-rows">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="space-y-3 px-5 py-[18px]">
                   <Skeleton className="h-3 w-32" />
@@ -307,16 +308,16 @@ export default function NotesPage() {
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-5 py-16 text-center">
               <PathArt name="letter" size={110} />
-              <h2 className="bs-h3">Geen notities gevonden</h2>
+              <h2 className="bs-h3">{tr("app.notities.page.geen-notities-gevonden")}</h2>
               <p className="bs-meta">
                 {narrowed
-                  ? "Geen notitie past bij deze zoekopdracht of filters."
-                  : "Begin met bestuderen om hier je notities te zien."}
+                  ? tr("app.notities.page.geen-notitie-past-bij-deze-zoekopdracht")
+                  : tr("app.notities.page.begin-met-bestuderen-om-hier-je")}
               </p>
               {narrowed ? (
-                <Btn kind="s" onClick={showAll} className="mt-2">Alles tonen</Btn>
+                <Btn kind="s" onClick={showAll} className="mt-2">{tr("app.notities.page.alles-tonen")}</Btn>
               ) : (
-                <Btn kind="s" href="/studie" className="mt-2 no-underline">Begin met bestuderen</Btn>
+                <Btn kind="s" href="/studie" className="mt-2 no-underline">{tr("app.notities.page.begin-met-bestuderen")}</Btn>
               )}
             </div>
           ) : (
@@ -338,12 +339,12 @@ export default function NotesPage() {
                         {new Date(note.createdAt).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}
                       </time>
                       {dot && (
-                        <span role="img" aria-label="Gemarkeerd" title={TYPE_LABELS[note.type]} className={`bs-hl-stip shrink-0 ${dot}`} />
+                        <span role="img" aria-label={tr("app.notities.page.gemarkeerd")} title={TYPE_LABELS[note.type]} className={`bs-hl-stip shrink-0 ${dot}`} />
                       )}
                       {note.isPrivate && (
                         <>
                           <Lock size={13} className="shrink-0 text-ink-faint" aria-hidden />
-                          <span className="sr-only">Alleen voor jou zichtbaar</span>
+                          <span className="sr-only">{tr("app.notities.page.alleen-voor-jou-zichtbaar")}</span>
                         </>
                       )}
                       <span className="flex-1" />
@@ -357,7 +358,7 @@ export default function NotesPage() {
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            aria-label={`Opties voor ${note.verseReference}`}
+                            aria-label={tr("app.notities.page.opties-voor", { verseReference: note.verseReference })}
                             className="bs-icon-btn h-8 w-8 shrink-0 max-md:-my-1 max-md:h-10 max-md:w-10"
                           >
                             <MoreHorizontal size={18} aria-hidden />
@@ -365,8 +366,7 @@ export default function NotesPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-[230px] rounded-[14px] p-1.5 shadow-pop">
                           <DropdownMenuItem onClick={() => editNote(note)} className="bs-nav-row cursor-pointer">
-                            <Pencil size={17} aria-hidden /> Bewerken
-                          </DropdownMenuItem>
+                            <Pencil size={17} aria-hidden />{tr("app.notities.page.bewerken")}</DropdownMenuItem>
                           {/* A COPY of these words goes to the kring
                               (VRIENDENKRING_PLAN.md §8), never a default. */}
                           <DropdownMenuItem
@@ -377,8 +377,7 @@ export default function NotesPage() {
                             <Share2 size={17} aria-hidden /> {SHARE_TO_KRING_LABEL}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setPendingDeleteId(note._id)} className="bs-nav-row cursor-pointer text-danger focus:text-danger">
-                            <Trash2 size={17} aria-hidden /> Verwijderen
-                          </DropdownMenuItem>
+                            <Trash2 size={17} aria-hidden />{tr("app.notities.page.verwijderen")}</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -414,16 +413,11 @@ export default function NotesPage() {
               </div>
 
               {totalPages > 1 && (
-                <nav aria-label="Paginering" className="flex items-center justify-center gap-4 border-t border-line py-5 max-md:gap-2 max-md:px-4">
-                  <Btn kind="s" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>
-                    Vorige
-                  </Btn>
-                  <span className="bs-small bs-num">
-                    Pagina {currentPage} van {totalPages}
+                <nav aria-label={tr("app.notities.page.paginering")} className="flex items-center justify-center gap-4 border-t border-line py-5 max-md:gap-2 max-md:px-4">
+                  <Btn kind="s" size="sm" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>{tr("app.notities.page.vorige")}</Btn>
+                  <span className="bs-small bs-num">{rich(tr("app.notities.page.pagina-van"), { currentPage: currentPage, totalPages: totalPages })}
                   </span>
-                  <Btn kind="s" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>
-                    Volgende
-                  </Btn>
+                  <Btn kind="s" size="sm" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>{tr("app.notities.page.volgende")}</Btn>
                 </nav>
               )}
             </>
@@ -435,17 +429,13 @@ export default function NotesPage() {
         {/* ── The rail ─────────────────────────────────────────────── */}
         <aside className="flex min-w-0 flex-col gap-3.5 max-md:order-first">
           <Btn full onClick={() => router.push("/studie")}>
-            <Plus size={18} strokeWidth={2.6} aria-hidden />
-            Nieuwe notitie
-          </Btn>
+            <Plus size={18} strokeWidth={2.6} aria-hidden />{tr("app.notities.page.nieuwe-notitie")}</Btn>
 
           {showSaved ? (
           <div className="bs-card">
-            <h2 className="bs-h3">Bewaarde studies</h2>
-            <p className="bs-meta mb-3 mt-1">
-              Studies die je op een studiepagina bewaart, staan hier. Zo vind je ze terug zonder er meteen aan te beginnen.
-            </p>
-            <Btn kind="s" full href="/studies" className="no-underline">Alle studies</Btn>
+            <h2 className="bs-h3">{tr("app.notities.page.bewaarde-studies")}</h2>
+            <p className="bs-meta mb-3 mt-1">{tr("app.notities.page.studies-die-je-op-een-studiepagina")}</p>
+            <Btn kind="s" full href="/studies" className="no-underline">{tr("app.notities.page.alle-studies")}</Btn>
           </div>
           ) : (
           <>
@@ -456,16 +446,16 @@ export default function NotesPage() {
                 type="search"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                placeholder="Zoek in je notities"
-                aria-label="Zoek in je notities"
+                placeholder={tr("app.notities.page.zoek-in-je-notities")}
+                aria-label={tr("app.notities.page.zoek-in-je-notities")}
                 className="text-ink max-md:text-base"
               />
             </label>
 
             <div>
-              <h2 className="bs-h3 mb-1.5">Filteren</h2>
+              <h2 className="bs-h3 mb-1.5">{tr("app.notities.page.filteren")}</h2>
               <FilterRow
-                label="Alle notities"
+                label={tr("app.notities.page.alle-notities")}
                 count={notes.length}
                 active={selectedBook === "all"}
                 onClick={() => { setSelectedBook("all"); setCurrentPage(1) }}
@@ -485,9 +475,9 @@ export default function NotesPage() {
               <>
                 <div className="bs-divider" />
                 <div>
-                  <h2 className="bs-h3 mb-2">Tags</h2>
+                  <h2 className="bs-h3 mb-2">{tr("app.notities.page.tags")}</h2>
                   <div className="flex flex-wrap gap-[7px]">
-                    <Chip label="Alle tags" active={selectedTag === "all"} onClick={() => { setSelectedTag("all"); setCurrentPage(1) }} />
+                    <Chip label={tr("app.notities.page.alle-tags")} active={selectedTag === "all"} onClick={() => { setSelectedTag("all"); setCurrentPage(1) }} />
                     {uniqueTags.map(tag => (
                       <Chip key={tag} label={`#${tag}`} active={selectedTag === tag} onClick={() => { setSelectedTag(tag); setCurrentPage(1) }} />
                     ))}
@@ -498,10 +488,10 @@ export default function NotesPage() {
 
             <div className="bs-divider" />
             <div>
-              <h2 className="bs-h3 mb-2">Sorteren</h2>
+              <h2 className="bs-h3 mb-2">{tr("app.notities.page.sorteren")}</h2>
               <Tabs
                 variant="segmented"
-                items={[{ value: "new", label: "Nieuwste eerst" }, { value: "old", label: "Oudste eerst" }]}
+                items={[{ value: "new", label: tr("app.notities.page.nieuwste-eerst") }, { value: "old", label: tr("app.notities.page.oudste-eerst") }]}
                 value={sortOrder}
                 onChange={v => setSortOrder(v as "new" | "old")}
                 className="flex [&>*]:flex-1 [&>*]:px-1.5"
@@ -510,11 +500,10 @@ export default function NotesPage() {
           </div>
 
           <div className="bs-card">
-            <h2 className="bs-h3">Exporteren</h2>
-            <p className="bs-meta mb-3 mt-1">Download de notities die je nu ziet als tekstbestand.</p>
+            <h2 className="bs-h3">{tr("app.notities.page.exporteren")}</h2>
+            <p className="bs-meta mb-3 mt-1">{tr("app.notities.page.download-de-notities-die-je-nu")}</p>
             <Btn kind="s" full onClick={exportNotes} disabled={filtered.length === 0}>
-              <Download size={17} aria-hidden /> Downloaden
-            </Btn>
+              <Download size={17} aria-hidden />{tr("app.notities.page.downloaden")}</Btn>
           </div>
           </>
           )}
@@ -532,11 +521,11 @@ export default function NotesPage() {
         open={pendingDeleteId !== null}
         onCancel={() => setPendingDeleteId(null)}
         onConfirm={confirmDelete}
-        title="Notitie verwijderen?"
-        description="Deze notitie wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
-        confirmLabel="Verwijderen"
+        title={tr("app.notities.page.notitie-verwijderen")}
+        description={tr("app.notities.page.deze-notitie-wordt-definitief-verwijderd-dit")}
+        confirmLabel={tr("app.notities.page.verwijderen-2")}
         pendingLabel="Verwijderen…"
-        cancelLabel="Annuleren"
+        cancelLabel={tr("app.notities.page.annuleren")}
         pending={deleting}
         destructive
       />

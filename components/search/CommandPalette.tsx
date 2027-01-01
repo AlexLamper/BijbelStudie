@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MutableRefObject } from "react";
 import { useRouter } from "next/navigation";
@@ -21,9 +22,9 @@ export type PaletteKeyHandler = (e: ReactKeyboardEvent<HTMLInputElement>) => voi
 
 /** The toast after a theme command: what the reader now sees, in the words of the settings page. */
 export const THEME_TOAST: Record<string, string> = {
-  light: "Lichte modus staat aan",
-  dark: "Donkere modus staat aan",
-  system: "Het thema volgt nu je systeem",
+  light: tr("components.search.CommandPalette.lichte-modus-staat-aan"),
+  dark: tr("components.search.CommandPalette.donkere-modus-staat-aan"),
+  system: tr("components.search.CommandPalette.het-thema-volgt-nu-je-systeem"),
 };
 
 /**
@@ -216,7 +217,7 @@ export default function CommandPalette({
   };
 
   const countText = noResults
-    ? `Niets gevonden voor "${shownQuery || trimmed}"`
+    ? tr("components.search.CommandPalette.niets-gevonden-voor", { trimmed: shownQuery || trimmed })
     : `${flat.length} ${flat.length === 1 ? "resultaat" : "resultaten"}`;
 
   const renderRow = (item: CommandItem) => {
@@ -248,7 +249,7 @@ export default function CommandPalette({
           </span>
           {item.subtitle && <span className="bs-small block truncate">{item.subtitle}</span>}
         </span>
-        {item.pro && <span className="bs-tag bs-pro flex-none">Pro</span>}
+        {item.pro && <span className="bs-tag bs-pro flex-none">{tr("components.search.CommandPalette.pro")}</span>}
         {isActive && <CornerDownLeft size={16} className="flex-none text-link" aria-hidden />}
       </div>
     );
@@ -266,7 +267,7 @@ export default function CommandPalette({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Zoeken"
+        aria-label={tr("components.search.CommandPalette.zoeken")}
         className="bs-modal flex max-h-[min(74vh,640px)] w-[580px] max-w-full flex-col overflow-hidden p-0 text-left"
       >
         <div className="flex h-[62px] flex-none items-center gap-3 border-b border-line pl-5 pr-3.5">
@@ -275,14 +276,14 @@ export default function CommandPalette({
             ref={inputRef}
             type="text"
             role="combobox"
-            aria-label="Zoek pagina, instelling of hulp"
+            aria-label={tr("components.search.CommandPalette.zoek-pagina-instelling-of-hulp")}
             aria-expanded
             aria-controls={listboxId}
             aria-autocomplete="list"
             aria-activedescendant={activeItem ? optionId(activeItem) : undefined}
             autoComplete="off"
             spellCheck={false}
-            placeholder="Zoek pagina, instelling of hulp"
+            placeholder={tr("components.search.CommandPalette.zoek-pagina-instelling-of-hulp")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -299,13 +300,11 @@ export default function CommandPalette({
             className="h-11 min-w-0 flex-1 border-0 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-ink-muted"
           />
           {query ? (
-            <button type="button" aria-label="Zoekveld leegmaken" onClick={() => type("")} className="bs-icon-btn h-9 w-9">
+            <button type="button" aria-label={tr("components.search.CommandPalette.zoekveld-leegmaken")} onClick={() => type("")} className="bs-icon-btn h-9 w-9">
               <X size={18} aria-hidden />
             </button>
           ) : (
-            <button type="button" aria-label="Sluiten" onClick={onClose} className={`${KBD} mr-1.5 h-6 px-2`}>
-              esc
-            </button>
+            <button type="button" aria-label={tr("components.search.CommandPalette.sluiten")} onClick={onClose} className={`${KBD} mr-1.5 h-6 px-2`}>{tr("components.search.CommandPalette.esc")}</button>
           )}
         </div>
 
@@ -313,16 +312,16 @@ export default function CommandPalette({
           {countText}
         </p>
 
-        <div ref={listRef} id={listboxId} role="listbox" aria-label="Resultaten" className="relative min-h-0 flex-1 overflow-y-auto px-2.5 pb-2.5 pt-1.5">
+        <div ref={listRef} id={listboxId} role="listbox" aria-label={tr("components.search.CommandPalette.resultaten")} className="relative min-h-0 flex-1 overflow-y-auto px-2.5 pb-2.5 pt-1.5">
           {noResults ? (
             <>
               <div className="bs-a-rise flex flex-col items-center px-2.5 pb-2 pt-3.5 text-center">
                 <PathArt name="lamp" size={88} />
                 <p className="bs-h3 mt-2 [overflow-wrap:anywhere]">
-                  {shownQuery ? <>Niets gevonden voor &quot;{shownQuery}&quot;</> : <>Niets gevonden</>}
+                  {shownQuery ? <>{rich(tr("components.search.CommandPalette.niets-gevonden-voor-2"), { shownQuery: shownQuery })}</> : <>{tr("components.search.CommandPalette.niets-gevonden")}</>}
                 </p>
               </div>
-              <div role="group" aria-label="Hulp">
+              <div role="group" aria-label={tr("components.search.CommandPalette.hulp")}>
                 {fallback.map(renderRow)}
               </div>
             </>
@@ -347,30 +346,19 @@ export default function CommandPalette({
         >
           <span className="min-w-0 truncate">
             {scope === "actie" ? (
-              "Alleen acties"
+              tr("components.search.CommandPalette.alleen-acties")
             ) : scope === "hulp" ? (
-              "Alleen hulp"
+              tr("components.search.CommandPalette.alleen-hulp")
             ) : (
-              <>
-                Typ{" "}
-                <button type="button" aria-label="Alleen acties zoeken" onClick={() => type(SCOPE_PREFIXES.actie)} className={KBD}>
+              <>{rich(tr("components.search.CommandPalette.typ-voor-acties-voor-hulp"), { button: <button type="button" aria-label={tr("components.search.CommandPalette.alleen-acties-zoeken")} onClick={() => type(SCOPE_PREFIXES.actie)} className={KBD}>
                   {SCOPE_PREFIXES.actie}
-                </button>{" "}
-                voor acties,{" "}
-                <button type="button" aria-label="Alleen hulp zoeken" onClick={() => type(SCOPE_PREFIXES.hulp)} className={KBD}>
+                </button>, button2: <button type="button" aria-label={tr("components.search.CommandPalette.alleen-hulp-zoeken")} onClick={() => type(SCOPE_PREFIXES.hulp)} className={KBD}>
                   {SCOPE_PREFIXES.hulp}
-                </button>{" "}
-                voor hulp
-              </>
+                </button> })}</>
             )}
           </span>
           <span className="flex flex-none items-center gap-1.5">
-            <kbd className={KBD}><ArrowUp size={12} aria-hidden /></kbd>
-            <kbd className={KBD}><ArrowDown size={12} aria-hidden /></kbd>
-            navigeren
-            <kbd className={`${KBD} ml-1.5`}><CornerDownLeft size={12} aria-hidden /></kbd>
-            openen
-          </span>
+            {rich(tr("components.search.CommandPalette.navigeren-openen"), { kbd: <kbd className={KBD}><ArrowUp size={12} aria-hidden /></kbd>, kbd2: <kbd className={KBD}><ArrowDown size={12} aria-hidden /></kbd>, kbd3: <kbd className={`${KBD} ml-1.5`}><CornerDownLeft size={12} aria-hidden /></kbd> })}</span>
         </div>
       </div>
     </div>

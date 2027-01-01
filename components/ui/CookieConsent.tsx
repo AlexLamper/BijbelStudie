@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
@@ -64,18 +65,13 @@ export default function CookieConsent() {
     <div
       role="dialog"
       aria-modal="false"
-      aria-label="Cookies"
+      aria-label={tr("components.ui.CookieConsent.cookies")}
       className="fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-surface px-4 py-4 shadow-[0_-8px_24px_rgba(15,23,42,0.10)] sm:px-6"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-bold leading-6 text-ink">Cookies</h2>
-          <p className="mt-1 text-[14px] leading-6 text-ink-body">
-            Noodzakelijke cookies gebruiken we altijd. Met je toestemming meten we ook hoe de website wordt
-            gebruikt, met onze eigen statistieken en Google Analytics. Geen advertentiecookies.{" "}
-            <Link href="/privacybeleid#cookies" className="font-semibold underline underline-offset-2" style={{ color: TEAL }}>
-              Meer informatie
-            </Link>
+          <h2 className="text-[15px] font-bold leading-6 text-ink">{tr("components.ui.CookieConsent.cookies")}</h2>
+          <p className="mt-1 text-[14px] leading-6 text-ink-body">{rich(tr("components.ui.CookieConsent.noodzakelijke-cookies-gebruiken-we-altijd-met"), { link: <Link href="/privacybeleid#cookies" className="font-semibold underline underline-offset-2" style={{ color: TEAL }}>{tr("components.ui.CookieConsent.meer-informatie")}</Link> })}
           </p>
         </div>
 
@@ -84,18 +80,14 @@ export default function CookieConsent() {
             type="button"
             onClick={() => choose("declined")}
             className="rounded-full border border-line px-5 py-2.5 text-[14px] font-semibold text-ink transition-colors hover:bg-sunken focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-          >
-            Alleen noodzakelijk
-          </button>
+          >{tr("components.ui.CookieConsent.alleen-noodzakelijk")}</button>
           <button
             ref={acceptRef}
             type="button"
             onClick={() => choose("accepted")}
             className="rounded-full px-5 py-2.5 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             style={{ backgroundColor: TEAL }}
-          >
-            Accepteren
-          </button>
+          >{tr("components.ui.CookieConsent.accepteren")}</button>
         </div>
       </div>
     </div>

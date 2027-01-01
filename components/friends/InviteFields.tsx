@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { friendsClient } from "../../lib/friends/client"
 
@@ -51,7 +52,7 @@ export function InviteFields({ onJoined }: { onJoined?: () => void }) {
     setBusy(true)
     const result = await friendsClient.invite({ code: value, source: "code" })
     setBusy(false)
-    setMessage(result.ok ? (result.data.message ?? "Verzoek verstuurd.") : result.message)
+    setMessage(result.ok ? (result.data.message ?? tr("components.friends.InviteFields.verzoek-verstuurd")) : result.message)
     if (result.ok) {
       setCode("")
       onJoined?.()
@@ -65,13 +66,13 @@ export function InviteFields({ onJoined }: { onJoined?: () => void }) {
         <input
           readOnly
           value={link}
-          aria-label="Je uitnodigingslink"
-          placeholder="Je uitnodigingslink"
+          aria-label={tr("components.friends.InviteFields.je-uitnodigingslink")}
+          placeholder={tr("components.friends.InviteFields.je-uitnodigingslink")}
           onFocus={(event) => event.currentTarget.select()}
           className="text-ink max-md:!text-[16px]"
         />
-        <button type="button" onClick={() => void copy()} disabled={!link} aria-label="Kopieer link" className={button}>
-          {copied ? "Gekopieerd" : "Kopieer"}
+        <button type="button" onClick={() => void copy()} disabled={!link} aria-label={tr("components.friends.InviteFields.kopieer-link")} className={button}>
+          {copied ? tr("components.friends.InviteFields.gekopieerd") : tr("components.friends.InviteFields.kopieer")}
         </button>
       </div>
       <div className="bs-field mt-2">
@@ -81,13 +82,11 @@ export function InviteFields({ onJoined }: { onJoined?: () => void }) {
           onKeyDown={(event) => {
             if (event.key === "Enter") void join()
           }}
-          aria-label="Code van een vriend"
-          placeholder="Code van een vriend"
+          aria-label={tr("components.friends.InviteFields.code-van-een-vriend")}
+          placeholder={tr("components.friends.InviteFields.code-van-een-vriend")}
           className="uppercase tracking-[.5px] text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-muted max-md:!text-[16px]"
         />
-        <button type="button" onClick={() => void join()} disabled={busy || !code.trim()} className={button}>
-          Toevoegen
-        </button>
+        <button type="button" onClick={() => void join()} disabled={busy || !code.trim()} className={button}>{tr("components.friends.InviteFields.toevoegen")}</button>
       </div>
       {message ? (
         <p role="status" className="bs-meta bs-a-rise mt-2">

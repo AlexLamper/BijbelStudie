@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link";
 import { BrandIcon } from "../ui/BrandIcon";
 import { usePathname } from "next/navigation";
@@ -30,13 +31,13 @@ export default function LessonRail() {
   return (
     <TooltipProvider delayDuration={0} skipDelayDuration={0}>
       <nav
-        aria-label="Hoofdnavigatie"
+        aria-label={tr("components.shell.LessonRail.hoofdnavigatie")}
         className="flex w-16 flex-none flex-col items-center overflow-hidden border-r border-line bg-surface"
       >
         {/* 64 px: the height of the lesson's own bar beside it. */}
         <Link
           href="/dashboard"
-          aria-label="BijbelStudie"
+          aria-label={tr("components.shell.LessonRail.bijbelstudie")}
           className="flex h-16 w-full flex-none items-center justify-center border-b border-line no-underline"
         >
           <BrandIcon size={32} className="block" priority />
@@ -81,11 +82,11 @@ export default function LessonRail() {
         <div className="flex w-full flex-none justify-center border-t border-line py-3">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Link href="/profiel" aria-label="Profiel" className="flex rounded-full no-underline">
+              <Link href="/profiel" aria-label={tr("components.shell.LessonRail.profiel")} className="flex rounded-full no-underline">
                 <AccountAvatar size={38} />
               </Link>
             </TooltipTrigger>
-            <RailLabel>Profiel{data?.level != null ? ` · niveau ${data.level}` : ''}</RailLabel>
+            <RailLabel>{rich(tr("components.shell.LessonRail.profiel-2"), { level: data?.level != null ? tr("components.shell.LessonRail.niveau", { level: data.level }) : '' })}</RailLabel>
           </Tooltip>
         </div>
       </nav>

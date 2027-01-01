@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { normalizeBookName, BIBLE_BOOKS_ORDER } from '../../lib/book-mapping';
@@ -48,9 +49,9 @@ export default function BibleSelector({
     return (
       <>
         <div className="bs-row mb-3 flex-wrap gap-y-2">
-          <h2 className="bs-h3 flex-1 text-ink">Bijbelboek</h2>
-          <div className={cn('bs-seg max-md:w-full', s.seg)} role="group" aria-label="Testament">
-            {(['Oude Testament', 'Nieuwe Testament'] as const).map((label, index) => (
+          <h2 className="bs-h3 flex-1 text-ink">{tr("components.study.BibleSelector.bijbelboek")}</h2>
+          <div className={cn('bs-seg max-md:w-full', s.seg)} role="group" aria-label={tr("components.study.BibleSelector.testament")}>
+            {([tr("components.study.BibleSelector.oude-testament"), tr("components.study.BibleSelector.nieuwe-testament")] as const).map((label, index) => (
               <button key={label} type="button" aria-pressed={testament === index} onClick={() => setTestament(index as 0 | 1)} className={testament === index ? 'bs-on' : undefined}>
                 {label}
               </button>
@@ -87,7 +88,7 @@ export default function BibleSelector({
   return (
     <>
       <div className="bs-row mb-3">
-        <button type="button" onClick={() => onStep('book')} aria-label="Terug naar de bijbelboeken" className="bs-icon-btn -ml-1.5 h-8 w-8">
+        <button type="button" onClick={() => onStep('book')} aria-label={tr("components.study.BibleSelector.terug-naar-de-bijbelboeken")} className="bs-icon-btn -ml-1.5 h-8 w-8">
           <ArrowLeft size={18} aria-hidden />
         </button>
         <h2 className="bs-h3 flex-1 text-ink">{selectedBook}</h2>
@@ -100,7 +101,7 @@ export default function BibleSelector({
                 key={chapter}
                 ref={chapter === selectedChapter ? chosen : undefined}
                 type="button"
-                aria-label={`Hoofdstuk ${chapter}`}
+                aria-label={tr("components.study.BibleSelector.hoofdstuk", { chapter: chapter })}
                 aria-current={chapter === selectedChapter ? 'true' : undefined}
                 onClick={() => {
                   if (chapter !== selectedChapter) onChapterChange(chapter);

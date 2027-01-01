@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "../../lib/pageMetadata";
@@ -37,10 +38,10 @@ export const metadata: Metadata = buildMetadata({
   title: TOPIC_HUB.title,
   description: TOPIC_HUB.description,
   path: TOPIC_HUB.path,
-  ogEyebrow: "Wat zegt de Bijbel",
+  ogEyebrow: tr("app.bijbel-over.page.wat-zegt-de-bijbel"),
   keywords: [
-    "wat zegt de bijbel",
-    "wat zegt de bijbel over",
+    tr("app.bijbel-over.page.wat-zegt-de-bijbel-2"),
+    tr("app.bijbel-over.page.wat-zegt-de-bijbel-over"),
     "bijbelse onderwerpen",
     "bijbelteksten per onderwerp",
     "bijbel uitleg",
@@ -55,7 +56,7 @@ export const metadata: Metadata = buildMetadata({
 export const dynamic = "force-static";
 
 const CRUMBS = [
-  { name: "Home", path: "/" },
+  { name: tr("app.bijbel-over.page.home"), path: "/" },
   { name: TOPIC_HUB.crumb, path: TOPIC_HUB.path },
 ];
 
@@ -75,7 +76,7 @@ export default function BijbelOverHubPage() {
     breadcrumbNode(CRUMBS, url),
     itemListNode({
       pageUrl: url,
-      name: "Wat zegt de Bijbel over ...?",
+      name: tr("app.bijbel-over.page.wat-zegt-de-bijbel-over-2"),
       items: TOPICS.map(topic => ({
         name: topicHeading(topic),
         path: topicPath(topic),
@@ -95,9 +96,7 @@ export default function BijbelOverHubPage() {
         <header className={`${CARD} ${CARD_PAD}`}>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10 2xl:grid-cols-[minmax(0,1fr)_21rem]">
             <div className="min-w-0">
-              <p className={`${EYEBROW} mb-2 text-teal-dark dark:text-teal-400`}>
-                Bijbelse onderwerpen
-              </p>
+              <p className={`${EYEBROW} mb-2 text-teal-dark dark:text-teal-400`}>{tr("app.bijbel-over.page.bijbelse-onderwerpen")}</p>
               <h1 className={H1}>{TOPIC_HUB.h1}</h1>
               <div className={`mt-3 space-y-3 ${PROSE}`}>
                 {TOPIC_HUB.intro.map((paragraph, i) => (
@@ -111,10 +110,10 @@ export default function BijbelOverHubPage() {
             {/* A plain label, not a heading: the page's heading outline stays
                 h1, the three group h2s, the principles and "Verder lezen". */}
             <nav
-              aria-label="Inhoudsopgave"
+              aria-label={tr("app.bijbel-over.page.inhoudsopgave")}
               className="self-start rounded-btn border border-line bg-sunken p-2"
             >
-              <p className={`${EYEBROW} px-2 pb-1 pt-1.5 text-ink-muted`}>Op deze pagina</p>
+              <p className={`${EYEBROW} px-2 pb-1 pt-1.5 text-ink-muted`}>{tr("app.bijbel-over.page.op-deze-pagina")}</p>
               <ul>
                 {TOPIC_GROUPS.map(group => {
                   const count = topicsInGroup(group.id).length;
@@ -126,7 +125,7 @@ export default function BijbelOverHubPage() {
                       >
                         <span className="min-w-0 flex-1">{group.label}</span>
                         <span className="flex-none text-[12.5px] font-normal tabular-nums text-ink-muted">
-                          {count} {count === 1 ? "onderwerp" : "onderwerpen"}
+                          {count} {count === 1 ? tr("app.bijbel-over.page.onderwerp") : tr("app.bijbel-over.page.onderwerpen")}
                         </span>
                       </a>
                     </li>
@@ -161,9 +160,7 @@ export default function BijbelOverHubPage() {
 
           <aside className="min-w-0 lg:self-start">
             <section className={`${CARD} p-5 sm:p-6`}>
-              <h2 className="mb-2 text-[17px] font-bold leading-snug text-ink">
-                Hoe deze pagina&apos;s gemaakt zijn
-              </h2>
+              <h2 className="mb-2 text-[17px] font-bold leading-snug text-ink">{tr("app.bijbel-over.page.hoe-deze-pagina-s-gemaakt-zijn")}</h2>
               <ol>
                 {TOPIC_HUB.principles.map((item, i) => (
                   <li
@@ -193,23 +190,23 @@ export default function BijbelOverHubPage() {
             links={[
             {
               href: "/bijbelboeken",
-              label: "Alle 66 bijbelboeken",
-              description: "Per boek de schrijver, het thema, de hoofdlijn en studievragen.",
+              label: tr("app.bijbel-over.page.alle-66-bijbelboeken"),
+              description: tr("app.bijbel-over.page.per-boek-de-schrijver-het-thema"),
             },
             {
               href: "/studies",
-              label: "Begeleide studies",
-              description: "Uitgewerkte studies over personen, thema's en bijbelboeken.",
+              label: tr("app.bijbel-over.page.begeleide-studies"),
+              description: tr("app.bijbel-over.page.uitgewerkte-studies-over-personen-thema-s"),
             },
             {
               href: "/bijbelstudie",
-              label: "Bijbelstudie: de complete gids",
-              description: "Wat bijbelstudie is en hoe je het aanpakt.",
+              label: tr("app.bijbel-over.page.bijbelstudie-de-complete-gids"),
+              description: tr("app.bijbel-over.page.wat-bijbelstudie-is-en-hoe-je"),
             },
             {
               href: "/bijbelstudie/methoden",
-              label: "Bijbelstudie methoden",
-              description: "Onder meer de thematische studie: een onderwerp door de hele Bijbel volgen.",
+              label: tr("app.bijbel-over.page.bijbelstudie-methoden"),
+              description: tr("app.bijbel-over.page.onder-meer-de-thematische-studie-een"),
             },
           ]}
           />
@@ -240,8 +237,7 @@ function TopicCard({ topic }: { topic: Topic }) {
         {topic.summary}
       </span>
       <span className="mt-3 block text-[12px] tabular-nums text-ink-muted">
-        {passages} {passages === 1 ? "tekst" : "teksten"} · {minutes} min lezen
-      </span>
+        {rich(tr("app.bijbel-over.page.min-lezen"), { passages: passages, teksten: passages === 1 ? tr("app.bijbel-over.page.tekst") : tr("app.bijbel-over.page.teksten"), minutes: minutes })}</span>
     </Link>
   );
 }

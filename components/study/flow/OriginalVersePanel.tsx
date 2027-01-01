@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../../lib/i18n";
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
@@ -46,7 +47,7 @@ export default function OriginalVersePanel({
       setState(
         result.data
           ? { kind: 'ready', words: result.data[String(verse)] ?? null, isHebrew: result.isHebrew }
-          : { kind: 'error', message: result.error ?? 'Kon de grondtekst niet laden.' },
+          : { kind: 'error', message: result.error ?? tr("components.study.flow.OriginalVersePanel.kon-de-grondtekst-niet-laden") },
       );
     });
     return () => {
@@ -54,13 +55,13 @@ export default function OriginalVersePanel({
     };
   }, [book, chapter, verse]);
 
-  const language = state.kind === 'ready' ? (state.isHebrew ? 'Hebreeuws' : 'Grieks') : null;
+  const language = state.kind === 'ready' ? (state.isHebrew ? tr("components.study.flow.OriginalVersePanel.hebreeuws") : tr("components.study.flow.OriginalVersePanel.grieks")) : null;
 
   return (
     <section
       id={id}
       role="region"
-      aria-label={`Grondtekst van vers ${verse}`}
+      aria-label={tr("components.study.flow.OriginalVersePanel.grondtekst-van-vers", { verse: verse })}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.stopPropagation();
@@ -72,14 +73,12 @@ export default function OriginalVersePanel({
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[12px] font-bold uppercase tracking-[1.1px] text-ink-muted">
-          Grondtekst · {book} {chapter}:{verse}
-          {language ? ` · ${language}` : ''}
+        <h3 className="text-[12px] font-bold uppercase tracking-[1.1px] text-ink-muted">{rich(tr("components.study.flow.OriginalVersePanel.grondtekst"), { book: book, chapter: chapter, verse: verse, language: language ? ` · ${language}` : '' })}
         </h3>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Grondtekst sluiten"
+          aria-label={tr("components.study.flow.OriginalVersePanel.grondtekst-sluiten")}
           className="rounded-md p-1 text-ink-faint transition-colors hover:bg-[var(--teal-wash)] hover:text-ink"
         >
           <X className="h-3.5 w-3.5" aria-hidden />
@@ -87,7 +86,7 @@ export default function OriginalVersePanel({
       </div>
 
       {state.kind === 'loading' && (
-        <div className="flex gap-2 py-3" role="status" aria-label="Grondtekst laden">
+        <div className="flex gap-2 py-3" role="status" aria-label={tr("components.study.flow.OriginalVersePanel.grondtekst-laden")}>
           {Array.from({ length: 5 }).map((_, index) => (
             <span key={index} className="block h-14 w-16 animate-pulse rounded-lg bg-line-soft" />
           ))}
@@ -99,20 +98,14 @@ export default function OriginalVersePanel({
       )}
 
       {state.kind === 'ready' && !state.words && (
-        <p className="py-2 text-[12.5px] leading-snug text-ink-muted">
-          Geen grondtekst gevonden voor vers {verse}. In enkele bijbelboeken nummert de grondtekst de
-          verzen anders dan de vertaling; in de stap Verdieping staat het hele hoofdstuk.
-        </p>
+        <p className="py-2 text-[12.5px] leading-snug text-ink-muted">{rich(tr("components.study.flow.OriginalVersePanel.geen-grondtekst-gevonden-voor-vers-in"), { verse: verse })}</p>
       )}
 
       {state.kind === 'ready' && state.words && (
         <>
           <VerseRow verseNum={verse} words={state.words} isHebrew={state.isHebrew} highlighted={false} />
           {/* CC BY 4.0 asks for the source wherever the text is shown. */}
-          <p className="mt-1 text-[10.5px] leading-snug text-ink-faint">
-            Bron: STEPBible ({state.isHebrew ? 'TAHOT' : 'TAGNT'}), Tyndale House Cambridge, CC BY 4.0.
-            Tik op een Strong-nummer voor het lexicon.
-          </p>
+          <p className="mt-1 text-[10.5px] leading-snug text-ink-faint">{rich(tr("components.study.flow.OriginalVersePanel.bron-stepbible-tyndale-house-cambridge-cc"), { tAGNT: state.isHebrew ? tr("components.study.flow.OriginalVersePanel.tahot") : tr("components.study.flow.OriginalVersePanel.tagnt") })}</p>
         </>
       )}
     </section>

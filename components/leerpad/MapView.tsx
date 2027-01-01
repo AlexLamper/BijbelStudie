@@ -1,6 +1,7 @@
 'use client';
 
 /** The maps of a lesson, drawn in SVG from basemap.json. No tile server. */
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, MapPin } from 'lucide-react';
@@ -16,8 +17,8 @@ const COAST = '#93BAC4';
 const PIN = '#0F766E';
 
 const NAMES: [string, number, number][] = [
-  ['Middellandse Zee', 32.55, 34.35],
-  ['Dode Zee', 31.45, 35.49],
+  [tr("components.leerpad.MapView.middellandse-zee"), 32.55, 34.35],
+  [tr("components.leerpad.MapView.dode-zee"), 31.45, 35.49],
   ['GALILEA', 32.92, 35.32],
   ['SAMARIA', 32.2, 35.2],
   ['JUDEA', 31.55, 34.98],
@@ -183,9 +184,7 @@ function Drawing({
           </div>
         );
       })}
-      <span className="pointer-events-none absolute bottom-[5px] right-[9px] text-[9px] leading-[1.5] text-[#5F6675]">
-        OpenBible.info (CC BY) · Natural Earth
-      </span>
+      <span className="pointer-events-none absolute bottom-[5px] right-[9px] text-[9px] leading-[1.5] text-[#5F6675]">{tr("components.leerpad.MapView.openbible-info-cc-by-natural-earth")}</span>
     </>
   );
 }
@@ -279,7 +278,7 @@ export function JourneyMap({ walked, others, chapter, height }: { walked: string
       ref={ref}
       data-map="journey"
       role="img"
-      aria-label={here ? `Kaart van ${here.name}` : 'Kaart'}
+      aria-label={here ? tr("components.leerpad.MapView.kaart-van", { name: here.name }) : tr("components.leerpad.MapView.kaart")}
       style={{ height, background: SEA }}
       className="relative overflow-hidden rounded-[18px] border border-line"
     >
@@ -361,16 +360,16 @@ export function MapStep({
 
   const tone = (name: string): Tone => (tapped !== name ? 'idle' : !current ? 'active' : solved ? 'right' : 'wrong');
 
-  const message = !tapped ? null : solved ? current.exp : !current ? (step.notes[tapped] ?? tapped) : `Dit is ${tapped}. Probeer nog eens een andere plaats.`;
+  const message = !tapped ? null : solved ? current.exp : !current ? (step.notes[tapped] ?? tapped) : tr("components.leerpad.MapView.dit-is-probeer-nog-eens-een", { tapped: tapped });
 
   return (
     <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-6">
       <div className="min-w-0">
-        <Stage>{tasks.length > 1 ? `Plaats ${task + 1} van ${tasks.length}` : stage}</Stage>
+        <Stage>{tasks.length > 1 ? tr("components.leerpad.MapView.plaats-van", { task: task + 1, tasks: tasks.length }) : stage}</Stage>
         <h1 className={`mb-3 mt-1 ${TITLE}`}>{current?.q ?? step.title}</h1>
         <div aria-live="polite">
           {message === null ? (
-            <p className={SOFT}>Tik op een plaats op de kaart.</p>
+            <p className={SOFT}>{tr("components.leerpad.MapView.tik-op-een-plaats-op-de")}</p>
           ) : solved ? (
             <div className="bs-card bs-a-rise flex gap-2.5 border-success-fill bg-success-wash px-3.5 py-3">
               <Check size={19} strokeWidth={2.6} className="flex-none text-success" aria-hidden />

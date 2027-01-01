@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React from 'react';
 import type { CalvinNotice } from '../../lib/calvinCoverage';
 
@@ -37,7 +38,7 @@ export default function CalvinCoverageNotice({
 
       {options.length > 0 && (
         <div className="mt-4">
-          <p className="bs-meta">Kies een ander commentaar:</p>
+          <p className="bs-meta">{tr("components.study.CalvinCoverageNotice.kies-een-ander-commentaar")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {options.map((alt) => (
               <button

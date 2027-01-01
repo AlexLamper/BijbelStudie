@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../../lib/i18n";
 import React from 'react';
 import { Check } from 'lucide-react';
 
@@ -107,7 +108,7 @@ export default function StudyStepRail({
             <span className="w-4 flex-none text-[11px] font-semibold tabular-nums">
               {String(steps.length + 1).padStart(2, '0')}
             </span>
-            <span className="text-[13px] font-medium">Afronding</span>
+            <span className="text-[13px] font-medium">{tr("components.study.flow.StudyStepRail.afronding")}</span>
           </span>
         </li>
       </ol>
@@ -115,7 +116,7 @@ export default function StudyStepRail({
   }
 
   return (
-    <nav aria-label="Voortgang" className="w-full flex items-center gap-1">
+    <nav aria-label={tr("components.study.flow.StudyStepRail.voortgang")} className="w-full flex items-center gap-1">
       {steps.map((step, index) => {
         const isCurrent = step === current;
         const reachable = completed.includes(step) || index <= currentIndex;

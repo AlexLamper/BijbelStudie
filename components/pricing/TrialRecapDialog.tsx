@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -68,10 +69,10 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
     { icon: BookOpen, value: trial.usage.chapters, label: trial.usage.chapters === 1 ? "hoofdstuk gelezen" : "hoofdstukken gelezen" },
     // Lessons take the notes tile when they were the reader's thing.
     feature === "studies"
-      ? { icon: GraduationCap, value: trial.usage.lessons, label: trial.usage.lessons === 1 ? "les gedaan" : "lessen gedaan" }
+      ? { icon: GraduationCap, value: trial.usage.lessons, label: trial.usage.lessons === 1 ? tr("components.pricing.TrialRecapDialog.les-gedaan") : tr("components.pricing.TrialRecapDialog.lessen-gedaan") }
       : { icon: NotebookPen, value: trial.usage.notes, label: trial.usage.notes === 1 ? "notitie" : "notities" },
-    { icon: MessageCircle, value: trial.usage.ai, label: trial.usage.ai === 1 ? "AI-vraag" : "AI-vragen" },
-    { icon: Flame, value: data.streak, label: data.streak === 1 ? "dag op rij" : "dagen op rij" },
+    { icon: MessageCircle, value: trial.usage.ai, label: trial.usage.ai === 1 ? tr("components.pricing.TrialRecapDialog.ai-vraag") : tr("components.pricing.TrialRecapDialog.ai-vragen") },
+    { icon: Flame, value: data.streak, label: data.streak === 1 ? tr("components.pricing.TrialRecapDialog.dag-op-rij") : tr("components.pricing.TrialRecapDialog.dagen-op-rij") },
   ]
 
   return (
@@ -82,13 +83,9 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
           aria-describedby="trial-recap-summary"
           className="bs-modal fixed left-1/2 top-1/2 z-[131] flex max-h-[calc(100dvh-40px)] w-[calc(100%-40px)] max-w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none"
         >
-          <p className="bs-eyebrow">BijbelStudie Pro</p>
-          <DialogPrimitive.Title className="bs-h1 mt-[5px] text-ink">
-            Je Pro-dagen zitten erop
-          </DialogPrimitive.Title>
-          <p id="trial-recap-summary" className="bs-body mt-[5px] !text-ink-muted">
-            Dit deed je in {trial.daysUsed === 1 ? "je ene dag" : `je ${trial.daysUsed} dagen`} met Pro:
-          </p>
+          <p className="bs-eyebrow">{tr("components.pricing.TrialRecapDialog.bijbelstudie-pro")}</p>
+          <DialogPrimitive.Title className="bs-h1 mt-[5px] text-ink">{tr("components.pricing.TrialRecapDialog.je-pro-dagen-zitten-erop")}</DialogPrimitive.Title>
+          <p id="trial-recap-summary" className="bs-body mt-[5px] !text-ink-muted">{rich(tr("components.pricing.TrialRecapDialog.dit-deed-je-in-met-pro"), { dagen: trial.daysUsed === 1 ? tr("components.pricing.TrialRecapDialog.je-ene-dag") : tr("components.pricing.TrialRecapDialog.je-dagen", { daysUsed: trial.daysUsed }) })}</p>
 
           <dl className="mt-4 grid grid-cols-2 gap-2.5">
             {stats.map(({ icon: Icon, value, label }) => (
@@ -101,21 +98,14 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
             ))}
           </dl>
 
-          <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[1.1px] text-ink-faint">Wat er nu verandert</h3>
+          <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[1.1px] text-ink-faint">{tr("components.pricing.TrialRecapDialog.wat-er-nu-verandert")}</h3>
           {personal ? (
             <p className="mt-1.5 text-[14px] leading-[1.55] text-ink-body">
-              {personal.headline ? `${personal.headline}. ` : ""}
-              Omdat je {PRO_FEATURE_NAMES[personal.feature]} het meest gebruikte, houd je daarvan gratis{" "}
-              <strong className="font-semibold text-ink">{personal.limitLine}</strong>.
-            </p>
+              {rich(tr("components.pricing.TrialRecapDialog.omdat-je-het-meest-gebruikte-houd"), { headline: personal.headline ? `${personal.headline}. ` : "", feature: PRO_FEATURE_NAMES[personal.feature], strong: <strong className="font-semibold text-ink">{personal.limitLine}</strong> })}</p>
           ) : (
-            <p className="mt-1.5 text-[14px] leading-[1.55] text-ink-body">
-              Je gaat verder met de gratis versie.
-            </p>
+            <p className="mt-1.5 text-[14px] leading-[1.55] text-ink-body">{tr("components.pricing.TrialRecapDialog.je-gaat-verder-met-de-gratis")}</p>
           )}
-          <p className="mt-1.5 text-[13.5px] leading-[1.55] text-ink-muted">
-            Gratis blijft: {dutchList(freeIncludes(feature))}.
-          </p>
+          <p className="mt-1.5 text-[13.5px] leading-[1.55] text-ink-muted">{rich(tr("components.pricing.TrialRecapDialog.gratis-blijft"), { feature: dutchList(freeIncludes(feature)) })}</p>
 
           <button
             type="button"
@@ -125,9 +115,7 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
               router.push("/abonnement?source=trial_recap")
             }}
             className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-5 flex-none"
-          >
-            Houd Pro
-          </button>
+          >{tr("components.pricing.TrialRecapDialog.houd-pro")}</button>
           <button
             type="button"
             onClick={() => {
@@ -135,9 +123,7 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
               setOpen(false)
             }}
             className="bs-btn bs-btn-t bs-btn-full mt-1 flex-none !text-ink-muted"
-          >
-            Gratis verder
-          </button>
+          >{tr("components.pricing.TrialRecapDialog.gratis-verder")}</button>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

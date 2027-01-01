@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link"
 import { Loader2, Pencil } from "lucide-react"
 import { Btn } from "../kit/Btn"
@@ -51,7 +52,7 @@ export default function ProfileHeader({
   children?: React.ReactNode
 }) {
   return (
-    <section aria-label="Over jou" className="bs-card relative flex items-start gap-5 !p-5 max-sm:gap-3 max-sm:!pt-14">
+    <section aria-label={tr("components.profile.ProfileHeader.over-jou")} className="bs-card relative flex items-start gap-5 !p-5 max-sm:gap-3 max-sm:!pt-14">
       <AvatarEditor />
       <div className="min-w-0 flex-1">
         {loading ? (
@@ -70,7 +71,7 @@ export default function ProfileHeader({
                     onChange={e => onDraft(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") onSave(); if (e.key === "Escape") onCancel() }}
                     autoFocus
-                    aria-label="Je naam"
+                    aria-label={tr("components.profile.ProfileHeader.je-naam")}
                     className="font-bold"
                   />
                 </div>
@@ -78,37 +79,34 @@ export default function ProfileHeader({
               </div>
             ) : (
               <div className="flex min-h-11 items-center gap-1 sm:pr-[136px]">
-                <h2 className="bs-h1 bs-trunc min-w-0 text-ink">{name || "Gebruiker"}</h2>
-                <button type="button" onClick={onEdit} aria-label="Naam wijzigen" title="Naam wijzigen" className="bs-icon-btn flex-none">
+                <h2 className="bs-h1 bs-trunc min-w-0 text-ink">{name || tr("components.profile.ProfileHeader.gebruiker")}</h2>
+                <button type="button" onClick={onEdit} aria-label={tr("components.profile.ProfileHeader.naam-wijzigen")} title={tr("components.profile.ProfileHeader.naam-wijzigen")} className="bs-icon-btn flex-none">
                   <Pencil size={17} aria-hidden />
                 </button>
               </div>
             )}
-            {status === "error" && <p role="alert" className="bs-meta font-semibold !text-danger">Opslaan mislukt</p>}
+            {status === "error" && <p role="alert" className="bs-meta font-semibold !text-danger">{tr("components.profile.ProfileHeader.opslaan-mislukt")}</p>}
             <p className="bs-meta bs-trunc">{email}</p>
             {children}
             <div className="mt-3.5 flex flex-wrap gap-2">
               <Link href="/abonnement" className="bs-chip no-underline">
-                <b className="tracking-[0.04em] text-link">PRO</b>{isPro ? proWord : "bekijk"}
+                <b className="tracking-[0.04em] text-link">{tr("components.profile.ProfileHeader.pro")}</b>{isPro ? proWord : tr("components.profile.ProfileHeader.bekijk")}
               </Link>
               <span className="bs-chip">
                 <StreakFlame size={17} />
-                {streak} {streak === 1 ? "dag" : "dagen"} op rij
-              </span>
+                {streak} {streak === 1 ? tr("components.profile.ProfileHeader.dag") : tr("components.profile.ProfileHeader.dagen")}{tr("components.profile.ProfileHeader.op-rij")}</span>
               {freezes > 0 && (
                 <span className="bs-chip">
                   <StreakFrost size={15} style={{ color: "var(--frost)" }} />
-                  {freezes} {freezes === 1 ? "vriesdag" : "vriesdagen"}
+                  {freezes} {freezes === 1 ? tr("components.profile.ProfileHeader.vriesdag") : tr("components.profile.ProfileHeader.vriesdagen")}
                 </span>
               )}
               {/* The run stands on a freeze rather than on today's reading. */}
               {freezeHolding && (
                 <span className="bs-chip">
-                  <StreakFrost size={15} style={{ color: "var(--frost)" }} />
-                  Reeks bevroren
-                </span>
+                  <StreakFrost size={15} style={{ color: "var(--frost)" }} />{tr("components.profile.ProfileHeader.reeks-bevroren")}</span>
               )}
-              {memberSince && <span className="bs-chip">Lid sinds {memberSince}</span>}
+              {memberSince && <span className="bs-chip">{rich(tr("components.profile.ProfileHeader.lid-sinds"), { memberSince: memberSince })}</span>}
             </div>
           </>
         )}
@@ -125,10 +123,8 @@ function EditButtons({ saving, onSave, onCancel }: { saving: boolean; onSave: ()
   return (
     <span className="flex flex-none gap-2">
       <Btn size="sm" onClick={onSave} disabled={saving}>
-        {saving && <Loader2 size={16} className="animate-spin" aria-hidden />}
-        Opslaan
-      </Btn>
-      <Btn kind="t" size="sm" onClick={onCancel}>Annuleren</Btn>
+        {rich(tr("components.profile.ProfileHeader.opslaan"), { hidden: saving && <Loader2 size={16} className="animate-spin" aria-hidden /> })}</Btn>
+      <Btn kind="t" size="sm" onClick={onCancel}>{tr("components.profile.ProfileHeader.annuleren")}</Btn>
     </span>
   )
 }
@@ -163,7 +159,7 @@ export function ProfileBio({
             onKeyDown={e => { if (e.key === "Escape") onCancel() }}
             rows={3}
             autoFocus
-            aria-label="Over jou"
+            aria-label={tr("components.profile.ProfileHeader.over-jou")}
             className="bs-field block"
           />
           <div className="mt-2.5">
@@ -174,11 +170,11 @@ export function ProfileBio({
         <p className="bs-body [overflow-wrap:anywhere]">
           {bio}{bio ? " " : ""}
           <button type="button" onClick={onEdit} className="bs-link">
-            {bio ? "Bewerken" : "Beschrijving toevoegen"}
+            {bio ? tr("components.profile.ProfileHeader.bewerken") : tr("components.profile.ProfileHeader.beschrijving-toevoegen")}
           </button>
         </p>
       )}
-      {status === "error" && <p role="alert" className="bs-meta font-semibold !text-danger">Opslaan mislukt</p>}
+      {status === "error" && <p role="alert" className="bs-meta font-semibold !text-danger">{tr("components.profile.ProfileHeader.opslaan-mislukt")}</p>}
     </div>
   )
 }

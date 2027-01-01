@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
 import type { LessonGuide as Guide } from '../../lib/leerpad/server';
@@ -49,14 +50,14 @@ export default function LessonGuide({
   const art = artForSubtitle(lesson?.subtitle ?? top.eyebrow).names[0];
 
   return (
-    <LearnModal label="Over deze les" onClose={onClose} className="flex flex-col !overflow-hidden !p-0">
+    <LearnModal label={tr("components.learn.LessonGuide.over-deze-les")} onClose={onClose} className="flex flex-col !overflow-hidden !p-0">
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-6 [scrollbar-width:thin]">
         <PathArt name={art} size={132} className="mx-auto" />
         <p className="bs-eyebrow mt-2 text-center">{top.eyebrow}</p>
         <h2 className="bs-h1 mb-4 mt-0.5 text-center">{top.title}</h2>
         {guide?.outline ? (
           <>
-            <Heading>Waar je bent in het boek</Heading>
+            <Heading>{tr("components.learn.LessonGuide.waar-je-bent-in-het-boek")}</Heading>
             <div className="bs-rows">
               {guide.outline.parts.map((part, i) => {
                 const now = i === guide.outline!.current;
@@ -77,7 +78,7 @@ export default function LessonGuide({
         ) : null}
         {guide?.scenes.length ? (
           <>
-            <Heading>Dit ga je leren</Heading>
+            <Heading>{tr("components.learn.LessonGuide.dit-ga-je-leren")}</Heading>
             <div className="bs-rows">
               {guide.scenes.map((s, i) => (
                 <div key={s.ref} className="bs-row py-[9px]">
@@ -91,7 +92,7 @@ export default function LessonGuide({
         ) : null}
         {guide?.facts.length ? (
           <>
-            <Heading>Goed om te weten</Heading>
+            <Heading>{tr("components.learn.LessonGuide.goed-om-te-weten")}</Heading>
             <div className="bs-rows">
               {guide.facts.map((f) => (
                 <div key={f.label} className="py-[9px]">
@@ -104,8 +105,8 @@ export default function LessonGuide({
         ) : null}
         {guide === null ? (
           <>
-            <Heading>Waar je bent</Heading>
-            <p className="bs-meta">{study.title}, {state.lessonsDone} van {study.lessonCount} lessen klaar</p>
+            <Heading>{tr("components.learn.LessonGuide.waar-je-bent")}</Heading>
+            <p className="bs-meta">{rich(tr("components.learn.LessonGuide.van-lessen-klaar"), { title: study.title, lessonsDone: state.lessonsDone, lessonCount: study.lessonCount })}</p>
           </>
         ) : null}
       </div>

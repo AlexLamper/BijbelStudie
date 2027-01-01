@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 
@@ -23,7 +24,7 @@ const BRON_ART: Record<string, string> = {
 
 /** A work without a drawing of its own yet gets a plain book. */
 export function artForWork(slug: string): string {
-  return BRON_ART[slug] ?? "boek";
+  return BRON_ART[slug] ?? tr("components.bronnen.parts.boek");
 }
 
 export function pct(read: number, total: number): number {
@@ -41,21 +42,19 @@ export function ProgressBar({ value, className = "" }: { value: number; classNam
 export function DoneTag() {
   return (
     <span className="bs-tag bs-teal flex-none">
-      <Check size={13} strokeWidth={3} aria-hidden />
-      Gelezen
-    </span>
+      <Check size={13} strokeWidth={3} aria-hidden />{tr("components.bronnen.parts.gelezen")}</span>
   );
 }
 
 /** The end of a list row: an arrow (not begun), a bar with percentage, or "Gelezen". */
 export function WorkProgressMark({ read, total }: { read: number; total: number }) {
   if (read <= 0) {
-    return <ArrowRight size={18} className="flex-none text-ink-faint" aria-label="Nog niet begonnen" />;
+    return <ArrowRight size={18} className="flex-none text-ink-faint" aria-label={tr("components.bronnen.parts.nog-niet-begonnen")} />;
   }
   if (read >= total) return <DoneTag />;
   const value = pct(read, total);
   return (
-    <span className="inline-flex flex-none items-center gap-[7px]" aria-label={`${value}% gelezen`}>
+    <span className="inline-flex flex-none items-center gap-[7px]" aria-label={tr("components.bronnen.parts.gelezen-2", { value: value })}>
       <ProgressBar value={value} className="w-11" />
       <span className="bs-small bs-num font-bold">{value}%</span>
     </span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Play } from 'lucide-react';
@@ -23,7 +24,7 @@ function Row({ row }: { row: RankingRow }) {
         <b className="bs-trunc min-w-0 font-semibold text-ink">{row.name}</b>
         {row.pro && <ProMark mine={row.isMe} />}
       </span>
-      <span className={`bs-num flex-none text-[14.5px] font-bold ${row.isMe ? '' : 'text-ink'}`}>{points(row.xp)} XP</span>
+      <span className={`bs-num flex-none text-[14.5px] font-bold ${row.isMe ? '' : 'text-ink'}`}>{rich(tr("components.ranking.RankingView.xp"), { xp: points(row.xp) })}</span>
     </li>
   );
 }
@@ -35,9 +36,9 @@ function MyPlace({ me, lessonXp }: { me: RankingMe; lessonXp: number }) {
       <div className="bs-row">
         <PathArt name="runner" size={72} ground={false} />
         <div className="min-w-0 flex-1">
-          <h2 className="bs-h2 bs-num">Je staat {me.rank}e</h2>
+          <h2 className="bs-h2 bs-num">{rich(tr("components.ranking.RankingView.je-staat-e"), { rank: me.rank })}</h2>
           <p className="bs-meta bs-num mt-px">
-            {me.xpToNext === null ? `${points(me.xp)} XP` : `Nog ${points(me.xpToNext)} XP tot plek ${me.rank - 1}`}
+            {me.xpToNext === null ? tr("components.ranking.RankingView.xp", { xp: points(me.xp) }) : tr("components.ranking.RankingView.nog-xp-tot-plek", { xpToNext: points(me.xpToNext), rank: me.rank - 1 })}
           </p>
         </div>
       </div>
@@ -46,9 +47,7 @@ function MyPlace({ me, lessonXp }: { me: RankingMe; lessonXp: number }) {
       </div>
       {/* /studie resumes the lesson the reader is at. No prefetch: it only redirects. */}
       <Link href="/studie" prefetch={false} className={btn('p', 'md', true)}>
-        <Play size={15} fill="currentColor" aria-hidden="true" />
-        Start les +{lessonXp} XP
-      </Link>
+        <Play size={15} fill="currentColor" aria-hidden="true" />{tr("components.ranking.RankingView.start-les")}{lessonXp}{tr("components.ranking.RankingView.xp-2")}</Link>
     </div>
   );
 }
@@ -81,7 +80,7 @@ function List({ view }: { view: View }) {
   if (rows.length === 0) {
     return (
       <Message>
-        <p className="bs-body">Er staat nog niemand op de ranglijst.</p>
+        <p className="bs-body">{tr("components.ranking.RankingView.er-staat-nog-niemand-op-de")}</p>
       </Message>
     );
   }
@@ -142,10 +141,8 @@ export default function RankingView({ lessonXp }: { lessonXp: number }) {
           <List view={view} />
         ) : failed ? (
           <Message>
-            <p className="bs-body">De ranglijst laden lukte niet.</p>
-            <Btn kind="s" onClick={reload}>
-              Opnieuw proberen
-            </Btn>
+            <p className="bs-body">{tr("components.ranking.RankingView.de-ranglijst-laden-lukte-niet")}</p>
+            <Btn kind="s" onClick={reload}>{tr("components.ranking.RankingView.opnieuw-proberen")}</Btn>
           </Message>
         ) : (
           <Waiting />

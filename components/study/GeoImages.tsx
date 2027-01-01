@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MapPin, ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -101,8 +102,8 @@ function LightboxContent({
       >
         <div className="bs-row mb-3">
           <h2 className="bs-h2 min-w-0 flex-1 text-ink">{selected.placeName}</h2>
-          {hasMultiple && <span className="bs-small bs-num flex-none">{index + 1} van {images.length}</span>}
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Sluiten" className="bs-icon-btn flex-none">
+          {hasMultiple && <span className="bs-small bs-num flex-none">{rich(tr("components.study.GeoImages.van"), { index: index + 1, images: images.length })}</span>}
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("components.study.GeoImages.sluiten")} className="bs-icon-btn flex-none">
             <X size={20} aria-hidden />
           </button>
         </div>
@@ -122,10 +123,10 @@ function LightboxContent({
           />
           {hasMultiple && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-3">
-              <button type="button" onClick={onPrev} aria-label="Vorige afbeelding" className="bs-icon-btn pointer-events-auto bg-surface">
+              <button type="button" onClick={onPrev} aria-label={tr("components.study.GeoImages.vorige-afbeelding")} className="bs-icon-btn pointer-events-auto bg-surface">
                 <ChevronLeft size={20} strokeWidth={2.4} aria-hidden />
               </button>
-              <button type="button" onClick={onNext} aria-label="Volgende afbeelding" className="bs-icon-btn pointer-events-auto bg-surface">
+              <button type="button" onClick={onNext} aria-label={tr("components.study.GeoImages.volgende-afbeelding")} className="bs-icon-btn pointer-events-auto bg-surface">
                 <ChevronRight size={20} strokeWidth={2.4} aria-hidden />
               </button>
             </div>
@@ -133,17 +134,16 @@ function LightboxContent({
         </div>
 
         {selected.verses.length > 0 && (
-          <p className="bs-body mt-3">Genoemd in: <b className="text-ink">{selected.verses.join(', ')}</b></p>
+          <p className="bs-body mt-3">{rich(tr("components.study.GeoImages.genoemd-in"), { b: <b className="text-ink">{selected.verses.join(', ')}</b> })}</p>
         )}
         {selected.description && <p className="bs-body mt-2">{selected.description}</p>}
 
         <div className="bs-small mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           {(selected.credit || selected.license) && (
-            <span>Credit: {[selected.credit, selected.license].filter(Boolean).join(', ')}</span>
+            <span>{rich(tr("components.study.GeoImages.credit"), { join: [selected.credit, selected.license].filter(Boolean).join(', ') })}</span>
           )}
           {selected.creditUrl && (
-            <a href={selected.creditUrl} target="_blank" rel="noopener noreferrer" className="bs-link inline-flex items-center gap-1 text-[12.5px]">
-              Bekijk bron <ExternalLink size={12} aria-hidden />
+            <a href={selected.creditUrl} target="_blank" rel="noopener noreferrer" className="bs-link inline-flex items-center gap-1 text-[12.5px]">{tr("components.study.GeoImages.bekijk-bron")}<ExternalLink size={12} aria-hidden />
             </a>
           )}
         </div>
@@ -156,7 +156,7 @@ function LightboxContent({
                 key={`${img.id}-${i}`}
                 type="button"
                 onClick={() => onSelect(i)}
-                aria-label={`Toon ${img.placeName}`}
+                aria-label={tr("components.study.GeoImages.toon", { placeName: img.placeName })}
                 aria-current={i === index}
                 className={cn('h-[42px] w-14 flex-none overflow-hidden rounded-[8px] border-2 bg-line-soft', i === index ? 'border-teal' : 'border-transparent hover:border-line-strong')}
               >
@@ -266,7 +266,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
       <div className={className}>
         <div className="flex items-center gap-2 mb-4">
           <MapPin className="w-4 h-4" style={{ color: '#0D9488' }} />
-          <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Locaties in dit hoofdstuk</span>
+          <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{tr("components.study.GeoImages.locaties-in-dit-hoofdstuk")}</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {[1, 2, 3, 4].map(i => (
@@ -286,13 +286,11 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
   if (images.length === 0 && !loading) {
     if (variant === 'panel') {
       return (
-        <p className="text-[12px] text-gray-400 dark:text-muted-foreground italic">
-          Geen locatieafbeeldingen bij {book}.
-        </p>
+        <p className="text-[12px] text-gray-400 dark:text-muted-foreground italic">{rich(tr("components.study.GeoImages.geen-locatieafbeeldingen-bij"), { book: book })}</p>
       );
     }
     if (variant === 'strip') {
-      return <p className={cn('bs-small', STRIP)}>Geen locatieafbeeldingen gevonden voor dit hoofdstuk.</p>;
+      return <p className={cn('bs-small', STRIP)}>{tr("components.study.GeoImages.geen-locatieafbeeldingen-gevonden-voor-dit-hoofd")}</p>;
     }
     return null;
   }
@@ -303,8 +301,8 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
       <>
         <p className="mb-2 text-[12px] text-les-faint">
           {scope === 'book'
-            ? `Geen locaties in dit hoofdstuk - dit zijn de plaatsen uit ${book}.`
-            : `Plaatsen die in ${book} ${chapter} voorkomen.`}
+            ? tr("components.study.GeoImages.geen-locaties-in-dit-hoofdstuk-dit", { book: book })
+            : tr("components.study.GeoImages.plaatsen-die-in-voorkomen", { book: book, chapter: chapter })}
         </p>
         <div className="grid grid-cols-2 gap-[11px]">
           {images.map((image, index) => (

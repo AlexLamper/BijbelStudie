@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import ThumbsSignal from "./ThumbsSignal"
 
 /**
@@ -21,7 +22,7 @@ export default function AiAnswerThumbs({
   return (
     <ThumbsSignal
       kind="ai_answer"
-      label="Was dit antwoord nuttig?"
+      label={tr("components.feedback.AiAnswerThumbs.was-dit-antwoord-nuttig")}
       className="mt-1 pl-1"
       // The route key is folded server-side from the real path; the book and
       // chapter themselves are not stored for a thumb.

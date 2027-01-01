@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -96,7 +97,7 @@ const FEATURE_LINES: Record<ProFeature, number[]> = {
 }
 
 /** Energy is what a free account runs out of on the path, so it leads there. */
-const STUDIES_LINE = "Onbeperkte energie om te oefenen"
+const STUDIES_LINE = tr("components.pricing.ProOfferDialog.onbeperkte-energie-om-te-oefenen")
 
 function featuresFirst(feature: ProFeature | null): string[] {
   if (!feature) return PRO_FEATURES.slice(0, 4)
@@ -237,7 +238,7 @@ export default function ProOfferDialog() {
       setError(
         err instanceof Error && !(err instanceof TypeError)
           ? err.message
-          : "Afrekenen mislukt. Controleer je verbinding en probeer het opnieuw.",
+          : tr("components.pricing.ProOfferDialog.afrekenen-mislukt-controleer-je-verbinding-en"),
       )
       setBusy(false)
     }
@@ -267,7 +268,7 @@ export default function ProOfferDialog() {
             motion-reduce:animate-none"
         >
           <DialogPrimitive.Close
-            aria-label="Sluiten"
+            aria-label={tr("components.pricing.ProOfferDialog.sluiten")}
             aria-hidden={!canClose}
             tabIndex={canClose ? 0 : -1}
             disabled={busy || !canClose}
@@ -278,36 +279,33 @@ export default function ProOfferDialog() {
             <X size={20} aria-hidden />
           </DialogPrimitive.Close>
 
-          <p className="bs-eyebrow">BijbelStudie Pro</p>
+          <p className="bs-eyebrow">{tr("components.pricing.ProOfferDialog.bijbelstudie-pro")}</p>
 
           {/* The title waits for /api/trial rather than flipping from one
               promise to the other in front of the reader. */}
           <DialogPrimitive.Title className="bs-h1 mt-[5px] pr-9 text-ink">
             {loadingStatus ? (
               <>
-                <span className="sr-only">BijbelStudie Pro</span>
+                <span className="sr-only">{tr("components.pricing.ProOfferDialog.bijbelstudie-pro")}</span>
                 <span className="block h-7 w-3/4 animate-pulse rounded bg-sunken" aria-hidden />
               </>
             ) : mine?.headline ? (
               `${mine.headline}.`
             ) : offersTrial ? (
-              `Probeer Pro ${trialDays} dagen gratis`
+              tr("components.pricing.ProOfferDialog.probeer-pro-dagen-gratis", { trialDays: trialDays })
             ) : request?.surface === "onboarding" ? (
               // The app's onboarding paywall title, one colour throughout.
-              "Begin direct met Bijbelstudie"
+              tr("components.pricing.ProOfferDialog.begin-direct-met-bijbelstudie")
             ) : (
-              "Ga verder met Pro"
+              tr("components.pricing.ProOfferDialog.ga-verder-met-pro")
             )}
           </DialogPrimitive.Title>
 
           <p id="pro-offer-summary" className="bs-body mt-[5px] !text-ink-muted">
-            {request?.reason ?? "Alles om een gedeelte grondig te bestuderen."}
+            {request?.reason ?? tr("components.pricing.ProOfferDialog.alles-om-een-gedeelte-grondig-te")}
           </p>
           {mine && !loadingStatus && (
-            <p className="bs-body mt-[5px] !text-ink-muted">
-              Gratis houd je {mine.limitLine}. Met Pro heb je het weer helemaal
-              {offersTrial ? `, en de eerste ${trialDays} dagen zijn gratis` : ""}.
-            </p>
+            <p className="bs-body mt-[5px] !text-ink-muted">{rich(tr("components.pricing.ProOfferDialog.gratis-houd-je-met-pro-heb"), { limitLine: mine.limitLine, gratis: offersTrial ? tr("components.pricing.ProOfferDialog.en-de-eerste-dagen-zijn-gratis", { trialDays: trialDays }) : "" })}</p>
           )}
 
           {/* The full list lives on /abonnement ("Alles over Pro" below); a
@@ -324,7 +322,7 @@ export default function ProOfferDialog() {
           </ul>
 
           <fieldset className="mt-[18px] flex min-w-0 flex-col gap-[10px]">
-            <legend className="sr-only">Kies je plan</legend>
+            <legend className="sr-only">{tr("components.pricing.ProOfferDialog.kies-je-plan")}</legend>
             {(["annual", "weekly"] as const).map((key) => {
               const selected = interval === key
               return (
@@ -346,8 +344,8 @@ export default function ProOfferDialog() {
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="bs-h3 text-ink">{key === "annual" ? "Jaarlijks" : "Wekelijks"}</span>
-                      {key === "annual" && deal && <span className="bs-tag bs-teal">bespaar {deal.savePercent}%</span>}
+                      <span className="bs-h3 text-ink">{key === "annual" ? tr("components.pricing.ProOfferDialog.jaarlijks") : tr("components.pricing.ProOfferDialog.wekelijks")}</span>
+                      {key === "annual" && deal && <span className="bs-tag bs-teal">{rich(tr("components.pricing.ProOfferDialog.bespaar"), { savePercent: deal.savePercent })}</span>}
                     </span>
                     {key === "annual" && deal ? (
                       <AnnualDealLine deal={deal} className="bs-meta mt-0.5" />
@@ -367,7 +365,7 @@ export default function ProOfferDialog() {
             className="bs-btn bs-btn-p bs-btn-lg bs-btn-full mt-4 flex-none"
           >
             {busy && <Loader2 size={18} strokeWidth={2.4} className="animate-spin" aria-hidden />}
-            {offersTrial ? `Start ${trialDays} dagen gratis` : `Word Pro voor ${euro(plan.amountCents)}`}
+            {offersTrial ? tr("components.pricing.ProOfferDialog.start-dagen-gratis", { trialDays: trialDays }) : tr("components.pricing.ProOfferDialog.word-pro-voor", { amountCents: euro(plan.amountCents) })}
           </button>
 
           {/* The terms of the trial, beside the button that starts it: what is
@@ -375,14 +373,9 @@ export default function ProOfferDialog() {
           {!loadingStatus && (
             <p className="bs-small mt-[10px] text-center tabular-nums !leading-[1.55]">
               {offersTrial ? (
-                <>
-                  Vandaag betaal je €0; je kiest wel een betaalmethode. Op {dayAfterTrial(trialDays)} betaal je{" "}
-                  {euro(plan.amountCents)} voor je eerste {interval === "annual" ? "jaar" : "week"}, tenzij je
-                  vóór die dag opzegt. Daarna verlengt het abonnement automatisch; opzeggen kan altijd via
-                  Instellingen.
-                </>
+                <>{rich(tr("components.pricing.ProOfferDialog.vandaag-betaal-je-0-je-kiest"), { trialDays: dayAfterTrial(trialDays), amountCents: euro(plan.amountCents), week: interval === "annual" ? tr("components.pricing.ProOfferDialog.jaar") : tr("components.pricing.ProOfferDialog.week") })}</>
               ) : (
-                <>{billedLabel(interval)}. Het abonnement verlengt automatisch tot je opzegt; opzeggen kan altijd via Instellingen.</>
+                <>{rich(tr("components.pricing.ProOfferDialog.het-abonnement-verlengt-automatisch-tot-je"), { interval: billedLabel(interval) })}</>
               )}
             </p>
           )}
@@ -404,15 +397,13 @@ export default function ProOfferDialog() {
                 canClose ? "opacity-100" : "pointer-events-none opacity-0"
               }`}
             >
-              {mine ? "Gratis verder" : "Niet nu"}
+              {mine ? tr("components.pricing.ProOfferDialog.gratis-verder") : tr("components.pricing.ProOfferDialog.niet-nu")}
             </button>
             <Link
               href={`/abonnement?source=${mine ? "personal_limit" : (request?.surface ?? "direct")}`}
               onClick={() => setRequest(null)}
               className="bs-btn bs-btn-t bs-btn-sm -mr-[14px]"
-            >
-              Alles over Pro
-            </Link>
+            >{tr("components.pricing.ProOfferDialog.alles-over-pro")}</Link>
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

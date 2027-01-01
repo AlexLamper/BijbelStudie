@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 /**
  * The Dutch of the profile page and the suggestions section, in one place.
  *
@@ -13,29 +14,29 @@
 
 /** `GET /api/v1/friends/suggestions`, as a section on /vriendenkring. */
 export const SUGGESTIONS_COPY = {
-  title: 'Mensen die je misschien kent',
-  hint: 'Vrienden van de mensen in je kring.',
-  invite: 'Uitnodigen',
-  inviting: 'Versturen...',
-  sent: 'Verzoek verstuurd',
+  title: tr("components.friends.profileCopy.mensen-die-je-misschien-kent"),
+  hint: tr("components.friends.profileCopy.vrienden-van-de-mensen-in-je"),
+  invite: tr("components.friends.profileCopy.uitnodigen"),
+  inviting: tr("components.friends.profileCopy.versturen"),
+  sent: tr("components.friends.profileCopy.verzoek-verstuurd"),
 } as const;
 
 /** `/vriendenkring/<id>` - one person's profile. */
 export const PROFILE_COPY = {
   /** The meta line when there is no plan day to show. Same as a kring row. */
-  readsAlong: 'Leest mee',
-  befriend: 'Vrienden worden',
-  befriending: 'Versturen...',
-  requestSent: 'Verzoek verstuurd. Zodra het geaccepteerd is, zien jullie elkaars voortgang.',
-  remove: 'Uit je kring halen',
-  block: 'Blokkeren',
-  removeBody: 'Jullie zien elkaars berichten niet meer. Je kunt elkaar later opnieuw uitnodigen.',
-  removeAction: 'Verwijderen',
-  removePending: 'Verwijderen...',
-  blockPending: 'Blokkeren...',
-  mutualsHint: 'Vrienden die jullie delen.',
+  readsAlong: tr("components.friends.profileCopy.leest-mee"),
+  befriend: tr("components.friends.profileCopy.vrienden-worden"),
+  befriending: tr("components.friends.profileCopy.versturen"),
+  requestSent: tr("components.friends.profileCopy.verzoek-verstuurd-zodra-het-geaccepteerd-is"),
+  remove: tr("components.friends.profileCopy.uit-je-kring-halen"),
+  block: tr("components.friends.profileCopy.blokkeren"),
+  removeBody: tr("components.friends.profileCopy.jullie-zien-elkaars-berichten-niet-meer"),
+  removeAction: tr("components.friends.profileCopy.verwijderen"),
+  removePending: tr("components.friends.profileCopy.verwijderen-2"),
+  blockPending: tr("components.friends.profileCopy.blokkeren-2"),
+  mutualsHint: tr("components.friends.profileCopy.vrienden-die-jullie-delen"),
   /** Any failure that is not a 404. The feature degrades quietly everywhere. */
-  unavailable: 'Dit profiel kan nu niet geladen worden.',
+  unavailable: tr("components.friends.profileCopy.dit-profiel-kan-nu-niet-geladen"),
 } as const;
 
 const MONTHS = [
@@ -53,7 +54,7 @@ export function friendsSinceLabel(iso: string | null | undefined): string | null
   if (!iso) return null;
   const when = new Date(iso);
   if (Number.isNaN(when.getTime())) return null;
-  return `Vrienden sinds ${MONTHS[when.getMonth()]} ${when.getFullYear()}`;
+  return tr("components.friends.profileCopy.vrienden-sinds", { month: MONTHS[when.getMonth()], fullYear: when.getFullYear() });
 }
 
 /**
@@ -62,12 +63,12 @@ export function friendsSinceLabel(iso: string | null | undefined): string | null
  */
 export function moreMutualsLabel(hidden: number): string | null {
   if (hidden < 1) return null;
-  return hidden === 1 ? 'En nog 1 ander.' : `En nog ${hidden} anderen.`;
+  return hidden === 1 ? tr("components.friends.profileCopy.en-nog-1-ander") : tr("components.friends.profileCopy.en-nog-anderen", { hidden: hidden });
 }
 
 /** The heading over their own kring, which only a friend is shown. */
 export function theirKringTitle(name: string): string {
-  return `Vrienden van ${name}`;
+  return tr("components.friends.profileCopy.vrienden-van", { name: name });
 }
 
 /**
@@ -76,15 +77,15 @@ export function theirKringTitle(name: string): string {
  * line at all, because this one would read as if it were an answer.
  */
 export function noOtherFriendsLabel(name: string): string {
-  return `Buiten jou heeft ${name} nog geen vrienden.`;
+  return tr("components.friends.profileCopy.buiten-jou-heeft-nog-geen-vrienden", { name: name });
 }
 
 /** The way on to `/gebruiker/<id>`, shown only when that page exists. */
 export function publicProfileLabel(name: string): string {
-  return `Bekijk het profiel van ${name}`;
+  return tr("components.friends.profileCopy.bekijk-het-profiel-van", { name: name });
 }
 
 /** The confirm title, the same sentence a kring row asks. */
 export function removeConfirmTitle(name: string): string {
-  return `${name} uit je kring halen?`;
+  return tr("components.friends.profileCopy.uit-je-kring-halen-2", { name: name });
 }

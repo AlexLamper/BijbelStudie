@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { getServerSession } from "next-auth"
@@ -12,8 +13,8 @@ import { robotsFor } from "../../lib/pageMetadata"
  * which is what this header is for.
  */
 export const metadata: Metadata = {
-  title: "Vriendenkring",
-  description: "Lees samen met vrienden: zie waar zij lezen en moedig elkaar aan.",
+  title: tr("app.vriendenkring.layout.vriendenkring"),
+  description: tr("app.vriendenkring.layout.lees-samen-met-vrienden-zie-waar"),
   robots: robotsFor(false),
 }
 

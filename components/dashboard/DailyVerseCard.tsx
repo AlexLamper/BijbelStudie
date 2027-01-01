@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Heart, Share2, MoreHorizontal, BookOpen, History, Users } from "lucide-react"
@@ -209,7 +210,7 @@ export default function DailyVerseCard({
     // The page's own fonts (next/font's Lora and Inter), resolved.
     const serifFamily = verseRef.current
       ? getComputedStyle(verseRef.current).fontFamily
-      : "Georgia, serif"
+      : tr("components.dashboard.DailyVerseCard.georgia-serif")
     const sansFamily = cardRef.current
       ? getComputedStyle(cardRef.current).fontFamily
       : "system-ui, sans-serif"
@@ -227,8 +228,8 @@ export default function DailyVerseCard({
 
   async function deliverShare(blob: Blob, title: string) {
     const result = await shareOrDownload(blob, shareFileName(), title)
-    if (result === "blocked") setShareNote("Afbeelding klaar, tik nogmaals op delen")
-    else if (result === "downloaded") setShareNote("Afbeelding gedownload")
+    if (result === "blocked") setShareNote(tr("components.dashboard.DailyVerseCard.afbeelding-klaar-tik-nogmaals-op-delen"))
+    else if (result === "downloaded") setShareNote(tr("components.dashboard.DailyVerseCard.afbeelding-gedownload"))
   }
 
   // A 1080 x 1920 image of the verse over the day's photo: through the
@@ -236,7 +237,7 @@ export default function DailyVerseCard({
   async function handleShare() {
     if (!verse || sharing) return
     const label = version ? `${verse.reference} ${version}` : verse.reference
-    const title = `Tekst van de dag - ${verse.reference}`
+    const title = tr("components.dashboard.DailyVerseCard.tekst-van-de-dag", { reference: verse.reference })
     const key = `${photo}|${label}|${verse.text}`
     const cached = lastShare.current
     if (cached && cached.key === key) {
@@ -249,7 +250,7 @@ export default function DailyVerseCard({
       lastShare.current = { key, blob }
       await deliverShare(blob, title)
     } catch {
-      setShareNote("Delen lukte niet")
+      setShareNote(tr("components.dashboard.DailyVerseCard.delen-lukte-niet"))
     } finally {
       setSharing(false)
     }
@@ -319,7 +320,7 @@ export default function DailyVerseCard({
       />
 
       <div className="relative z-[1] flex flex-1 flex-col px-[18px] pb-4 pt-[18px]">
-        <h2 className="text-[11px] font-bold uppercase tracking-[.08em] text-white/90">Tekst van de dag</h2>
+        <h2 className="text-[11px] font-bold uppercase tracking-[.08em] text-white/90">{tr("components.dashboard.DailyVerseCard.tekst-van-de-dag-2")}</h2>
 
         {loading ? (
           <div className="mt-3.5 space-y-2.5">
@@ -354,7 +355,7 @@ export default function DailyVerseCard({
         {/* Three round actions along the foot of the card: heart, share, overflow. */}
         <div className="flex flex-wrap items-center gap-[10px]">
           <RoundAction
-            label={liked ? "Verwijder uit favorieten" : "Favoriet"}
+            label={liked ? tr("components.dashboard.DailyVerseCard.verwijder-uit-favorieten") : tr("components.dashboard.DailyVerseCard.favoriet")}
             onClick={handleLike}
             disabled={!verse}
           >
@@ -380,7 +381,7 @@ export default function DailyVerseCard({
             </span>
           </RoundAction>
 
-          <RoundAction label="Delen" onClick={handleShare} disabled={!verse || sharing}>
+          <RoundAction label={tr("components.dashboard.DailyVerseCard.delen")} onClick={handleShare} disabled={!verse || sharing}>
             <Share2 size={19} />
           </RoundAction>
 
@@ -402,7 +403,7 @@ export default function DailyVerseCard({
               <button
                 ref={menuButton}
                 type="button"
-                aria-label="Meer"
+                aria-label={tr("components.dashboard.DailyVerseCard.meer")}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.32] text-white transition-colors hover:bg-white/20"
                 style={{ backgroundColor: "rgba(17,24,39,.45)" }}
               >
@@ -412,17 +413,13 @@ export default function DailyVerseCard({
             <DropdownMenuContent align="start" className="w-56">
               <DropdownMenuItem asChild>
                 <Link href={chapterHref} className="cursor-pointer">
-                  <BookOpen size={14} className="mr-2" />
-                  Lees het hele hoofdstuk
-                </Link>
+                  <BookOpen size={14} className="mr-2" />{tr("components.dashboard.DailyVerseCard.lees-het-hele-hoofdstuk")}</Link>
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer"
                 onSelect={() => setHistoryOpen(true)}
               >
-                <History size={14} className="mr-2" />
-                Bekijk voorgaande dagen
-              </DropdownMenuItem>
+                <History size={14} className="mr-2" />{tr("components.dashboard.DailyVerseCard.bekijk-voorgaande-dagen")}</DropdownMenuItem>
               {/* The kring gets the words, not the picture: "Delen" above
                   builds a 1080 x 1920 image for anywhere else, while this
                   posts the verse itself so a friend can tap through to the
@@ -446,9 +443,7 @@ export default function DailyVerseCard({
           )}
 
           {sharing && (
-            <span role="status" className="text-[11px] text-white/85">
-              Afbeelding maken...
-            </span>
+            <span role="status" className="text-[11px] text-white/85">{tr("components.dashboard.DailyVerseCard.afbeelding-maken")}</span>
           )}
           {!sharing && shareNote && (
             <span role="status" className="text-[11px] text-white/85">
@@ -470,7 +465,7 @@ export default function DailyVerseCard({
           }}
         >
           <DialogHeader>
-            <DialogTitle className="bs-h2">Voorgaande dagen</DialogTitle>
+            <DialogTitle className="bs-h2">{tr("components.dashboard.DailyVerseCard.voorgaande-dagen")}</DialogTitle>
           </DialogHeader>
 
           {/* The device's own days show at once; the archive's join them when
@@ -478,17 +473,11 @@ export default function DailyVerseCard({
               between opening and the request going out. */}
           {earlierDays.length === 0 ? (
             archiveState === "idle" || archiveState === "loading" ? (
-              <p role="status" className="text-sm text-gray-500 dark:text-muted-foreground">
-                Eerdere dagen laden…
-              </p>
+              <p role="status" className="text-sm text-gray-500 dark:text-muted-foreground">{tr("components.dashboard.DailyVerseCard.eerdere-dagen-laden")}</p>
             ) : archiveState === "failed" ? (
-              <p className="text-sm text-gray-500 dark:text-muted-foreground">
-                De eerdere dagen konden nu niet worden geladen. Probeer het later nog eens.
-              </p>
+              <p className="text-sm text-gray-500 dark:text-muted-foreground">{tr("components.dashboard.DailyVerseCard.de-eerdere-dagen-konden-nu-niet")}</p>
             ) : (
-              <p className="text-sm text-gray-500 dark:text-muted-foreground">
-                Er zijn nog geen eerdere dagen. De tekst van vandaag staat hier vanaf morgen.
-              </p>
+              <p className="text-sm text-gray-500 dark:text-muted-foreground">{tr("components.dashboard.DailyVerseCard.er-zijn-nog-geen-eerdere-dagen")}</p>
             )
           ) : (
             <ul className="bs-rows">
@@ -517,14 +506,10 @@ export default function DailyVerseCard({
           )}
 
           {earlierDays.length > 0 && (archiveState === "idle" || archiveState === "loading") && (
-            <p role="status" className="pt-1 text-xs text-gray-400 dark:text-muted-foreground">
-              Meer dagen laden…
-            </p>
+            <p role="status" className="pt-1 text-xs text-gray-400 dark:text-muted-foreground">{tr("components.dashboard.DailyVerseCard.meer-dagen-laden")}</p>
           )}
           {earlierDays.length > 0 && archiveState === "failed" && (
-            <p className="pt-1 text-xs text-gray-400 dark:text-muted-foreground">
-              Alleen de dagen die in deze browser bewaard zijn; de rest kon nu niet worden geladen.
-            </p>
+            <p className="pt-1 text-xs text-gray-400 dark:text-muted-foreground">{tr("components.dashboard.DailyVerseCard.alleen-de-dagen-die-in-deze")}</p>
           )}
         </DialogContent>
       </Dialog>

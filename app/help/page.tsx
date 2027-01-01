@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -33,11 +34,11 @@ import { PathArt } from "../../components/learn/art/PathArt";
 export const metadata: Metadata = generatePageMetadata("help");
 export const dynamic = "force-static";
 
-const PAGE_TITLE = "Help en veelgestelde vragen";
+const PAGE_TITLE = tr("app.help.page.help-en-veelgestelde-vragen");
 
 const CRUMBS = [
-  { name: "Home", path: "/" },
-  { name: "Help", path: "/help" },
+  { name: tr("app.help.page.home"), path: "/" },
+  { name: tr("app.help.page.help"), path: "/help" },
 ];
 
 /**
@@ -46,13 +47,13 @@ const CRUMBS = [
  * account?" is answered here, the full procedure lives on its own page).
  */
 const MORE_LINKS = [
-  { href: "/studies", label: "Begeleide studies", description: "Kant-en-klare studies om mee te beginnen." },
-  { href: "/bijbelboeken", label: "De 66 bijbelboeken", description: "Schrijver, tijd, thema en hoofdlijn per boek." },
-  { href: "/bijbelstudie", label: "Bijbelstudie: de complete gids", description: "Methoden, hulpmiddelen en hoe je vandaag begint." },
-  { href: "/bijbelstudie/gratis", label: "Gratis bijbelstudie", description: "Alles wat gratis is, op BijbelStudie en daarbuiten." },
-  { href: "/abonnement", label: "Prijzen", description: "Wat gratis blijft en wat Pro toevoegt." },
-  { href: "/account-verwijderen", label: "Account verwijderen", description: "Wat er wordt verwijderd, en wat we hoe lang bewaren." },
-  { href: "/contact", label: "Contact", description: "Staat je vraag er niet bij? Laat het weten." },
+  { href: "/studies", label: tr("app.help.page.begeleide-studies"), description: tr("app.help.page.kant-en-klare-studies-om-mee") },
+  { href: "/bijbelboeken", label: tr("app.help.page.de-66-bijbelboeken"), description: tr("app.help.page.schrijver-tijd-thema-en-hoofdlijn-per") },
+  { href: "/bijbelstudie", label: tr("app.help.page.bijbelstudie-de-complete-gids"), description: tr("app.help.page.methoden-hulpmiddelen-en-hoe-je-vandaag") },
+  { href: "/bijbelstudie/gratis", label: tr("app.help.page.gratis-bijbelstudie"), description: tr("app.help.page.alles-wat-gratis-is-op-bijbelstudie") },
+  { href: "/abonnement", label: tr("app.help.page.prijzen"), description: tr("app.help.page.wat-gratis-blijft-en-wat-pro") },
+  { href: "/account-verwijderen", label: tr("app.help.page.account-verwijderen"), description: tr("app.help.page.wat-er-wordt-verwijderd-en-wat") },
+  { href: "/contact", label: tr("app.help.page.contact"), description: tr("app.help.page.staat-je-vraag-er-niet-bij") },
 ];
 
 export default function HelpPage() {
@@ -63,7 +64,7 @@ export default function HelpPage() {
       path: "/help",
       name: PAGE_TITLE,
       description:
-        "Antwoorden op de meestgestelde vragen over BijbelStudie: accounts, vertalingen, begeleide studies, de AI-assistent, Pro en privacy.",
+        tr("app.help.page.antwoorden-op-de-meestgestelde-vragen-over"),
       // WebPage, not FAQPage: faqNode below is the page's FAQPage. Two nodes of
       // that type on one URL is a duplicate-structured-data error.
       type: "WebPage",
@@ -82,7 +83,7 @@ export default function HelpPage() {
           {/* The visible trail has to exist for the BreadcrumbList markup to be
               eligible - Google drops structured data that describes navigation
               a visitor cannot see. */}
-          <nav aria-label="Kruimelpad">
+          <nav aria-label={tr("app.help.page.kruimelpad")}>
             <ol className="bs-small flex flex-wrap items-center gap-1.5">
               {CRUMBS.map((crumb, i) => {
                 const isLast = i === CRUMBS.length - 1;
@@ -108,22 +109,15 @@ export default function HelpPage() {
           {/* -- Intro ----------------------------------------------------- */}
           <div className="bs-row mt-[14px] !gap-5">
             <div className="flex-1">
-              <p className="bs-eyebrow">Helpcentrum</p>
-              <p className="bs-body mt-[5px] !text-[16px]">
-                Antwoord op {ALL_HELP_FAQS.length} vragen over accounts, vertalingen, begeleide
-                studies, de AI-assistent, Pro en privacy. Staat je vraag er niet bij? Neem gerust{" "}
-                <Link href="/contact" className="bs-link !text-[length:inherit]">
-                  contact
-                </Link>{" "}
-                op.
-              </p>
+              <p className="bs-eyebrow">{tr("app.help.page.helpcentrum")}</p>
+              <p className="bs-body mt-[5px] !text-[16px]">{rich(tr("app.help.page.antwoord-op-vragen-over-accounts-vertalingen"), { aLL_HELP_FAQS: ALL_HELP_FAQS.length, link: <Link href="/contact" className="bs-link !text-[length:inherit]">{tr("app.help.page.contact-2")}</Link> })}</p>
             </div>
             <PathArt name="lamp" size={96} />
           </div>
 
           {/* -- Topics: the way into the answers -------------------------- */}
-          <nav aria-label="Onderwerpen" className="bs-card mt-[18px]">
-            <h2 className="bs-h3 mb-[10px] text-ink">Onderwerpen</h2>
+          <nav aria-label={tr("app.help.page.onderwerpen")} className="bs-card mt-[18px]">
+            <h2 className="bs-h3 mb-[10px] text-ink">{tr("app.help.page.onderwerpen")}</h2>
             <ul className="flex flex-wrap gap-2">
               {HELP_TOPICS.map(topic => (
                 <li key={topic.id}>
@@ -156,7 +150,7 @@ export default function HelpPage() {
 
           {/* Verder lezen - records, so rows rather than a grid of cards. */}
           <section className="mt-[30px]">
-            <h2 className="bs-h2 mb-3 text-ink">Meer lezen</h2>
+            <h2 className="bs-h2 mb-3 text-ink">{tr("app.help.page.meer-lezen")}</h2>
             <ul className="bs-card bs-rows !px-[22px] !py-1 max-sm:!px-4">
               {MORE_LINKS.map((link) => (
                 <li key={link.href}>

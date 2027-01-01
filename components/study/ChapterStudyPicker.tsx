@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
@@ -75,8 +76,8 @@ function useChapterMarks(enabled: boolean) {
 }
 
 const TESTAMENTS: { id: BibleBook['testament']; label: string }[] = [
-  { id: 'oude-testament', label: 'Oude Testament' },
-  { id: 'nieuwe-testament', label: 'Nieuwe Testament' },
+  { id: 'oude-testament', label: tr("components.study.ChapterStudyPicker.oude-testament") },
+  { id: 'nieuwe-testament', label: tr("components.study.ChapterStudyPicker.nieuwe-testament") },
 ];
 
 /**
@@ -118,20 +119,18 @@ export default function ChapterStudyPicker({
           triggerClassName ??
           'inline-flex h-[46px] items-center rounded-[12px] border border-line-strong bg-surface px-4 text-[13.5px] font-semibold text-ink-body shadow-field transition-colors hover:bg-line-soft'
         }
-      >
-        Kies een hoofdstuk
-      </button>
+      >{tr("components.study.ChapterStudyPicker.kies-een-hoofdstuk")}</button>
 
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-xl bg-surface max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-ink">
-              {book ? book.name : 'Kies een hoofdstuk'}
+              {book ? book.name : tr("components.study.ChapterStudyPicker.kies-een-hoofdstuk")}
             </DialogTitle>
             <DialogDescription className="text-ink-muted">
               {book
-                ? 'Bestudeer één hoofdstuk, zonder een hele studie te starten.'
-                : 'Kies eerst een bijbelboek.'}
+                ? tr("components.study.ChapterStudyPicker.bestudeer-een-hoofdstuk-zonder-een-hele")
+                : tr("components.study.ChapterStudyPicker.kies-eerst-een-bijbelboek")}
             </DialogDescription>
           </DialogHeader>
 
@@ -142,8 +141,7 @@ export default function ChapterStudyPicker({
                 onClick={() => setBook(null)}
                 className="mb-3 inline-flex items-center gap-1.5 rounded-md text-[13px] font-medium text-ink-muted hover:text-ink"
               >
-                <ArrowLeft size={14} aria-hidden /> Alle boeken
-              </button>
+                <ArrowLeft size={14} aria-hidden />{tr("components.study.ChapterStudyPicker.alle-boeken")}</button>
               <ol className="m-0 grid list-none grid-cols-6 gap-2 p-0 sm:grid-cols-8">
                 {Array.from({ length: book.chapters }, (_, index) => index + 1).map((chapter) => {
                   const isStudied = studied.get(book.slug)?.has(chapter) ?? false;
@@ -177,12 +175,9 @@ export default function ChapterStudyPicker({
               </ol>
               <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-faint">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded border border-[#0D9488]" aria-hidden /> Gelezen
-                </span>
+                  <span className="h-3 w-3 rounded border border-[#0D9488]" aria-hidden />{tr("components.study.ChapterStudyPicker.gelezen")}</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded" style={{ backgroundColor: '#0D9488' }} aria-hidden />{' '}
-                  Bestudeerd
-                </span>
+                  <span className="h-3 w-3 rounded" style={{ backgroundColor: '#0D9488' }} aria-hidden />{' '}{tr("components.study.ChapterStudyPicker.bestudeerd")}</span>
               </p>
             </div>
           ) : (

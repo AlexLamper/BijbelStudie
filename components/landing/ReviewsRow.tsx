@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import Link from 'next/link';
 import { Star } from 'lucide-react';
 import type { StoreReviewSummary } from '../../lib/storeReviews';
@@ -37,7 +38,7 @@ export function reviewsDataFromSummary(
     // pictures, so they stay the anonymous silhouette below - a circle here
     // stands for a review that exists, never for a face we invented.
     avatars: Array.from({ length: Math.min(summary.count, 3) }, () => ({
-      alt: 'Beoordelaar in de App Store',
+      alt: tr("components.landing.ReviewsRow.beoordelaar-in-de-app-store"),
     })),
   };
 }
@@ -92,7 +93,7 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
       <Link
         href="/beoordelingen"
         data-track="hero_reviews"
-        aria-label={`${rating} van 5 sterren uit ${data.count.toLocaleString('nl-NL')} beoordelingen in de App Store - lees de beoordelingen`}
+        aria-label={tr("components.landing.ReviewsRow.van-5-sterren-uit-beoordelingen-in", { rating: rating, count: data.count.toLocaleString('nl-NL') })}
         className="group flex flex-col gap-[3px] no-underline"
       >
         <span className="flex items-center gap-0.5">
@@ -107,8 +108,7 @@ export function ReviewsRow({ data }: { data?: ReviewsData }) {
           className="text-sm underline-offset-2 group-hover:underline"
           style={{ color: 'var(--lp-review-text)' }}
         >
-          {data.count.toLocaleString('nl-NL')} beoordelingen in de App Store
-        </span>
+          {rich(tr("components.landing.ReviewsRow.beoordelingen-in-de-app-store"), { count: data.count.toLocaleString('nl-NL') })}</span>
       </Link>
     </div>
   );

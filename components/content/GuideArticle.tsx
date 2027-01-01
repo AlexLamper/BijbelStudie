@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Guide, GuideSection } from "../../lib/content/guides";
@@ -276,7 +277,7 @@ export function CtaCard({
  * lists studies: two across from sm, three on xl, four on 2xl by default.
  */
 export function RelatedCards({
-  title = "Verder lezen",
+  title = tr("components.content.GuideArticle.verder-lezen"),
   links,
   gridClassName = "sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
 }: {
@@ -309,8 +310,8 @@ export function RelatedCards({
 /** "Op deze pagina": rows like the app sidebar's, numbered in teal. */
 function PageToc({ items }: { items: TocItem[] }) {
   return (
-    <nav aria-label="Inhoudsopgave" className={`${CARD} p-3 sm:p-4`}>
-      <h2 className={`${EYEBROW} mb-1.5 px-2 pt-1 text-ink-muted`}>Op deze pagina</h2>
+    <nav aria-label={tr("components.content.GuideArticle.inhoudsopgave")} className={`${CARD} p-3 sm:p-4`}>
+      <h2 className={`${EYEBROW} mb-1.5 px-2 pt-1 text-ink-muted`}>{tr("components.content.GuideArticle.op-deze-pagina")}</h2>
       <ol>
         {items.map((item, i) => (
           <li key={item.id}>
@@ -337,24 +338,17 @@ function PageToc({ items }: { items: TocItem[] }) {
 function SideCta() {
   return (
     <div className={`${CARD} hidden p-5 lg:block`}>
-      <p className="text-[15px] font-bold text-ink">Zelf aan de slag</p>
-      <p className="mt-1 text-[13px] leading-[1.6] text-ink-muted">
-        Lees de Bijbel met commentaar, grondtekst, begeleide studies en je eigen notities.
-        Gratis te beginnen.
-      </p>
+      <p className="text-[15px] font-bold text-ink">{tr("components.content.GuideArticle.zelf-aan-de-slag")}</p>
+      <p className="mt-1 text-[13px] leading-[1.6] text-ink-muted">{tr("components.content.GuideArticle.lees-de-bijbel-met-commentaar-grondtekst")}</p>
       <Link
         href="/registreren"
         className="mt-4 flex h-11 items-center justify-center rounded-btn px-4 text-[14px] font-semibold text-white no-underline transition-opacity hover:opacity-90"
         style={TEAL_FILL}
-      >
-        Gratis account aanmaken
-      </Link>
+      >{tr("components.content.GuideArticle.gratis-account-aanmaken")}</Link>
       <Link
         href="/studies"
         className="mt-2 flex h-11 items-center justify-center rounded-btn border border-line bg-surface px-4 text-[14px] font-semibold text-ink-body no-underline transition-colors hover:bg-line-soft"
-      >
-        Begeleide studies bekijken
-      </Link>
+      >{tr("components.content.GuideArticle.begeleide-studies-bekijken")}</Link>
     </div>
   );
 }
@@ -376,21 +370,21 @@ export function GuideArticle({ guide }: { guide: Guide }) {
     guide.sections.length > 2
       ? [
           ...guide.sections.map(s => ({ id: s.id, heading: s.heading })),
-          ...(faqs.length > 0 ? [{ id: "veelgestelde-vragen", heading: "Veelgestelde vragen" }] : []),
+          ...(faqs.length > 0 ? [{ id: "veelgestelde-vragen", heading: tr("components.content.GuideArticle.veelgestelde-vragen") }] : []),
         ]
       : [];
 
   const sectionCount = guide.sections.length;
   const facts: Fact[] = [
-    { label: "Leestijd", value: `${guide.readingMinutes} minuten` },
+    { label: tr("components.content.GuideArticle.leestijd"), value: `${guide.readingMinutes} minuten` },
     {
-      label: "Inhoud",
+      label: tr("components.content.GuideArticle.inhoud"),
       value:
         `${sectionCount} ${sectionCount === 1 ? "onderdeel" : "onderdelen"}` +
         (faqs.length > 0 ? `, ${faqs.length} ${faqs.length === 1 ? "vraag" : "vragen"}` : ""),
     },
     {
-      label: "Bijgewerkt",
+      label: tr("components.content.GuideArticle.bijgewerkt"),
       value: <time dateTime={guide.dateModified}>{formatDutchDate(guide.dateModified)}</time>,
     },
   ];
@@ -399,7 +393,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
     <ArticleLayout
       toc={toc}
       header={
-        <ArticleHeader eyebrow="Gids" title={guide.h1} facts={facts}>
+        <ArticleHeader eyebrow={tr("components.content.GuideArticle.gids")} title={guide.h1} facts={facts}>
           <p className={`mt-3 ${PROSE} text-[15px] leading-[1.7] text-ink-muted sm:text-[17px]`}>
             {guide.intro}
           </p>
@@ -410,15 +404,13 @@ export function GuideArticle({ guide }: { guide: Guide }) {
         <GuideSectionCard key={section.id} section={section} />
       ))}
 
-      {faqs.length > 0 && <FaqSection heading="Veelgestelde vragen" faqs={faqs} />}
+      {faqs.length > 0 && <FaqSection heading={tr("components.content.GuideArticle.veelgestelde-vragen")} faqs={faqs} />}
 
       <CtaCard
-        title="Begin vandaag met bijbelstudie"
-        text="Lees de Bijbel in meerdere vertalingen, met commentaren, grondtekst, begeleide studies en notities. Gratis te beginnen."
+        title={tr("components.content.GuideArticle.begin-vandaag-met-bijbelstudie")}
+        text={tr("components.content.GuideArticle.lees-de-bijbel-in-meerdere-vertalingen")}
       >
-        <Link href="/registreren" className={`${BUTTON_PRIMARY} max-sm:w-full`} style={TEAL_FILL}>
-          Gratis account aanmaken
-          <ArrowRight className="h-4 w-4" aria-hidden />
+        <Link href="/registreren" className={`${BUTTON_PRIMARY} max-sm:w-full`} style={TEAL_FILL}>{tr("components.content.GuideArticle.gratis-account-aanmaken")}<ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </CtaCard>
 

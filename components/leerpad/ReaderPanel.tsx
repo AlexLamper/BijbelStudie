@@ -6,6 +6,7 @@
  * twin of the app's leerpad_reader_panel.dart. Line height stays on
  * /instellingen.
  */
+import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, Maximize2, SlidersHorizontal, Volume2 } from 'lucide-react';
@@ -16,14 +17,14 @@ import { tapFeel } from './sound';
 import { useReader } from './Verses';
 
 const SIZES = [
-  { value: 'sm', name: 'Klein', size: 12 },
-  { value: 'base', name: 'Normaal', size: 15 },
-  { value: 'lg', name: 'Groot', size: 18 },
-  { value: 'xl', name: 'Extra groot', size: 21 },
+  { value: 'sm', name: tr("components.leerpad.ReaderPanel.klein"), size: 12 },
+  { value: 'base', name: tr("components.leerpad.ReaderPanel.normaal"), size: 15 },
+  { value: 'lg', name: tr("components.leerpad.ReaderPanel.groot"), size: 18 },
+  { value: 'xl', name: tr("components.leerpad.ReaderPanel.extra-groot"), size: 21 },
 ];
 const FONTS = [
-  { value: 'serif', name: 'Serif', face: 'font-serif' },
-  { value: 'sans', name: 'Modern', face: 'font-sans' },
+  { value: 'serif', name: tr("components.leerpad.ReaderPanel.serif"), face: 'font-serif' },
+  { value: 'sans', name: tr("components.leerpad.ReaderPanel.modern"), face: 'font-sans' },
 ];
 
 const LINE = 'flex min-h-14 w-full items-center justify-between gap-3 text-left text-[14.5px] font-semibold';
@@ -53,24 +54,18 @@ export function ReaderPanel({
   return (
     <>
       <div className="flex h-12 items-center justify-between">
-        <h2 className="bs-h3">Leesinstellingen</h2>
-        <button type="button" onClick={onClose} className="-mr-2 h-11 rounded-lg px-2 text-[14.5px] font-bold text-link">
-          Klaar
-        </button>
+        <h2 className="bs-h3">{tr("components.leerpad.ReaderPanel.leesinstellingen")}</h2>
+        <button type="button" onClick={onClose} className="-mr-2 h-11 rounded-lg px-2 text-[14.5px] font-bold text-link">{tr("components.leerpad.ReaderPanel.klaar")}</button>
       </div>
       <div className="bs-rows">
         <VersionPicker versions={versions} current={version} onPick={setVersion}>
-          <button type="button" data-track="study_settings_version" className={LINE}>
-            Vertaling
-            <span className="flex min-w-0 items-center gap-1.5 font-normal text-ink-muted">
-              <span className="bs-trunc min-w-0">{versions.find((v) => v.id === version)?.name ?? 'Kiezen'}</span>
+          <button type="button" data-track="study_settings_version" className={LINE}>{rich(tr("components.leerpad.ReaderPanel.vertaling"), { span: <span className="flex min-w-0 items-center gap-1.5 font-normal text-ink-muted">
+              <span className="bs-trunc min-w-0">{versions.find((v) => v.id === version)?.name ?? tr("components.leerpad.ReaderPanel.kiezen")}</span>
               <ChevronRight size={18} className="flex-none" aria-hidden />
-            </span>
+            </span> })}
           </button>
         </VersionPicker>
-        <div className={LINE}>
-          Tekstgrootte
-          <div className="bs-seg flex-none">
+        <div className={LINE}>{tr("components.leerpad.ReaderPanel.tekstgrootte")}<div className="bs-seg flex-none">
             {SIZES.map((s) => (
               <button
                 key={s.value}
@@ -86,9 +81,7 @@ export function ReaderPanel({
             ))}
           </div>
         </div>
-        <div className={LINE}>
-          Lettertype
-          <div className="bs-seg flex-none">
+        <div className={LINE}>{tr("components.leerpad.ReaderPanel.lettertype")}<div className="bs-seg flex-none">
             {FONTS.map((f) => (
               <button
                 key={f.value}
@@ -102,12 +95,12 @@ export function ReaderPanel({
             ))}
           </div>
         </div>
-        <Switch label="Versnummers" on={preferences.showVerseNumbers} onToggle={() => set({ showVerseNumbers: !preferences.showVerseNumbers })} />
+        <Switch label={tr("components.leerpad.ReaderPanel.versnummers")} on={preferences.showVerseNumbers} onToggle={() => set({ showVerseNumbers: !preferences.showVerseNumbers })} />
         {session ? (
           <>
-            <Switch label="Geluid" icon={<Volume2 size={19} className="text-ink-muted" aria-hidden />} on={session.soundOn} onToggle={session.onToggleSound} />
+            <Switch label={tr("components.leerpad.ReaderPanel.geluid")} icon={<Volume2 size={19} className="text-ink-muted" aria-hidden />} on={session.soundOn} onToggle={session.onToggleSound} />
             <Switch
-              label="Volledig scherm"
+              label={tr("components.leerpad.ReaderPanel.volledig-scherm")}
               icon={<Maximize2 size={18} className="text-ink-muted" aria-hidden />}
               on={session.fullscreen}
               onToggle={session.onToggleFullscreen}
@@ -198,7 +191,7 @@ export function useReaderPanel(card: React.RefObject<HTMLElement | null>, { belo
     <button
       ref={button}
       type="button"
-      aria-label={current ? `Leesinstellingen, nu ${current.name}` : 'Leesinstellingen'}
+      aria-label={current ? tr("components.leerpad.ReaderPanel.leesinstellingen-nu", { name: current.name }) : tr("components.leerpad.ReaderPanel.leesinstellingen")}
       aria-expanded={open}
       onClick={() => {
         tapFeel();
@@ -218,7 +211,7 @@ export function useReaderPanel(card: React.RefObject<HTMLElement | null>, { belo
     <div
       ref={panel}
       role="dialog"
-      aria-label="Leesinstellingen"
+      aria-label={tr("components.leerpad.ReaderPanel.leesinstellingen")}
       data-reader-panel
       tabIndex={-1}
       // React hands clicks from the list of translations on to the story below.

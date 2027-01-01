@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React from 'react';
 import { StickyNote } from 'lucide-react';
 
@@ -30,7 +31,7 @@ const MARK = 'text-[#0D9488] dark:text-[#2DD4BF]';
 export default function VerseMarkers({ annotation }: { annotation?: VerseAnnotation }) {
   if (!annotation || annotation.notes === 0) return null;
 
-  const label = annotation.notes === 1 ? '1 notitie bij dit vers' : `${annotation.notes} notities bij dit vers`;
+  const label = annotation.notes === 1 ? tr("components.study.VerseMarkers.1-notitie-bij-dit-vers") : tr("components.study.VerseMarkers.notities-bij-dit-vers", { notes: annotation.notes });
 
   return (
     <span

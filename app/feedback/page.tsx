@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { Star, CheckCircle2, AlertCircle, Mail } from "lucide-react"
@@ -20,24 +21,24 @@ type Category = "bug" | "feature" | "praise" | "other"
  * feedback view filters on.
  */
 const CATEGORIES: { value: Category; label: string }[] = [
-  { value: "feature", label: "Idee" },
-  { value: "bug", label: "Probleem" },
-  { value: "praise", label: "Compliment" },
-  { value: "other", label: "Anders" },
+  { value: "feature", label: tr("app.feedback.page.idee") },
+  { value: "bug", label: tr("app.feedback.page.probleem") },
+  { value: "praise", label: tr("app.feedback.page.compliment") },
+  { value: "other", label: tr("app.feedback.page.anders") },
 ]
 
 const REASONS = [
   {
-    title: "Het wordt echt gelezen",
-    body: "Elke inzending komt direct binnen, er zit geen supportafdeling tussen.",
+    title: tr("app.feedback.page.het-wordt-echt-gelezen"),
+    body: tr("app.feedback.page.elke-inzending-komt-direct-binnen-er"),
   },
   {
-    title: "Het bepaalt de volgorde",
-    body: "De meest genoemde punten gaan als eerste op de lijst.",
+    title: tr("app.feedback.page.het-bepaalt-de-volgorde"),
+    body: tr("app.feedback.page.de-meest-genoemde-punten-gaan-als"),
   },
   {
-    title: "Je ziet wat ermee gebeurt",
-    body: "Je ziet in Mijn feedback wat ermee gebeurt: bekeken, gepland of opgelost. Komt er een antwoord, dan staat dat daar ook.",
+    title: tr("app.feedback.page.je-ziet-wat-ermee-gebeurt"),
+    body: tr("app.feedback.page.je-ziet-in-mijn-feedback-wat"),
   },
 ]
 
@@ -104,7 +105,7 @@ export default function FeedbackPage() {
     e.preventDefault()
     if (status === "sending") return
     if (message.trim().length < 4) {
-      setErrorMsg("Vertel ons iets meer (minimaal 4 tekens).")
+      setErrorMsg(tr("app.feedback.page.vertel-ons-iets-meer-minimaal-4"))
       setStatus("error")
       return
     }
@@ -134,13 +135,13 @@ export default function FeedbackPage() {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setErrorMsg(data?.error || "Versturen mislukt")
+        setErrorMsg(data?.error || tr("app.feedback.page.versturen-mislukt"))
         setStatus("error")
         return
       }
       setStatus("success")
     } catch {
-      setErrorMsg("Netwerkfout")
+      setErrorMsg(tr("app.feedback.page.netwerkfout"))
       setStatus("error")
     }
   }
@@ -148,12 +149,12 @@ export default function FeedbackPage() {
   const canSend = message.trim().length >= 4 && status !== "sending"
 
   return (
-    <AppShell title="Feedback">
+    <AppShell title={tr("app.feedback.page.feedback")}>
       {/* Tabs: the form, and what became of earlier feedback. */}
-      <div role="tablist" aria-label="Feedback" className="bs-tabs -mt-[26px] mb-[18px] max-md:-mt-5">
+      <div role="tablist" aria-label={tr("app.feedback.page.feedback")} className="bs-tabs -mt-[26px] mb-[18px] max-md:-mt-5">
         {([
-          { id: "nieuw", label: "Nieuw bericht" },
-          { id: "mijn", label: "Mijn feedback" },
+          { id: "nieuw", label: tr("app.feedback.page.nieuw-bericht") },
+          { id: "mijn", label: tr("app.feedback.page.mijn-feedback") },
         ] as const).map((t) => (
           <button
             key={t.id}
@@ -193,18 +194,16 @@ export default function FeedbackPage() {
 
           <div className="bs-row">
             <div className="flex-1">
-              <h2 className="bs-h2 text-ink">Wat kan er beter?</h2>
-              <p className="bs-meta mt-1 max-w-[520px]">
-                Alles wordt gelezen. Vertel gerust wat er misgaat of wat je mist - hoe concreter, hoe beter.
-              </p>
+              <h2 className="bs-h2 text-ink">{tr("app.feedback.page.wat-kan-er-beter")}</h2>
+              <p className="bs-meta mt-1 max-w-[520px]">{tr("app.feedback.page.alles-wordt-gelezen-vertel-gerust-wat")}</p>
             </div>
             <PathArt name="letter" size={76} />
           </div>
 
           <div className="bs-row flex-wrap border-y border-line py-[14px]">
             <div className="min-w-0 flex-1">
-              <h3 className="text-[14.5px] font-bold text-ink">Hoe beoordeel je BijbelStudie?</h3>
-              <p className="bs-small">Optioneel - één tik</p>
+              <h3 className="text-[14.5px] font-bold text-ink">{tr("app.feedback.page.hoe-beoordeel-je-bijbelstudie")}</h3>
+              <p className="bs-small">{tr("app.feedback.page.optioneel-een-tik")}</p>
             </div>
             <div className="flex gap-[5px]">
               {[1, 2, 3, 4, 5].map((n) => {
@@ -229,8 +228,8 @@ export default function FeedbackPage() {
           </div>
 
           <div>
-            <h3 className="bs-meta mb-2 !font-semibold">Soort</h3>
-            <div role="group" aria-label="Soort" className="grid grid-cols-2 gap-[10px] sm:grid-cols-4">
+            <h3 className="bs-meta mb-2 !font-semibold">{tr("app.feedback.page.soort")}</h3>
+            <div role="group" aria-label={tr("app.feedback.page.soort")} className="grid grid-cols-2 gap-[10px] sm:grid-cols-4">
               {CATEGORIES.map((c) => {
                 const active = category === c.value
                 return (
@@ -249,35 +248,35 @@ export default function FeedbackPage() {
           </div>
 
           <label className="block">
-            <span className="bs-meta mb-[7px] block !font-semibold">Onderwerp</span>
+            <span className="bs-meta mb-[7px] block !font-semibold">{tr("app.feedback.page.onderwerp")}</span>
             <span className="bs-field">
               <input
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 maxLength={120}
-                placeholder="Kort samengevat"
+                placeholder={tr("app.feedback.page.kort-samengevat")}
                 className="text-ink"
               />
             </span>
           </label>
 
           <label className="block">
-            <span className="bs-meta mb-[7px] block !font-semibold">Toelichting</span>
+            <span className="bs-meta mb-[7px] block !font-semibold">{tr("app.feedback.page.toelichting")}</span>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={5}
               maxLength={4000}
-              placeholder="Wat gebeurde er, en wat had je verwacht?"
+              placeholder={tr("app.feedback.page.wat-gebeurde-er-en-wat-had")}
               className="bs-field block text-[14.5px] text-ink"
             />
-            <span className="bs-small mt-1.5 block tabular-nums">Minimaal 4 tekens · {message.length} / 4000</span>
+            <span className="bs-small mt-1.5 block tabular-nums">{rich(tr("app.feedback.page.minimaal-4-tekens-4000"), { message: message.length })}</span>
           </label>
 
           <div className="bs-row">
-            <Switch checked={sendDevice} onCheckedChange={setSendDevice} aria-label="Stuur mijn browser en apparaat mee" />
-            <span className="font-semibold text-ink">Stuur mijn browser en apparaat mee</span>
+            <Switch checked={sendDevice} onCheckedChange={setSendDevice} aria-label={tr("app.feedback.page.stuur-mijn-browser-en-apparaat-mee")} />
+            <span className="font-semibold text-ink">{tr("app.feedback.page.stuur-mijn-browser-en-apparaat-mee")}</span>
           </div>
 
           {/* Banners */}
@@ -290,21 +289,15 @@ export default function FeedbackPage() {
           {status === "success" && (
             <div role="status" className="bs-a-rise flex items-center gap-3 rounded-[14px] px-4 py-3 font-semibold text-success" style={{ background: "var(--success-wash)" }}>
               <CheckCircle2 size={22} aria-hidden className="flex-none" />
-              <span>
-                Dankjewel! Je feedback is verzonden. Je ziet in{" "}
-                <button type="button" onClick={() => switchTab("mijn")} className="font-bold underline">
-                  Mijn feedback
-                </button>{" "}
-                wat ermee gebeurt.
-              </span>
+              <span>{rich(tr("app.feedback.page.dankjewel-je-feedback-is-verzonden-je"), { button: <button type="button" onClick={() => switchTab("mijn")} className="font-bold underline">{tr("app.feedback.page.mijn-feedback")}</button> })}</span>
             </div>
           )}
 
           <div className="bs-row flex-wrap">
             <button type="submit" disabled={!canSend} className={`bs-btn ${canSend ? "bs-btn-p" : "bs-btn-off"}`}>
-              {status === "sending" ? "Versturen..." : "Versturen"}
+              {status === "sending" ? tr("app.feedback.page.versturen") : tr("app.feedback.page.versturen-2")}
             </button>
-            <span className="bs-small">Een antwoord verschijnt in Mijn feedback</span>
+            <span className="bs-small">{tr("app.feedback.page.een-antwoord-verschijnt-in-mijn-feedback")}</span>
           </div>
         </form>
         )}
@@ -312,10 +305,8 @@ export default function FeedbackPage() {
         {/* ── The rail ─────────────────────────────────────────────── */}
         <aside className="flex min-w-0 flex-col gap-[14px]">
           <div className="bs-card">
-            <h2 className="bs-h3 text-ink">Waarom feedback geven?</h2>
-            <p className="bs-meta mb-1.5 mt-1">
-              BijbelStudie wordt door één persoon gemaakt. Wat jij opmerkt, bepaalt wat er hierna komt.
-            </p>
+            <h2 className="bs-h3 text-ink">{tr("app.feedback.page.waarom-feedback-geven")}</h2>
+            <p className="bs-meta mb-1.5 mt-1">{tr("app.feedback.page.bijbelstudie-wordt-door-een-persoon-gemaakt")}</p>
             <div className="bs-rows">
               {REASONS.map((reason, i) => (
                 <div key={reason.title} className="flex gap-3 py-3">
@@ -330,14 +321,12 @@ export default function FeedbackPage() {
           </div>
 
           <div className="bs-card">
-            <h2 className="bs-h3 text-ink">Liever direct contact?</h2>
-            <p className="bs-meta mb-3 mt-1">Voor vragen over je abonnement of account gaat mailen sneller.</p>
+            <h2 className="bs-h3 text-ink">{tr("app.feedback.page.liever-direct-contact")}</h2>
+            <p className="bs-meta mb-3 mt-1">{tr("app.feedback.page.voor-vragen-over-je-abonnement-of")}</p>
             {/* Straight to the mail client rather than to /contact, which sits
                 in the marketing chrome and only shows this same address. */}
             <a href="mailto:info@bijbelstudie.io" className="bs-btn bs-btn-s bs-btn-full">
-              <Mail size={17} aria-hidden />
-              Mail het team
-            </a>
+              <Mail size={17} aria-hidden />{tr("app.feedback.page.mail-het-team")}</a>
           </div>
         </aside>
       </div>

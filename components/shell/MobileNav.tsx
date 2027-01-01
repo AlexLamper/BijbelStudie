@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -121,7 +122,7 @@ export function MobileMenuButton({ className = "" }: { className?: string }) {
       <button
         ref={triggerRef}
         type="button"
-        aria-label="Menu openen"
+        aria-label={tr("components.shell.MobileNav.menu-openen")}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? drawerId : undefined}
@@ -145,7 +146,7 @@ export function MobileMenuButton({ className = "" }: { className?: string }) {
               ref={panelRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Menu"
+              aria-label={tr("components.shell.MobileNav.menu")}
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest("a[href]")) {
                   setOpen(false);
@@ -180,7 +181,7 @@ export function MobileTabBar() {
   const pathname = usePathname();
   return (
     <nav
-      aria-label="Snelmenu"
+      aria-label={tr("components.shell.MobileNav.snelmenu")}
       className="flex-none border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="m-0 grid h-14 list-none grid-cols-5 p-0">

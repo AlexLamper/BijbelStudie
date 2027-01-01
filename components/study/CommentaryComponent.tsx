@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Check, ChevronDown, Pause, Volume2 } from 'lucide-react';
 import { useTranslation } from '../../app/i18n/client';
@@ -39,7 +40,7 @@ function stripHtml(html: string): string {
 function buildCommentaryText(commentary: Record<string, string>): string {
   return Object.entries(commentary)
     .map(([key, text]) => {
-      const label = key === 'intro' || key === '0' ? 'Inleiding' : `Vers ${key}`;
+      const label = key === 'intro' || key === '0' ? tr("components.study.CommentaryComponent.inleiding") : tr("components.study.CommentaryComponent.vers", { key: key });
       return `${label}. ${stripHtml(text)}`;
     })
     .join(' ');
@@ -359,7 +360,7 @@ function SourcePicker({
         disabled={sources.length === 0}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`Commentaarbron: ${label}`}
+        aria-label={tr("components.study.CommentaryComponent.commentaarbron", { label: label })}
         className={btn('s', 'sm', true, s.sel)}
       >
         <span className="bs-trunc">{label}</span>
@@ -367,8 +368,8 @@ function SourcePicker({
       </button>
       {open && (
         <>
-          <button type="button" tabIndex={-1} aria-label="Sluiten" onClick={() => setOpen(false)} className="fixed inset-0 z-[1] cursor-default" />
-          <div ref={list} role="listbox" tabIndex={-1} aria-label="Commentaarbron" className={cn(s.pop, 'bs-a-rise right-5 top-[52px] z-[2] max-h-[min(420px,60vh)] w-[300px] max-w-[calc(100%-40px)] overflow-y-auto p-2 outline-none')}>
+          <button type="button" tabIndex={-1} aria-label={tr("components.study.CommentaryComponent.sluiten")} onClick={() => setOpen(false)} className="fixed inset-0 z-[1] cursor-default" />
+          <div ref={list} role="listbox" tabIndex={-1} aria-label={tr("components.study.CommentaryComponent.commentaarbron-2")} className={cn(s.pop, 'bs-a-rise right-5 top-[52px] z-[2] max-h-[min(420px,60vh)] w-[300px] max-w-[calc(100%-40px)] overflow-y-auto p-2 outline-none')}>
             {sources.map(([language, items]) => (
               <div key={language} role="group" aria-label={language}>
                 <div className="bs-small px-[11px] pb-1.5 pt-1 font-semibold">{language}</div>
@@ -384,7 +385,7 @@ function SourcePicker({
                       className={cn('bs-nav-row w-full text-left', on && 'bs-on')}
                     >
                       <span className="bs-trunc min-w-0 flex-1">{item.name}</span>
-                      {!isPro && !isAlwaysFreeCommentary(item.id) && <span className="bs-tag bs-pro h-[19px] px-1.5 text-[11px]">Pro</span>}
+                      {!isPro && !isAlwaysFreeCommentary(item.id) && <span className="bs-tag bs-pro h-[19px] px-1.5 text-[11px]">{tr("components.study.CommentaryComponent.pro")}</span>}
                       {on && <Check size={17} strokeWidth={2.8} className="flex-none" aria-hidden />}
                     </button>
                   );
@@ -517,7 +518,7 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
         setLocked(Boolean(data.locked));
       } catch (err: unknown) {
         console.error('Commentary fetch error:', err);
-        setError('Het commentaar kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.');
+        setError(tr("components.study.CommentaryComponent.het-commentaar-kon-niet-worden-geladen"));
       } finally {
         setLoading(false);
       }
@@ -538,10 +539,10 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
   };
 
   const languageNames: Record<string, string> = {
-    en: 'English',
-    nl: 'Nederlands',
-    de: 'Deutsch',
-    af: 'Afrikaans',
+    en: tr("components.study.CommentaryComponent.english"),
+    nl: tr("components.study.CommentaryComponent.nederlands"),
+    de: tr("components.study.CommentaryComponent.deutsch"),
+    af: tr("components.study.CommentaryComponent.afrikaans"),
   };
 
   const pickSource = (id: string) => {
@@ -573,7 +574,7 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
   const readable = !!commentary && Object.keys(commentary).length > 0 && !calvinNotice;
   const reading = speech?.kind === 'commentary';
   const playing = reading && speech?.status === 'playing';
-  const speakLabel = playing ? 'Pauzeer voorlezen' : reading ? 'Hervat voorlezen' : 'Commentaar voorlezen';
+  const speakLabel = playing ? tr("components.study.CommentaryComponent.pauzeer-voorlezen") : reading ? tr("components.study.CommentaryComponent.hervat-voorlezen") : tr("components.study.CommentaryComponent.commentaar-voorlezen");
   const message = 'flex flex-col items-center gap-3 px-5 py-12 text-center';
 
   return (
@@ -583,7 +584,7 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
     <SpokenTextScope>
       <div className={height ? 'flex h-full min-h-0 flex-col' : undefined}>
         <div className={cn(s.head, 'relative z-[11] max-md:px-4')}>
-          <h2 className="bs-h3 flex-1 text-ink">Commentaarbron</h2>
+          <h2 className="bs-h3 flex-1 text-ink">{tr("components.study.CommentaryComponent.commentaarbron-2")}</h2>
           {readable && (speech ? speech.status !== 'unsupported' && (
             <button
               type="button"
@@ -602,7 +603,7 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
               compact
               showSettings={false}
               getText={() => buildCommentaryText(commentary)}
-              label="Lees commentaar voor"
+              label={tr("components.study.CommentaryComponent.lees-commentaar-voor")}
               className={btn('s', 'sm', false, s.icon)}
               icon={<Volume2 size={18} />}
             />
@@ -617,7 +618,7 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
 
         <div className={cn(height ? s.scroll : 'max-h-[600px] overflow-y-auto lg:max-h-[calc(100vh-300px)]', 'px-5 pb-[90px] pt-[18px] max-md:px-4')}>
           {loading ? (
-            <div role="status" aria-label="Commentaar laden">
+            <div role="status" aria-label={tr("components.study.CommentaryComponent.commentaar-laden")}>
               {[60, 85, 70, 90].map(width => (
                 <div key={width} className="mb-[26px]">
                   <span className={s.sk} style={{ height: 16, width: 120 }} />
@@ -645,9 +646,9 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
               <p className="bs-body max-w-[380px]">{personalLimitReason('study')}</p>
               <UpgradePrompt
                 surface="commentary"
-                title="Elk hoofdstuk, elk commentaar"
-                body="Met Pro lees je Matthew Henry, Calvijn, Dachsel, de kanttekeningen en de grondtekst bij elk hoofdstuk volledig. KingComments blijft gratis."
-                cta="Verder lezen met Pro"
+                title={tr("components.study.CommentaryComponent.elk-hoofdstuk-elk-commentaar")}
+                body={tr("components.study.CommentaryComponent.met-pro-lees-je-matthew-henry")}
+                cta={tr("components.study.CommentaryComponent.verder-lezen-met-pro")}
                 compact
               />
             </div>
@@ -671,7 +672,7 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
                 {Object.entries(commentary).map(([key, text]) => (
                   <CommentaryEntry
                     key={key}
-                    label={key === 'intro' || key === '0' ? 'Inleiding' : `Vers ${key}`}
+                    label={key === 'intro' || key === '0' ? tr("components.study.CommentaryComponent.inleiding") : tr("components.study.CommentaryComponent.vers", { key: key })}
                     text={text}
                     prefClasses={prefClasses}
                     prefStyles={prefStyles}
@@ -682,9 +683,9 @@ const CommentaryComponent: React.FC<CommentaryComponentProps> = ({
                 <div className="mt-[18px]">
                   <UpgradePrompt
                     surface="commentary"
-                    title="Lees het volledige commentaar"
-                    body="Je leest nu het begin. Met Pro lees je elk commentaar bij elk hoofdstuk volledig."
-                    cta="Verder lezen met Pro"
+                    title={tr("components.study.CommentaryComponent.lees-het-volledige-commentaar")}
+                    body={tr("components.study.CommentaryComponent.je-leest-nu-het-begin-met")}
+                    cta={tr("components.study.CommentaryComponent.verder-lezen-met-pro")}
                   />
                 </div>
               )}

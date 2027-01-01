@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 
@@ -68,17 +69,17 @@ export default function CopyVerseButton({
 
   const label =
     state === 'done'
-      ? `Vers ${verse} gekopieerd`
+      ? tr("components.study.CopyVerseButton.vers-gekopieerd", { verse: verse })
       : state === 'failed'
-        ? `Vers ${verse} kopiëren is niet gelukt`
-        : `Vers ${verse} kopiëren`;
+        ? tr("components.study.CopyVerseButton.vers-kopieren-is-niet-gelukt", { verse: verse })
+        : tr("components.study.CopyVerseButton.vers-kopieren", { verse: verse });
 
   return (
     <button
       type="button"
       onClick={() => void copy()}
       aria-label={label}
-      title={state === 'failed' ? 'Kopiëren is niet gelukt' : label}
+      title={state === 'failed' ? tr("components.study.CopyVerseButton.kopieren-is-niet-gelukt") : label}
       className={cn(
         'inline-flex items-center justify-center rounded-md border p-1.5 shadow-field transition-colors',
         state === 'done'
@@ -93,7 +94,7 @@ export default function CopyVerseButton({
         <Copy className={cn('h-3.5 w-3.5', iconClassName)} aria-hidden />
       )}
       <span className="sr-only" role="status">
-        {state === 'done' ? 'Gekopieerd' : state === 'failed' ? 'Kopiëren is niet gelukt' : ''}
+        {state === 'done' ? tr("components.study.CopyVerseButton.gekopieerd") : state === 'failed' ? tr("components.study.CopyVerseButton.kopieren-is-niet-gelukt") : ''}
       </span>
     </button>
   );

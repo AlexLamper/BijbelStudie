@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "../../lib/i18n";
 import React, { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X, Lock, Users } from "lucide-react";
@@ -226,9 +227,9 @@ export function CreateNoteModal({
   const handleClose = () => { reset(); onClose(); };
 
   const scopeLabels: Record<Scope, string> = {
-    vers:      "Vers",
-    gedeelte:  "Gedeelte",
-    hoofdstuk: "Hoofdstuk",
+    vers:      tr("components.study.CreateNoteModal.vers"),
+    gedeelte:  tr("components.study.CreateNoteModal.gedeelte"),
+    hoofdstuk: tr("components.study.CreateNoteModal.hoofdstuk"),
   };
 
   const canSave = !isSaving && (!wantsText || !!noteText.trim());
@@ -251,17 +252,17 @@ export function CreateNoteModal({
             motion-reduce:animate-none"
         >
           <div className="bs-row flex-none border-b border-line pb-3.5 pl-6 pr-3.5 pt-4">
-            <DialogPrimitive.Title className="bs-h2 min-w-0 flex-1 text-ink">Nieuwe notitie</DialogPrimitive.Title>
-            <DialogPrimitive.Close aria-label="Sluiten" className="bs-icon-btn flex-none">
+            <DialogPrimitive.Title className="bs-h2 min-w-0 flex-1 text-ink">{tr("components.study.CreateNoteModal.nieuwe-notitie")}</DialogPrimitive.Title>
+            <DialogPrimitive.Close aria-label={tr("components.study.CreateNoteModal.sluiten")} className="bs-icon-btn flex-none">
               <X size={20} aria-hidden />
             </DialogPrimitive.Close>
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto px-6 py-[18px] max-md:px-4">
             <div>
-              <p className={LABEL}>Notitie voor</p>
+              <p className={LABEL}>{tr("components.study.CreateNoteModal.notitie-voor")}</p>
               <Segmented<Scope>
-                label="Notitie voor"
+                label={tr("components.study.CreateNoteModal.notitie-voor")}
                 value={scope}
                 onChange={setScope}
                 options={(["vers", "gedeelte", "hoofdstuk"] as Scope[]).map(value => ({ value, label: scopeLabels[value] }))}
@@ -270,13 +271,13 @@ export function CreateNoteModal({
               {scope === "gedeelte" && availableVerses.length > 0 && (
                 <div className="bs-row mt-3">
                   <label className="min-w-0 flex-1">
-                    <span className="bs-small mb-[5px] block font-semibold">Van vers</span>
+                    <span className="bs-small mb-[5px] block font-semibold">{tr("components.study.CreateNoteModal.van-vers")}</span>
                     <select value={verseStart} onChange={e => setVerseStart(Number(e.target.value))} className="bs-field bs-num cursor-pointer text-[14.5px] text-ink">
                       {availableVerses.map(v => <option key={v} value={v}>{v}</option>)}
                     </select>
                   </label>
                   <label className="min-w-0 flex-1">
-                    <span className="bs-small mb-[5px] block font-semibold">Tot vers</span>
+                    <span className="bs-small mb-[5px] block font-semibold">{tr("components.study.CreateNoteModal.tot-vers")}</span>
                     <select value={verseEnd} onChange={e => setVerseEnd(Number(e.target.value))} className="bs-field bs-num cursor-pointer text-[14.5px] text-ink">
                       {availableVerses.filter(v => v >= verseStart).map(v => <option key={v} value={v}>{v}</option>)}
                     </select>
@@ -324,7 +325,7 @@ export function CreateNoteModal({
                 <textarea
                   value={noteText}
                   onChange={e => setNoteText(e.target.value)}
-                  placeholder="Schrijf je gedachten, inzichten of vragen..."
+                  placeholder={tr("components.study.CreateNoteModal.schrijf-je-gedachten-inzichten-of-vragen")}
                   rows={4}
                   className="bs-field block text-[14.5px] leading-[1.6] text-ink placeholder:text-ink-faint max-md:text-[16px]"
                 />
@@ -340,7 +341,7 @@ export function CreateNoteModal({
                       key={tag}
                       type="button"
                       onClick={() => setTags(tags.filter(other => other !== tag))}
-                      aria-label={`Tag ${tag} verwijderen`}
+                      aria-label={tr("components.study.CreateNoteModal.tag-verwijderen", { tag: tag })}
                       className="bs-chip h-[30px] max-w-full"
                     >
                       <span className="bs-trunc">#{tag}</span>
@@ -365,7 +366,7 @@ export function CreateNoteModal({
             </div>
 
             <div>
-              <p className={LABEL}>Zichtbaarheid</p>
+              <p className={LABEL}>{tr("components.study.CreateNoteModal.zichtbaarheid")}</p>
               {loadingGroups ? (
                 <span className={s.sk} style={{ height: 72, borderRadius: 16 }} />
               ) : (
@@ -377,8 +378,8 @@ export function CreateNoteModal({
                       aria-pressed={!selectedGroupId}
                       className={cn("bs-tile text-left", !selectedGroupId && "bs-on")}
                     >
-                      <span className="flex items-center gap-2 text-[14.5px] font-bold text-ink"><Lock size={16} aria-hidden />Alleen voor mij</span>
-                      <span className="bs-small mt-[3px] block">Alleen jij kunt deze notitie zien</span>
+                      <span className="flex items-center gap-2 text-[14.5px] font-bold text-ink"><Lock size={16} aria-hidden />{tr("components.study.CreateNoteModal.alleen-voor-mij")}</span>
+                      <span className="bs-small mt-[3px] block">{tr("components.study.CreateNoteModal.alleen-jij-kunt-deze-notitie-zien")}</span>
                     </button>
                     {myGroups.length > 0 && (
                       <button
@@ -387,8 +388,8 @@ export function CreateNoteModal({
                         aria-pressed={!!selectedGroupId}
                         className={cn("bs-tile text-left", selectedGroupId && "bs-on")}
                       >
-                        <span className="flex items-center gap-2 text-[14.5px] font-bold text-ink"><Users size={16} aria-hidden />Bijbelgroep</span>
-                        <span className="bs-small mt-[3px] block">Gedeeld met de leden van een groep</span>
+                        <span className="flex items-center gap-2 text-[14.5px] font-bold text-ink"><Users size={16} aria-hidden />{tr("components.study.CreateNoteModal.bijbelgroep")}</span>
+                        <span className="bs-small mt-[3px] block">{tr("components.study.CreateNoteModal.gedeeld-met-de-leden-van-een")}</span>
                       </button>
                     )}
                   </div>
@@ -396,7 +397,7 @@ export function CreateNoteModal({
                     <select
                       value={selectedGroupId}
                       onChange={e => setGroupId(e.target.value)}
-                      aria-label="Kies een groep"
+                      aria-label={tr("components.study.CreateNoteModal.kies-een-groep")}
                       className="bs-field mt-2.5 cursor-pointer text-[14.5px] text-ink"
                     >
                       {myGroups.map(g => <option key={g._id} value={g._id}>{g.name}</option>)}

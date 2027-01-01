@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useRef, useState } from "react"
 import { useSession } from "next-auth/react"
 import { Camera, Loader2, Trash2 } from "lucide-react"
@@ -26,7 +27,7 @@ export default function AvatarEditor() {
       // Re-reads the session, so the top bar shows the new photo at once.
       await update()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Dat is niet gelukt. Probeer het opnieuw.")
+      setError(err instanceof Error ? err.message : tr("components.profile.AvatarEditor.dat-is-niet-gelukt-probeer-het"))
     } finally {
       setBusy(false)
     }
@@ -37,7 +38,7 @@ export default function AvatarEditor() {
       type="button"
       disabled={busy || !session?.user}
       onClick={hasPhoto ? undefined : () => input.current?.click()}
-      aria-label={hasPhoto ? "Profielfoto wijzigen" : "Profielfoto toevoegen"}
+      aria-label={hasPhoto ? tr("components.profile.AvatarEditor.profielfoto-wijzigen") : tr("components.profile.AvatarEditor.profielfoto-toevoegen")}
       className="relative block h-24 w-24 rounded-full max-sm:h-[72px] max-sm:w-[72px]"
     >
       <UserPhoto
@@ -65,11 +66,9 @@ export default function AvatarEditor() {
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-[200px] rounded-[16px] border-line bg-surface p-2">
             <DropdownMenuItem className="bs-nav-row cursor-pointer" onSelect={() => input.current?.click()}>
-              <Camera size={18} aria-hidden /> Nieuwe foto
-            </DropdownMenuItem>
+              <Camera size={18} aria-hidden />{tr("components.profile.AvatarEditor.nieuwe-foto")}</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => run(deleteAvatar)} className="bs-nav-row cursor-pointer !text-danger">
-              <Trash2 size={18} aria-hidden /> Foto verwijderen
-            </DropdownMenuItem>
+              <Trash2 size={18} aria-hidden />{tr("components.profile.AvatarEditor.foto-verwijderen")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (

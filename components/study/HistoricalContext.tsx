@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from "../../lib/i18n";
 import React, { useState, useEffect } from 'react';
 import { Images } from 'lucide-react';
 import { useTranslation } from '../../app/i18n/client';
@@ -97,7 +98,7 @@ export default function HistoricalContext({ book, chapter, preferences }: Histor
     fetch(`/api/summary?book=${encodeURIComponent(book)}&lang=${lng}`)
       .then(r => r.ok ? r.json() : null)
       .then(data => setSummary(data?.summary ?? null))
-      .catch(() => setError('Informatie kon niet worden geladen.'))
+      .catch(() => setError(tr("components.study.HistoricalContext.informatie-kon-niet-worden-geladen")))
       .finally(() => setIsLoading(false));
   }, [book, lng]);
 
@@ -108,14 +109,14 @@ export default function HistoricalContext({ book, chapter, preferences }: Histor
         <h2 className="bs-h3 bs-trunc min-w-0 flex-1 text-ink">{book}</h2>
         <button type="button" onClick={() => setShowImages(v => !v)} aria-expanded={showImages} className={btn('t', 'sm')}>
           <Images size={16} aria-hidden />
-          {showImages ? 'Verberg afbeeldingen' : 'Toon afbeeldingen'}
+          {showImages ? tr("components.study.HistoricalContext.verberg-afbeeldingen") : tr("components.study.HistoricalContext.toon-afbeeldingen")}
         </button>
       </div>
 
       <div className={cn(s.scroll, 'px-5 pb-[90px] pt-4 max-md:px-4')}>
         {showImages && <GeoImages book={book} chapter={chapter} variant="strip" />}
         {isLoading ? (
-          <div role="status" aria-label="Informatie laden">
+          <div role="status" aria-label={tr("components.study.HistoricalContext.informatie-laden")}>
             {[100, 90, 95, 80, 92, 75, 88, 60, 100, 85, 95, 70].map((width, i) => (
               <span key={i} className={s.sk} style={{ height: 12, marginBottom: 12, width: `${width}%` }} />
             ))}
@@ -129,7 +130,7 @@ export default function HistoricalContext({ book, chapter, preferences }: Histor
             dangerouslySetInnerHTML={{ __html: formatSummaryText(summary) }}
           />
         ) : (
-          <p className="bs-body">Geen algemene informatie beschikbaar voor dit boek.</p>
+          <p className="bs-body">{tr("components.study.HistoricalContext.geen-algemene-informatie-beschikbaar-voor-dit")}</p>
         )}
       </div>
     </div>

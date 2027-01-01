@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -40,9 +41,9 @@ const FINISHED_KEY = "bs.boekenkast.uit"
 const artOf = (name: string) => bookArt(BIBLE_BOOKS[BIBLE_CANON.findIndex(b => b.name === name)]?.slug ?? "")
 
 const TESTAMENTS = [
-  { key: "all", label: "Alle boeken" },
-  { key: "oude-testament", label: "Oude Testament" },
-  { key: "nieuwe-testament", label: "Nieuwe Testament" },
+  { key: "all", label: tr("components.profile.BibleProgressView.alle-boeken") },
+  { key: "oude-testament", label: tr("components.profile.BibleProgressView.oude-testament") },
+  { key: "nieuwe-testament", label: tr("components.profile.BibleProgressView.nieuwe-testament") },
 ] as const
 
 const word = (n: number) => `${n} ${n === 1 ? "hoofdstuk" : "hoofdstukken"}`
@@ -104,20 +105,20 @@ export default function BibleProgressView() {
   }, [state, books, progress])
 
   const dialogBook = openBook ? books.find(b => b.name === openBook) ?? null : null
-  const booksOut = `${totals.booksCompleted} ${totals.booksCompleted === 1 ? "boek" : "boeken"} uit`
-  const out = (list: BookProgress[]) => `${list.filter(b => b.completed).length} van ${list.length} uit`
+  const booksOut = `${totals.booksCompleted} ${totals.booksCompleted === 1 ? tr("components.profile.BibleProgressView.boek") : "boeken"} uit`
+  const out = (list: BookProgress[]) => tr("components.profile.BibleProgressView.van-uit", { completed: list.filter(b => b.completed).length, list: list.length })
 
   const tile = (book: BookProgress) => ({
     id: book.name,
     title: book.name,
     art: artOf(book.name),
     line: book.completed
-      ? `Uit, ${word(book.chapters)}`
+      ? tr("components.profile.BibleProgressView.uit", { chapters: word(book.chapters) })
       : book.started
         ? `${book.readCount} van ${word(book.chapters)}`
         : word(book.chapters),
     part: book.readCount / Math.max(1, book.chapters),
-    label: `${book.name}, ${book.completed ? "uit, " : ""}${book.readCount} van ${book.chapters} hoofdstukken gelezen`,
+    label: tr("components.profile.BibleProgressView.van-hoofdstukken-gelezen", { name: book.name, uit: book.completed ? tr("components.profile.BibleProgressView.uit-2") : "", readCount: book.readCount, chapters: book.chapters }),
   })
 
   const busyBooks = books.filter(b => b.started && !b.completed)
@@ -125,8 +126,8 @@ export default function BibleProgressView() {
     const chapter = next?.book.name === book.name ? next.chapter : firstUnreadChapter(book)
     return {
       ...tile(book),
-      description: `Lees ${book.name} ${chapter}`,
-      label: `${book.name}, ${book.readCount} van ${book.chapters} hoofdstukken gelezen. Lees verder bij hoofdstuk ${chapter}`,
+      description: tr("components.profile.BibleProgressView.lees", { name: book.name, chapter: chapter }),
+      label: tr("components.profile.BibleProgressView.van-hoofdstukken-gelezen-lees-verder-bij", { name: book.name, readCount: book.readCount, chapters: book.chapters, chapter: chapter }),
     }
   })
   const readNext = (name: string) => {
@@ -139,7 +140,7 @@ export default function BibleProgressView() {
     .filter(key => testament === "all" || testament === key)
     .map(key => ({
       key,
-      title: key === "oude-testament" ? "Oude Testament" : "Nieuwe Testament",
+      title: key === "oude-testament" ? tr("components.profile.BibleProgressView.oude-testament") : tr("components.profile.BibleProgressView.nieuwe-testament"),
       books: books.filter(b => b.testament === (key === "oude-testament" ? books[0].testament : books[65].testament)),
       groups: BOOK_GROUPS.filter(g => g.testament === key)
         .map(g => {
@@ -155,40 +156,38 @@ export default function BibleProgressView() {
     .filter(section => section.groups.length > 0)
 
   return (
-    <AppShell title="Je boekenkast">
+    <AppShell title={tr("components.profile.BibleProgressView.je-boekenkast")}>
       <div className="w-full pb-6">
         <Link href="/dashboard" className="bs-meta mb-3 inline-flex items-center gap-1 font-semibold no-underline">
-          <ChevronLeft size={16} aria-hidden />
-          Dashboard
-        </Link>
+          <ChevronLeft size={16} aria-hidden />{tr("components.profile.BibleProgressView.dashboard")}</Link>
 
         {state === "error" ? (
           <section className="bs-card flex flex-col items-center !px-6 !py-9 text-center">
             <PathArt name="hourglass" size={110} />
-            <h2 className="bs-h2 mt-3 text-ink">Leesvoortgang niet geladen</h2>
-            <p className="bs-body mb-4 mt-1">Controleer je verbinding en probeer het opnieuw.</p>
-            <Btn kind="s" onClick={load}>Opnieuw proberen</Btn>
+            <h2 className="bs-h2 mt-3 text-ink">{tr("components.profile.BibleProgressView.leesvoortgang-niet-geladen")}</h2>
+            <p className="bs-body mb-4 mt-1">{tr("components.profile.BibleProgressView.controleer-je-verbinding-en-probeer-het")}</p>
+            <Btn kind="s" onClick={load}>{tr("components.profile.BibleProgressView.opnieuw-proberen")}</Btn>
           </section>
         ) : state === "loading" ? (
-          <div role="status" aria-label="Leesvoortgang laden" className="flex flex-col gap-3.5">
+          <div role="status" aria-label={tr("components.profile.BibleProgressView.leesvoortgang-laden")} className="flex flex-col gap-3.5">
             <Skeleton className="h-[118px] !rounded-card" />
             <Skeleton className="h-[170px] !rounded-card" />
             <Skeleton className="h-[380px] !rounded-card" />
           </div>
         ) : (
           <>
-            <section aria-label="Je voortgang" className="bs-card flex flex-wrap items-center gap-x-8 gap-y-4 !px-6 !py-[18px]">
+            <section aria-label={tr("components.profile.BibleProgressView.je-voortgang")} className="bs-card flex flex-wrap items-center gap-x-8 gap-y-4 !px-6 !py-[18px]">
               <div className="min-w-0 flex-1 basis-[260px]">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <b className="bs-h1 bs-num text-ink">{formatBiblePercent(totals.percent)}</b>
                   <span className="bs-body bs-num">
-                    {formatShelfCount(totals.chaptersRead)} van {formatShelfCount(totals.chaptersTotal)} hoofdstukken, {booksOut}
+                    {rich(tr("components.profile.BibleProgressView.van-hoofdstukken"), { chaptersRead: formatShelfCount(totals.chaptersRead), chaptersTotal: formatShelfCount(totals.chaptersTotal), booksOut: booksOut })}
                   </span>
                 </div>
                 <div
                   className="bs-bar mt-2.5"
                   role="progressbar"
-                  aria-label="Gelezen van de hele Bijbel"
+                  aria-label={tr("components.profile.BibleProgressView.gelezen-van-de-hele-bijbel")}
                   aria-valuenow={totals.percent}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -196,12 +195,12 @@ export default function BibleProgressView() {
                   <i style={{ width: `${(totals.chaptersRead / Math.max(1, totals.chaptersTotal)) * 100}%` }} />
                 </div>
                 {fresh.length > 0 ? (
-                  <p role="status" className="bs-meta mt-[9px] font-bold !text-link">Nieuw uit: {joinBookNames(fresh)}</p>
+                  <p role="status" className="bs-meta mt-[9px] font-bold !text-link">{rich(tr("components.profile.BibleProgressView.nieuw-uit"), { fresh: joinBookNames(fresh) })}</p>
                 ) : null}
               </div>
               <Btn href={next ? chapterReaderHref(next.book, next.chapter) : chapterReaderHref(books[0], 1)}>
                 <BookOpen size={18} aria-hidden />
-                {next ? `Lees ${next.book.name} ${next.chapter}` : `Begin opnieuw bij ${books[0].name} 1`}
+                {next ? tr("components.profile.BibleProgressView.lees", { name: next.book.name, chapter: next.chapter }) : tr("components.profile.BibleProgressView.begin-opnieuw-bij-1", { name: books[0].name })}
               </Btn>
             </section>
 
@@ -211,11 +210,11 @@ export default function BibleProgressView() {
                 <input
                   value={query}
                   onChange={event => setQuery(event.target.value)}
-                  placeholder="Zoek een bijbelboek"
-                  aria-label="Zoek een bijbelboek"
+                  placeholder={tr("components.profile.BibleProgressView.zoek-een-bijbelboek")}
+                  aria-label={tr("components.profile.BibleProgressView.zoek-een-bijbelboek")}
                 />
               </div>
-              <div className="bs-seg max-w-full overflow-x-auto" role="group" aria-label="Testament">
+              <div className="bs-seg max-w-full overflow-x-auto" role="group" aria-label={tr("components.profile.BibleProgressView.testament")}>
                 {TESTAMENTS.map(item => (
                   <button
                     key={item.key}
@@ -232,7 +231,7 @@ export default function BibleProgressView() {
 
             {busy.length > 0 && !needle && testament === "all" && (
               <section className="mt-[26px]">
-                <h2 className="bs-h2 mb-2.5 text-ink">Mee bezig</h2>
+                <h2 className="bs-h2 mb-2.5 text-ink">{tr("components.profile.BibleProgressView.mee-bezig")}</h2>
                 <BookLeadGrid books={busy} onPick={readNext} />
               </section>
             )}
@@ -246,7 +245,7 @@ export default function BibleProgressView() {
                 onPick={setOpenBook}
               />
             ))}
-            {sections.length === 0 && <p className="bs-body mt-[26px]">Geen bijbelboek gevonden.</p>}
+            {sections.length === 0 && <p className="bs-body mt-[26px]">{tr("components.profile.BibleProgressView.geen-bijbelboek-gevonden")}</p>}
           </>
         )}
       </div>
@@ -269,7 +268,7 @@ function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number |
         <div className="min-w-0 flex-1">
           <DialogTitle className="bs-h1 text-ink">{book.name}</DialogTitle>
           <DialogDescription className="bs-body bs-num">
-            {book.completed ? `Uit, ${word(book.chapters)}` : book.started ? `${book.readCount} van ${word(book.chapters)} gelezen` : word(book.chapters)}
+            {book.completed ? tr("components.profile.BibleProgressView.uit", { chapters: word(book.chapters) }) : book.started ? tr("components.profile.BibleProgressView.van-gelezen", { readCount: book.readCount, chapters: word(book.chapters) }) : word(book.chapters)}
           </DialogDescription>
         </div>
       </div>
@@ -279,7 +278,7 @@ function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number |
         </div>
       )}
       <Btn full className="mt-4" href={chapterReaderHref(book, next)}>
-        {book.completed ? `Lees ${book.name} opnieuw` : `Lees ${book.name} ${next}`}
+        {book.completed ? tr("components.profile.BibleProgressView.lees-opnieuw", { name: book.name }) : tr("components.profile.BibleProgressView.lees-2", { name: book.name, next: next })}
       </Btn>
       <ul className="mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-[7px]">
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map(n => {
@@ -290,7 +289,7 @@ function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number |
               <Link
                 href={chapterReaderHref(book, n)}
                 prefetch={false}
-                aria-label={`${book.name} ${n}, ${done ? "gelezen" : "nog niet gelezen"}${here ? ", hier ligt je leeslint" : ""}`}
+                aria-label={`${book.name} ${n}, ${done ? tr("components.profile.BibleProgressView.gelezen") : tr("components.profile.BibleProgressView.nog-niet-gelezen")}${here ? tr("components.profile.BibleProgressView.hier-ligt-je-leeslint") : ""}`}
                 className={`flex h-11 items-center justify-center rounded-[11px] border font-semibold tabular-nums no-underline ${
                   here
                     ? "border-2 border-teal font-bold text-link"

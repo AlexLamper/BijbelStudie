@@ -1,5 +1,6 @@
 "use client"
 
+import { tr, rich } from "../../lib/i18n";
 import { useState } from "react"
 import { Button } from "../../components/ui/button"
 import Link from "next/link"
@@ -22,10 +23,10 @@ import { ModeToggle } from "../dark-mode-toggle"
  * every content page, and a prefetched /studies is a server render per view.
  */
 const NAV_LINKS = [
-  { href: "/bijbelstudie", label: "Bijbelstudie" },
-  { href: "/bijbelboeken", label: "Bijbelboeken" },
-  { href: "/studies", label: "Studie" },
-  { href: "/#prijzen", label: "Prijzen" },
+  { href: "/bijbelstudie", label: tr("components.landing.navbar.bijbelstudie") },
+  { href: "/bijbelboeken", label: tr("components.landing.navbar.bijbelboeken") },
+  { href: "/studies", label: tr("components.landing.navbar.studie") },
+  { href: "/#prijzen", label: tr("components.landing.navbar.prijzen") },
 ]
 
 /**
@@ -44,12 +45,11 @@ export function Header({ frame }: { frame?: string } = {}) {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5">
             <BrandIcon
-              alt="BijbelStudie"
+              alt={tr("components.landing.navbar.bijbelstudie-2")}
               size={28}
               priority
             />
-            <span className="font-bold text-lg text-foreground tracking-tight">
-              Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+            <span className="font-bold text-lg text-foreground tracking-tight">{rich(tr("components.landing.navbar.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.landing.navbar.studie")}</span> })}
             </span>
           </Link>
 
@@ -72,16 +72,14 @@ export function Header({ frame }: { frame?: string } = {}) {
             <div className="flex [&_svg]:text-ink-muted"><ModeToggle /></div>
             <div className="hidden sm:block">
               <Link href="/inloggen">
-                <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground px-5">
-                  Inloggen
-                </Button>
+                <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground px-5">{tr("components.landing.navbar.inloggen")}</Button>
               </Link>
             </div>
             <Button
               variant="ghost"
               size="sm"
               className="md:hidden h-10 w-10 px-2"
-              aria-label="Menu"
+              aria-label={tr("components.landing.navbar.menu")}
               aria-expanded={isMenuOpen}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -101,9 +99,7 @@ export function Header({ frame }: { frame?: string } = {}) {
               ))}
               <div className="pt-3 border-t border-border">
                 <Link href="/inloggen">
-                  <Button size="sm" className="bg-primary text-primary-foreground w-full">
-                    Inloggen
-                  </Button>
+                  <Button size="sm" className="bg-primary text-primary-foreground w-full">{tr("components.landing.navbar.inloggen")}</Button>
                 </Link>
               </div>
             </nav>

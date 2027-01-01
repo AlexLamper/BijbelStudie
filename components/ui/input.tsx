@@ -1,3 +1,4 @@
+import { tr } from "../../lib/i18n";
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
@@ -17,6 +18,6 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
     )
   }
 )
-Input.displayName = "Input"
+Input.displayName = tr("components.ui.input.input")
 
 export { Input }

@@ -1,5 +1,6 @@
 "use client"
 
+import { tr } from "../../lib/i18n";
 import { useState } from "react"
 import { ThumbsDown, ThumbsUp } from "lucide-react"
 import { SIGNAL_REASONS, type SignalKind } from "../../lib/feedbackSignal"
@@ -44,9 +45,7 @@ export default function ThumbsSignal({
 
   if (state === "done") {
     return (
-      <p role="status" className={`text-[11.5px] text-ink-faint ${className}`}>
-        Dank je voor je reactie.
-      </p>
+      <p role="status" className={`text-[11.5px] text-ink-faint ${className}`}>{tr("components.feedback.ThumbsSignal.dank-je-voor-je-reactie")}</p>
     )
   }
 
@@ -60,7 +59,7 @@ export default function ThumbsSignal({
       <div role="group" aria-label={label} className="flex items-center gap-1">
         <button
           type="button"
-          aria-label="Nuttig"
+          aria-label={tr("components.feedback.ThumbsSignal.nuttig")}
           aria-pressed={picked === "up"}
           disabled={state !== "idle"}
           onClick={() => {
@@ -74,7 +73,7 @@ export default function ThumbsSignal({
         </button>
         <button
           type="button"
-          aria-label="Niet nuttig"
+          aria-label={tr("components.feedback.ThumbsSignal.niet-nuttig")}
           aria-pressed={picked === "down"}
           disabled={state !== "idle"}
           onClick={() => {
@@ -89,7 +88,7 @@ export default function ThumbsSignal({
 
       {state === "choosing" && (
         <div className="mt-1.5">
-          <p className="text-[11.5px] text-ink-muted">Wat klopte er niet?</p>
+          <p className="text-[11.5px] text-ink-muted">{tr("components.feedback.ThumbsSignal.wat-klopte-er-niet")}</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {SIGNAL_REASONS[kind].map((reason) => (
               <button
@@ -112,9 +111,7 @@ export default function ThumbsSignal({
                 setState("done")
               }}
               className="px-1.5 py-1 text-[11.5px] font-semibold text-ink-muted hover:underline"
-            >
-              Sla over
-            </button>
+            >{tr("components.feedback.ThumbsSignal.sla-over")}</button>
           </div>
         </div>
       )}

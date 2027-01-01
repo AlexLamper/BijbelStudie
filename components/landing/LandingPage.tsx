@@ -1,3 +1,4 @@
+import { tr, rich } from "../../lib/i18n";
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Menu, X, ChevronDown } from "lucide-react"
@@ -173,8 +174,7 @@ function Navbar() {
         {/* Logo - links uitgelijnd */}
         <Link href="/" className="flex items-center gap-2 flex-shrink-0 md:justify-self-start">
           <BrandIcon size={26} priority />
-          <span className="font-bold text-base tracking-tight" style={{ color: T.text }}>
-            Bijbel<span style={{ color: "var(--logo-green)" }}>Studie</span>
+          <span className="font-bold text-base tracking-tight" style={{ color: T.text }}>{rich(tr("components.landing.LandingPage.bijbel"), { span: <span style={{ color: "var(--logo-green)" }}>{tr("components.landing.LandingPage.studie")}</span> })}
           </span>
         </Link>
 
@@ -183,8 +183,8 @@ function Navbar() {
             sitemap, maar horen niet in de hoofdnavigatie van de app. */}
         <nav className="hidden md:flex items-center justify-center gap-1">
           {[
-            { href: "#in-actie",      label: "Studie" },
-            { href: "#prijzen",       label: "Prijzen" },
+            { href: "#in-actie",      label: tr("components.landing.LandingPage.studie") },
+            { href: "#prijzen",       label: tr("components.landing.LandingPage.prijzen") },
             { href: "#faq",           label: "FAQ" },
           ].map(({ href, label }) => (
             <Link key={href} href={href}
@@ -200,19 +200,15 @@ function Navbar() {
           <div className="flex [&_svg]:text-ink-muted"><ModeToggle /></div>
           <Link href="/inloggen"
             className="hidden rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-line-soft sm:block"
-            style={{ color: T.muted }}>
-            Inloggen
-          </Link>
+            style={{ color: T.muted }}>{tr("components.landing.LandingPage.inloggen")}</Link>
           <Link href="/inloggen"
-            className="btn-3d inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2.5 rounded-xl whitespace-nowrap max-[380px]:px-2.5 max-[380px]:text-[13px]">
-            Gratis beginnen
-            <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 max-[430px]:hidden" />
+            className="btn-3d inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2.5 rounded-xl whitespace-nowrap max-[380px]:px-2.5 max-[380px]:text-[13px]">{tr("components.landing.LandingPage.gratis-beginnen")}<ArrowRight className="h-3.5 w-3.5 flex-shrink-0 max-[430px]:hidden" />
           </Link>
           {/* Phone menu. A native <details> so the header stays a server
               component; hidden from md up, where the centred nav shows. */}
           <details id="landing-mobile-menu" className="group -mr-2.5 md:hidden">
             <summary
-              aria-label="Menu"
+              aria-label={tr("components.landing.LandingPage.menu")}
               className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg transition-colors hover:bg-line-soft [&::-webkit-details-marker]:hidden"
               style={{ color: T.text }}
             >
@@ -224,10 +220,10 @@ function Navbar() {
               style={{ borderColor: T.border, backgroundColor: T.page }}
             >
               {[
-                { href: "#in-actie",   label: "Studie" },
-                { href: "#prijzen",    label: "Prijzen" },
+                { href: "#in-actie",   label: tr("components.landing.LandingPage.studie") },
+                { href: "#prijzen",    label: tr("components.landing.LandingPage.prijzen") },
                 { href: "#faq",        label: "FAQ" },
-                { href: "/inloggen",   label: "Inloggen" },
+                { href: "/inloggen",   label: tr("components.landing.LandingPage.inloggen") },
               ].map(({ href, label }) => (
                 <Link key={href} href={href}
                   className="flex min-h-11 items-center rounded-lg px-3 text-base font-medium transition-colors hover:bg-line-soft"
@@ -286,9 +282,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
             <span
               className="block text-[11px] font-bold uppercase leading-normal lg:text-[13px]"
               style={{ letterSpacing: "0.12em", color: "var(--lp-hero-eyebrow)" }}
-            >
-              Bijbelstudie online en in de app
-            </span>
+            >{tr("components.landing.LandingPage.bijbelstudie-online-en-in-de-app")}</span>
             <span className="sr-only">: </span>
             <span
               className="block text-[length:min(7.4vw,2.75rem)] font-extrabold lg:text-[2.25rem] xl:text-[2.75rem] min-[1440px]:text-[2.9375rem]"
@@ -298,8 +292,8 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
                 color: "var(--lp-hero-heading)",
               }}
             >
-              <span className="block whitespace-nowrap">Stop met Bijbellezen</span>{" "}
-              <span className="block whitespace-nowrap">zonder het te <span style={{ color: "var(--lp-hero-accent)" }}>begrijpen</span></span>
+              <span className="block whitespace-nowrap">{tr("components.landing.LandingPage.stop-met-bijbellezen")}</span>{" "}
+              <span className="block whitespace-nowrap">{rich(tr("components.landing.LandingPage.zonder-het-te"), { span: <span style={{ color: "var(--lp-hero-accent)" }}>{tr("components.landing.LandingPage.begrijpen")}</span> })}</span>
             </span>
           </h1>
 
@@ -308,9 +302,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
           <p
             className="text-pretty text-[17px] lg:max-w-[520px] lg:text-lg"
             style={{ lineHeight: 1.55, color: "var(--lp-hero-lead)" }}
-          >
-            Met BijbelStudie lees je elk hoofdstuk met uitleg, context en de grondtekst ernaast. Zo lees je niet alleen wat er staat, maar snap je ook wat het betekent.
-          </p>
+          >{tr("components.landing.LandingPage.met-bijbelstudie-lees-je-elk-hoofdstuk")}</p>
 
           {/* "Start gratis" keeps the first row; the two store badges share the
               second. Three 202px buttons do not fit the 400px left column at
@@ -324,9 +316,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
               data-track="hero_cta_signup"
               className="btn-3d flex h-[52px] w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-[14px] text-[16px] font-bold sm:w-[202px] lg:h-[60px] lg:w-[297px] lg:text-[17px]"
               style={{ letterSpacing: "-0.01em" }}
-            >
-              Start gratis
-              <ArrowRight className="h-[15px] w-[15px] flex-shrink-0 lg:h-[17px] lg:w-[17px]" />
+            >{tr("components.landing.LandingPage.start-gratis")}<ArrowRight className="h-[15px] w-[15px] flex-shrink-0 lg:h-[17px] lg:w-[17px]" />
             </Link>
 
             {/* Both badges are sized by width and given the same one, which is
@@ -342,13 +332,13 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
                 href={APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Download BijbelStudie in de App Store"
+                aria-label={tr("components.landing.LandingPage.download-bijbelstudie-in-de-app-store")}
                 data-track="hero_cta_appstore"
                 className="flex items-center justify-center"
               >
                 <Image
                   src="/images/hero/app-store-badge.png"
-                  alt="Download in de App Store"
+                  alt={tr("components.landing.LandingPage.download-in-de-app-store")}
                   width={800}
                   height={238}
                   className="block h-auto w-full max-w-[170px] sm:w-[170px] sm:max-w-none lg:w-[190px]"
@@ -362,13 +352,13 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
                   href={PLAY_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Download BijbelStudie in Google Play"
+                  aria-label={tr("components.landing.LandingPage.download-bijbelstudie-in-google-play")}
                   data-track="hero_cta_playstore"
                   className="flex items-center justify-center"
                 >
                   <Image
                     src="/images/hero/play-store-badge.png"
-                    alt="Ontdek het op Google Play"
+                    alt={tr("components.landing.LandingPage.ontdek-het-op-google-play")}
                     width={646}
                     height={192}
                     className="block h-auto w-full max-w-[170px] sm:w-[170px] sm:max-w-none lg:w-[190px]"
@@ -397,7 +387,7 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
       {/* Scroll hint - desktop/tablet only. */}
       <a
         href="#in-actie"
-        aria-label="Scroll naar: zo werkt een les"
+        aria-label={tr("components.landing.LandingPage.scroll-naar-zo-werkt-een-les")}
         className="group absolute bottom-[22px] left-1/2 hidden -translate-x-1/2 lg:flex lg:flex-col lg:items-center"
       >
         <span className="bs-bob flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0F766E] shadow-[0_4px_0_#D1D5DB,0_10px_22px_rgba(15,23,42,0.14)] transition-transform group-hover:scale-105 dark:bg-neutral-800 dark:text-white dark:shadow-[0_4px_0_#0a0a0a]">
@@ -420,12 +410,12 @@ function Hero({ reviews }: { reviews?: ReviewsData }) {
  * named for the same reason - KingComments may not be redistributed.
  */
 const TRANSLATIONS: { name: string; year: string; note: string; tag?: string }[] = [
-  { name: "Statenvertaling",    year: "1637", note: "De klassieke Nederlandse vertaling" },
-  { name: "Herziene Statenvertaling", year: "2010", note: "De Statenvertaling in hedendaags Nederlands" },
-  { name: "OpenVertaling",      year: "",     note: "Een open Nederlandse vertaling, vrij voor iedereen", tag: "Nieuw" },
-  { name: "NBG-vertaling",      year: "1951", note: "Decennialang de kanselbijbel van de protestantse kerken" },
-  { name: "De Heilige Schrift", year: "1917", note: "De eerste NBG-vertaling, in de taal van haar tijd" },
-  { name: "Canisiusbijbel",     year: "1939", note: "Rooms-katholieke vertaling met deuterocanonieke boeken" },
+  { name: tr("components.landing.LandingPage.statenvertaling"),    year: "1637", note: tr("components.landing.LandingPage.de-klassieke-nederlandse-vertaling") },
+  { name: tr("components.landing.LandingPage.herziene-statenvertaling"), year: "2010", note: tr("components.landing.LandingPage.de-statenvertaling-in-hedendaags-nederlands") },
+  { name: "OpenVertaling",      year: "",     note: tr("components.landing.LandingPage.een-open-nederlandse-vertaling-vrij-voor"), tag: tr("components.landing.LandingPage.nieuw") },
+  { name: tr("components.landing.LandingPage.nbg-vertaling"),      year: "1951", note: tr("components.landing.LandingPage.decennialang-de-kanselbijbel-van-de-protestantse") },
+  { name: tr("components.landing.LandingPage.de-heilige-schrift"), year: "1917", note: tr("components.landing.LandingPage.de-eerste-nbg-vertaling-in-de") },
+  { name: tr("components.landing.LandingPage.canisiusbijbel"),     year: "1939", note: tr("components.landing.LandingPage.rooms-katholieke-vertaling-met-deuterocanonieke-") },
 ]
 const ENGLISH_TRANSLATIONS = 6
 
@@ -433,11 +423,11 @@ const ENGLISH_TRANSLATIONS = 6
  *  that is free, so it is one tag in the section and not an access badge on
  *  every row - and it is the source of the group's closing line. */
 const COMMENTARIES = [
-  { name: "KingComments",        author: "Ger de Koning", note: "Eigentijds Nederlandstalig commentaar op de hele Bijbel, vers voor vers",  free: true  },
-  { name: "Kanttekeningen",      author: "1637",          note: "De aantekeningen van de statenvertalers zelf, bij het woord waar ze over gaan", free: false },
-  { name: "Matthew Henry",       author: "1662-1714",     note: "Het bekendste commentaar op de hele Bijbel, in Nederlandse vertaling",     free: false },
-  { name: "Johannes Calvijn",    author: "1509-1564",     note: "Het commentaar van de reformator op de meeste bijbelboeken, in Nederlandse vertaling", free: false },
-  { name: "Karl August Dachsel", author: "1818-1893",     note: "Uitvoerig vers-voor-vers commentaar met veel aandacht voor de grondtekst", free: false },
+  { name: "KingComments",        author: tr("components.landing.LandingPage.ger-de-koning"), note: tr("components.landing.LandingPage.eigentijds-nederlandstalig-commentaar-op-de-hele"),  free: true  },
+  { name: tr("components.landing.LandingPage.kanttekeningen"),      author: "1637",          note: tr("components.landing.LandingPage.de-aantekeningen-van-de-statenvertalers-zelf"), free: false },
+  { name: tr("components.landing.LandingPage.matthew-henry"),       author: "1662-1714",     note: tr("components.landing.LandingPage.het-bekendste-commentaar-op-de-hele"),     free: false },
+  { name: tr("components.landing.LandingPage.johannes-calvijn"),    author: "1509-1564",     note: tr("components.landing.LandingPage.het-commentaar-van-de-reformator-op"), free: false },
+  { name: tr("components.landing.LandingPage.karl-august-dachsel"), author: "1818-1893",     note: tr("components.landing.LandingPage.uitvoerig-vers-voor-vers-commentaar-met"), free: false },
 ]
 
 /**
@@ -505,35 +495,33 @@ function BibleLibrary() {
     <section id="bibliotheek" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.page, ...EDGE }}>
       <div className={SHELL}>
         <SectionHeader
-          label="Wat je leest"
-          title="Vertalingen en commentaren op één plek"
-          subtitle="Zes Nederlandse vertalingen, en bij elk vers de uitleg van vijf commentaren."
+          label={tr("components.landing.LandingPage.wat-je-leest")}
+          title={tr("components.landing.LandingPage.vertalingen-en-commentaren-op-een-plek")}
+          subtitle={tr("components.landing.LandingPage.zes-nederlandse-vertalingen-en-bij-elk")}
         />
 
         <FadeUp className="mx-auto max-w-4xl">
           <div className="grid gap-6 md:grid-cols-2">
             <LibraryGroup
-              label="Vertalingen"
+              label={tr("components.landing.LandingPage.vertalingen")}
               items={TRANSLATIONS.map(({ name, year, note, tag }) => ({ name, meta: year, note, tag }))}
-              footnote={`Plus ${ENGLISH_TRANSLATIONS} Engelse vertalingen: King James Version, American Standard Version, NET Bible, World English Bible, Geneva Bible en Coverdale Bible.`}
+              footnote={tr("components.landing.LandingPage.plus-engelse-vertalingen-king-james-version", { eNGLISH_TRANSLATIONS: ENGLISH_TRANSLATIONS })}
             />
             <LibraryGroup
-              label="Commentaren"
+              label={tr("components.landing.LandingPage.commentaren")}
               items={COMMENTARIES.map(({ name, author, note, free }) => ({
                 name,
                 meta: author,
                 note,
-                tag: free ? "Gratis te lezen" : undefined,
+                tag: free ? tr("components.landing.LandingPage.gratis-te-lezen") : undefined,
               }))}
-              footnote="KingComments is voor iedereen gratis en volledig te lezen, zonder abonnement; de overige vier horen bij Pro."
+              footnote={tr("components.landing.LandingPage.kingcomments-is-voor-iedereen-gratis-en")}
             />
           </div>
 
           {/* Contractual, and reproduced as agreed with the Nederlands-Vlaams
               Bijbelgenootschap. Do not reword or drop it. */}
-          <p className="mt-8 text-center text-xs leading-relaxed" style={{ color: T.muted }}>
-            De NBG-vertaling 1951 wordt gebruikt onder licentie van het Nederlands-Vlaams Bijbelgenootschap.
-          </p>
+          <p className="mt-8 text-center text-xs leading-relaxed" style={{ color: T.muted }}>{tr("components.landing.LandingPage.de-nbg-vertaling-1951-wordt-gebruikt")}</p>
         </FadeUp>
       </div>
     </section>
@@ -549,53 +537,53 @@ function BibleLibrary() {
 const DEMO_LESSON: DemoLesson = {
   book: "Johannes",
   chapter: 20,
-  title: "Jezus leeft",
+  title: tr("components.landing.LandingPage.jezus-leeft"),
   context: {
-    title: "De derde dag",
-    body: "Jezus is gestorven en begraven. Voor het graf ligt een steen. De leerlingen verwachten niet dat Hij zal opstaan.",
+    title: tr("components.landing.LandingPage.de-derde-dag"),
+    body: tr("components.landing.LandingPage.jezus-is-gestorven-en-begraven-voor"),
     facts: [
-      { label: "Eerste dag", value: "De zondag, de dag na de sabbat" },
-      { label: "Maria Magdalena", value: "Een volgeling die ook bij het kruis stond" },
-      { label: "Thomas", value: "Een van de twaalf leerlingen" },
+      { label: tr("components.landing.LandingPage.eerste-dag"), value: "De zondag, de dag na de sabbat" },
+      { label: tr("components.landing.LandingPage.maria-magdalena"), value: "Een volgeling die ook bij het kruis stond" },
+      { label: tr("components.landing.LandingPage.thomas"), value: "Een van de twaalf leerlingen" },
     ],
   },
   story: {
-    title: "Het graf is open",
-    reference: "Johannes 20:1-10",
+    title: tr("components.landing.LandingPage.het-graf-is-open"),
+    reference: tr("components.landing.LandingPage.johannes-20-1-10"),
     beats: [
-      "Als het nog donker is, ziet Maria dat de steen weg is. Zij rent naar Petrus en de leerling die Jezus liefhad.",
-      "De twee rennen naar het graf. De andere leerling is er het eerst, maar Petrus gaat als eerste naar binnen.",
-      "De andere leerling gaat ook naar binnen, ziet het en gelooft. Toch begrijpen zij de Schrift nog niet.",
+      tr("components.landing.LandingPage.als-het-nog-donker-is-ziet"),
+      tr("components.landing.LandingPage.de-twee-rennen-naar-het-graf"),
+      tr("components.landing.LandingPage.de-andere-leerling-gaat-ook-naar"),
     ],
   },
   read: {
-    cue: "Kijk hoe verschillend Maria, de leerlingen en Thomas tot geloof komen.",
-    translation: "Statenvertaling",
-    reference: "Johannes 20:1-3",
+    cue: tr("components.landing.LandingPage.kijk-hoe-verschillend-maria-de-leerlingen"),
+    translation: tr("components.landing.LandingPage.statenvertaling"),
+    reference: tr("components.landing.LandingPage.johannes-20-1-3"),
     verses: [
-      { n: 1, text: "En op den eersten dag der week ging Maria Magdalena vroeg, als het nog duister was, naar het graf; en zag den steen van het graf weggenomen." },
-      { n: 2, text: "Zij liep dan, en kwam tot Simon Petrus en tot den anderen discipel, welken Jezus liefhad, en zeide tot hen: Zij hebben den Heere weggenomen uit het graf, en wij weten niet, waar zij Hem gelegd hebben." },
-      { n: 3, text: "Petrus dan ging uit, en de andere discipel, en zij kwamen tot het graf." },
+      { n: 1, text: tr("components.landing.LandingPage.en-op-den-eersten-dag-der") },
+      { n: 2, text: tr("components.landing.LandingPage.zij-liep-dan-en-kwam-tot") },
+      { n: 3, text: tr("components.landing.LandingPage.petrus-dan-ging-uit-en-de") },
     ],
   },
   quiz: {
-    question: "Waarom schreef Johannes deze dingen op, volgens het slot van dit hoofdstuk?",
+    question: tr("components.landing.LandingPage.waarom-schreef-johannes-deze-dingen-op"),
     answers: [
-      "Om alles te vertellen wat Jezus ooit deed",
-      "Om de namen van de soldaten te bewaren",
-      "Zodat de lezer gelooft in Jezus en leven krijgt",
+      tr("components.landing.LandingPage.om-alles-te-vertellen-wat-jezus"),
+      tr("components.landing.LandingPage.om-de-namen-van-de-soldaten"),
+      tr("components.landing.LandingPage.zodat-de-lezer-gelooft-in-jezus"),
     ],
     correct: 2,
-    explanation: "Er zijn veel meer tekenen gedaan. Deze staan er met een doel (20:30-31).",
+    explanation: tr("components.landing.LandingPage.er-zijn-veel-meer-tekenen-gedaan"),
   },
   depth: {
-    title: "Adem van God",
-    body: "Jezus blaast op zijn leerlingen als Hij over de Geest spreekt. Veel uitleggers denken daarbij aan het begin, toen God de eerste mens levensadem gaf. Zo past het bij een nieuw begin.",
-    reference: "Genesis 2:7",
+    title: tr("components.landing.LandingPage.adem-van-god"),
+    body: tr("components.landing.LandingPage.jezus-blaast-op-zijn-leerlingen-als"),
+    reference: tr("components.landing.LandingPage.genesis-2-7"),
   },
   reflection: {
-    question: "Thomas had vragen en sprak die eerlijk uit. Welke vraag over dit hoofdstuk zou jij willen stellen?",
-    sample: "Waarom herkende Maria Jezus pas toen Hij haar naam noemde?",
+    question: tr("components.landing.LandingPage.thomas-had-vragen-en-sprak-die"),
+    sample: tr("components.landing.LandingPage.waarom-herkende-maria-jezus-pas-toen"),
   },
   xp: 15,
   streak: 5,
@@ -612,19 +600,17 @@ function StudyFlowSection() {
     <section id="in-actie" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.light, ...EDGE }}>
       <div className={SHELL}>
         <SectionHeader
-          label="Zo werkt een les"
-          title="Zes stappen, van lezen naar begrijpen"
-          subtitle="In de app neemt elke les je in zes stappen door een hoofdstuk: context, verhaallijn, lezen, begrip, verdieping en toepassing. Hieronder speelt de les over Johannes 20 vanzelf af."
+          label={tr("components.landing.LandingPage.zo-werkt-een-les")}
+          title={tr("components.landing.LandingPage.zes-stappen-van-lezen-naar-begrijpen")}
+          subtitle={tr("components.landing.LandingPage.in-de-app-neemt-elke-les")}
         />
         <FadeUp>
           <StudyFlowDemo lesson={DEMO_LESSON} />
         </FadeUp>
         <FadeUp className="mx-auto mt-8 max-w-2xl text-center">
-          <p className="text-sm leading-relaxed text-pretty" style={{ color: T.muted }}>
-            De stappen volgen de volgorde van elke goede bijbelstudie: eerst waarnemen, dan
-            uitleggen, dan toepassen. Meer daarover in de{" "}
-            <InlineLink href="/bijbelstudie">gids over bijbelstudie</InlineLink> en bij de{" "}
-            <InlineLink href="/bijbelstudie/methoden">zes bijbelstudiemethoden</InlineLink>.
+          <p className="text-sm leading-relaxed text-pretty" style={{ color: T.muted }}>{tr("components.landing.LandingPage.de-stappen-volgen-de-volgorde-van")}{" "}
+            <InlineLink href="/bijbelstudie">{tr("components.landing.LandingPage.gids-over-bijbelstudie")}</InlineLink>{tr("components.landing.LandingPage.en-bij-de")}{" "}
+            <InlineLink href="/bijbelstudie/methoden">{tr("components.landing.LandingPage.zes-bijbelstudiemethoden")}</InlineLink>.
           </p>
         </FadeUp>
       </div>
@@ -648,23 +634,23 @@ function Pricing() {
   // would be nice to claim. Historical context moved from the Pro column to
   // the free one because that is where the code puts it.
   const free = [
-    "Bijbel lezen (vier Nederlandse vertalingen)",
+    tr("components.landing.LandingPage.bijbel-lezen-vier-nederlandse-vertalingen"),
     "KingComments commentaar, volledig",
-    `${FREE_AI_DAILY_CAP} vragen per dag aan de AI-assistent`,
-    `Markeringen, en ${FREE_NOTE_LIMIT} notities bij verzen`,
-    "Meedoen met studiegroepen",
-    "Historische context per hoofdstuk",
-    "Voortgang bijhouden",
+    tr("components.landing.LandingPage.vragen-per-dag-aan-de-ai", { fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }),
+    tr("components.landing.LandingPage.markeringen-en-notities-bij-verzen", { fREE_NOTE_LIMIT: FREE_NOTE_LIMIT }),
+    tr("components.landing.LandingPage.meedoen-met-studiegroepen"),
+    tr("components.landing.LandingPage.historische-context-per-hoofdstuk"),
+    tr("components.landing.LandingPage.voortgang-bijhouden"),
   ]
   const pro = [
-    "Alles in het gratis plan",
-    `${PRO_AI_DAILY_CAP} AI-vragen per dag, i.p.v. ${FREE_AI_DAILY_CAP}`,
-    "Onbeperkt notities, op de website en in de app",
-    "Matthew Henry commentaar (NL)",
-    "Calvijn, Dachsel en de kanttekeningen",
-    "Grondtekst: Hebreeuws en Grieks bij elk vers",
-    "Voorlezen met natuurlijke stemmen",
-    "Zoveel studiegroepen leiden als je wilt",
+    tr("components.landing.LandingPage.alles-in-het-gratis-plan"),
+    tr("components.landing.LandingPage.ai-vragen-per-dag-i-p", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP, fREE_AI_DAILY_CAP: FREE_AI_DAILY_CAP }),
+    tr("components.landing.LandingPage.onbeperkt-notities-op-de-website-en"),
+    tr("components.landing.LandingPage.matthew-henry-commentaar-nl"),
+    tr("components.landing.LandingPage.calvijn-dachsel-en-de-kanttekeningen"),
+    tr("components.landing.LandingPage.grondtekst-hebreeuws-en-grieks-bij-elk"),
+    tr("components.landing.LandingPage.voorlezen-met-natuurlijke-stemmen"),
+    tr("components.landing.LandingPage.zoveel-studiegroepen-leiden-als-je-wilt"),
   ]
 
   return (
@@ -672,9 +658,9 @@ function Pricing() {
       <div className={SHELL}>
         <div className="mx-auto max-w-4xl">
           <SectionHeader
-            label="Prijzen"
-            title="Begin gratis, groei verder"
-            subtitle="Wat gratis is, blijft gratis. Pro voegt de overige commentaren, de grondtekst en meer AI-vragen toe."
+            label={tr("components.landing.LandingPage.prijzen")}
+            title={tr("components.landing.LandingPage.begin-gratis-groei-verder")}
+            subtitle={tr("components.landing.LandingPage.wat-gratis-is-blijft-gratis-pro")}
           />
 
           {/* `items-stretch` plus a column layout inside each card, so the two
@@ -690,23 +676,19 @@ function Pricing() {
                 className="flex h-full flex-col rounded-[20px] border p-8 max-md:p-6"
                 style={{ borderColor: T.border, backgroundColor: T.card, boxShadow: "0 6px 0 var(--line)" }}
               >
-                <p className="text-[0.6875rem] font-bold uppercase" style={{ color: T.muted, letterSpacing: "0.16em" }}>
-                  Gratis
-                </p>
+                <p className="text-[0.6875rem] font-bold uppercase" style={{ color: T.muted, letterSpacing: "0.16em" }}>{tr("components.landing.LandingPage.gratis")}</p>
                 <div className="mt-3 flex items-baseline gap-1">
                   <span className="text-4xl font-extrabold tracking-tight" style={{ color: T.text }}>€0</span>
-                  <span className="text-sm" style={{ color: T.muted }}>/maand</span>
+                  <span className="text-sm" style={{ color: T.muted }}>{tr("components.landing.LandingPage.maand")}</span>
                 </div>
-                <p className="mt-2 text-xs" style={{ color: T.muted }}>Voor altijd.</p>
+                <p className="mt-2 text-xs" style={{ color: T.muted }}>{tr("components.landing.LandingPage.voor-altijd")}</p>
 
                 <ul className="mt-7 mb-8 space-y-3 flex-1">
                   {free.map(f => <PlanFeature key={f}>{f}</PlanFeature>)}
                 </ul>
 
                 <Link href="/inloggen"
-                  className="btn-3d block rounded-[14px] py-3.5 text-center text-sm font-bold">
-                  Gratis beginnen
-                </Link>
+                  className="btn-3d block rounded-[14px] py-3.5 text-center text-sm font-bold">{tr("components.landing.LandingPage.gratis-beginnen")}</Link>
               </div>
             </FadeUp>
 
@@ -716,27 +698,21 @@ function Pricing() {
                 style={{ backgroundColor: T.tealDark, boxShadow: "0 6px 0 #0a4f49" }}
               >
                 <div className="absolute -top-px left-8 max-md:left-6">
-                  <span className="text-[11px] font-bold px-3 py-1 rounded-b-lg bg-white" style={{ color: T.tealDark }}>
-                    Meest populair
-                  </span>
+                  <span className="text-[11px] font-bold px-3 py-1 rounded-b-lg bg-white" style={{ color: T.tealDark }}>{tr("components.landing.LandingPage.meest-populair")}</span>
                 </div>
 
-                <p className="mt-3 text-[0.6875rem] font-bold uppercase" style={{ color: "#CCFBF1", letterSpacing: "0.16em" }}>
-                  Pro
-                </p>
+                <p className="mt-3 text-[0.6875rem] font-bold uppercase" style={{ color: "#CCFBF1", letterSpacing: "0.16em" }}>{tr("components.landing.LandingPage.pro")}</p>
                 <div className="mt-3 flex items-baseline gap-1">
                   <span className="text-4xl font-extrabold tracking-tight text-white">
                     {euro(PLANS.weekly.amountCents)}
                   </span>
-                  <span className="text-sm" style={{ color: "#CCFBF1" }}>/week</span>
+                  <span className="text-sm" style={{ color: "#CCFBF1" }}>{tr("components.landing.LandingPage.week")}</span>
                 </div>
                 {/* Both amounts come from lib/pricing, which is what Stripe is
                     actually charged against, and both name their own billing
                     period - the price-indication rules do not allow one tariff
                     to be quoted through the other's period. */}
-                <p className="mt-2 text-xs" style={{ color: "#CCFBF1" }}>
-                  of {euro(PLANS.annual.amountCents)} per jaar
-                </p>
+                <p className="mt-2 text-xs" style={{ color: "#CCFBF1" }}>{rich(tr("components.landing.LandingPage.of-per-jaar"), { amountCents: euro(PLANS.annual.amountCents) })}</p>
 
                 <ul className="mt-7 mb-8 space-y-3 flex-1">
                   {pro.map(f => <PlanFeature key={f} dark>{f}</PlanFeature>)}
@@ -744,17 +720,14 @@ function Pricing() {
 
                 <Link href="/abonnement"
                   className="btn-3d-white block rounded-[14px] py-3.5 text-center text-sm font-bold"
-                  style={{ ["--edge" as string]: "#99F6E4" }}>
-                  Pro proberen
-                </Link>
+                  style={{ ["--edge" as string]: "#99F6E4" }}>{tr("components.landing.LandingPage.pro-proberen")}</Link>
               </div>
             </FadeUp>
           </div>
 
           <FadeUp className="mt-8 text-center">
-            <p className="text-sm leading-relaxed text-pretty" style={{ color: T.muted }}>
-              Wat u zonder abonnement kunt gebruiken, hier en elders, staat op een rij in{" "}
-              <InlineLink href="/bijbelstudie/gratis">gratis bijbelstudie</InlineLink>.
+            <p className="text-sm leading-relaxed text-pretty" style={{ color: T.muted }}>{tr("components.landing.LandingPage.wat-u-zonder-abonnement-kunt-gebruiken")}{" "}
+              <InlineLink href="/bijbelstudie/gratis">{tr("components.landing.LandingPage.gratis-bijbelstudie")}</InlineLink>.
             </p>
           </FadeUp>
         </div>
@@ -777,28 +750,13 @@ function AboutSection() {
     <section id="over" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: T.page, ...EDGE }}>
       <div className={SHELL}>
         <div className="mx-auto max-w-3xl">
-          <SectionHeader label="Over BijbelStudie" title="Bijbelstudie, online en in de app" />
+          <SectionHeader label={tr("components.landing.LandingPage.over-bijbelstudie")} title={tr("components.landing.LandingPage.bijbelstudie-online-en-in-de-app-2")} />
           <FadeUp className="space-y-5 text-pretty">
-            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>
-              BijbelStudie is een Nederlands platform voor bijbelstudie. Je leest de Bijbel in
-              de vertaling die je kent, met bij elk vers de uitleg uit bijbelcommentaren en de
-              Hebreeuwse of Griekse grondtekst ernaast. Begeleide studies nemen je stap voor stap
-              mee door een bijbelboek, het leven van een persoon of een thema, en je notities
-              bewaar je bij het hoofdstuk waar ze bij horen.
-            </p>
-            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>
-              Je gebruikt BijbelStudie in de browser op bijbelstudie.io en in de app voor
-              iPhone, iPad en Android. Je account, je voortgang en je notities zijn op elk
-              apparaat hetzelfde: je begint thuis aan een studie en leest onderweg verder op je
-              telefoon.
-            </p>
-            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>
-              Nog nooit een bijbelstudie gedaan? In de gids{" "}
-              <InlineLink href="/bijbelstudie">Bijbelstudie: wat het is en hoe je begint</InlineLink>{" "}
-              lees je welke methoden er zijn en hoe je een eerste studie opzet. Of kies meteen een
-              van de <InlineLink href="/studies">begeleide bijbelstudies</InlineLink>, of zoek een
-              boek op in het overzicht van{" "}
-              <InlineLink href="/bijbelboeken">alle 66 bijbelboeken</InlineLink>.
+            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>{tr("components.landing.LandingPage.bijbelstudie-is-een-nederlands-platform-voor")}</p>
+            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>{tr("components.landing.LandingPage.je-gebruikt-bijbelstudie-in-de-browser")}</p>
+            <p style={{ color: "var(--lp-body)", fontSize: "1rem", lineHeight: 1.75 }}>{tr("components.landing.LandingPage.nog-nooit-een-bijbelstudie-gedaan-in")}{" "}
+              <InlineLink href="/bijbelstudie">{tr("components.landing.LandingPage.bijbelstudie-wat-het-is-en-hoe")}</InlineLink>{" "}{tr("components.landing.LandingPage.lees-je-welke-methoden-er-zijn")}<InlineLink href="/studies">{tr("components.landing.LandingPage.begeleide-bijbelstudies")}</InlineLink>{tr("components.landing.LandingPage.of-zoek-een-boek-op-in")}{" "}
+              <InlineLink href="/bijbelboeken">{tr("components.landing.LandingPage.alle-66-bijbelboeken")}</InlineLink>.
             </p>
           </FadeUp>
         </div>
@@ -813,7 +771,7 @@ function FAQ() {
     <section id="faq" className={`${SECTION_Y} scroll-mt-16`} style={{ backgroundColor: "var(--lp-band)", ...EDGE }}>
       <div className={SHELL}>
         <div className="mx-auto max-w-3xl">
-          <SectionHeader label="FAQ" title="Veelgestelde vragen over BijbelStudie" />
+          <SectionHeader label="FAQ" title={tr("components.landing.LandingPage.veelgestelde-vragen-over-bijbelstudie")} />
           <FadeUp>
             <div className="space-y-2.5">
               {HOME_FAQS.map((item, i) => (
@@ -831,10 +789,9 @@ function FAQ() {
             </div>
           </FadeUp>
           <FadeUp className="mt-6 text-center">
-            <p className="text-sm" style={{ color: T.muted }}>
-              Staat uw vraag er niet bij? Kijk in het{" "}
-              <InlineLink href="/help">helpcentrum</InlineLink> of{" "}
-              <InlineLink href="/contact">neem contact op</InlineLink>.
+            <p className="text-sm" style={{ color: T.muted }}>{tr("components.landing.LandingPage.staat-uw-vraag-er-niet-bij")}{" "}
+              <InlineLink href="/help">{tr("components.landing.LandingPage.helpcentrum")}</InlineLink>{tr("components.landing.LandingPage.of")}{" "}
+              <InlineLink href="/contact">{tr("components.landing.LandingPage.neem-contact-op")}</InlineLink>.
             </p>
           </FadeUp>
         </div>
@@ -858,31 +815,21 @@ function CTA() {
               style={{ background: "linear-gradient(180deg, rgba(9,66,60,0.82), rgba(15,118,110,0.70))" }} />
 
             <div className="relative mx-auto max-w-2xl">
-              <p className="text-[0.6875rem] font-bold uppercase" style={{ color: "#CCFBF1", letterSpacing: "0.16em" }}>
-                Begin vandaag nog
-              </p>
+              <p className="text-[0.6875rem] font-bold uppercase" style={{ color: "#CCFBF1", letterSpacing: "0.16em" }}>{tr("components.landing.LandingPage.begin-vandaag-nog")}</p>
               <h2
                 className="mt-6 font-extrabold text-balance"
                 style={{ fontSize: TYPE.h2, lineHeight: 1.15, letterSpacing: "-0.02em" }}
-              >
-                Klaar om de Bijbel te bestuderen?
-              </h2>
-              <p className="mt-4 text-pretty" style={{ fontSize: TYPE.lead, lineHeight: 1.65 }}>
-                Maak in minder dan een minuut een gratis account aan en begin vandaag nog.
-              </p>
+              >{tr("components.landing.LandingPage.klaar-om-de-bijbel-te-bestuderen")}</h2>
+              <p className="mt-4 text-pretty" style={{ fontSize: TYPE.lead, lineHeight: 1.65 }}>{tr("components.landing.LandingPage.maak-in-minder-dan-een-minuut")}</p>
               <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/inloggen"
                   className="btn-3d inline-flex items-center justify-center gap-2 rounded-[14px] px-8 py-3.5 font-bold"
-                  style={{ ["--edge" as string]: "#0a4f49" }}>
-                  Gratis beginnen
-                  <ArrowRight className="h-4 w-4" />
+                  style={{ ["--edge" as string]: "#0a4f49" }}>{tr("components.landing.LandingPage.gratis-beginnen")}<ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="#faq"
-                  className="btn-3d-line inline-flex items-center justify-center gap-2 rounded-[14px] px-8 py-3.5 font-bold">
-                  Meer informatie
-                </Link>
+                  className="btn-3d-line inline-flex items-center justify-center gap-2 rounded-[14px] px-8 py-3.5 font-bold">{tr("components.landing.LandingPage.meer-informatie")}</Link>
               </div>
-              <p className="mt-6 text-xs">Gratis te gebruiken - Bijbel lezen blijft altijd gratis</p>
+              <p className="mt-6 text-xs">{tr("components.landing.LandingPage.gratis-te-gebruiken-bijbel-lezen-blijft")}</p>
             </div>
           </div>
         </FadeUp>
