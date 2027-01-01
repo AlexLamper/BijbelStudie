@@ -68,6 +68,6 @@ export function newlyFinishedBooks(before: string[] | null, progress: BibleProgr
 export function joinBookNames(names: string[]): string {
   if (names.length === 0) return '';
   if (names.length === 1) return names[0];
-  if (names.length > 3) return `${names.length} boeken`;
+  if (names.length > 3) return tr("lib.bookcase.boeken", { count: names.length });
   return tr("lib.bookcase.en", { join: names.slice(0, -1).join(', '), names: names[names.length - 1] });
 }

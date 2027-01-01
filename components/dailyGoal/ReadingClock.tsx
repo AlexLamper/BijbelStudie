@@ -57,7 +57,7 @@ export default function ReadingClock() {
         if (data?.justReached && data.goal) {
           toast({
             title: tr("components.dailyGoal.ReadingClock.dagdoel-gehaald"),
-            description: `${data.goal.minutes} minuten gelezen vandaag. +10 XP.`,
+            description: tr("components.dailyGoal.ReadingClock.minuten-gelezen-vandaag-10-xp", { minutes: data.goal.minutes }),
           })
         }
       } catch {

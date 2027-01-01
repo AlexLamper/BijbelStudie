@@ -376,12 +376,12 @@ export function GuideArticle({ guide }: { guide: Guide }) {
 
   const sectionCount = guide.sections.length;
   const facts: Fact[] = [
-    { label: tr("components.content.GuideArticle.leestijd"), value: `${guide.readingMinutes} minuten` },
+    { label: tr("components.content.GuideArticle.leestijd"), value: tr("components.content.GuideArticle.minuten", { minuten: guide.readingMinutes }) },
     {
       label: tr("components.content.GuideArticle.inhoud"),
       value:
-        `${sectionCount} ${sectionCount === 1 ? "onderdeel" : "onderdelen"}` +
-        (faqs.length > 0 ? `, ${faqs.length} ${faqs.length === 1 ? "vraag" : "vragen"}` : ""),
+        (sectionCount === 1 ? tr("components.content.GuideArticle.onderdeel", { count: sectionCount }) : tr("components.content.GuideArticle.onderdelen", { count: sectionCount })) +
+        (faqs.length > 0 ? (faqs.length === 1 ? tr("components.content.GuideArticle.vraag", { count: faqs.length }) : tr("components.content.GuideArticle.vragen", { count: faqs.length })) : ""),
     },
     {
       label: tr("components.content.GuideArticle.bijgewerkt"),
@@ -460,9 +460,19 @@ function GuideSectionCard({ section }: { section: GuideSection }) {
 /** "21 augustus 2026" from an ISO date, without pulling in a date library. */
 export function formatDutchDate(iso: string): string {
   const months = [
-    "januari", "februari", "maart", "april", "mei", "juni",
-    "juli", "augustus", "september", "oktober", "november", "december",
+    tr("components.content.GuideArticle.januari"),
+    tr("components.content.GuideArticle.februari"),
+    tr("components.content.GuideArticle.maart"),
+    tr("components.content.GuideArticle.april"),
+    tr("components.content.GuideArticle.mei"),
+    tr("components.content.GuideArticle.juni"),
+    tr("components.content.GuideArticle.juli"),
+    tr("components.content.GuideArticle.augustus"),
+    tr("components.content.GuideArticle.september"),
+    tr("components.content.GuideArticle.oktober"),
+    tr("components.content.GuideArticle.november"),
+    tr("components.content.GuideArticle.december"),
   ];
   const [year, month, day] = iso.split("-").map(Number);
-  return `${day} ${months[month - 1]} ${year}`;
+  return tr("components.content.GuideArticle.tekst", { day: day, month: months[month - 1], year: year });
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../../lib/i18n/books";
 import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import { useState, useEffect, useCallback } from "react"
@@ -97,7 +98,7 @@ function AssignmentCard({
         {assignment ? (
           <>
             <p className="mt-2.5 text-[13.5px] font-semibold text-ink">
-              {assignment.book} {assignment.chapter}{assignment.title ? ` - ${assignment.title}` : ""}
+              {refLabel(`${assignment.book} ${assignment.chapter}`)}{assignment.title ? ` - ${assignment.title}` : ""}
             </p>
             {assignment.dueDate && (
               <p className="mt-0.5 text-[12px] text-ink-faint">{rich(tr("app.groepen.id.page.deadline"), { dueDate: formatDate(assignment.dueDate) })}</p>
@@ -280,7 +281,7 @@ export default function GroupDetailPage() {
                 <p className="bs-body mt-2 break-words">{group.description}</p>
               )}
               <p className="mt-2 text-[12.5px] text-ink-faint">
-                {rich(tr("app.groepen.id.page.aangemaakt"), { members: group.members.length, leden: group.members.length === 1 ? tr("app.groepen.id.page.lid") : "leden", span: <span aria-hidden> · </span>, createdAt: formatDate(group.createdAt) })}
+                {rich(tr("app.groepen.id.page.aangemaakt"), { members: group.members.length, leden: group.members.length === 1 ? tr("app.groepen.id.page.lid") : tr("app.groepen.id.page.leden-2"), span: <span aria-hidden> · </span>, createdAt: formatDate(group.createdAt) })}
               </p>
             </div>
 
@@ -361,7 +362,7 @@ export default function GroupDetailPage() {
                 <section aria-labelledby="groep-uitdaging">
                   <h3 id="groep-uitdaging" className={CARD_TITLE}>{tr("app.groepen.id.page.groepsuitdaging")}</h3>
                   <p className="mt-2.5 text-[13.5px] font-semibold text-ink">{group.challenge.title}</p>
-                  <p className="mt-0.5 text-[12.5px] text-ink-muted">{rich(tr("app.groepen.id.page.doel"), { target: group.challenge.target, notities: group.challenge.type === "chapters" ? tr("app.groepen.id.page.hoofdstukken") : "notities" })}
+                  <p className="mt-0.5 text-[12.5px] text-ink-muted">{rich(tr("app.groepen.id.page.doel"), { target: group.challenge.target, notities: group.challenge.type === "chapters" ? tr("app.groepen.id.page.hoofdstukken") : tr("app.groepen.id.page.notities-2") })}
                   </p>
                   <p className="mt-0.5 text-[12px] text-ink-faint">{rich(tr("app.groepen.id.page.tot"), { endDate: formatDate(group.challenge.endDate) })}
                   </p>

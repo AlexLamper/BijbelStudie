@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import { tr, rich } from "../../../lib/i18n";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -285,9 +286,9 @@ export default function StudyFlowShell({
 
   const { steps } = lesson;
   const position = stepPosition(steps, step);
-  const passageReference = `${lesson.passage.book} ${lesson.passage.chapter}${
+  const passageReference = refLabel(`${lesson.passage.book} ${lesson.passage.chapter}${
     lesson.passage.verseRange ? `:${lesson.passage.verseRange}` : ''
-  }`;
+  }`);
 
   const isChapterMode = !!chapterMode;
 
@@ -758,7 +759,7 @@ export default function StudyFlowShell({
                 next: chapterMode.context.next
                   ? {
                       href: chapterMode.context.next.href,
-                      label: `${chapterMode.context.next.bookName} ${chapterMode.context.next.chapter}`,
+                      label: refLabel(`${chapterMode.context.next.bookName} ${chapterMode.context.next.chapter}`),
                     }
                   : null,
                 followStudyHref: chapterMode.context.followStudy.href,
@@ -1025,7 +1026,7 @@ export default function StudyFlowShell({
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 className={`absolute z-50 top-full mt-1.5 left-1/2 w-[min(92vw,360px)] max-h-[min(60vh,420px)] overflow-y-auto ${PANEL_SOLID} p-1.5`}
               >
-                <p className={`px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[1.2px] ${INK_FAINT}`}>{lesson.study.title}</p>
+                <p className={`px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[1.2px] ${INK_FAINT}`}>{refLabel(lesson.study.title)}</p>
                 {lesson.outline.map((entry) => {
                   const isCurrent = entry.day === lesson.lesson.day;
                   // Only what you have done, and the lesson you are on. Jumping
@@ -1071,7 +1072,7 @@ export default function StudyFlowShell({
                           {entry.title}
                         </span>
                         <span className={`block text-[11px] truncate ${INK_FAINT}`}>
-                          {entry.reference}
+                          {refLabel(entry.reference)}
                         </span>
                       </span>
                       {!reachable && <Lock size={11} className={`flex-none ${INK_FAINT}`} />}
@@ -1383,7 +1384,7 @@ function ChapterHeaderNav({
         <Link
           href={previous.href}
           aria-label={tr("components.study.flow.StudyFlowShell.vorig-hoofdstuk", { bookName: previous.bookName, chapter: previous.chapter })}
-          title={`${previous.bookName} ${previous.chapter}`}
+          title={refLabel(`${previous.bookName} ${previous.chapter}`)}
           className={arrow}
         >
           <ChevronLeft size={16} />
@@ -1401,7 +1402,7 @@ function ChapterHeaderNav({
         <Link
           href={next.href}
           aria-label={tr("components.study.flow.StudyFlowShell.volgend-hoofdstuk", { bookName: next.bookName, chapter: next.chapter })}
-          title={`${next.bookName} ${next.chapter}`}
+          title={refLabel(`${next.bookName} ${next.chapter}`)}
           className={arrow}
         >
           <ChevronRight size={16} />

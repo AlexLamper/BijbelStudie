@@ -11,12 +11,19 @@
  */
 import { Fragment, type ReactNode } from "react";
 import dict from "./dict/nl.json";
+import { refLabel } from "./books";
 
 export type TextKey = keyof typeof dict;
 
+/** Places in a sentence that hold a Bible book or reference; these get the name the reader knows. */
+const BOOK_PLACES = /^(book|bookName|boek|ref|reference|passage|bijbel)\d*$/;
+const show = (name: string, value: string) => (BOOK_PLACES.test(name) ? refLabel(value) : value);
+
 export function tr(key: TextKey, params?: Record<string, unknown>): string {
   const text: string = dict[key] ?? key;
-  return params ? text.replace(/\{(\w+)\}/g, (all, name) => (name in params ? String(params[name]) : all)) : text;
+  return params
+    ? text.replace(/\{(\w+)\}/g, (all, name) => (name in params ? show(name, String(params[name])) : all))
+    : text;
 }
 
 /**
@@ -27,6 +34,6 @@ export function tr(key: TextKey, params?: Record<string, unknown>): string {
 export function rich(text: string, parts: Record<string, ReactNode>): ReactNode {
   return text.split(/(\{\w+\})/g).map((piece, i) => {
     const name = /^\{(\w+)\}$/.exec(piece)?.[1];
-    return <Fragment key={i}>{name && name in parts ? parts[name] : piece}</Fragment>;
+    return <Fragment key={i}>{name && name in parts ? (typeof parts[name] === "string" ? show(name, parts[name]) : parts[name]) : piece}</Fragment>;
   });
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useState, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -140,8 +141,8 @@ export function CreateNoteModal({
   };
 
   const displayVerseText = () => {
-    if (scope === "hoofdstuk") return `(Heel ${book} ${chapter})`;
-    if (scope === "gedeelte")  return `(Verzen ${verseStart}-${verseEnd})`;
+    if (scope === "hoofdstuk") return tr("components.study.CreateNoteModal.heel", { ref: `${book} ${chapter}` });
+    if (scope === "gedeelte")  return tr("components.study.CreateNoteModal.verzen", { from: verseStart, to: verseEnd });
     return verseText;
   };
 
@@ -286,7 +287,7 @@ export function CreateNoteModal({
               )}
 
               <div className="mt-3 rounded-[12px] bg-sunken px-4 py-3">
-                <p className="text-[14px] font-semibold text-[var(--accent-ink)]">{computedReference()}</p>
+                <p className="text-[14px] font-semibold text-[var(--accent-ink)]">{refLabel(computedReference())}</p>
                 {scope === "vers" && verseText && (
                   <p className="bs-verse mt-[5px] text-[14.5px] leading-[1.6]">{verseText}</p>
                 )}

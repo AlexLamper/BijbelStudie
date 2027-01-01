@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import { tr } from "../../../lib/i18n";
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
@@ -145,7 +146,7 @@ export default function HeroDemo() {
             key={`${book}-${chapter}`}
             type="button"
             onClick={() => go(i)}
-            aria-label={`${book} ${chapter}:${focus}`}
+            aria-label={refLabel(`${book} ${chapter}:${focus}`)}
             aria-current={i === index ? 'step' : undefined}
             className="flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
           >

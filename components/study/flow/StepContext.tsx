@@ -1,5 +1,6 @@
 'use client';
 
+import { bookLabel } from "../../../lib/i18n/books";
 import { tr, rich } from "../../../lib/i18n";
 import React from 'react';
 import Link from 'next/link';
@@ -43,7 +44,7 @@ export default function StepContext({
   chapter: number;
   eyebrow?: string;
 }) {
-  const heading = context.book ? tr("components.study.flow.StepContext.de-wereld-van", { name: context.book.name }) : tr("components.study.flow.StepContext.bijbelse-context");
+  const heading = context.book ? tr("components.study.flow.StepContext.de-wereld-van", { name: bookLabel(context.book.name) }) : tr("components.study.flow.StepContext.bijbelse-context");
 
   return (
     <LessonLayout
@@ -90,7 +91,7 @@ export default function StepContext({
               {/* Neutral on purpose: a guest lands on /bijbelboeken/<slug>, a
                   member is redirected to the book's study (lib/memberRedirects.ts).
                   Both show how the whole book is built. */}
-              <span className={`font-semibold ${INK}`}>{rich(tr("components.study.flow.StepContext.meer-over"), { name: context.book.name })}</span>
+              <span className={`font-semibold ${INK}`}>{rich(tr("components.study.flow.StepContext.meer-over"), { name: bookLabel(context.book.name) })}</span>
               <span className="mt-[2px] block">{tr("components.study.flow.StepContext.de-opbouw-en-hoofdlijn-van-het")}</span>
             </Link>
           ) : null}

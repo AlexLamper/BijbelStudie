@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useState, useEffect, Suspense, useMemo, useRef } from 'react';
 import { useTranslation } from '../i18n/client';
@@ -84,7 +85,7 @@ async function recordLesson(studyId: string, studyTitle: string, lesson: Lesson)
     if (data.xp?.awarded) {
       toast({
         title: `+${data.xp.awarded} XP`,
-        description: data.xp.levelledUp ? tr("app.lezen.page.niveau-bereikt", { level: data.xp.level }) : studyTitle,
+        description: data.xp.levelledUp ? tr("app.lezen.page.niveau-bereikt", { level: data.xp.level }) : refLabel(studyTitle),
       });
     }
     return data;
@@ -106,7 +107,7 @@ function CompletionOverlay({ study, onClose }: { study: ActiveStudy; onClose: ()
       <div role="dialog" aria-modal="true" aria-label={tr("app.lezen.page.studie-voltooid")} className="bs-modal flex w-full max-w-[400px] flex-col items-center text-center">
         <PathArt name="chestOpen" size={104} ground={false} />
         <h2 className="bs-h1 mt-3 text-ink">{tr("app.lezen.page.studie-voltooid-2")}</h2>
-        <p className="bs-body mt-2">{rich(tr("app.lezen.page.je-hebt-alle-lessen-afgerond-van"), { lessons: study.lessons.length, b: <b className="text-ink">{study.studyTitle}</b> })}</p>
+        <p className="bs-body mt-2">{rich(tr("app.lezen.page.je-hebt-alle-lessen-afgerond-van"), { lessons: study.lessons.length, b: <b className="text-ink">{refLabel(study.studyTitle)}</b> })}</p>
         <button type="button" autoFocus onClick={onClose} className={btn('p', 'lg', true, 'mt-5')}>{tr("app.lezen.page.sluiten")}</button>
       </div>
     </div>
@@ -148,10 +149,10 @@ function MiniStudyBar({
     <div role="region" aria-label={tr("app.lezen.page.studie")} className="flex flex-none items-center gap-3 border-t border-line bg-surface px-5 py-3 max-md:flex-wrap max-md:gap-y-2.5 max-md:px-3">
       <div className="min-w-0 flex-1 max-md:basis-[calc(100%-52px)]">
         <div className="mb-[7px] flex items-baseline gap-2">
-          <span className="bs-trunc min-w-0 font-bold text-ink" title={study.studyTitle}>{study.studyTitle}</span>
+          <span className="bs-trunc min-w-0 font-bold text-ink" title={refLabel(study.studyTitle)}>{refLabel(study.studyTitle)}</span>
           <span className="bs-small bs-trunc min-w-0 flex-1" title={lesson?.title || ''}>
             {lesson?.title}
-            {lesson?.verseRange && ` · ${lesson.book} ${lesson.chapter}:${lesson.verseRange}`}
+            {lesson?.verseRange && ` · ${refLabel(`${lesson.book} ${lesson.chapter}:${lesson.verseRange}`)}`}
           </span>
           <span className="bs-small bs-num flex-none">{rich(tr("app.lezen.page.les-van"), { lessonIdx: lessonIdx + 1, total: total })}</span>
         </div>
@@ -650,11 +651,11 @@ function StudyPageInner() {
                 <button
                   type="button"
                   onClick={handleCrossRefBack}
-                  title={c('back_to', { ref: crossRefBack.label })}
+                  title={c('back_to', { ref: refLabel(crossRefBack.label) })}
                   className="bs-chip h-[30px] min-w-0"
                 >
                   <ArrowLeft size={14} strokeWidth={2.4} aria-hidden className="flex-none" />
-                  <span className="bs-trunc">{c('back_to', { ref: crossRefBack.label })}</span>
+                  <span className="bs-trunc">{c('back_to', { ref: refLabel(crossRefBack.label) })}</span>
                 </button>
               ) : null
             }

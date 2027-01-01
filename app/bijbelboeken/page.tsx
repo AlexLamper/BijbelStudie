@@ -1,3 +1,4 @@
+import { bookLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -116,7 +117,7 @@ export default function BijbelboekenPage() {
       pageUrl: url,
       name: tr("app.bijbelboeken.page.de-66-boeken-van-de-bijbel"),
       items: BIBLE_BOOKS.map(book => ({
-        name: book.name,
+        name: bookLabel(book.name),
         path: `/bijbelboeken/${book.slug}`,
         description: book.theme,
       })),
@@ -241,7 +242,7 @@ function OrderedBooks({ title, books }: { title: string; books: BibleBook[] }) {
               href={`/bijbelboeken/${book.slug}`}
               className="text-ink-body no-underline hover:text-teal-dark hover:underline dark:hover:text-teal-400"
             >
-              {book.name}
+              {bookLabel(book.name)}
             </Link>
           </li>
         ))}
@@ -313,7 +314,7 @@ function GenreGroup({ genre, books }: { genre: BookGenre; books: BibleBook[] }) 
               </span>
               <span className="min-w-0">
                 <span className="block text-[14.5px] font-semibold text-ink group-hover:text-teal-dark dark:group-hover:text-teal-400">
-                  {book.name}
+                  {bookLabel(book.name)}
                 </span>
                 <span className="mt-0.5 block text-[12px] leading-[1.5] text-ink-muted">
                   {book.chapters} {book.chapters === 1 ? tr("app.bijbelboeken.page.hoofdstuk") : tr("app.bijbelboeken.page.hoofdstukken")} · {book.theme}

@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import { tr, rich } from "../../../lib/i18n";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -348,7 +349,7 @@ function SignedInCompletion({
   const tiles = [
     { value: awarded > 0 ? `+${xp}` : '0', label: tr("components.study.flow.LessonCompleteCard.xp-verdiend") },
     hasQuiz
-      ? { value: `${quizScore}/${quizTotal}`, label: 'goed beantwoord' }
+      ? { value: `${quizScore}/${quizTotal}`, label: tr("components.study.flow.LessonCompleteCard.goed-beantwoord") }
       : { value: `${done}/${lessonsTotal}`, label: tr("components.study.flow.LessonCompleteCard.lessen-af") },
     { value: learn ? String(learn.streak) : '-', label: learn?.streak === 1 ? tr("components.study.flow.LessonCompleteCard.dag-op-rij") : tr("components.study.flow.LessonCompleteCard.dagen-op-rij") },
     { value: `${pct}%`, label: tr("components.study.flow.LessonCompleteCard.van-de-studie") },
@@ -367,11 +368,11 @@ function SignedInCompletion({
           </h1>
           <p className={`mt-2 text-[15px] ${INK_MUTED}`}>
             {rich(tr("components.study.flow.LessonCompleteCard.gelezen"), { passageReference: passageReference, minuten: summary.minutesSpent
-              ? ` in ${summary.minutesSpent} ${summary.minutesSpent === 1 ? tr("components.study.flow.LessonCompleteCard.minuut") : tr("components.study.flow.LessonCompleteCard.minuten")}`
+              ? tr("components.study.flow.LessonCompleteCard.in", { aantal: `${summary.minutesSpent} ${summary.minutesSpent === 1 ? tr("components.study.flow.LessonCompleteCard.minuut") : tr("components.study.flow.LessonCompleteCard.minuten")}` })
               : '' })}</p>
           {(summary.levelledUp || summary.newBadges.length > 0) && (
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-              {summary.levelledUp && <RewardChip icon={Trophy} label={tr("components.study.flow.LessonCompleteCard.nieuw-level")} detail="bereikt" />}
+              {summary.levelledUp && <RewardChip icon={Trophy} label={tr("components.study.flow.LessonCompleteCard.nieuw-level")} detail={tr("components.study.flow.LessonCompleteCard.bereikt")} />}
               {summary.newBadges.map((badge) => (
                 <RewardChip key={badge} icon={Award} label={badgeLabel(badge)} detail={badgeDescription(badge)} />
               ))}
@@ -387,7 +388,7 @@ function SignedInCompletion({
 
         <div className="mt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className={`text-[14px] font-bold ${INK}`}>{studyTitle}</span>
+            <span className={`text-[14px] font-bold ${INK}`}>{refLabel(studyTitle)}</span>
             <span className={`text-[13px] ${INK_MUTED}`}>
               {rich(tr("components.study.flow.LessonCompleteCard.van-lessen"), { done: done, lessonsTotal: lessonsTotal })}</span>
           </div>
@@ -482,7 +483,7 @@ function ChapterCompletion({
           <CheckDisc />
           <p className="mt-8 text-[11px] font-bold uppercase tracking-[1.1px] text-les-accent">{tr("components.study.flow.LessonCompleteCard.hoofdstuk-bestudeerd")}</p>
           <h1 className={`mt-1 text-[26px] font-bold leading-tight tracking-[-0.4px] text-balance ${INK}`}>
-            {chapter.bookName} {chapter.chapter}
+            {refLabel(`${chapter.bookName} ${chapter.chapter}`)}
           </h1>
           <p className={`mt-1.5 text-[13px] ${INK_MUTED}`}>
             {wholeBook
@@ -492,7 +493,7 @@ function ChapterCompletion({
 
           {(summary.levelledUp || summary.newBadges.length > 0) && (
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-              {summary.levelledUp && <RewardChip icon={Trophy} label={tr("components.study.flow.LessonCompleteCard.nieuw-level")} detail="bereikt" />}
+              {summary.levelledUp && <RewardChip icon={Trophy} label={tr("components.study.flow.LessonCompleteCard.nieuw-level")} detail={tr("components.study.flow.LessonCompleteCard.bereikt")} />}
               {summary.newBadges.map((badge) => (
                 <RewardChip
                   key={badge}

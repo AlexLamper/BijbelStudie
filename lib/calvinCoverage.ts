@@ -156,7 +156,7 @@ const ENGLISH_CODES: Readonly<Record<string, BookCode>> = {
   '1 corinthians': '1COR', '2 corinthians': '2COR', galatians: 'GAL', ephesians: 'EPH',
   philippians: 'PHIL', colossians: 'COL', '1 thessalonians': '1THESS',
   '2 thessalonians': '2THESS', '1 timothy': '1TIM', '2 timothy': '2TIM', titus: 'TITUS',
-  philemon: 'PHLM', hebrews: tr("lib.calvinCoverage.heb"), james: 'JAS', '1 peter': '1PET', '2 peter': '2PET',
+  philemon: 'PHLM', hebrews: 'HEB', james: 'JAS', '1 peter': '1PET', '2 peter': '2PET',
   '1 john': '1JOHN', '2 john': '2JOHN', '3 john': '3JOHN', jude: 'JUDE', revelation: 'REV',
 };
 
@@ -196,7 +196,8 @@ export function isCalvinSource(sourceId: string | null | undefined): boolean {
  * The string calvijn_nl carries for every chapter without real text. Must stay
  * identical to PLACEHOLDER in bijbelapi-data/scripts/calvijn/assemble.py.
  */
-export const CALVIJN_PLACEHOLDER_NL = tr("lib.calvinCoverage.dit-hoofdstuk-is-nog-niet-in");
+// i18n-ignore: compared with the data, so the same in every language.
+export const CALVIJN_PLACEHOLDER_NL = "Dit hoofdstuk is nog niet in het Nederlands beschikbaar.";
 
 function isPlaceholderText(text: unknown): boolean {
   if (typeof text !== 'string') return true;

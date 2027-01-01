@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
@@ -66,7 +67,7 @@ export default function SavedStudies() {
         next.splice(Math.min(index, next.length), 0, study)
         return next
       })
-      setError(tr("app.notities.SavedStudies.kon-niet-worden-verwijderd-uit-je", { title: study.title }))
+      setError(tr("app.notities.SavedStudies.kon-niet-worden-verwijderd-uit-je", { title: refLabel(study.title) }))
     }
   }
 
@@ -103,14 +104,14 @@ export default function SavedStudies() {
               <li key={study.id} className="bs-tile flex min-w-0 flex-col p-3.5">
                 <Link href={`/studies/${study.id}`} className="block min-w-0 flex-1 no-underline">
                   <PathArt name={artName(study.passage)} size={96} className="mx-auto" />
-                  <h3 className="bs-h3 mt-2 line-clamp-2">{study.title}</h3>
+                  <h3 className="bs-h3 mt-2 line-clamp-2">{refLabel(study.title)}</h3>
                   <p className="bs-small">{rich(tr("app.notities.SavedStudies.min"), { kind: study.kind, lessons: lessons, avgMinutes: study.avgMinutes })}</p>
-                  <p className="bs-small truncate">{study.passage}</p>
+                  <p className="bs-small truncate">{refLabel(study.passage)}</p>
                 </Link>
                 <button
                   type="button"
                   onClick={() => void unsave(study)}
-                  aria-label={tr("app.notities.SavedStudies.niet-meer-bewaren", { title: study.title })}
+                  aria-label={tr("app.notities.SavedStudies.niet-meer-bewaren", { title: refLabel(study.title) })}
                   className="bs-btn bs-btn-t bs-btn-sm -ml-3.5 mt-2 self-start"
                 >{tr("app.notities.SavedStudies.niet-meer-bewaren-2")}</button>
               </li>

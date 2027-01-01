@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -290,7 +291,7 @@ export default function PathNodes({
               >
                 <Caret at={x - cardLeft} size={px(12)} className="bg-surface" />
                 <h2 className="bs-h2">{node.title}</h2>
-                <p className="bs-meta mb-3 mt-0.5">{withoutTime(node.subtitle)}</p>
+                <p className="bs-meta mb-3 mt-0.5">{withoutTime(node.subtitle).split(' - ').map(refLabel).join(' - ')}</p>
                 <Btn
                   full
                   kind={node.state === 'done' ? 's' : 'p'}

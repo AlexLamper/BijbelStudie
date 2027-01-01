@@ -4,6 +4,7 @@
  * The chapter as a walk. A picture on top travels along; below it the scene
  * unfolds one beat per tap, with now and then a question back at the reader.
  */
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -74,7 +75,7 @@ export default function Journey({
         {/* On a wide screen the picture stays beside the text; on a small one it sits under the title. */}
         <div className={pictured ? 'lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-7' : ''}>
           <div className="mb-2.5 min-w-0">
-            <Stage>{now.ref}</Stage>
+            <Stage>{refLabel(now.ref)}</Stage>
             <h1 className={`mt-[3px] ${TITLE}`}>{now.title}</h1>
           </div>
           {pictured ? (

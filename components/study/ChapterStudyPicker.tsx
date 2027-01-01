@@ -1,5 +1,6 @@
 'use client';
 
+import { bookLabel, refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -146,13 +147,13 @@ export default function ChapterStudyPicker({
                 {Array.from({ length: book.chapters }, (_, index) => index + 1).map((chapter) => {
                   const isStudied = studied.get(book.slug)?.has(chapter) ?? false;
                   const isRead = read.get(book.slug)?.has(chapter) ?? false;
-                  const state = isStudied ? ', bestudeerd' : isRead ? ', gelezen' : '';
+                  const state = isStudied ? tr("components.study.ChapterStudyPicker.bestudeerd-2") : isRead ? tr("components.study.ChapterStudyPicker.gelezen-2") : '';
                   return (
                     <li key={chapter}>
                       <button
                         type="button"
                         data-track="chapter_study_picker_choose"
-                        aria-label={`${book.name} ${chapter}${state}`}
+                        aria-label={`${refLabel(`${book.name} ${chapter}`)}${state}`}
                         onClick={() => {
                           onOpenChange(false);
                           router.push(chapterStudyPath(book.slug, chapter));
@@ -197,7 +198,7 @@ export default function ChapterStudyPicker({
                             onClick={() => setBook(candidate)}
                             className="flex w-full items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-left text-[13.5px] text-ink-body transition-colors hover:bg-line-soft"
                           >
-                            <span className="truncate">{candidate.name}</span>
+                            <span className="truncate">{bookLabel(candidate.name)}</span>
                             <span className="flex-none text-[11.5px] text-ink-faint tabular-nums">
                               {studiedCount > 0 ? `${studiedCount}/${candidate.chapters}` : candidate.chapters}
                             </span>

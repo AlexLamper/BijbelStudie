@@ -40,7 +40,7 @@ export function DailyGoalCard({ xpToday, xpGoal, xpTotal, onClick }: { xpToday: 
   const goalLine = reached ? tr("components.learn.SideCards.dagdoel-gehaald") : hasGoal ? tr("components.learn.SideCards.verdien-xp", { xpGoal: xpGoal }) : tr("components.learn.SideCards.verdien-xp-met-een-les");
   const total = xpTotal.toLocaleString(INTL_LOCALE);
   const aria = hasGoal
-    ? tr("components.learn.SideCards.dagdoel-van-xp-xp-in-totaal", { xpToday: xpToday, xpGoal: xpGoal, gehaald: reached ? ', gehaald' : '', total: total })
+    ? tr("components.learn.SideCards.dagdoel-van-xp-xp-in-totaal", { xpToday: xpToday, xpGoal: xpGoal, gehaald: reached ? tr("components.learn.SideCards.gehaald") : '', total: total })
     : tr("components.learn.SideCards.dagdoel-xp-vandaag-xp-in-totaal", { xpToday: xpToday, total: total });
 
   return (
@@ -96,7 +96,7 @@ export function StudyFactsCard({ onClick, type, count, hours, done }: { onClick:
     >
       <span className="bs-h3 block">{tr("components.learn.SideCards.over-deze-studie")}</span>
       <Fact art="bookOpen" label={tr("components.learn.SideCards.soort")} value={kind} />
-      <Fact art="trail" label={tr("components.learn.SideCards.lessen")} value={`${done} van ${count} klaar`} />
+      <Fact art="trail" label={tr("components.learn.SideCards.lessen")} value={tr("components.learn.SideCards.van-klaar", { done: done, count: count })} />
       <Fact art="hourglass" label={tr("components.learn.SideCards.tijd")} value={hours} />
     </button>
   );

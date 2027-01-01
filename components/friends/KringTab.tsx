@@ -17,8 +17,18 @@ import { FriendRowLink, GRID, PANEL, PanelHead, TEXT_BTN } from "./ui"
 /** "Je vrienden": who waits for an answer, the kring with a filter, and who to add. The app's friends_kring_tab.dart. */
 
 const MONTHS = [
-  "januari", "februari", "maart", "april", "mei", "juni",
-  "juli", "augustus", "september", "oktober", "november", "december",
+  tr("components.friends.KringTab.januari"),
+  tr("components.friends.KringTab.februari"),
+  tr("components.friends.KringTab.maart"),
+  tr("components.friends.KringTab.april"),
+  tr("components.friends.KringTab.mei"),
+  tr("components.friends.KringTab.juni"),
+  tr("components.friends.KringTab.juli"),
+  tr("components.friends.KringTab.augustus"),
+  tr("components.friends.KringTab.september"),
+  tr("components.friends.KringTab.oktober"),
+  tr("components.friends.KringTab.november"),
+  tr("components.friends.KringTab.december"),
 ]
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const first = (r: FriendRequestView) => r.user.name.trim().split(" ")[0] || tr("components.friends.KringTab.iemand")

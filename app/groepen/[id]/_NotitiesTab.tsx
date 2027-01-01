@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../../lib/i18n/books";
 import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr } from "../../../lib/i18n";
 import { useEffect, useState } from "react"
@@ -81,7 +82,7 @@ export default function NotitiesTab({ groupId }: { groupId: string }) {
                   </div>
                   {note.verseReference && (
                     <p className="text-[13px] font-bold mb-1.5 text-[var(--accent-ink)]">
-                      {note.verseReference}
+                      {refLabel(note.verseReference)}
                     </p>
                   )}
                   <p className="bs-body line-clamp-4 break-words">

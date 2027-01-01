@@ -57,7 +57,7 @@ const CSS = `
 /** The two lines and the text under the shut chest. */
 function shutCopy(from: ProGift["from"]): [string, string, string] {
   if (from?.role === "inviter") return [tr("components.pricing.ProGiftDialog.heeft-een-cadeau", { name: from.name }), tr("components.pricing.ProGiftDialog.voor-je"), tr("components.pricing.ProGiftDialog.omdat-je-de-uitnodiging-hebt-aangenomen")]
-  if (from?.role === "friend") return [`${from.name} doet mee`, "dankzij jou", tr("components.pricing.ProGiftDialog.daar-hoort-een-cadeau-bij")]
+  if (from?.role === "friend") return [tr("components.pricing.ProGiftDialog.doet-mee", { name: from.name }), tr("components.pricing.ProGiftDialog.dankzij-jou"), tr("components.pricing.ProGiftDialog.daar-hoort-een-cadeau-bij")]
   return [tr("components.pricing.ProGiftDialog.er-ligt-een-cadeau"), tr("components.pricing.ProGiftDialog.voor-je-klaar"), tr("components.pricing.ProGiftDialog.van-bijbelstudie-speciaal-voor-jou")]
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import { useState } from "react";
 import Link from "next/link";
@@ -98,8 +99,8 @@ function WithRefs({
                 onClick={() => toggle(i)}
                 aria-expanded={isOpen(i)}
                 aria-controls={`${blockKey}-ref-${i}`}
-                aria-label={tr("components.bronnen.BronBlocks.schrifttekst", { label: ref.label })}
-                title={ref.label}
+                aria-label={tr("components.bronnen.BronBlocks.schrifttekst", { label: refLabel(ref.label) })}
+                title={refLabel(ref.label)}
                 className={`ml-1 inline-flex h-[18px] min-w-[20px] items-center justify-center rounded-[6px] px-1 align-[0.35em] font-sans text-[11px] font-bold leading-none tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
                   isOpen(i)
                     ? "bg-[#0F766E] text-white"

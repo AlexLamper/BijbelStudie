@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useState, useEffect } from "react";
 import { X, Palette, Lock, Users } from "lucide-react";
@@ -211,7 +212,7 @@ export function EditNoteModal({
       <div className="space-y-6">
         {/* The verse the note belongs to. */}
         <div className="rounded-[12px] px-4 py-3" style={{ background: "var(--surface-sunken)" }}>
-          <div className="bs-link">{note.verseReference} ({note.translation})</div>
+          <div className="bs-link">{refLabel(note.verseReference)} ({note.translation})</div>
           <p className="bs-verse mt-1 text-[14.5px] leading-[1.6]">{note.verseText}</p>
         </div>
 

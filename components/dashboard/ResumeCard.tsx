@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
@@ -31,7 +32,8 @@ function parts(item: ResumeItem): { title: string; line: string } {
 export default function ResumeCard({ resume }: { resume: DashboardResume | null }) {
   const item = resume?.primary
   if (!item || item.kind === "start") return null
-  const { title, line } = parts(item)
+  const { title: rawTitle, line } = parts(item)
+  const title = refLabel(rawTitle)
   const percent =
     item.kind === "study" && item.progress && item.progress.total > 0
       ? Math.round((item.progress.done / item.progress.total) * 100)

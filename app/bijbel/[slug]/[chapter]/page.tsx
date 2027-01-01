@@ -1,3 +1,4 @@
+import { bookLabel } from "../../../../lib/i18n/books";
 import { tr, rich } from "../../../../lib/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -112,7 +113,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     keywords: [
       label.toLowerCase(),
       `${label.toLowerCase()} statenvertaling`,
-      `${book.name.toLowerCase()} ${n} bijbel`,
+      `${bookLabel(book.name).toLowerCase()} ${n} bijbel`,
     ],
   });
 
@@ -120,7 +121,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // the title and description, which would make 1,189 distinct /og URLs, each
   // rendered on its first fetch. 66 cards cover the same ground.
   const card = ogImageUrl({
-    title: `${book.name} - Statenvertaling`,
+    title: `${bookLabel(book.name)} - Statenvertaling`,
     subtitle: tr("app.bijbel.slug.chapter.page.de-volledige-tekst-hoofdstuk-voor-hoofdstuk"),
     eyebrow: testamentLabel(book),
   });
@@ -133,7 +134,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           url: card,
           width: OG_IMAGE_WIDTH,
           height: OG_IMAGE_HEIGHT,
-          alt: tr("app.bijbel.slug.chapter.page.in-de-statenvertaling", { sITE_NAME: SITE_NAME, name: book.name }),
+          alt: tr("app.bijbel.slug.chapter.page.in-de-statenvertaling", { sITE_NAME: SITE_NAME, name: bookLabel(book.name) }),
           type: "image/png",
         },
       ],
@@ -176,7 +177,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
   const crumbs = [
     { name: tr("app.bijbel.slug.chapter.page.home"), path: "/" },
     { name: tr("app.bijbel.slug.chapter.page.bijbelboeken"), path: "/bijbelboeken" },
-    { name: book.name, path: bookPath },
+    { name: bookLabel(book.name), path: bookPath },
     { name: label, path },
   ];
 
@@ -191,11 +192,11 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
     breadcrumbNode(crumbs, url)
   );
 
-  const verseCount = verses.length === 1 ? tr("app.bijbel.slug.chapter.page.1-vers") : `${verses.length} verzen`;
+  const verseCount = verses.length === 1 ? tr("app.bijbel.slug.chapter.page.1-vers") : tr("app.bijbel.slug.chapter.page.verzen", { count: verses.length });
   const position =
     book.chapters === 1
-      ? tr("app.bijbel.slug.chapter.page.het-enige-hoofdstuk-van", { name: book.name, verseCount: verseCount })
-      : tr("app.bijbel.slug.chapter.page.van-in", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: book.chapters, name: book.name, verseCount: verseCount });
+      ? tr("app.bijbel.slug.chapter.page.het-enige-hoofdstuk-van", { name: bookLabel(book.name), verseCount: verseCount })
+      : tr("app.bijbel.slug.chapter.page.van-in", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: book.chapters, name: bookLabel(book.name), verseCount: verseCount });
 
   return (
     <ContentShell crumbs={crumbs}>
@@ -293,7 +294,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                   href={bijbelquizBookUrl(book.position)}
                   rel="noopener"
                   className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
-                >{rich(tr("app.bijbel.slug.chapter.page.test-je-kennis-van-in-bijbelquiz"), { name: book.name })}</a>
+                >{rich(tr("app.bijbel.slug.chapter.page.test-je-kennis-van-in-bijbelquiz"), { name: bookLabel(book.name) })}</a>
               </p>
             </section>
 
@@ -327,14 +328,14 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
               <dl className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-x-6">
                 <Fact label={tr("app.bijbel.slug.chapter.page.bijbelboek")}>
                   {rich(tr("app.bijbel.slug.chapter.page.boek-van-66"), { link: <Link href={bookPath} prefetch={false} className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400">
-                    {book.name}
+                    {bookLabel(book.name)}
                   </Link>, position: book.position })}</Fact>
                 <Fact label={tr("app.bijbel.slug.chapter.page.testament")}>{testamentLabel(book)}</Fact>
                 <Fact label={tr("app.bijbel.slug.chapter.page.genre")}>{book.genre}</Fact>
                 <Fact label={tr("app.bijbel.slug.chapter.page.plaats-in-het-boek")}>
                   {book.chapters === 1
                     ? tr("app.bijbel.slug.chapter.page.het-enige-hoofdstuk")
-                    : `${isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk")} ${n} van ${book.chapters}${n === book.chapters ? (isPsalm ? tr("app.bijbel.slug.chapter.page.de-laatste") : tr("app.bijbel.slug.chapter.page.het-laatste")) : ""}`}
+                    : tr("app.bijbel.slug.chapter.page.van", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: book.chapters, laatste: n === book.chapters ? (isPsalm ? tr("app.bijbel.slug.chapter.page.de-laatste") : tr("app.bijbel.slug.chapter.page.het-laatste")) : "" })}
                 </Fact>
               </dl>
 
@@ -348,8 +349,8 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                       <span className="min-w-0">
                         <strong className="block text-[14px] font-bold text-ink">
                           {book.chapters === 1
-                            ? `${book.name}: ${section.title}`
-                            : `${isPsalm ? tr("app.bijbel.slug.chapter.page.deze-psalm") : tr("app.bijbel.slug.chapter.page.dit-hoofdstuk")} hoort bij: ${section.title}`}
+                            ? `${bookLabel(book.name)}: ${section.title}`
+                            : tr("app.bijbel.slug.chapter.page.hoort-bij", { hoofdstuk: isPsalm ? tr("app.bijbel.slug.chapter.page.deze-psalm") : tr("app.bijbel.slug.chapter.page.dit-hoofdstuk"), title: section.title })}
                         </strong>
                         <span className="mt-0.5 block max-w-[44rem] text-[13.5px] leading-[1.65] text-ink-muted">
                           {section.summary}
@@ -362,11 +363,11 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
 
               {keyVerses.length > 0 && (
                 <p className="mt-4 text-[14px] leading-[1.65] text-ink-body">
-                  {rich(tr("app.bijbel.slug.chapter.page.van-in-2"), { kernverzen: keyVerses.length === 1 ? tr("app.bijbel.slug.chapter.page.kernvers") : tr("app.bijbel.slug.chapter.page.kernverzen"), name: book.name, hoofdstuk: isPsalm ? tr("app.bijbel.slug.chapter.page.deze-psalm-2") : tr("app.bijbel.slug.chapter.page.dit-hoofdstuk-2"), span: keyVerses.map((k, i) => (
+                  {rich(tr("app.bijbel.slug.chapter.page.van-in-2"), { kernverzen: keyVerses.length === 1 ? tr("app.bijbel.slug.chapter.page.kernvers") : tr("app.bijbel.slug.chapter.page.kernverzen"), name: bookLabel(book.name), hoofdstuk: isPsalm ? tr("app.bijbel.slug.chapter.page.deze-psalm-2") : tr("app.bijbel.slug.chapter.page.dit-hoofdstuk-2"), span: keyVerses.map((k, i) => (
                     <span key={k.ref}>
                       {i > 0 && ", "}
                       <a href={`#v${k.from}`} className="font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400">
-                        {k.from === k.to ? tr("app.bijbel.slug.chapter.page.vers", { from: k.from }) : `vers ${k.from}-${k.to}`}
+                        {k.from === k.to ? tr("app.bijbel.slug.chapter.page.vers", { from: k.from }) : tr("app.bijbel.slug.chapter.page.vers-2", { from: k.from, to: k.to })}
                       </a>
                     </span>
                   )) })}</p>
@@ -436,12 +437,12 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
           links={[
             {
               href: bookPath,
-              label: tr("app.bijbel.slug.chapter.page.alles-over", { name: book.name }),
+              label: tr("app.bijbel.slug.chapter.page.alles-over", { name: bookLabel(book.name) }),
               description: tr("app.bijbel.slug.chapter.page.samenvatting-schrijver-opbouw-en-alle-hoofdstukk"),
             },
             {
               href: `/studies/${bookStudyId(book.slug)}`,
-              label: `${book.name} bestuderen`,
+              label: tr("app.bijbel.slug.chapter.page.bestuderen", { name: bookLabel(book.name) }),
               description: tr("app.bijbel.slug.chapter.page.een-begeleide-studie-door-het-hele"),
             },
             {

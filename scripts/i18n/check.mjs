@@ -18,7 +18,8 @@ const nl = load("nl"), keys = Object.keys(nl);
 const holes = s => [...s.matchAll(/\{\w+\}/g)].map(m => m[0]).sort().join(" ");
 const edge = s => `${/^\s/.test(s)}${/\s$/.test(s)}`;
 /** Words that exist in Dutch and not in the other languages we ship. */
-const DUTCH = /\b(het|een|jouw|niet|je|jij|wordt|hebt|geen|deze|naar|nog|lees|vers[ie]?en|hoofdstuk(ken)?|uitleg|bijbelstudie)\b/i;
+// Words that are Dutch and nothing else in the languages we make ("je" is French and German too).
+const DUTCH = /\b(het|een|jouw|niet|jij|wordt|hebt|geen|deze|naar|nog|lees|versen|versie|versies|hoofdstuk(ken)?|uitleg|bijbelstudie)\b/i;
 
 function faults(lang) {
   const dict = load(lang), out = [];

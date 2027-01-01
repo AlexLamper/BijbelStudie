@@ -245,7 +245,7 @@ export function SubscriptionSection() {
   // Their own tariff: an existing subscriber keeps the price they took
   // (monthly €9,99, yearly €89,99), which is no longer what PLANS sells.
   const ownCents = state.amountCents ?? (state.interval === "annual" ? plans.annual.amountCents : state.interval === "weekly" ? plans.weekly.amountCents : LEGACY_MONTHLY_CENTS)
-  const ownPeriod = state.interval === "annual" ? "per jaar, in één keer gefactureerd" : state.interval === "weekly" ? "per week, wekelijks gefactureerd" : "per maand, maandelijks gefactureerd"
+  const ownPeriod = state.interval === "annual" ? tr("components.settings.SubscriptionSection.per-jaar-in-een-keer-gefactureerd") : state.interval === "weekly" ? tr("components.settings.SubscriptionSection.per-week-wekelijks-gefactureerd") : tr("components.settings.SubscriptionSection.per-maand-maandelijks-gefactureerd")
   const plan = { billedLabel: `${euro(ownCents)} ${ownPeriod}` }
 
   return (

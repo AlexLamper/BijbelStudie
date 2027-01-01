@@ -211,7 +211,7 @@ export default function ProOfferDialog() {
   const deal = annualDeal(live?.weekly, live?.annual)
   const plan = { ...PLANS[interval], amountCents: amountCents(interval) }
   const billedLabel = (key: BillingInterval) =>
-    `${euro(amountCents(key))} per ${key === "annual" ? "jaar, in één keer" : "week, wekelijks"} gefactureerd`
+    key === "annual" ? tr("components.pricing.ProOfferDialog.per-jaar-in-een-keer-gefactureerd", { prijs: euro(amountCents(key)) }) : tr("components.pricing.ProOfferDialog.per-week-wekelijks-gefactureerd", { prijs: euro(amountCents(key)) })
   // After the reverse trial the offer leads with the reader's own top feature
   // and numbers ("Je stelde 9 vragen aan de AI in 3 dagen"), not a generic pitch.
   const mine = personal && !personal.isPro ? personal.personal : null

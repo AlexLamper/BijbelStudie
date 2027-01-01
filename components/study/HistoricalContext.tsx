@@ -1,5 +1,6 @@
 'use client';
 
+import { bookLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useState, useEffect } from 'react';
 import { Images } from 'lucide-react';
@@ -106,7 +107,7 @@ export default function HistoricalContext({ book, chapter, preferences }: Histor
     <div className="flex h-full min-w-0 flex-col overflow-hidden">
       <div className={cn(s.head, 'max-md:px-4')}>
         <PathArt name={art} size={40} ground={false} />
-        <h2 className="bs-h3 bs-trunc min-w-0 flex-1 text-ink">{book}</h2>
+        <h2 className="bs-h3 bs-trunc min-w-0 flex-1 text-ink">{bookLabel(book)}</h2>
         <button type="button" onClick={() => setShowImages(v => !v)} aria-expanded={showImages} className={btn('t', 'sm')}>
           <Images size={16} aria-hidden />
           {showImages ? tr("components.study.HistoricalContext.verberg-afbeeldingen") : tr("components.study.HistoricalContext.toon-afbeeldingen")}

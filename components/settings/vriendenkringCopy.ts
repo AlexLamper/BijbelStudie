@@ -71,7 +71,7 @@ export const AUTO_SHARE_COPY = {
     hint:
       tr("components.settings.vriendenkringCopy.je-toestemming-om-een-notitie-namens") +
       tr("components.settings.vriendenkringCopy.prive-alleen-een-notitie-die-je") +
-      'ziet is een kopie - pas je de notitie later aan, dan verandert dat bericht niet mee.',
+      tr("components.settings.vriendenkringCopy.ziet-is-een-kopie-pas-je"),
   },
 } as const;
 
@@ -110,7 +110,7 @@ export const CONTACT_ALERTS_COPY = {
     tr("components.settings.vriendenkringCopy.de-app-bewaart-dan-versleutelde-codes") +
     tr("components.settings.vriendenkringCopy.nooit-de-namen-of-nummers-zelf") +
     tr("components.settings.vriendenkringCopy.dan-krijg-je-een-melding-hooguit") +
-    'meteen weg.',
+    tr("components.settings.vriendenkringCopy.meteen-weg"),
 } as const;
 
 export const BLOCKED_COPY = {
@@ -134,5 +134,5 @@ export const BLOCK_CONFIRM_COPY = {
 
 /** Names the person, because "deze persoon" in a dialog is one guess too many. */
 export function blockConfirmTitle(name: string): string {
-  return `${name || tr("components.settings.vriendenkringCopy.deze-persoon")} blokkeren?`;
+  return tr("components.settings.vriendenkringCopy.blokkeren-2", { name: name || tr("components.settings.vriendenkringCopy.deze-persoon") });
 }

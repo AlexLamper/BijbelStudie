@@ -45,7 +45,7 @@ export function canCreateGroup(groupsLed: number, isPro: boolean): boolean {
 
 /** Shown when a free account tries to start a second group, on the website and in the app. */
 export const GROUP_LIMIT_MESSAGE =
-  tr("lib.entitlements.met-een-gratis-account-leid-je", { groepen: FREE_GROUP_LIMIT === 1 ? 'één groep' : `${FREE_GROUP_LIMIT} groepen` }) +
+  tr("lib.entitlements.met-een-gratis-account-leid-je", { groepen: FREE_GROUP_LIMIT === 1 ? tr("lib.entitlements.een-groep") : tr("lib.entitlements.groepen", { count: FREE_GROUP_LIMIT }) }) +
   tr("lib.entitlements.met-pro-start-je-zoveel-groepen");
 
 /**
@@ -274,7 +274,7 @@ function plural(n: number, one: string, many: string): string {
 
 /** "in 3 dagen" for the days the trial actually ran. */
 function inDays(days: number): string {
-  return days > 0 ? ` in ${plural(days, tr("lib.entitlements.dag"), tr("lib.entitlements.dagen"))}` : "";
+  return days > 0 ? tr("lib.entitlements.in", { aantal: plural(days, tr("lib.entitlements.dag"), tr("lib.entitlements.dagen")) }) : "";
 }
 
 /**
@@ -287,27 +287,27 @@ export function usageHeadline(feature: ProFeature, usage: TrialUsage | null | un
   switch (feature) {
     case "ai": {
       const n = count(u.ai);
-      return n > 0 ? tr("lib.entitlements.je-stelde-aan-de-ai", { vragen: plural(n, "vraag", "vragen"), days: inDays(days) }) : null;
+      return n > 0 ? tr("lib.entitlements.je-stelde-aan-de-ai", { vragen: plural(n, tr("lib.entitlements.vraag"), tr("lib.entitlements.vragen")), days: inDays(days) }) : null;
     }
     case "notes": {
       const notes = count(u.notes);
-      if (notes > 0) return tr("lib.entitlements.je-schreef", { notities: plural(notes, "notitie", "notities"), days: inDays(days) });
+      if (notes > 0) return tr("lib.entitlements.je-schreef", { notities: plural(notes, tr("lib.entitlements.notitie"), tr("lib.entitlements.notities")), days: inDays(days) });
       const marks = count(u.highlights);
-      return marks > 0 ? tr("lib.entitlements.je-markeerde", { verzen: plural(marks, tr("lib.entitlements.vers"), "verzen"), days: inDays(days) }) : null;
+      return marks > 0 ? tr("lib.entitlements.je-markeerde", { verzen: plural(marks, tr("lib.entitlements.vers"), tr("lib.entitlements.verzen")), days: inDays(days) }) : null;
     }
     case "study": {
       const n = count(u.study);
-      return n > 0 ? tr("lib.entitlements.je-opende-commentaar-grondtekst-of-kruisverwijzi", { keer: plural(n, "keer", "keer"), days: inDays(days) }) : null;
+      return n > 0 ? tr("lib.entitlements.je-opende-commentaar-grondtekst-of-kruisverwijzi", { keer: plural(n, tr("lib.entitlements.keer"), tr("lib.entitlements.keer")), days: inDays(days) }) : null;
     }
     case "audio": {
       const n = count(u.audio);
-      return n > 0 ? tr("lib.entitlements.je-luisterde-naar-muziek-of-voorlezen", { keer: plural(n, "keer", "keer"), days: inDays(days) }) : null;
+      return n > 0 ? tr("lib.entitlements.je-luisterde-naar-muziek-of-voorlezen", { keer: plural(n, tr("lib.entitlements.keer"), tr("lib.entitlements.keer")), days: inDays(days) }) : null;
     }
     case "studies": {
       const lessons = count(u.lessons);
       if (lessons > 0) return tr("lib.entitlements.je-deed", { lessen: plural(lessons, tr("lib.entitlements.les"), tr("lib.entitlements.lessen")), days: inDays(days) });
       const steps = count(u.lessonSteps);
-      return steps > 0 ? tr("lib.entitlements.je-zette-in-je-lessen", { stappen: plural(steps, "stap", "stappen"), days: inDays(days) }) : null;
+      return steps > 0 ? tr("lib.entitlements.je-zette-in-je-lessen", { stappen: plural(steps, tr("lib.entitlements.stap"), tr("lib.entitlements.stappen")), days: inDays(days) }) : null;
     }
   }
 }
@@ -318,9 +318,9 @@ export function usageHeadline(feature: ProFeature, usage: TrialUsage | null | un
  * exactly the TINY_* value above.
  */
 export const PERSONAL_LIMIT_LINES: Record<ProFeature, string> = {
-  ai: tr("lib.entitlements.per-dag-aan-de-ai-assistent", { vragen: plural(TINY_AI_DAILY_CAP, "vraag", "vragen") }),
+  ai: tr("lib.entitlements.per-dag-aan-de-ai-assistent", { vragen: plural(TINY_AI_DAILY_CAP, tr("lib.entitlements.vraag"), tr("lib.entitlements.vragen")) }),
   notes: tr("lib.entitlements.geen-nieuwe-notities-je-bestaande-notities"),
-  study: tr("lib.entitlements.elke-dag-met-al-het-commentaar", { hoofdstukken: plural(TINY_STUDY_CHAPTERS_PER_DAY, "hoofdstuk", "hoofdstukken"), kruisverwijzingen: plural(TINY_CROSS_REFS, "kruisverwijzing", "kruisverwijzingen") }),
+  study: tr("lib.entitlements.elke-dag-met-al-het-commentaar", { hoofdstukken: plural(TINY_STUDY_CHAPTERS_PER_DAY, tr("lib.entitlements.hoofdstuk"), tr("lib.entitlements.hoofdstukken")), kruisverwijzingen: plural(TINY_CROSS_REFS, tr("lib.entitlements.kruisverwijzing"), tr("lib.entitlements.kruisverwijzingen")) }),
   audio: tr("lib.entitlements.muzieknummer-of-voorgelezen-hoofdstuk-per-dag", { tINY_AUDIO_PER_DAY: TINY_AUDIO_PER_DAY }),
   studies: tr("lib.entitlements.alle-studies-met-30-energie-per"),
 };
@@ -328,8 +328,8 @@ export const PERSONAL_LIMIT_LINES: Record<ProFeature, string> = {
 /** The feature's name in running text: "Je AI-vragen", "Je notities"... */
 export const PRO_FEATURE_NAMES: Record<ProFeature, string> = {
   ai: tr("lib.entitlements.ai-vragen"),
-  notes: "notities",
-  study: "studiemateriaal",
+  notes: tr("lib.entitlements.notities"),
+  study: tr("lib.entitlements.studiemateriaal"),
   audio: tr("lib.entitlements.muziek-en-voorlezen"),
   studies: tr("lib.entitlements.de-lessen"),
 };
@@ -365,10 +365,10 @@ export function freeIncludes(limited: ProFeature | null): string[] {
     tr("lib.entitlements.alle-begeleide-studies-met-30-energie"),
     tr("lib.entitlements.het-kingcomments-commentaar"),
   ];
-  if (limited !== "ai") lines.push(`${FREE_AI_DAILY_CAP} AI-vragen per dag`);
-  if (limited !== "notes") lines.push(`${FREE_NOTE_LIMIT} notities (markeren onbeperkt)`);
-  else lines.push("onbeperkt markeren");
-  if (limited !== "study") lines.push(`${FREE_CROSS_REFS} kruisverwijzingen per vers`);
+  if (limited !== "ai") lines.push(tr("lib.entitlements.ai-vragen-per-dag", { cap: FREE_AI_DAILY_CAP }));
+  if (limited !== "notes") lines.push(tr("lib.entitlements.notities-markeren-onbeperkt", { limit: FREE_NOTE_LIMIT }));
+  else lines.push(tr("lib.entitlements.onbeperkt-markeren"));
+  if (limited !== "study") lines.push(tr("lib.entitlements.kruisverwijzingen-per-vers", { refs: FREE_CROSS_REFS }));
   return lines;
 }
 

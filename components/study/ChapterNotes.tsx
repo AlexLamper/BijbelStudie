@@ -1,5 +1,6 @@
 "use client";
 
+import { bookLabel, refLabel } from "../../lib/i18n/books";
 import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import React, { useState, useEffect, useCallback, useContext } from "react";
@@ -134,9 +135,9 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
             <div className="bs-row mb-2">
               {note.verseReference && (
                 onFocusVerse && verse && note.chapter === chapter ? (
-                  <button type="button" onClick={() => onFocusVerse(verse)} className="bs-link">{note.verseReference}</button>
+                  <button type="button" onClick={() => onFocusVerse(verse)} className="bs-link">{refLabel(note.verseReference)}</button>
                 ) : (
-                  <span className="text-[14px] font-semibold text-[var(--accent-ink)]">{note.verseReference}</span>
+                  <span className="text-[14px] font-semibold text-[var(--accent-ink)]">{refLabel(note.verseReference)}</span>
                 )
               )}
               <span className="flex-1" />
@@ -186,7 +187,7 @@ export function ChapterNotes({ book, chapter, bare = false, onFocusVerse }: Chap
     <>
       <div className="flex h-full min-h-0 flex-col">
         <div className={cn(s.head, 'max-md:px-4')}>
-          <h2 className="bs-h3 bs-trunc min-w-0 text-ink">{scope === 'book' ? book : `${book} ${chapter}`}</h2>
+          <h2 className="bs-h3 bs-trunc min-w-0 text-ink">{scope === 'book' ? bookLabel(book) : refLabel(`${book} ${chapter}`)}</h2>
           {notes.length > 0 && <span className="bs-tag bs-teal bs-num">{notes.length}</span>}
           <span className="flex-1" />
           <button type="button" onClick={() => setShowModal(true)} className={btn('p', 'sm')}>

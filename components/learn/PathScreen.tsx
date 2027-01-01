@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useState } from 'react';
@@ -166,7 +167,7 @@ export default function PathScreen({
   const count = study.lessonCount;
   const pct = Math.round((state.lessonsDone / count) * 100);
   const nextNumber = Math.min(state.lessonsDone + 1, count);
-  const hours = study.totalMinutes >= 60 ? `${(study.totalMinutes / 60).toFixed(1).replace('.', ',').replace(',0', '')} uur` : `${study.totalMinutes} min`;
+  const hours = study.totalMinutes >= 60 ? tr("components.learn.PathScreen.uur", { uren: (study.totalMinutes / 60).toFixed(1).replace('.', ',').replace(',0', '') }) : `${study.totalMinutes} min`;
 
   const overlays = (
     <>
@@ -237,7 +238,7 @@ export default function PathScreen({
           ) : null}
           <div>
             <Eyebrow>{rich(tr("components.learn.PathScreen.na-les"), { count: count })}</Eyebrow>
-            <h1 className="bs-h1">{rich(tr("components.learn.PathScreen.afgerond"), { title: study.title })}</h1>
+            <h1 className="bs-h1">{rich(tr("components.learn.PathScreen.afgerond"), { title: refLabel(study.title) })}</h1>
           </div>
           <div className="flex gap-2.5">
             <Tile value={`${count}`} label={count === 1 ? tr("components.learn.PathScreen.les") : tr("components.learn.PathScreen.lessen")} accent />
@@ -306,7 +307,7 @@ export default function PathScreen({
           <div className="flex min-h-0 min-w-0 flex-1 flex-col max-lg:flex-none">
             <TopCard
               eyebrow={top.eyebrow}
-              title={top.title}
+              title={refLabel(top.title)}
               image={study.image}
               onChoose={() => setChoosing(true)}
               onGuide={() => setSheet('guide')}

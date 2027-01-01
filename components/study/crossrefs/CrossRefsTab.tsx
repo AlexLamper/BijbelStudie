@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { track } from '../../../lib/analytics';
@@ -106,7 +107,7 @@ export default function CrossRefsTab({
   return (
     <div className="flex h-full min-w-0 flex-col">
       <div className={cn(s.head, 'max-md:px-4')}>
-        <h2 className="bs-h3 flex-1 text-ink">{c('panel_title', { ref: `${book} ${chapter}` })}</h2>
+        <h2 className="bs-h3 flex-1 text-ink">{c('panel_title', { ref: refLabel(`${book} ${chapter}`) })}</h2>
       </div>
 
       <div ref={scrollerRef} className={cn(s.scroll, 'px-5 pb-[90px] pt-3.5 max-md:px-4')}>

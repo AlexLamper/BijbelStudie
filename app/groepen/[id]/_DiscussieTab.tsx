@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../../lib/i18n/books";
 import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import { useEffect, useState, useRef } from "react"
@@ -29,10 +30,10 @@ const EMOJI_PICKER = ["🙏", "❤️", "🔥", "👍", "😢", "🤔", "✨", "
 function relativeTime(iso: string) {
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
-  if (m < 1)  return "zojuist"
-  if (m < 60) return `${m}m geleden`
+  if (m < 1)  return tr("app.groepen.id._DiscussieTab.zojuist")
+  if (m < 60) return tr("app.groepen.id._DiscussieTab.m-geleden", { m: m })
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}u geleden`
+  if (h < 24) return tr("app.groepen.id._DiscussieTab.u-geleden", { h: h })
   return new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "short" })
 }
 
@@ -191,7 +192,7 @@ function MessageCard({
               </div>
               {msg.verseRef && (
                 <p className="text-[13px] font-bold mb-1 text-[var(--accent-ink)]">
-                  {msg.verseRef.book} {msg.verseRef.chapter}{msg.verseRef.verse ? `:${msg.verseRef.verse}` : ""}
+                  {refLabel(`${msg.verseRef.book} ${msg.verseRef.chapter}${msg.verseRef.verse ? `:${msg.verseRef.verse}` : ""}`)}
                 </p>
               )}
               <p className="bs-body text-ink whitespace-pre-wrap break-words">

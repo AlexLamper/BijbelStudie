@@ -1,5 +1,6 @@
 "use client"
 
+import { bookLabel, refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
@@ -46,7 +47,7 @@ const TESTAMENTS = [
   { key: "nieuwe-testament", label: tr("components.profile.BibleProgressView.nieuwe-testament") },
 ] as const
 
-const word = (n: number) => `${n} ${n === 1 ? "hoofdstuk" : "hoofdstukken"}`
+const word = (n: number) => n === 1 ? tr("components.profile.BibleProgressView.hoofdstuk", { n: n }) : tr("components.profile.BibleProgressView.hoofdstukken", { n: n })
 
 /** Without accents and case, so "ezechiel" finds Ezechiël. */
 const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -105,20 +106,20 @@ export default function BibleProgressView() {
   }, [state, books, progress])
 
   const dialogBook = openBook ? books.find(b => b.name === openBook) ?? null : null
-  const booksOut = `${totals.booksCompleted} ${totals.booksCompleted === 1 ? tr("components.profile.BibleProgressView.boek") : "boeken"} uit`
+  const booksOut = tr("components.profile.BibleProgressView.uit-3", { boeken: `${totals.booksCompleted} ${totals.booksCompleted === 1 ? tr("components.profile.BibleProgressView.boek") : tr("components.profile.BibleProgressView.boeken")}` })
   const out = (list: BookProgress[]) => tr("components.profile.BibleProgressView.van-uit", { completed: list.filter(b => b.completed).length, list: list.length })
 
   const tile = (book: BookProgress) => ({
     id: book.name,
-    title: book.name,
+    title: bookLabel(book.name),
     art: artOf(book.name),
     line: book.completed
       ? tr("components.profile.BibleProgressView.uit", { chapters: word(book.chapters) })
       : book.started
-        ? `${book.readCount} van ${word(book.chapters)}`
+        ? tr("components.profile.BibleProgressView.van", { readCount: book.readCount, hoofdstukken: word(book.chapters) })
         : word(book.chapters),
     part: book.readCount / Math.max(1, book.chapters),
-    label: tr("components.profile.BibleProgressView.van-hoofdstukken-gelezen", { name: book.name, uit: book.completed ? tr("components.profile.BibleProgressView.uit-2") : "", readCount: book.readCount, chapters: book.chapters }),
+    label: tr("components.profile.BibleProgressView.van-hoofdstukken-gelezen", { name: bookLabel(book.name), uit: book.completed ? tr("components.profile.BibleProgressView.uit-2") : "", readCount: book.readCount, chapters: book.chapters }),
   })
 
   const busyBooks = books.filter(b => b.started && !b.completed)
@@ -126,8 +127,8 @@ export default function BibleProgressView() {
     const chapter = next?.book.name === book.name ? next.chapter : firstUnreadChapter(book)
     return {
       ...tile(book),
-      description: tr("components.profile.BibleProgressView.lees", { name: book.name, chapter: chapter }),
-      label: tr("components.profile.BibleProgressView.van-hoofdstukken-gelezen-lees-verder-bij", { name: book.name, readCount: book.readCount, chapters: book.chapters, chapter: chapter }),
+      description: tr("components.profile.BibleProgressView.lees", { name: bookLabel(book.name), chapter: chapter }),
+      label: tr("components.profile.BibleProgressView.van-hoofdstukken-gelezen-lees-verder-bij", { name: bookLabel(book.name), readCount: book.readCount, chapters: book.chapters, chapter: chapter }),
     }
   })
   const readNext = (name: string) => {
@@ -148,7 +149,7 @@ export default function BibleProgressView() {
           return {
             name: g.name,
             count: out(all),
-            books: all.filter(b => !needle || fold(b.name).includes(needle)).map(tile),
+            books: all.filter(b => !needle || fold(bookLabel(b.name)).includes(needle)).map(tile),
           }
         })
         .filter(g => g.books.length > 0),
@@ -195,12 +196,12 @@ export default function BibleProgressView() {
                   <i style={{ width: `${(totals.chaptersRead / Math.max(1, totals.chaptersTotal)) * 100}%` }} />
                 </div>
                 {fresh.length > 0 ? (
-                  <p role="status" className="bs-meta mt-[9px] font-bold !text-link">{rich(tr("components.profile.BibleProgressView.nieuw-uit"), { fresh: joinBookNames(fresh) })}</p>
+                  <p role="status" className="bs-meta mt-[9px] font-bold !text-link">{rich(tr("components.profile.BibleProgressView.nieuw-uit"), { fresh: joinBookNames(fresh.map(bookLabel)) })}</p>
                 ) : null}
               </div>
               <Btn href={next ? chapterReaderHref(next.book, next.chapter) : chapterReaderHref(books[0], 1)}>
                 <BookOpen size={18} aria-hidden />
-                {next ? tr("components.profile.BibleProgressView.lees", { name: next.book.name, chapter: next.chapter }) : tr("components.profile.BibleProgressView.begin-opnieuw-bij-1", { name: books[0].name })}
+                {next ? tr("components.profile.BibleProgressView.lees", { name: bookLabel(next.book.name), chapter: next.chapter }) : tr("components.profile.BibleProgressView.begin-opnieuw-bij-1", { name: bookLabel(books[0].name) })}
               </Btn>
             </section>
 
@@ -266,7 +267,7 @@ function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number |
       <div className="bs-row pr-10">
         <PathArt name={artOf(book.name)} size={84} ground={false} />
         <div className="min-w-0 flex-1">
-          <DialogTitle className="bs-h1 text-ink">{book.name}</DialogTitle>
+          <DialogTitle className="bs-h1 text-ink">{bookLabel(book.name)}</DialogTitle>
           <DialogDescription className="bs-body bs-num">
             {book.completed ? tr("components.profile.BibleProgressView.uit", { chapters: word(book.chapters) }) : book.started ? tr("components.profile.BibleProgressView.van-gelezen", { readCount: book.readCount, chapters: word(book.chapters) }) : word(book.chapters)}
           </DialogDescription>
@@ -278,7 +279,7 @@ function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number |
         </div>
       )}
       <Btn full className="mt-4" href={chapterReaderHref(book, next)}>
-        {book.completed ? tr("components.profile.BibleProgressView.lees-opnieuw", { name: book.name }) : tr("components.profile.BibleProgressView.lees-2", { name: book.name, next: next })}
+        {book.completed ? tr("components.profile.BibleProgressView.lees-opnieuw", { name: bookLabel(book.name) }) : tr("components.profile.BibleProgressView.lees-2", { name: bookLabel(book.name), next: next })}
       </Btn>
       <ul className="mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-[7px]">
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map(n => {
@@ -289,7 +290,7 @@ function BookDialog({ book, leeslint }: { book: BookProgress; leeslint: number |
               <Link
                 href={chapterReaderHref(book, n)}
                 prefetch={false}
-                aria-label={`${book.name} ${n}, ${done ? tr("components.profile.BibleProgressView.gelezen") : tr("components.profile.BibleProgressView.nog-niet-gelezen")}${here ? tr("components.profile.BibleProgressView.hier-ligt-je-leeslint") : ""}`}
+                aria-label={`${refLabel(`${book.name} ${n}`)}, ${done ? tr("components.profile.BibleProgressView.gelezen") : tr("components.profile.BibleProgressView.nog-niet-gelezen")}${here ? tr("components.profile.BibleProgressView.hier-ligt-je-leeslint") : ""}`}
                 className={`flex h-11 items-center justify-center rounded-[11px] border font-semibold tabular-nums no-underline ${
                   here
                     ? "border-2 border-teal font-bold text-link"

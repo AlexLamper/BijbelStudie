@@ -1,3 +1,4 @@
+import { refLabel } from "../../../lib/i18n/books";
 import { tr } from "../../../lib/i18n";
 import Link from "next/link";
 import {
@@ -65,12 +66,10 @@ export function TopicArticle({ topic }: { topic: Topic }) {
   const passages = topic.sections.flatMap(s => s.passages ?? []);
   const books = new Set(passages.map(p => p.book)).size;
   const facts: Fact[] = [
-    { label: tr("app.bijbel-over._components.TopicArticle.leestijd"), value: `${minutes} ${minutes === 1 ? "minuut" : "minuten"}` },
+    { label: tr("app.bijbel-over._components.TopicArticle.leestijd"), value: `${minutes} ${minutes === 1 ? tr("app.bijbel-over._components.TopicArticle.minuut") : tr("app.bijbel-over._components.TopicArticle.minuten")}` },
     {
       label: tr("app.bijbel-over._components.TopicArticle.bijbelteksten"),
-      value: `${passages.length} ${passages.length === 1 ? "tekst" : "teksten"} uit ${books} ${
-        books === 1 ? "boek" : "boeken"
-      }`,
+      value: tr("app.bijbel-over._components.TopicArticle.uit", { passages: `${passages.length} ${passages.length === 1 ? tr("app.bijbel-over._components.TopicArticle.tekst") : tr("app.bijbel-over._components.TopicArticle.teksten")}`, books: `${books} ${books === 1 ? tr("app.bijbel-over._components.TopicArticle.boek") : tr("app.bijbel-over._components.TopicArticle.boeken")}` }),
     },
     {
       label: tr("app.bijbel-over._components.TopicArticle.bijgewerkt"),
@@ -188,10 +187,10 @@ function Passage({ passage }: { passage: TopicPassage }) {
           title={tr("app.bijbel-over._components.TopicArticle.lees-in-de-statenvertaling", { ref: ref })}
           className={`${chip} no-underline hover:underline`}
         >
-          {ref}
+          {refLabel(ref)}
         </a>
       ) : (
-        <span className={chip}>{ref}</span>
+        <span className={chip}>{refLabel(ref)}</span>
       )}
       {passage.quote && (
         <blockquote className="mt-3 border-l-2 border-line-strong pl-3 font-serif text-[15px] italic leading-[1.7] text-ink">

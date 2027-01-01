@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import { tr } from "../../../lib/i18n";
 import React from 'react';
 import { Play } from 'lucide-react';
@@ -144,7 +145,7 @@ export default function StepWord({
     <SpokenTextScope>
       <LessonLayout
         eyebrow={eyebrow ?? tr("components.study.flow.StepWord.lezen")}
-        heading={reference}
+        heading={refLabel(reference)}
         // The passage takes the full width of the column; the scroller's own
         // side padding keeps it off the edges.
         measure="none"

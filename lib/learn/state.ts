@@ -1,3 +1,4 @@
+import { bookLabel, refLabel } from "../i18n/books";
 import { tr } from "../i18n";
 import connectMongoDB from '../mongodb';
 import User from '../../models/User';
@@ -89,9 +90,9 @@ export function partReference(study: CuratedStudy, days: number[]): string {
   if (lessons.length === 0) return study.title;
   const first = lessons[0];
   const last = lessons[lessons.length - 1];
-  if (first.book !== last.book) return `${first.book} ${first.chapter} t/m ${last.book} ${last.chapter}`;
+  if (first.book !== last.book) return tr("lib.learn.state.t-m", { ref: `${first.book} ${first.chapter}`, ref2: `${last.book} ${last.chapter}` });
   if (first.chapter === last.chapter) return `${first.book} ${first.chapter}`;
-  return `${first.book} ${first.chapter} t/m ${last.chapter}`;
+  return tr("lib.learn.state.t-m", { ref: `${first.book} ${first.chapter}`, ref2: last.chapter });
 }
 
 /** Finished lessons per study, for the progress in "Kies een bijbelboek". */
@@ -287,7 +288,7 @@ export function withStudy(
   let top: LearnState['top'] = null;
   if (current?.kind === 'test') {
     top = {
-      eyebrow: tr("lib.learn.state.deel-bijna-klaar", { part: current.part, upperCase: partReference(study, parts[current.part - 1]).toUpperCase() }),
+      eyebrow: tr("lib.learn.state.deel-bijna-klaar", { part: current.part, upperCase: refLabel(partReference(study, parts[current.part - 1])).toUpperCase() }),
       title: tr("lib.learn.state.test-je-bijbelkennis"),
       day: parts[current.part - 1][0],
       done: lessonsDone,
@@ -298,7 +299,7 @@ export function withStudy(
     const passage = resolvePassage(lesson, getLessonContent(study.id, lesson.day));
     top = {
       eyebrow: current
-        ? tr("lib.learn.state.les-van", { day: numberOf(lesson.day), count: count, upperCase: passage.book.toUpperCase(), chapter: passage.chapter })
+        ? tr("lib.learn.state.les-van", { day: numberOf(lesson.day), count: count, upperCase: bookLabel(passage.book).toUpperCase(), chapter: passage.chapter })
         : tr("lib.learn.state.van-lessen-afgerond", { count: count, count2: count }),
       title: current ? lessonTitle(lesson.title) : study.title,
       day: lesson.day,

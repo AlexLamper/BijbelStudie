@@ -65,7 +65,7 @@ niet wat het woordenboek geeft. De lezer is een gewone Duitstalige christen of z
 ## Boeknamen
 
 1. Mose (Genesis) tot 5. Mose, Josua, Richter, Rut, 1./2. Samuel, 1./2. Könige, 1./2. Chronik, Esra, Nehemia, Ester, Hiob,
-Psalmen (een: Psalm), Sprüche, Prediker, Hoheslied, Jesaja, Jeremia, Klagelieder, Hesekiel, Daniel, Hosea, Joel, Amos,
+Psalmen (een: Psalm), Sprüche, Prediger, Hoheslied, Jesaja, Jeremia, Klagelieder, Hesekiel, Daniel, Hosea, Joel, Amos,
 Obadja, Jona, Micha, Nahum, Habakuk, Zefanja, Haggai, Sacharja, Maleachi, Matthäus, Markus, Lukas, Johannes,
 Apostelgeschichte, Römer, 1./2. Korinther, Galater, Epheser, Philipper, Kolosser, 1./2. Thessalonicher, 1./2. Timotheus,
 Titus, Philemon, Hebräer, Jakobus, 1./2. Petrus, 1./2./3. Johannes, Judas, Offenbarung.

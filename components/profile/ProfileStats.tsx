@@ -17,7 +17,7 @@ export default function ProfileStats({
 }) {
   const cards = [
     { label: tr("components.profile.ProfileStats.leesreeks"), value: streak, unit: streak === 1 ? tr("components.profile.ProfileStats.dag-op-rij") : tr("components.profile.ProfileStats.dagen-op-rij"), flame: true },
-    { label: tr("components.profile.ProfileStats.beloningen"), value: badges, unit: `van ${badgeTotal}` },
+    { label: tr("components.profile.ProfileStats.beloningen"), value: badges, unit: tr("components.profile.ProfileStats.van", { total: badgeTotal }) },
     { label: tr("components.profile.ProfileStats.lessen-afgerond"), value: lessons },
     { label: tr("components.profile.ProfileStats.studies-afgerond"), value: studies },
   ]

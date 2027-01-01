@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import { tr } from "../../../lib/i18n";
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
@@ -89,7 +90,7 @@ export default function CrossRefPanel({
     >
       <div className="bs-row gap-3">
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h3 className="bs-h3 text-ink">{c('panel_title', { ref: sourceLabel })}</h3>
+          <h3 className="bs-h3 text-ink">{c('panel_title', { ref: refLabel(sourceLabel) })}</h3>
           {refs.length > 0 && <span className="bs-small">{c('sort_hint')}</span>}
         </div>
         <button

@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import { tr } from "../../../lib/i18n";
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -171,7 +172,7 @@ export default function AiDock({
           <div className="flex items-center gap-2">
             <span className={`text-sm font-bold ${INK}`}>{tr("components.study.flow.AiDock.ai-assistent")}</span>
             <span className={`text-xs ${INK_FAINT}`}>
-              {book} {chapter}
+              {refLabel(`${book} ${chapter}`)}
             </span>
           </div>
           <button

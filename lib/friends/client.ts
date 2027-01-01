@@ -291,12 +291,22 @@ export function theirKringState(friends: readonly unknown[] | null | undefined):
 export function mutualLabel(friend: Pick<FriendSummary, 'mutualCount'>): string | null {
   const count = friend.mutualCount;
   if (typeof count !== 'number' || count < 1) return null;
-  return count === 1 ? '1 gezamenlijke vriend' : `${count} gezamenlijke vrienden`;
+  return count === 1 ? tr("lib.friends.client.1-gezamenlijke-vriend") : tr("lib.friends.client.gezamenlijke-vrienden", { count: count });
 }
 
 const MONTHS = [
-  'januari', 'februari', 'maart', 'april', 'mei', 'juni',
-  'juli', 'augustus', 'september', 'oktober', 'november', 'december',
+  tr("lib.friends.client.januari"),
+  tr("lib.friends.client.februari"),
+  tr("lib.friends.client.maart"),
+  tr("lib.friends.client.april"),
+  tr("lib.friends.client.mei"),
+  tr("lib.friends.client.juni"),
+  tr("lib.friends.client.juli"),
+  tr("lib.friends.client.augustus"),
+  tr("lib.friends.client.september"),
+  tr("lib.friends.client.oktober"),
+  tr("lib.friends.client.november"),
+  tr("lib.friends.client.december"),
 ];
 
 /**
@@ -311,15 +321,15 @@ export function postWhen(iso: string, now: Date = new Date()): string {
   if (minutes < 1) return tr("lib.friends.client.nu");
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} u`;
+  if (hours < 24) return tr("lib.friends.client.u", { hours: hours });
   const days = Math.round(
     (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
       Date.UTC(when.getFullYear(), when.getMonth(), when.getDate())) /
       86_400_000,
   );
-  if (days <= 1) return 'gisteren';
+  if (days <= 1) return tr("lib.friends.client.gisteren");
   if (days < 7) return tr("lib.friends.client.dagen", { days: days });
-  return `${when.getDate()} ${MONTHS[when.getMonth()]}`;
+  return tr("lib.friends.client.tekst", { day: when.getDate(), month: MONTHS[when.getMonth()] });
 }
 
 export const POST_KIND_LABELS: Record<string, string> = {

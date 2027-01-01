@@ -217,7 +217,7 @@ export default function FeedbackPage() {
                     onMouseLeave={() => setHoverRating(0)}
                     className={`rounded-[6px] transition-[color,transform] duration-150 motion-reduce:transition-none ${filled ? "scale-[1.06]" : ""}`}
                     style={{ color: filled ? "var(--straw)" : "var(--line)" }}
-                    aria-label={`${n} sterren`}
+                    aria-label={tr("app.feedback.page.sterren", { n: n })}
                     aria-pressed={rating >= n}
                   >
                     <Star size={30} strokeWidth={1.6} fill="currentColor" aria-hidden />

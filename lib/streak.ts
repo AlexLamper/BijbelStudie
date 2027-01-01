@@ -13,6 +13,7 @@
  * that advances a streak goes through.
  */
 
+import { tr } from "./i18n";
 import { SITE_TIME_ZONE } from "./i18n/locale";
 /**
  * Every day boundary in here is a Dutch one.
@@ -314,7 +315,7 @@ export function streakHeldByFreeze(
 /* ── The week strip ───────────────────────────────────────────────────────── */
 
 /** Monday-first, the way both clients label the strip. */
-export const WEEK_DAY_LABELS = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'] as const;
+export const WEEK_DAY_LABELS = [tr("lib.streak.ma"), tr("lib.streak.di"), tr("lib.streak.wo"), tr("lib.streak.do"), tr("lib.streak.vr"), tr("lib.streak.za"), tr("lib.streak.zo")];
 
 export interface StripDay {
   /** The Dutch calendar day, `YYYY-MM-DD`. */

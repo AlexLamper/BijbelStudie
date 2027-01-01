@@ -43,7 +43,7 @@ export default function BibleCard({ readChapters }: { readChapters: Record<strin
         {books.map((book) => (
           <span
             key={book.name}
-            title={`${book.name}: ${book.readCount} van ${book.chapters}`}
+            title={tr("components.dashboard.BibleCard.van", { book: book.name, readCount: book.readCount, chapters: book.chapters })}
             className={`aspect-square rounded-[3px] ${colour(book)}`}
           />
         ))}

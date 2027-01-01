@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -126,7 +127,7 @@ export default function BibleViewerSection({
     if (speaking) return speech.toggle();
     speech.read({
       kind: 'chapter',
-      title: `${selectedBook} ${selectedChapter}`,
+      title: refLabel(`${selectedBook} ${selectedChapter}`),
       text: chapterText?.text ?? '',
       verses: chapterText?.verses ?? [],
       total: chapterText?.verses.at(-1)?.n,
@@ -307,7 +308,7 @@ export default function BibleViewerSection({
           the passage moves under it. */}
       {selectedBook && selectedChapter ? (
         <div className="flex min-h-[50px] flex-none items-center gap-2.5 px-[30px] pb-1 pt-3 max-md:px-4">
-          <h1 className="bs-h2 whitespace-nowrap text-ink">{selectedBook} {selectedChapter}</h1>
+          <h1 className="bs-h2 whitespace-nowrap text-ink">{refLabel(`${selectedBook} ${selectedChapter}`)}</h1>
           {headerChip}
           <span className="flex-1" />
           {(marks.notes > 0 || marks.highlights > 0) && (

@@ -91,9 +91,9 @@ export default function ProfilePage() {
           return
         }
         const res = await fetch("/api/user")
-        if (!res.ok) throw new Error("Profiel kon niet worden geladen")
+        if (!res.ok) throw new Error(tr("app.profiel.page.profiel-kon-niet-worden-geladen"))
         const data = await res.json()
-        if (!data.user) throw new Error("Gebruiker niet gevonden")
+        if (!data.user) throw new Error(tr("app.profiel.page.gebruiker-niet-gevonden"))
         setUser(data.user)
         setDraftName(data.user.name || "")
         setDraftBio(data.user.bio || "")

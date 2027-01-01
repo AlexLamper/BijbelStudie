@@ -1,6 +1,7 @@
 'use client';
 
 /** Scripture in the reader's own translation and type. */
+import { refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import React, { createContext, useContext, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -129,7 +130,7 @@ export function PassageCard({ passage, className = '' }: { passage: Passage; cla
     <div ref={card} className={`bs-card ${className}`}>
       {/* The button is 44px tall around a 32px face: pulled in so the card keeps its own padding. */}
       <div className="-mr-2 -mt-1.5 flex items-center justify-between gap-3">
-        <p className="bs-eyebrow min-w-0">{labelIn(version, passage, book)}</p>
+        <p className="bs-eyebrow min-w-0">{refLabel(labelIn(version, passage, book))}</p>
         {trigger}
       </div>
       <PassageBody passage={passage} />
@@ -144,7 +145,7 @@ export function PassageChip({ passage }: { passage: Passage }) {
   const box = useRef<HTMLDivElement>(null);
   const { trigger, panel } = useReaderPanel(box, { below: true });
   const [open, setOpen] = useState(false);
-  const label = labelIn(reader.version, passage, reader.book);
+  const label = refLabel(labelIn(reader.version, passage, reader.book));
   const start = versePieces(reader.version, passage, reader.book)[0];
   const href = `/lezen?${new URLSearchParams({ book: passage.book ?? reader.book, chapter: String(start.chapter), version: reader.version })}`;
   return (

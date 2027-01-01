@@ -356,7 +356,7 @@ export function IconButton({
 
 /* ── WeekBars ─────────────────────────────────────────────────────────────── */
 
-const DAY_LABELS = ["Zo", "Ma", "Di", "Wo", "Do", "Vr", "Za"];
+const DAY_LABELS = [tr("components.kit.primitives.zo"), tr("components.kit.primitives.ma"), tr("components.kit.primitives.di"), tr("components.kit.primitives.wo"), tr("components.kit.primitives.do"), tr("components.kit.primitives.vr"), tr("components.kit.primitives.za")];
 
 export function WeekBars({
   values,

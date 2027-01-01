@@ -11,6 +11,7 @@
  * reader's own place in it. The third mail says it is the last one.
  */
 
+import { refLabel } from "../i18n/books";
 import { tr } from "../i18n";
 import { button, escapeHtml, paragraph, render, type FooterLinks, type RenderedEmail } from './layout';
 
@@ -41,14 +42,14 @@ const FONT =
 
 /** "Psalm 7", not "Psalmen 7": one psalm is singular. */
 function chapterName(at: { book: string; chapter: number }): string {
-  return `${at.book === 'Psalmen' ? 'Psalm' : at.book} ${at.chapter}`;
+  return refLabel(`${at.book === 'Psalmen' ? 'Psalm' : at.book} ${at.chapter}`);
 }
 
 /** "Johannes 4" or "les 3 van Wie is Jezus?". */
 export function resumePlace(resume: WinbackResume): string {
   return resume.kind === 'chapter'
     ? chapterName(resume)
-    : tr("lib.emailTemplates.winback.les-van", { lessonDay: resume.lessonDay, title: resume.title });
+    : tr("lib.emailTemplates.winback.les-van", { lessonDay: resume.lessonDay, title: refLabel(resume.title) });
 }
 
 function verseBlock(verse: { text: string; reference: string }): string {
@@ -56,7 +57,7 @@ function verseBlock(verse: { text: string; reference: string }): string {
   <tr>
     <td style="border-left:3px solid #0D9488;padding:4px 0 4px 16px;">
       <p style="margin:0 0 6px;font-family:Georgia, 'Times New Roman', serif;font-size:16px;line-height:1.6;color:#0F172A;">“${escapeHtml(verse.text)}”</p>
-      <p style="margin:0;font-family:${FONT};font-size:13px;font-weight:600;color:#475569;">${escapeHtml(verse.reference)}</p>
+      <p style="margin:0;font-family:${FONT};font-size:13px;font-weight:600;color:#475569;">${escapeHtml(refLabel(verse.reference))}</p>
     </td>
   </tr>
 </table>`;
@@ -90,7 +91,7 @@ function copyFor(input: WinbackEmailInput): Copy {
           : tr("lib.emailTemplates.winback.je-was-gebleven-bij-je-gaat", { place: place })
         : tr("lib.emailTemplates.winback.je-hebt-een-paar-dagen-niet"),
     ];
-    lines.push(`Een paar minuten in de Bijbel is genoeg. Je dagdoel is ${goal} minuten, meer hoeft niet.`);
+    lines.push(tr("lib.emailTemplates.winback.een-paar-minuten-in-de-bijbel", { goal: goal }));
     return {
       subject: place ? tr("lib.emailTemplates.winback.verder-met", { place: place }) : tr("lib.emailTemplates.winback.even-tijd-voor-het-woord"),
       preheader: place ? tr("lib.emailTemplates.winback.ligt-voor-je-klaar-minuten-is", { place: place, goal: goal }) : tr("lib.emailTemplates.winback.minuten-is-genoeg-om-weer-te", { goal: goal }),
@@ -106,8 +107,8 @@ function copyFor(input: WinbackEmailInput): Copy {
         ? tr("lib.emailTemplates.winback.het-is-een-week-geleden-dat", { lostStreak: input.lostStreak })
         : tr("lib.emailTemplates.winback.het-is-een-week-geleden-dat-2"),
     ];
-    lines.push(`Gods Woord ligt voor je klaar. ${goal} minuten lezen is genoeg om de draad weer op te pakken.`);
-    if (place) lines.push(`Je kunt gewoon verder met ${place}.`);
+    lines.push(tr("lib.emailTemplates.winback.gods-woord-ligt-voor-je-klaar-2", { goal: goal }));
+    if (place) lines.push(tr("lib.emailTemplates.winback.je-kunt-gewoon-verder-met", { place: place }));
     return {
       subject: place ? tr("lib.emailTemplates.winback.even-terug-naar", { place: place }) : tr("lib.emailTemplates.winback.gods-woord-ligt-voor-je-klaar"),
       preheader: place ? tr("lib.emailTemplates.winback.verder-met-minuten-is-genoeg", { place: place, goal: goal }) : tr("lib.emailTemplates.winback.minuten-is-genoeg", { goal: goal }),
@@ -161,7 +162,7 @@ export function renderWinbackEmail(input: WinbackEmailInput): RenderedEmail {
     '',
     first,
     '',
-    ...(input.verse ? [`"${input.verse.text}" ${input.verse.reference}`, ''] : []),
+    ...(input.verse ? [`"${input.verse.text}" ${refLabel(input.verse.reference)}`, ''] : []),
     ...rest.flatMap((line) => [line, '']),
     `${copy.cta}: ${input.ctaUrl}`,
     '',

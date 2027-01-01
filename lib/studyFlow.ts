@@ -205,7 +205,7 @@ export function estimateStudyMinutes(study: CuratedStudy): number {
 export function formatStudyMinutes(minutes: number): string {
   if (minutes < 90) return `${minutes} min`;
   const hours = Math.round(minutes / 30) / 2;
-  return `${hours.toString().replace('.', ',')} uur`;
+  return tr("lib.studyFlow.uur", { uren: hours.toString().replace('.', ',') });
 }
 
 export function findLesson(study: CuratedStudy, day: number): Lesson | undefined {

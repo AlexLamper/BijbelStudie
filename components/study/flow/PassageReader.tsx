@@ -172,12 +172,12 @@ export default function PassageReader({
       try {
         const params = new URLSearchParams({ book, chapter: String(chapter), version });
         const res = await fetch(`/api/bible/chapter?${params.toString()}`);
-        if (!res.ok) throw new Error('De bijbeltekst kon niet worden geladen.');
+        if (!res.ok) throw new Error(tr("components.study.flow.PassageReader.de-bijbeltekst-kon-niet-worden-geladen"));
 
         const data = await res.json();
         if (cancelled) return;
         if (!data.verses || Object.keys(data.verses).length === 0) {
-          throw new Error('Geen verzen gevonden voor dit gedeelte.');
+          throw new Error(tr("components.study.flow.PassageReader.geen-verzen-gevonden-voor-dit-gedeelte"));
         }
         setVerses(data.verses as VerseMap);
       } catch (err) {

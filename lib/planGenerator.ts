@@ -1,3 +1,4 @@
+import { bookLabel } from "./i18n/books";
 import { tr } from "./i18n";
 import {
   PLAN_BOOKS,
@@ -101,7 +102,7 @@ export function suggestPlans(input: {
       push(
         suggestionForBook(
           lastBook,
-          tr("lib.planGenerator.je-las-als-laatste-in-maak", { lastBook: lastBook.nl }),
+          tr("lib.planGenerator.je-las-als-laatste-in-maak", { lastBook: bookLabel(lastBook.nl) }),
           pace,
         ),
       );
@@ -113,8 +114,8 @@ export function suggestPlans(input: {
         suggestionForBook(
           next,
           coverage >= 0.8
-            ? tr("lib.planGenerator.je-hebt-vrijwel-uit-volgt-erop", { lastBook: lastBook.nl, next: next.nl })
-            : tr("lib.planGenerator.na-volgt", { lastBook: lastBook.nl, next: next.nl }),
+            ? tr("lib.planGenerator.je-hebt-vrijwel-uit-volgt-erop", { lastBook: bookLabel(lastBook.nl), next: bookLabel(next.nl) })
+            : tr("lib.planGenerator.na-volgt", { lastBook: bookLabel(lastBook.nl), next: bookLabel(next.nl) }),
           pace,
         ),
       );

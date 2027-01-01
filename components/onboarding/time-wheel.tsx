@@ -167,7 +167,7 @@ export function TimeWheel({
         value={hour}
         onChange={h => onChange(h * 60 + minute)}
         label={tr("components.onboarding.time-wheel.uur")}
-        unit="uur"
+        unit={tr("components.onboarding.time-wheel.uur-2")}
         pageStep={6}
       />
       <WheelColumn
@@ -175,7 +175,7 @@ export function TimeWheel({
         value={minute}
         onChange={m => onChange(hour * 60 + m)}
         label={tr("components.onboarding.time-wheel.minuten")}
-        unit="minuten"
+        unit={tr("components.onboarding.time-wheel.minuten-2")}
         pageStep={10}
       />
     </div>

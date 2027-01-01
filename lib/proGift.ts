@@ -88,7 +88,7 @@ export function giftFirstName(name: string | null | undefined): string {
 
 /** "1 maand Pro", "2 weken Pro". */
 export function proGiftTitle(gift: Pick<ProGift, 'span' | 'count'>): string {
-  const one = gift.span === 'week' ? 'week' : 'maand';
-  const many = gift.span === 'week' ? 'weken' : 'maanden';
+  const one = gift.span === 'week' ? tr("lib.proGift.week") : tr("lib.proGift.maand");
+  const many = gift.span === 'week' ? tr("lib.proGift.weken") : tr("lib.proGift.maanden");
   return `${gift.count} ${gift.count === 1 ? one : many} Pro`;
 }

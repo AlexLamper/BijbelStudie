@@ -31,11 +31,11 @@ function planLabel(b: BillingInfo | null, isAdmin: boolean): string {
 
 /** The word that follows PRO in the header pill, as the app writes it. */
 export function proChipWord(billing: BillingInfo | null, isAdmin: boolean): string {
-  if (isAdmin || billing?.source === "admin") return "beheerder"
-  if (billing?.source === "stripe") return "via web"
+  if (isAdmin || billing?.source === "admin") return tr("components.profile.MembershipPanel.beheerder-2")
+  if (billing?.source === "stripe") return tr("components.profile.MembershipPanel.via-web")
   if (billing?.source === "apple") return "via App Store"
   if (billing?.source === "google") return "via Google Play"
-  return "actief"
+  return tr("components.profile.MembershipPanel.actief-2")
 }
 
 export function ProMembershipPanel({ billing, isAdmin }: { billing: BillingInfo | null; isAdmin: boolean }) {

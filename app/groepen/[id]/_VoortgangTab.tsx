@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../../lib/i18n/books";
 import { INTL_LOCALE } from "../../../lib/i18n/locale";
 import { tr, rich } from "../../../lib/i18n";
 import { useEffect, useState } from "react"
@@ -86,7 +87,7 @@ export default function VoortgangTab({ groupId }: { groupId: string }) {
             <div>
               <p className={`bs-eyebrow`}>{tr("app.groepen.id._VoortgangTab.weekopdracht")}</p>
               <p className="text-sm font-semibold text-ink mt-0.5">
-                {assignment.title || `${assignment.book} ${assignment.chapter}`}
+                {assignment.title || refLabel(`${assignment.book} ${assignment.chapter}`)}
               </p>
               {assignment.dueDate && (
                 <p className="text-xs text-ink-muted">{rich(tr("app.groepen.id._VoortgangTab.tot"), { dueDate: formatDate(assignment.dueDate) })}

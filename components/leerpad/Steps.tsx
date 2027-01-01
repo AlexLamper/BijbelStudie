@@ -110,7 +110,7 @@ export function Outline({ step, stage, chapter }: { step: Of<'outline'>; stage?:
             <span className="min-w-0 flex-1 pb-3.5">
               <span className="block text-[15px] font-bold leading-[1.3]">{part.title}</span>
               <span className="bs-small flex flex-wrap gap-x-2">
-                <span>{rich(tr("components.leerpad.Steps.hoofdstuk-2"), { m: part.range.replace('-', ' t/m ') })}</span>
+                <span>{rich(tr("components.leerpad.Steps.hoofdstuk-2"), { m: part.range.replace('-', tr("components.leerpad.Steps.t-m")) })}</span>
                 {i === step.current ? <span className="font-medium text-ink-body">{rich(tr("components.leerpad.Steps.je-bent-hier-hoofdstuk"), { chapter: chapter })}</span> : null}
               </span>
               {part.desc ? (

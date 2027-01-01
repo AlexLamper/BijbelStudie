@@ -556,7 +556,7 @@ export default function AiAssistant({
 
 /** The day's questions are used up. Counted like every other Pro prompt. */
 function AiLimit({ cap }: { cap: number }) {
-  const body = tr("components.study.AiAssistant.je-hebt-je-voor-vandaag-gesteld", { vragen: cap === 1 ? 'gratis vraag' : `${cap} gratis vragen`, pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP });
+  const body = tr("components.study.AiAssistant.je-hebt-je-voor-vandaag-gesteld", { vragen: cap === 1 ? tr("components.study.AiAssistant.gratis-vraag") : tr("components.study.AiAssistant.gratis-vragen", { cap: cap }), pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP });
   const reported = useRef(false);
   useEffect(() => {
     if (reported.current) return;

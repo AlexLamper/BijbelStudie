@@ -39,7 +39,7 @@ async function resize(file: File): Promise<Blob> {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Foto uploaden mislukt. Probeer het opnieuw.');
+  if (!ctx) throw new Error(tr("lib.avatarClient.foto-uploaden-mislukt-probeer-het-opnieuw"));
   // JPEG has no alpha; transparent pixels would otherwise turn black.
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, width, height);
@@ -47,7 +47,7 @@ async function resize(file: File): Promise<Blob> {
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
-  if (!blob) throw new Error('Foto uploaden mislukt. Probeer het opnieuw.');
+  if (!blob) throw new Error(tr("lib.avatarClient.foto-uploaden-mislukt-probeer-het-opnieuw"));
   return blob;
 }
 

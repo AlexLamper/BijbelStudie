@@ -66,11 +66,11 @@ export default function TrialRecapDialog({ pending }: { pending: boolean }) {
     track("trial_recap_action", { action, feature: feature ?? "none" })
 
   const stats = [
-    { icon: BookOpen, value: trial.usage.chapters, label: trial.usage.chapters === 1 ? "hoofdstuk gelezen" : "hoofdstukken gelezen" },
+    { icon: BookOpen, value: trial.usage.chapters, label: trial.usage.chapters === 1 ? tr("components.pricing.TrialRecapDialog.hoofdstuk-gelezen") : tr("components.pricing.TrialRecapDialog.hoofdstukken-gelezen") },
     // Lessons take the notes tile when they were the reader's thing.
     feature === "studies"
       ? { icon: GraduationCap, value: trial.usage.lessons, label: trial.usage.lessons === 1 ? tr("components.pricing.TrialRecapDialog.les-gedaan") : tr("components.pricing.TrialRecapDialog.lessen-gedaan") }
-      : { icon: NotebookPen, value: trial.usage.notes, label: trial.usage.notes === 1 ? "notitie" : "notities" },
+      : { icon: NotebookPen, value: trial.usage.notes, label: trial.usage.notes === 1 ? tr("components.pricing.TrialRecapDialog.notitie") : tr("components.pricing.TrialRecapDialog.notities") },
     { icon: MessageCircle, value: trial.usage.ai, label: trial.usage.ai === 1 ? tr("components.pricing.TrialRecapDialog.ai-vraag") : tr("components.pricing.TrialRecapDialog.ai-vragen") },
     { icon: Flame, value: data.streak, label: data.streak === 1 ? tr("components.pricing.TrialRecapDialog.dag-op-rij") : tr("components.pricing.TrialRecapDialog.dagen-op-rij") },
   ]

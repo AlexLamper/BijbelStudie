@@ -29,7 +29,7 @@ export default async function UnsubscribePage({
   const what =
     k === "all"
       ? tr("app.afmelden.page.alle-e-mails-van-bijbelstudie-behalve")
-      : "de e-mails die je krijgt als je een tijdje niet hebt gelezen"
+      : tr("app.afmelden.page.de-e-mails-die-je-krijgt")
 
   return (
     <main className="flex min-h-[70vh] items-center justify-center px-5 py-16">

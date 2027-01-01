@@ -1,3 +1,4 @@
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -251,7 +252,7 @@ export default function ChapterViewer({
 
         if (!res.ok) {
           const errorText = await res.text();
-          throw new Error(`API gaf een fout terug: ${res.status} ${res.statusText} - ${errorText}`);
+          throw new Error(tr("components.study.ChapterViewer.api-gaf-een-fout-terug", { status: res.status, statusText: res.statusText, errorText: errorText }));
         }
 
         const data = await res.json();
@@ -474,7 +475,7 @@ export default function ChapterViewer({
                   onNote={() => { closeMenu(vNum); handleVerseClick(verseNumber, text); }}
                   onSpeak={speech && speech.status !== 'unsupported' ? () => {
                     closeMenu(vNum);
-                    speech.read({ kind: 'verse', title: `${book} ${chapter}`, text: text.trim(), verses: [{ n: vNum, at: 0 }], total: numbers[numbers.length - 1] });
+                    speech.read({ kind: 'verse', title: refLabel(`${book} ${chapter}`), text: text.trim(), verses: [{ n: vNum, at: 0 }], total: numbers[numbers.length - 1] });
                   } : undefined}
                   onRefs={() => { closeMenu(vNum); setOriginalVerse(null); setCrossRefVerse(vNum); }}
                   onOriginal={() => { closeMenu(vNum); setCrossRefVerse(null); toggleOriginal(vNum); }}

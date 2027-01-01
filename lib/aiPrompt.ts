@@ -17,7 +17,7 @@ export function formatChapterText(verses: Record<string, string>): string {
     .map((n) => `${n}. ${verses[String(n)]}`)
     .join("\n");
   if (text.length <= MAX_CHAPTER_CONTEXT_CHARS) return text;
-  return text.slice(0, MAX_CHAPTER_CONTEXT_CHARS) + "\n[tekst ingekort]";
+  return text.slice(0, MAX_CHAPTER_CONTEXT_CHARS) + tr("lib.aiPrompt.tekst-ingekort");
 }
 
 export function buildSystemInstruction(
@@ -27,7 +27,7 @@ export function buildSystemInstruction(
   chapterText: string | null,
 ): string {
   if (!book || !chapter) return AI_SYSTEM_PROMPT_BASE;
-  let ctx = `\n\n## Huidige leescontext\nDe gebruiker leest op dit moment: ${book} ${chapter}`;
+  let ctx = tr("lib.aiPrompt.huidige-leescontext-de-gebruiker-leest-op", { book: book, chapter: chapter });
   if (versionName) ctx += ` (${versionName})`;
   ctx += ".";
   if (chapterText) {
@@ -37,7 +37,7 @@ export function buildSystemInstruction(
   // can explain it, but must not become a way to get the text out in bulk.
   if (isCopyRestricted(versionName)) {
     ctx +=
-      '\n\n## Auteursrecht\nDeze vertaling is auteursrechtelijk beschermd. Citeer er '
+      tr("lib.aiPrompt.auteursrecht-deze-vertaling-is-auteursrechtelijk")
       + tr("lib.aiPrompt.hoogstens-een-vers-per-antwoord-letterlijk")
       + tr("lib.aiPrompt.geef-nooit-meerdere-verzen-een-hoofdstuk")
       + tr("lib.aiPrompt.letterlijk-weer-ook-niet-als-de")

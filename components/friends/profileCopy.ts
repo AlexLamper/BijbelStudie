@@ -40,13 +40,23 @@ export const PROFILE_COPY = {
 } as const;
 
 const MONTHS = [
-  'januari', 'februari', 'maart', 'april', 'mei', 'juni',
-  'juli', 'augustus', 'september', 'oktober', 'november', 'december',
+  tr("components.friends.profileCopy.januari"),
+  tr("components.friends.profileCopy.februari"),
+  tr("components.friends.profileCopy.maart"),
+  tr("components.friends.profileCopy.april"),
+  tr("components.friends.profileCopy.mei"),
+  tr("components.friends.profileCopy.juni"),
+  tr("components.friends.profileCopy.juli"),
+  tr("components.friends.profileCopy.augustus"),
+  tr("components.friends.profileCopy.september"),
+  tr("components.friends.profileCopy.oktober"),
+  tr("components.friends.profileCopy.november"),
+  tr("components.friends.profileCopy.december"),
 ];
 
 /** "12 vrienden". A count is public; the list is not. */
 export function friendCountLabel(count: number): string {
-  return count === 1 ? '1 vriend' : `${count} vrienden`;
+  return count === 1 ? tr("components.friends.profileCopy.1-vriend") : tr("components.friends.profileCopy.vrienden", { count: count });
 }
 
 /** "Vrienden sinds maart 2026", or null when the date is missing or unusable. */

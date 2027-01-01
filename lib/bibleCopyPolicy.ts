@@ -1,3 +1,4 @@
+import { refLabel } from "./i18n/books";
 import { tr } from "./i18n";
 /**
  * Which translations a reader may carry out of the product, and how much.
@@ -137,7 +138,8 @@ export function formatVerseForCopy({
   reference: string;
   attribution?: string | null;
 }): string {
-  const cited = attribution ? `${reference} - ${attribution}` : reference;
+  const shown = refLabel(reference);
+  const cited = attribution ? `${shown} - ${attribution}` : shown;
   return `${text.trim()}\n\n${cited}`;
 }
 

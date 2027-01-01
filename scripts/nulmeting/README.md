@@ -26,6 +26,12 @@ tellen ze wel mee; twee metingen vlak na elkaar horen ook dan 0 te geven.
 
 ## Wat dit niet controleert
 
-- Schermen achter de inlog (lezen, leerpad, notities, groepen, profiel, Pro). Daar is een testaccount voor nodig.
+- Schermen achter de inlog, behalve met `lokaal/bewijs.sh` (19 schermen, leeg testaccount).
 - De app zelf. De tests daarvan staan alleen op de computer van Alex, niet op GitHub.
 - Betalingen en e-mails.
+
+## Alles in een keer, lokaal en gratis
+
+`scripts/nulmeting/lokaal/bewijs.sh` bouwt `main` en deze tak, zet een wegwerpdatabase neer en vergelijkt de openbare
+pagina's, de API en 19 schermen achter de inlog. Er is geen Vercel-preview voor nodig. Met `--taal de` bouwt hij een taal
+en laat die draaien op poort 3103.

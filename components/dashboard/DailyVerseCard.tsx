@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
@@ -236,7 +237,7 @@ export default function DailyVerseCard({
   // share sheet where the browser can share files, else as a download.
   async function handleShare() {
     if (!verse || sharing) return
-    const label = version ? `${verse.reference} ${version}` : verse.reference
+    const label = refLabel(version ? `${verse.reference} ${version}` : verse.reference)
     const title = tr("components.dashboard.DailyVerseCard.tekst-van-de-dag", { reference: verse.reference })
     const key = `${photo}|${label}|${verse.text}`
     const cached = lastShare.current
@@ -337,7 +338,7 @@ export default function DailyVerseCard({
               {verse.text}
             </p>
             <p className="mt-1.5 text-[13px] font-bold">
-              {verse.reference}
+              {refLabel(verse.reference)}
               {version ? ` ${version}` : ""}
             </p>
           </>
@@ -490,7 +491,7 @@ export default function DailyVerseCard({
                   >
                     <p className="bs-small">{dayLabel(entry.date)}</p>
                     <p className="mt-0.5 text-[14.5px] font-bold text-link">
-                      {entry.reference}
+                      {refLabel(entry.reference)}
                       {entry.version ? ` ${entry.version}` : ""}
                     </p>
                     <p className="bs-verse mt-0.5 line-clamp-3 text-[16px] leading-[1.6]">{entry.text}</p>

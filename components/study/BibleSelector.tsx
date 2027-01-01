@@ -1,3 +1,4 @@
+import { bookLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -77,7 +78,7 @@ export default function BibleSelector({
               }}
               className={cn(s.book, book === selectedBook && s.bookOn)}
             >
-              {book}
+              {bookLabel(book)}
             </button>
           ))}
         </div>
@@ -91,7 +92,7 @@ export default function BibleSelector({
         <button type="button" onClick={() => onStep('book')} aria-label={tr("components.study.BibleSelector.terug-naar-de-bijbelboeken")} className="bs-icon-btn -ml-1.5 h-8 w-8">
           <ArrowLeft size={18} aria-hidden />
         </button>
-        <h2 className="bs-h3 flex-1 text-ink">{selectedBook}</h2>
+        <h2 className="bs-h3 flex-1 text-ink">{bookLabel(selectedBook)}</h2>
       </div>
       <div className={cn(s.in, 'grid max-h-[min(420px,calc(100dvh-240px))] grid-cols-8 gap-x-[7px] gap-y-2 overflow-y-auto px-px pb-[3px] pt-px [scrollbar-width:thin] max-md:grid-cols-6')}>
         {loading

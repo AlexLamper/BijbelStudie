@@ -28,9 +28,9 @@ export async function startCheckout(interval: BillingInterval): Promise<void> {
     return
   }
 
-  if (!data.sessionId) throw new Error("Geen sessie ontvangen")
+  if (!data.sessionId) throw new Error(tr("lib.startCheckout.geen-sessie-ontvangen"))
   const stripe = await getStripe()
-  if (!stripe) throw new Error("Stripe kon niet worden geladen")
+  if (!stripe) throw new Error(tr("lib.startCheckout.stripe-kon-niet-worden-geladen"))
   const { error } = await stripe.redirectToCheckout({ sessionId: data.sessionId })
   if (error) throw error
 }

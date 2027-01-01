@@ -542,9 +542,9 @@ const DEMO_LESSON: DemoLesson = {
     title: tr("components.landing.LandingPage.de-derde-dag"),
     body: tr("components.landing.LandingPage.jezus-is-gestorven-en-begraven-voor"),
     facts: [
-      { label: tr("components.landing.LandingPage.eerste-dag"), value: "De zondag, de dag na de sabbat" },
-      { label: tr("components.landing.LandingPage.maria-magdalena"), value: "Een volgeling die ook bij het kruis stond" },
-      { label: tr("components.landing.LandingPage.thomas"), value: "Een van de twaalf leerlingen" },
+      { label: tr("components.landing.LandingPage.eerste-dag"), value: tr("components.landing.LandingPage.de-zondag-de-dag-na-de") },
+      { label: tr("components.landing.LandingPage.maria-magdalena"), value: tr("components.landing.LandingPage.een-volgeling-die-ook-bij-het") },
+      { label: tr("components.landing.LandingPage.thomas"), value: tr("components.landing.LandingPage.een-van-de-twaalf-leerlingen") },
     ],
   },
   story: {

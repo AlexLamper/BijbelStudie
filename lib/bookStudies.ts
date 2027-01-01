@@ -1,3 +1,4 @@
+import { bookLabel } from "./i18n/books";
 import { tr } from "./i18n";
 import { BIBLE_BOOKS, getBibleBook, readerBookName, type BibleBook } from './content/bibleBooks';
 import { curatedStudies, type CuratedStudy, type Lesson } from './data/curated-studies';
@@ -123,8 +124,8 @@ export function generateBookStudy(book: BibleBook): CuratedStudy {
     // /bijbelboeken/<slug> there made Google treat the two as duplicates and
     // pick another canonical for the book page.
     about: [
-      tr("lib.bookStudies.je-leest-van-begin-tot-eind", { name: book.name, chapters: book.chapters, lessen: book.chapters === 1 ? tr("lib.bookStudies.les") : tr("lib.bookStudies.lessen") }),
-      tr("lib.bookStudies.waar-over-gaat-wie-het-schreef", { name: book.name, name2: book.name }),
+      tr("lib.bookStudies.je-leest-van-begin-tot-eind", { name: bookLabel(book.name), chapters: book.chapters, lessen: book.chapters === 1 ? tr("lib.bookStudies.les") : tr("lib.bookStudies.lessen") }),
+      tr("lib.bookStudies.waar-over-gaat-wie-het-schreef", { name: bookLabel(book.name), name2: bookLabel(book.name) }),
     ],
     suggestedRhythm: 'dagelijks',
     suggestedDepth: 'kort',

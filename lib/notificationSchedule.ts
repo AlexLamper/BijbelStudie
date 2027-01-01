@@ -13,6 +13,7 @@
  * the body the day's verse; the evening is a friendly, specific nudge.
  */
 
+import { refLabel } from "./i18n/books";
 import { SITE_TIME_ZONE } from "./i18n/locale";
 import { tr } from "./i18n";
 import { CHAPTER_COUNTS } from './data/bible-chapter-counts';
@@ -215,7 +216,7 @@ export function notificationReference(reference: string): string {
 export function verseBody(verse: ScheduleVerse): string {
   const reference = notificationReference(verse.reference);
   const room = SCHEDULE_BODY_MAX - reference.length - 3; // two quotes + a space
-  return `“${shorten(verse.text, room)}” ${reference}`;
+  return `“${shorten(verse.text, room)}” ${refLabel(reference)}`;
 }
 
 /** Minutes left in the lesson from this step on, in fives, at least five. */
@@ -226,7 +227,7 @@ export function remainingStudyMinutes(task: StudyTask): number {
 }
 
 function stepsWord(n: number): string {
-  return n === 1 ? '1 stap' : `${n} stappen`;
+  return n === 1 ? tr("lib.notificationSchedule.1-stap") : tr("lib.notificationSchedule.stappen", { n: n });
 }
 
 type Line = { title: string; body: string };
@@ -246,14 +247,14 @@ function morningTitles(task: ScheduleTask): string[] {
       const n = task.lessonDay;
       return [
         fitTitle((s) => tr("lib.notificationSchedule.les-stap", { s: s, n: n, stepIndex: task.stepIndex, label: label }), task.title),
-        fitTitle((s) => `${s}, les ${n}: ${label}`, task.title),
+        fitTitle((s) => tr("lib.notificationSchedule.les", { s: s, n: n, label: label }), task.title),
         fitTitle((s) => tr("lib.notificationSchedule.les-van-stap", { n: n, s: s, stepIndex: task.stepIndex }), task.title),
       ];
     }
     case 'chapter':
       return [
         tr("lib.notificationSchedule.verder-in", { book: task.book, chapter: task.chapter }),
-        `${task.book} ${task.chapter} staat klaar`,
+        tr("lib.notificationSchedule.staat-klaar", { book: task.book, chapter: task.chapter }),
         tr("lib.notificationSchedule.vandaag", { book: task.book, chapter: task.chapter }),
       ];
     case 'verse':
@@ -574,7 +575,7 @@ function studyTaskFor(
     return {
       kind: 'study',
       studyId: study.id,
-      title: study.title,
+      title: refLabel(study.title),
       lessonDay: lesson.day,
       step,
       stepIndex: steps.indexOf(step) + 1,

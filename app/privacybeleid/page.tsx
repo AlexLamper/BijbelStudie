@@ -224,7 +224,7 @@ const RETENTION: Item[] = [
   },
   {
     title: tr("app.privacybeleid.page.link-om-je-wachtwoord-te-herstellen"),
-    body: "1 uur geldig.",
+    body: tr("app.privacybeleid.page.1-uur-geldig"),
   },
   {
     title: tr("app.privacybeleid.page.ip-adressen-voor-het-beperken-van"),

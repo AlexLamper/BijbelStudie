@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../lib/i18n/books";
 import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr } from "../../lib/i18n";
 import { useEffect, useState } from "react"
@@ -79,11 +80,11 @@ function whenWritten(iso: string): string {
   if (Number.isNaN(then.getTime())) return ""
   const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   const days = Math.round((midnight(new Date()) - midnight(then)) / 86_400_000)
-  if (days <= 0) return "vandaag"
-  if (days === 1) return "gisteren"
+  if (days <= 0) return tr("components.profile.ActivityFeed.vandaag")
+  if (days === 1) return tr("components.profile.ActivityFeed.gisteren")
   if (days < 7) return tr("components.profile.ActivityFeed.dagen-geleden", { days: days })
-  if (days < 14) return "vorige week"
-  if (days < 60) return `${Math.floor(days / 7)} weken geleden`
+  if (days < 14) return tr("components.profile.ActivityFeed.vorige-week")
+  if (days < 60) return tr("components.profile.ActivityFeed.weken-geleden", { weken: Math.floor(days / 7) })
   return then.toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "short", year: "numeric" })
 }
 
@@ -212,9 +213,9 @@ function ActivityRow({ note, who, image }: { note: ActivityNote; who: string; im
         </p>
         {note.verseReference &&
           (href ? (
-            <Link href={href} className="bs-link mt-2 inline-block">{note.verseReference}</Link>
+            <Link href={href} className="bs-link mt-2 inline-block">{refLabel(note.verseReference)}</Link>
           ) : (
-            <p className="bs-link mt-2">{note.verseReference}</p>
+            <p className="bs-link mt-2">{refLabel(note.verseReference)}</p>
           ))}
         {verse && (
           <p className="bs-body mt-1 line-clamp-5">
@@ -239,8 +240,8 @@ function EntryMenu({ note, verse }: { note: ActivityNote; verse: string }) {
   async function share() {
     try {
       await navigator.share({
-        title: note.verseReference,
-        text: [verse, note.noteText?.trim(), note.verseReference].filter(Boolean).join("\n\n"),
+        title: refLabel(note.verseReference),
+        text: [verse, note.noteText?.trim(), refLabel(note.verseReference)].filter(Boolean).join("\n\n"),
       })
     } catch {
       // Dismissed: nothing to report.
@@ -249,7 +250,7 @@ function EntryMenu({ note, verse }: { note: ActivityNote; verse: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={tr("components.profile.ActivityFeed.meer-bij", { verseReference: note.verseReference })} className="bs-icon-btn !absolute right-3 top-3">
+      <DropdownMenuTrigger aria-label={tr("components.profile.ActivityFeed.meer-bij", { verseReference: refLabel(note.verseReference) })} className="bs-icon-btn !absolute right-3 top-3">
         <MoreHorizontal size={20} aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[224px] rounded-[16px] border-line bg-surface p-2">

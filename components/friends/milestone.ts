@@ -1,3 +1,4 @@
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import {
   Award,
@@ -68,7 +69,7 @@ export function studyIdOf(post: FriendPost): string | null {
 /** What a milestone post is about. Never shows an id. */
 export function milestoneOf(post: FriendPost): Milestone {
   const source = post.sourceId ?? ""
-  const reference = post.reference?.trim() ?? ""
+  const reference = refLabel(post.reference?.trim() ?? "")
   const body = post.body.trim()
   if (source.startsWith("badge:")) {
     return BADGES[source.slice("badge:".length)] ?? make(reference || tr("components.friends.milestone.nieuwe-badge"), "", Award, "ai")
@@ -95,5 +96,5 @@ export function sentenceOf(post: FriendPost): string {
     if (source.startsWith("study:")) return tr("components.friends.milestone.rondde-een-studie-af")
     return tr("components.friends.milestone.bereikte-een-mijlpaal")
   }
-  return "deelde iets"
+  return tr("components.friends.milestone.deelde-iets")
 }

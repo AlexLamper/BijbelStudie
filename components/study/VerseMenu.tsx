@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, Check, Copy, Eraser, Languages, NotebookPen, Share2, Volume2, X } from 'lucide-react';
@@ -130,7 +131,7 @@ export default function VerseMenu({
       className={cn(s.pop, 'bs-a-rise left-6 top-[calc(100%+6px)] z-[6] w-[340px] scroll-mb-16 scroll-mt-4 px-2.5 pb-2 pt-2.5 outline-none max-md:left-0 max-md:w-full')}
     >
       <div className="bs-row gap-2 pb-2.5 pl-1.5 pr-0.5">
-        <h2 className="bs-h3 flex-1 text-ink">{reference}</h2>
+        <h2 className="bs-h3 flex-1 text-ink">{refLabel(reference)}</h2>
         <button type="button" onClick={() => onClose(true)} aria-label={tr("components.study.VerseMenu.sluiten")} className="bs-icon-btn h-8 w-8">
           <X size={17} aria-hidden />
         </button>

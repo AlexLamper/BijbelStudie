@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
@@ -54,7 +55,7 @@ export default function LessonGuide({
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-6 [scrollbar-width:thin]">
         <PathArt name={art} size={132} className="mx-auto" />
         <p className="bs-eyebrow mt-2 text-center">{top.eyebrow}</p>
-        <h2 className="bs-h1 mb-4 mt-0.5 text-center">{top.title}</h2>
+        <h2 className="bs-h1 mb-4 mt-0.5 text-center">{refLabel(top.title)}</h2>
         {guide?.outline ? (
           <>
             <Heading>{tr("components.learn.LessonGuide.waar-je-bent-in-het-boek")}</Heading>
@@ -67,7 +68,7 @@ export default function LessonGuide({
                     <div className={`bs-row ${now ? 'font-bold text-link' : ''}`} aria-current={now ? 'step' : undefined}>
                       <Num n={i + 1} look={now ? 'bg-teal text-white' : past ? 'bg-teal-tint text-link' : 'bg-line-soft text-ink-muted'} />
                       <span className="min-w-0 flex-1">{part.title}</span>
-                      <span className="bs-small bs-num font-normal">{part.range.replace('-', ' t/m ')}</span>
+                      <span className="bs-small bs-num font-normal">{part.range.replace('-', tr("components.learn.LessonGuide.t-m"))}</span>
                     </div>
                     {now && part.desc ? <p className="bs-meta mt-0.5 pl-9">{part.desc}</p> : null}
                   </div>
@@ -84,7 +85,7 @@ export default function LessonGuide({
                 <div key={s.ref} className="bs-row py-[9px]">
                   <Num n={i + 1} look="bg-line-soft text-ink-muted" />
                   <span className="min-w-0 flex-1">{s.title}</span>
-                  <span className="bs-small bs-num">{s.ref}</span>
+                  <span className="bs-small bs-num">{refLabel(s.ref)}</span>
                 </div>
               ))}
             </div>
@@ -106,7 +107,7 @@ export default function LessonGuide({
         {guide === null ? (
           <>
             <Heading>{tr("components.learn.LessonGuide.waar-je-bent")}</Heading>
-            <p className="bs-meta">{rich(tr("components.learn.LessonGuide.van-lessen-klaar"), { title: study.title, lessonsDone: state.lessonsDone, lessonCount: study.lessonCount })}</p>
+            <p className="bs-meta">{rich(tr("components.learn.LessonGuide.van-lessen-klaar"), { title: refLabel(study.title), lessonsDone: state.lessonsDone, lessonCount: study.lessonCount })}</p>
           </>
         ) : null}
       </div>

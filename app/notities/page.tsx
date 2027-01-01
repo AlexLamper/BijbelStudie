@@ -1,5 +1,6 @@
 "use client"
 
+import { bookLabel, refLabel } from "../../lib/i18n/books";
 import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import React, { useState, useEffect, useCallback, useMemo } from "react"
@@ -227,7 +228,7 @@ export default function NotesPage() {
     const body = filtered
       .map(note =>
         [
-          note.verseReference,
+          refLabel(note.verseReference),
           new Date(note.createdAt).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric" }),
           note.verseText ? `"${note.verseText}" (${note.translation})` : "",
           note.noteText,
@@ -258,7 +259,7 @@ export default function NotesPage() {
     )
   }
 
-  const rowLabel = `${counts.noteCount} ${counts.noteCount === 1 ? "notitie" : "notities"} · ${counts.highlightCount} ${counts.highlightCount === 1 ? "markering" : "markeringen"}`
+  const rowLabel = `${counts.noteCount === 1 ? tr("app.notities.page.notitie-2", { count: counts.noteCount }) : tr("app.notities.page.notities-2", { count: counts.noteCount })} · ${counts.highlightCount === 1 ? tr("app.notities.page.markering-2", { count: counts.highlightCount }) : tr("app.notities.page.markeringen-2", { count: counts.highlightCount })}`
   const narrowed = Boolean(searchTerm) || selectedBook !== "all" || selectedTag !== "all" || selectedType !== "all"
 
   const pickTab = (value: string) => {
@@ -334,7 +335,7 @@ export default function NotesPage() {
                         href={`/lezen?book=${encodeURIComponent(note.book)}&chapter=${note.chapter}&version=${encodeURIComponent(note.translation || "statenvertaling")}`}
                         className="bs-link min-w-0 truncate"
                       >
-                        {note.verseReference}
+                        {refLabel(note.verseReference)}
                       </Link>
                       <time dateTime={note.createdAt} className="bs-small shrink-0">
                         {new Date(note.createdAt).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long" })}
@@ -359,7 +360,7 @@ export default function NotesPage() {
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            aria-label={tr("app.notities.page.opties-voor", { verseReference: note.verseReference })}
+                            aria-label={tr("app.notities.page.opties-voor", { verseReference: refLabel(note.verseReference) })}
                             className="bs-icon-btn h-8 w-8 shrink-0 max-md:-my-1 max-md:h-10 max-md:w-10"
                           >
                             <MoreHorizontal size={18} aria-hidden />
@@ -464,7 +465,7 @@ export default function NotesPage() {
               {uniqueBooks.map(book => (
                 <FilterRow
                   key={book}
-                  label={book}
+                  label={bookLabel(book)}
                   count={counts.byBook[book] ?? 0}
                   active={selectedBook === book}
                   onClick={() => { setSelectedBook(book); setCurrentPage(1) }}

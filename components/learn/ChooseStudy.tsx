@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Search, X } from 'lucide-react';
@@ -21,7 +22,7 @@ const FILTERS: { id: Testament | null; label: string }[] = [
 ];
 
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const booksText = (n: number) => `${n} ${n === 1 ? tr("components.learn.ChooseStudy.boek") : 'boeken'}`;
+const booksText = (n: number) => `${n} ${n === 1 ? tr("components.learn.ChooseStudy.boek") : tr("components.learn.ChooseStudy.boeken")}`;
 
 interface Book {
   study: StudyCard;
@@ -57,8 +58,8 @@ function toBook(study: StudyCard, progress: Record<string, number>): Book | null
     ready: tr("components.learn.ChooseStudy.van-klaar", { done: done, count: count }),
     lessons,
     facts: tr("components.learn.ChooseStudy.min-per-les", { lessons: lessons, avgMinutes: study.avgMinutes }),
-    findName: plain(study.title),
-    findText: plain(`${study.title} ${study.description}`),
+    findName: plain(refLabel(study.title)),
+    findText: plain(`${refLabel(study.title)} ${study.description}`),
   };
 }
 
@@ -126,11 +127,11 @@ export default function ChooseStudy({
     const started = b.done > 0;
     return {
       id: b.study.id,
-      title: b.study.title,
+      title: refLabel(b.study.title),
       art: bookArt(b.slug),
-      line: complete ? `${b.lessons} klaar` : started ? b.ready : b.lessons,
+      line: complete ? tr("components.learn.ChooseStudy.klaar", { lessons: b.lessons }) : started ? b.ready : b.lessons,
       part: b.done / b.study.lessonCount,
-      label: `${b.study.title}, ${started ? b.ready : b.lessons}${current ? tr("components.learn.ChooseStudy.dit-boek-volg-je-nu") : ''}`,
+      label: `${refLabel(b.study.title)}, ${started ? b.ready : b.lessons}${current ? tr("components.learn.ChooseStudy.dit-boek-volg-je-nu") : ''}`,
       selected: b.study.id === picked,
     };
   };
@@ -163,7 +164,7 @@ export default function ChooseStudy({
           <div className="relative flex min-w-0 flex-1 items-center gap-6 px-6 max-md:flex-col max-md:items-stretch max-md:gap-3.5 max-md:p-4">
             <div className="min-w-0 flex-1">
               <div className="text-[12px] font-bold uppercase tracking-[.08em]">{tr("components.learn.ChooseStudy.dit-boek-volg-je-nu-2")}</div>
-              <h2 className="mt-0.5 text-[24px] font-bold leading-[1.25]">{now.study.title}</h2>
+              <h2 className="mt-0.5 text-[24px] font-bold leading-[1.25]">{refLabel(now.study.title)}</h2>
               <div className="mt-2 flex items-center gap-3.5">
                 <div className="h-2.5 max-w-[380px] flex-1 overflow-hidden rounded-full bg-white/[.28]">
                   <span className="block h-full rounded-full bg-white" style={{ width: `${Math.round((now.done / now.study.lessonCount) * 100)}%` }} />
@@ -255,10 +256,10 @@ export default function ChooseStudy({
       )}
 
       {modal === 'book' && chosen ? (
-        <LearnModal label={chosen.study.title} onClose={() => setModal(null)}>
+        <LearnModal label={refLabel(chosen.study.title)} onClose={() => setModal(null)}>
           <PathArt name={bookArt(chosen.slug)} size={132} className="mx-auto" />
           <p className="bs-eyebrow mt-2 text-center">{NAME[chosen.testament]} - {chosen.group}</p>
-          <h2 className="bs-h1 mt-0.5 text-center">{chosen.study.title}</h2>
+          <h2 className="bs-h1 mt-0.5 text-center">{refLabel(chosen.study.title)}</h2>
           <p className="bs-meta bs-num mt-0.5 text-center">{chosen.facts}</p>
           <p className="bs-body mb-4 mt-2.5 text-center">{chosen.study.description}</p>
           {chosen.done > 0 && chosen.done < chosen.study.lessonCount ? (
@@ -277,7 +278,7 @@ export default function ChooseStudy({
               <div key={`${i}-${title}`} className="bs-row py-[9px]">
                 <span className="bs-num flex h-6 w-6 flex-none items-center justify-center rounded-full bg-teal-tint text-[12px] font-bold text-link">{i + 1}</span>
                 <span className="min-w-0 flex-1">{title}</span>
-                <span className="bs-small bs-num">{chosen.study.title} {i + 1}</span>
+                <span className="bs-small bs-num">{refLabel(`${chosen.study.title} ${i + 1}`)}</span>
               </div>
             ))}
           </div>
@@ -288,7 +289,7 @@ export default function ChooseStudy({
             disabled={busy}
             onClick={() => (chosen === now && onBack ? onBack() : onBegin(chosen.study.id))}
           >
-            {chosen.done > 0 && chosen.done < chosen.study.lessonCount ? tr("components.learn.ChooseStudy.verder-met") : tr("components.learn.ChooseStudy.begin-met")} {chosen.study.title}
+            {chosen.done > 0 && chosen.done < chosen.study.lessonCount ? tr("components.learn.ChooseStudy.verder-met") : tr("components.learn.ChooseStudy.begin-met")} {refLabel(chosen.study.title)}
             <ArrowRight size={16} strokeWidth={2.4} aria-hidden />
           </Btn>
           <Btn
@@ -302,7 +303,7 @@ export default function ChooseStudy({
           <p className="bs-small mt-1 text-center">
             {chosen === now
               ? tr("components.learn.ChooseStudy.dit-boek-volg-je-nu-3")
-              : tr("components.learn.ChooseStudy.wisselen-kan-altijd-je-voortgang-blijft-2", { title: now ? tr("components.learn.ChooseStudy.je-volgt-nu", { title: now.study.title }) : '' })}
+              : tr("components.learn.ChooseStudy.wisselen-kan-altijd-je-voortgang-blijft-2", { title: now ? tr("components.learn.ChooseStudy.je-volgt-nu", { title: refLabel(now.study.title) }) : '' })}
           </p>
         </LearnModal>
       ) : null}

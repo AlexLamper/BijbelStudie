@@ -1,3 +1,4 @@
+import { bookLabel, refLabel } from "../../../lib/i18n/books";
 import { tr, rich } from "../../../lib/i18n";
 import { ChevronDown, Zap } from 'lucide-react';
 import { StreakFlame } from '../../kit/StreakIcons';
@@ -66,12 +67,12 @@ export default function ReaderScreen({ scene, moved }: { scene: HeroScene; moved
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <div className="relative flex-none overflow-hidden md:w-[273px] md:border-r md:border-line">
             <div aria-hidden className="flex h-11 items-center gap-[7px] border-b border-line px-3.5 md:h-[46px]">
-              <Pill>{book}</Pill>
+              <Pill>{bookLabel(book)}</Pill>
               <Pill>{chapter}</Pill>
               <Pill>{tr("components.landing.heroDemo.ReaderScreen.sv")}</Pill>
             </div>
             <div key={key} className={`flex flex-col gap-1.5 px-4 pb-3 pt-3 md:gap-[9px] md:pb-0 md:pt-3.5 ${enter}`}>
-              <p className="text-[15px] font-bold leading-6 md:text-[16px]">{book} {chapter}</p>
+              <p className="text-[15px] font-bold leading-6 md:text-[16px]">{refLabel(`${book} ${chapter}`)}</p>
               {verses.map(({ n, text }) => (
                 <p
                   key={n}

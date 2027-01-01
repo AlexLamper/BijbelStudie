@@ -1,3 +1,4 @@
+import { refLabel } from "./i18n/books";
 import { tr } from "./i18n";
 import { TITLE_BRAND_PREFIX } from "./seo/constants";
 import type { MetadataRoute } from "next";
@@ -91,7 +92,7 @@ export function chapterSitemapEntries(baseUrl: string): MetadataRoute.Sitemap {
  * or searches "Psalmen 23".
  */
 export function chapterLabel(book: BibleBook, chapter: number): string {
-  return `${book.slug === "psalmen" ? "Psalm" : book.name} ${chapter}`;
+  return refLabel(`${book.slug === "psalmen" ? "Psalm" : book.name} ${chapter}`);
 }
 
 /** The page title without the brand: "Genesis 1 - Statenvertaling". */
@@ -388,7 +389,7 @@ export function selectChapterCrossRefs(
       return [
         {
           fromVerse,
-          label: `${name} ${formatCrossRefRange(ref)}`,
+          label: refLabel(`${name} ${formatCrossRefRange(ref)}`),
           href: `${chapterPagePath(target.slug, ref.c)}#v${ref.v}`,
           votes: ref.w,
         },

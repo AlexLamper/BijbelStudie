@@ -1,5 +1,6 @@
 "use client"
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
@@ -18,10 +19,28 @@ import { milestoneOf, sentenceOf, studyIdOf } from "./milestone"
  * ("Bij je vrienden").
  */
 
-const WEEKDAYS = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"]
+const WEEKDAYS = [
+  tr("components.friends.FeedTimeline.zondag"),
+  tr("components.friends.FeedTimeline.maandag"),
+  tr("components.friends.FeedTimeline.dinsdag"),
+  tr("components.friends.FeedTimeline.woensdag"),
+  tr("components.friends.FeedTimeline.donderdag"),
+  tr("components.friends.FeedTimeline.vrijdag"),
+  tr("components.friends.FeedTimeline.zaterdag"),
+]
 const MONTHS = [
-  "januari", "februari", "maart", "april", "mei", "juni",
-  "juli", "augustus", "september", "oktober", "november", "december",
+  tr("components.friends.FeedTimeline.januari"),
+  tr("components.friends.FeedTimeline.februari"),
+  tr("components.friends.FeedTimeline.maart"),
+  tr("components.friends.FeedTimeline.april"),
+  tr("components.friends.FeedTimeline.mei"),
+  tr("components.friends.FeedTimeline.juni"),
+  tr("components.friends.FeedTimeline.juli"),
+  tr("components.friends.FeedTimeline.augustus"),
+  tr("components.friends.FeedTimeline.september"),
+  tr("components.friends.FeedTimeline.oktober"),
+  tr("components.friends.FeedTimeline.november"),
+  tr("components.friends.FeedTimeline.december"),
 ]
 const STAT = "bs-stat inline-flex h-9 items-center gap-1.5 rounded-[10px] px-[9px] text-[14.5px] font-bold tabular-nums text-ink outline-none hover:bg-line-soft focus-visible:ring-2 focus-visible:ring-[#0D9488]"
 
@@ -95,7 +114,7 @@ function MoreMenu({ post, onBlocked }: { post: FriendPost; onBlocked?: () => voi
                 type="button"
                 className={row}
                 onClick={() => {
-                  void navigator.clipboard?.writeText([post.body, post.reference].filter(Boolean).join("\n")).catch(() => {})
+                  void navigator.clipboard?.writeText([post.body, post.reference && refLabel(post.reference)].filter(Boolean).join("\n")).catch(() => {})
                   setOpen(null)
                 }}
               >
@@ -144,7 +163,7 @@ function Content({ post }: { post: FriendPost }) {
     return (
       <div className="mt-2 border-l-[3px] border-[#0D9488] pl-3.5">
         {body ? <p className="bs-verse line-clamp-6 max-w-[860px] text-[16px] leading-[1.6] text-ink">{`\u201C${body}\u201D`}</p> : null}
-        {reference ? <p className="mt-1 text-[13px] font-bold text-[var(--accent-ink)]">{reference}</p> : null}
+        {reference ? <p className="mt-1 text-[13px] font-bold text-[var(--accent-ink)]">{refLabel(reference)}</p> : null}
       </div>
     )
   }
@@ -318,7 +337,7 @@ export function FeedTimeline({ posts, onChanged, footer }: { posts: FriendPost[]
         <section key={day.getTime()} className={d ? "border-t border-line" : ""}>
           <div className="flex items-baseline gap-3 border-b border-line px-[18px] py-3">
             <h3 className="bs-h3 flex-1 text-ink">{dayTitle(day)}</h3>
-            <span className="bs-meta">{WEEKDAYS[day.getDay()]} {day.getDate()} {MONTHS[day.getMonth()]}</span>
+            <span className="bs-meta">{tr("components.friends.FeedTimeline.tekst", { weekday: WEEKDAYS[day.getDay()], day: day.getDate(), month: MONTHS[day.getMonth()] })}</span>
           </div>
           {rows.map((post, i) => (
             <PostRow key={post.id} post={post} last={i === rows.length - 1} onChanged={onChanged} />

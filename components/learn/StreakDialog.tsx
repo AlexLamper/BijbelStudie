@@ -13,7 +13,7 @@ function freezeLine(freezes: number, holding: boolean): string {
     return tr("components.learn.StreakDialog.een-vriesdag-houdt-je-reeks-heel", { freezes: freezes });
   }
   if (freezes > 0) {
-    return tr("components.learn.StreakDialog.je-hebt-gespaard-mis-je-een", { freezes: freezes, vriesdagen: freezes === 1 ? 'vriesdag' : 'vriesdagen' });
+    return tr("components.learn.StreakDialog.je-hebt-gespaard-mis-je-een", { freezes: freezes, vriesdagen: freezes === 1 ? tr("components.learn.StreakDialog.vriesdag") : tr("components.learn.StreakDialog.vriesdagen") });
   }
   return tr("components.learn.StreakDialog.nog-geen-vriesdagen-lees-zeven-dagen");
 }

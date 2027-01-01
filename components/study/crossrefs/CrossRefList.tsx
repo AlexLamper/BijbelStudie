@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../../lib/i18n/books";
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { ArrowRight, ChevronDown, ChevronRight, Lock } from 'lucide-react';
@@ -253,12 +254,12 @@ export default function CrossRefList({
                 type="button"
                 onClick={() => toggleRow(target, key)}
                 aria-expanded={open}
-                aria-label={open ? c('collapse_row', { ref: target.label }) : c('expand_row', { ref: target.label })}
+                aria-label={open ? c('collapse_row', { ref: refLabel(target.label) }) : c('expand_row', { ref: refLabel(target.label) })}
                 className={s.ref}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-bold leading-[1.45] text-[var(--accent-ink)]">
-                    {target.label}
+                    {refLabel(target.label)}
                   </span>
                   {!open && (
                     <span

@@ -44,7 +44,7 @@ import {
  */
 
 /** "één groep" rather than "1 groepen" in running text. */
-const groupsLed = FREE_GROUP_LIMIT === 1 ? "één groep" : `${FREE_GROUP_LIMIT} groepen`;
+const groupsLed = FREE_GROUP_LIMIT === 1 ? tr("app.abonnement.content.een-groep") : tr("app.abonnement.content.groepen", { count: FREE_GROUP_LIMIT });
 
 const WEEKLY = PLANS.weekly;
 const ANNUAL = PLANS.annual;

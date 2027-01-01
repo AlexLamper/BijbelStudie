@@ -106,7 +106,7 @@ function Medal({ badge, earned }: { badge: BadgeInfo; earned: boolean }) {
   )
 }
 
-const word = (n: number) => (n === 1 ? "1 beloning" : `${n} beloningen`)
+const word = (n: number) => (n === 1 ? tr("components.profile.badges.1-beloning") : tr("components.profile.badges.beloningen-2", { n: n }))
 
 /** The whole cabinet, over the page. Closes on the backdrop, the button and Escape. */
 export function BadgesDialog({ open, onClose, earned }: { open: boolean; onClose: () => void; earned: string[] }) {

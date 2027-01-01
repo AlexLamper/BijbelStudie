@@ -1,5 +1,6 @@
 'use client';
 
+import { bookLabel, refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -91,7 +92,7 @@ export default function ChapterDialog({
   return (
     <LearnModal label={tr("components.learn.ChapterDialog.kies-een-hoofdstuk")} onClose={onClose} width={576} side="right" className="flex !max-h-[85vh] flex-col !overflow-hidden !p-0">
       <div className="flex-none border-b border-line py-5 pb-3.5 pl-6 pr-16">
-        <h2 className="bs-h2">{book ? book.title : tr("components.learn.ChapterDialog.kies-een-hoofdstuk")}</h2>
+        <h2 className="bs-h2">{book ? bookLabel(book.title) : tr("components.learn.ChapterDialog.kies-een-hoofdstuk")}</h2>
         <p className="bs-meta">
           {book ? tr("components.learn.ChapterDialog.bestudeer-een-hoofdstuk-zonder-een-hele") : tr("components.learn.ChapterDialog.kies-eerst-een-bijbelboek")}
         </p>
@@ -110,7 +111,7 @@ export default function ChapterDialog({
                     key={chapter}
                     type="button"
                     data-track="chapter_study_picker_choose"
-                    aria-label={`${book.title} ${chapter}${isStudied ? tr("components.learn.ChapterDialog.bestudeerd") : isRead ? tr("components.learn.ChapterDialog.gelezen") : ''}`}
+                    aria-label={`${refLabel(`${book.title} ${chapter}`)}${isStudied ? tr("components.learn.ChapterDialog.bestudeerd") : isRead ? tr("components.learn.ChapterDialog.gelezen") : ''}`}
                     onClick={() => {
                       onClose();
                       router.push(`/studie/hoofdstuk/${book.slug}/${chapter}`);
@@ -151,7 +152,7 @@ export default function ChapterDialog({
                         onClick={() => setSlug(b.slug)}
                         className="bs-tile !flex min-w-0 items-center gap-2 !rounded-[12px] !px-3 !py-2 text-left text-[13.5px] font-semibold"
                       >
-                        <span className="bs-trunc min-w-0 flex-1">{b.title}</span>
+                        <span className="bs-trunc min-w-0 flex-1">{bookLabel(b.title)}</span>
                         <span className="bs-small bs-num font-normal">{count > 0 ? `${count}/${b.chapters}` : b.chapters}</span>
                       </button>
                     );

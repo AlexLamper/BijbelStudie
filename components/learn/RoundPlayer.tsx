@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { INTL_LOCALE } from "../../lib/i18n/locale";
 import { tr, rich } from "../../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -201,7 +202,7 @@ export default function RoundPlayer({
     if (!session || !turn) return '';
     const n = Math.min(total, total - (queue.filter((t) => !t.retry).length - position - 1));
     if (session.kind === 'review') return tr("components.learn.RoundPlayer.herhalen-van", { n: n, total: total });
-    return tr("components.learn.RoundPlayer.vraag-van", { n: n, total: total, onjuist: turn.exercise.type === 'tf' ? ' - juist of onjuist' : '' });
+    return tr("components.learn.RoundPlayer.vraag-van", { n: n, total: total, onjuist: turn.exercise.type === 'tf' ? tr("components.learn.RoundPlayer.juist-of-onjuist") : '' });
   }, [session, turn, total, queue, position]);
 
   // Digits pick an answer, Enter presses the button at the bottom.
@@ -243,7 +244,7 @@ export default function RoundPlayer({
 
   /** One screen of the round: the bar on top, a body that scrolls, and a foot. */
   const shell = (body: React.ReactNode, foot: React.ReactNode, centred = true) => (
-    <div ref={root} role="group" aria-label={info.studyTitle} className={`bs h-full bg-ground ${embedded ? '' : 'md:pr-16'}`}>
+    <div ref={root} role="group" aria-label={refLabel(info.studyTitle)} className={`bs h-full bg-ground ${embedded ? '' : 'md:pr-16'}`}>
       <div className="mx-auto flex h-full w-full max-w-[max(600px,50vw)] flex-col">
         {embedded ? (
           bar ? <div className="flex flex-none px-5 pt-5">{bar}</div> : null
@@ -262,7 +263,7 @@ export default function RoundPlayer({
         {foot}
       </div>
       {reporting && turn ? (
-        <QuestionReport page={tr("components.learn.RoundPlayer.ronde", { studyTitle: info.intro?.title ?? info.studyTitle })} details={reportLines(info, turn.exercise, feedback, choice, order)} onClose={() => setReporting(false)} />
+        <QuestionReport page={tr("components.learn.RoundPlayer.ronde", { studyTitle: refLabel(info.intro?.title ?? info.studyTitle) })} details={reportLines(info, turn.exercise, feedback, choice, order)} onClose={() => setReporting(false)} />
       ) : null}
     </div>
   );
@@ -527,7 +528,7 @@ export default function RoundPlayer({
             </>
           ) : null}
           {feedback.explanation || feedback.reference ? (
-            <p className="mt-2 text-[15px] leading-[1.5]">{[feedback.explanation, feedback.reference].filter(Boolean).join(' - ')}</p>
+            <p className="mt-2 text-[15px] leading-[1.5]">{[feedback.explanation, feedback.reference && refLabel(feedback.reference)].filter(Boolean).join(' - ')}</p>
           ) : null}
           {href ? (
             <a href={href} target="_blank" rel="noreferrer" className={btn('s', 'sm', false, 'mt-2.5')}>
@@ -635,7 +636,7 @@ function Verdict({ correct }: { correct: boolean }) {
 function reportLines(info: RoundInfo, ex: PublicExercise, feedback: Feedback | null, choice: string | null, order: { id: string; text: string }[]): string[] {
   const text = (id: string) => ex.options.find((o) => o.id === id)?.text ?? id;
   return [
-    tr("components.learn.RoundPlayer.studie", { studyTitle: info.studyTitle }),
+    tr("components.learn.RoundPlayer.studie", { studyTitle: refLabel(info.studyTitle) }),
     tr("components.learn.RoundPlayer.ronde-2", { kind: info.kind, ref: info.ref != null ? ` ${info.ref}` : '' }),
     tr("components.learn.RoundPlayer.vraag-id", { id: ex.id }),
     '',
@@ -675,7 +676,7 @@ function endScreen(
   busy: boolean,
 ): [React.ReactNode, React.ReactNode] {
   const wrong = result.total - result.score;
-  const score = { value: `${result.score}/${result.total}`, label: 'goed', accent: true };
+  const score = { value: `${result.score}/${result.total}`, label: tr("components.learn.RoundPlayer.goed-2"), accent: true };
   const tomorrow = wrong > 0 ? (
     <Note>{rich(tr("components.learn.RoundPlayer.in-je-herhaling"), { terug: wrong === 1 ? tr("components.learn.RoundPlayer.1-vraag-komt-morgen-terug") : tr("components.learn.RoundPlayer.vragen-komen-morgen-terug", { wrong: wrong }) })}</Note>
   ) : null;
@@ -717,7 +718,7 @@ function endScreen(
     return [
       <>
         {head(tr("components.learn.RoundPlayer.nog-net-niet"))}
-        <Tiles items={[score, { value: `${result.passMark}`, label: 'nodig' }]} />
+        <Tiles items={[score, { value: `${result.passMark}`, label: tr("components.learn.RoundPlayer.nodig") }]} />
         <Note>{tr("components.learn.RoundPlayer.je-fouten-komen-terug-in-je")}</Note>
       </>,
       <>
@@ -736,7 +737,7 @@ function endScreen(
           <div className="bs-card text-left">
             <p className="bs-eyebrow">{tr("components.learn.RoundPlayer.nu-open")}</p>
             <h2 className="bs-h3 mt-0.5">{result.opened.title}</h2>
-            <p className="bs-meta">{result.opened.subtitle}</p>
+            <p className="bs-meta">{refLabel(result.opened.subtitle)}</p>
           </div>
         ) : null}
       </>,
