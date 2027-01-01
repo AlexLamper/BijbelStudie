@@ -746,7 +746,7 @@ export const DETAIL_JOB_KLAAGLIEDEREN: BookDetail[] = [
     ],
     inScripture: [
       "Jeremia lebte in der Zeit, die 2. Könige 22-25 und 2. Chronik 34-36 beschreiben, und seine Ankündigung von siebzig Jahren Exil liest später Daniel (Daniel 9,2); sie wird auch bei der Heimkehr unter Kores genannt (Esra 1,1). Die Klagelieder sind die Totenklage, die auf seine Botschaft folgt.",
-      "Das Neue Testament greift vor allem auf den neuen Bund zurück. Jesus spricht beim Abendmahl vom „neuen Testament in meinem Blut“ (Lukas 22,20), und Hebräer 8 zitiert Jeremia 31,31-34 vollständig. Matthäus sieht in Rahels Weinen um ihre Kinder (31,15) ein Bild für den Kindermord in Bethlehem. Manche hielten Jesus für Jeremia (Matthäus 16,14), und tatsächlich hat auch er über Jerusalem geweint.",
+      "Das Neue Testament greift vor allem auf den neuen Bund zurück. Jesus spricht beim Abendmahl vom Kelch als „das neue Testament in meinem Blut“ (Lukas 22,20), und Hebräer 8 zitiert Jeremia 31,31-34 vollständig. Matthäus sieht in Rahels Weinen um ihre Kinder (31,15) ein Bild für den Kindermord in Bethlehem. Manche hielten Jesus für Jeremia (Matthäus 16,14), und tatsächlich hat auch er über Jerusalem geweint.",
     ],
     readingTip:
       "Jeremia ist nicht nach der Zeit geordnet, halte dir also eine Übersicht der Könige bereit: Josia, Jojakim, Jojachin und Zedekia. Lies die erzählenden Kapitel 26-29 und 34-45, wenn du den Faden verlierst. Markiere die Bekenntnisse (unter anderem 11-12, 15, 20) und das Trostbuch (30-33), denn dort hörst du das Herz des Propheten und das Herz Gottes.",

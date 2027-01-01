@@ -102,7 +102,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     testament: "oude-testament",
     genre: "Poëzie en wijsheid",
     chapters: 12,
-    author: "„Der Prediger, der Sohn Davids“; die Tradition versteht darunter Salomo.",
+    author: "„Der Prediger“, Sohn Davids; die Tradition versteht darunter Salomo.",
     written: "Unsicher; für viele Ausleger weist das Hebräisch auf eine späte Datierung.",
     theme: "Alles ist flüchtig - und gerade deshalb ist das gewöhnliche Leben ein Geschenk.",
     blurb:
@@ -410,7 +410,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       "Obadja: das kürzeste Buch des Alten Testaments, ein Wort gegen Edom, das beim Fall Jerusalems zusah. Aufbau und Fragen zum Studium.",
     summary: [
       "Obadja hat einundzwanzig Verse und ist damit das kürzeste Buch des Alten Testaments. Es richtet sich ganz gegen Edom, das Nachbarvolk, das nach der Überlieferung von Esau abstammt, dem Bruder Jakobs.",
-      "Die Anklage lautet: Mitschuld durch Zuschauen. Als Jerusalem fiel, stand Edom daneben. Schlimmer noch: Es freute sich, schnitt Flüchtlingen den Weg ab und plünderte mit. Obadja nennt das „Frevel, an deinem Bruder Jakob begangen“.",
+      "Die Anklage lautet: Mitschuld durch Zuschauen. Als Jerusalem fiel, stand Edom daneben. Schlimmer noch: Es freute sich, schnitt Flüchtlingen den Weg ab und plünderte mit. Obadja spricht vom Frevel, „an deinem Bruder Jakob begangen“.",
       "Die Antwort: Edoms Felsenburgen werden es nicht retten. „Wenn du gleich in die Höhe führest wie ein Adler und machtest dein Nest zwischen den Sternen, dennoch will ich dich von dort herunterstürzen“. Das kleine Buch endet mit der Umkehrung - das Königreich wird des HERRN sein.",
     ],
     outline: [
@@ -564,7 +564,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     ],
     keyVerses: ["Zefanja 1:12", "Zefanja 2:3", "Zefanja 3:17"],
     studyQuestions: [
-      "Was ist das für eine Haltung, „auf den Hefen“ zu liegen, und woran erkennst du sie heute?",
+      "Was ist das für eine Haltung, „auf ihren Hefen“ zu liegen, und woran erkennst du sie heute?",
       "Wer ist der Rest, den Zefanja beschreibt, und woran erkennt man ihn?",
       "Was verändert 3,17 an deinem Gottesbild?",
     ],
