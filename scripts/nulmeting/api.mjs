@@ -32,6 +32,9 @@ function shape(value, at = "", out = new Set()) {
   return out;
 }
 
+/** `updatedAt` is when the server started, so it differs between any two deploys. */
+const steady = body => body.replace(/"updatedAt":"[^"]*"/g, '"updatedAt":""');
+
 async function get(path) {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(`${BASE}/api/v1/${path}`, { headers: HEADERS }).catch(error => ({ status: `FOUT ${error.message}` }));
@@ -45,7 +48,7 @@ async function get(path) {
     rows.push({
       path: `/api/v1/${path}`, status: res.status,
       shape: json ? [...shape(json)].sort() : [],
-      body: createHash("sha1").update(body).digest("hex").slice(0, 16),
+      body: createHash("sha1").update(steady(body)).digest("hex").slice(0, 16),
     });
     return json;
   }
