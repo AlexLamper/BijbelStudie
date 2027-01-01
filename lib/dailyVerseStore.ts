@@ -17,6 +17,7 @@
  */
 
 import { INTL_LOCALE, SITE_TIME_ZONE } from "./i18n/locale";
+import { DEFAULT_BIBLE } from './i18n/content';
 export type StoredVerse = {
   /** `yyyy-mm-dd` of the day it was shown. One entry per day. */
   date: string;
@@ -157,7 +158,7 @@ export function fromArchiveEntry(raw: unknown): StoredVerse | null {
     chapter,
     ...(Number.isInteger(verse) && verse > 0 ? { verse } : {}),
     version: 'SV',
-    versionId: 'statenvertaling',
+    versionId: DEFAULT_BIBLE,
   };
 }
 

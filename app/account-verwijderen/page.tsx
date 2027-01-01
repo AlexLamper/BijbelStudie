@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { generatePageMetadata } from "../../lib/pageMetadata";
 import { PublicFrame } from "../../components/content/PublicFrame";
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * Public account-deletion page: the "Delete account URL" in Google Play's Data
@@ -17,7 +18,7 @@ export const metadata: Metadata = generatePageMetadata("accountDeletion");
 /** Prerendered: the text is the same for everyone. See app/bijbelstudie/[slug]/page.tsx. */
 export const dynamic = "force-static";
 
-const SUPPORT_EMAIL = "info@bijbelstudie.io";
+const SUPPORT_EMAIL = BRAND.email;
 const MAILTO =
   `mailto:${SUPPORT_EMAIL}` +
   `?subject=${encodeURIComponent(tr("app.account-verwijderen.page.account-verwijderen"))}` +

@@ -1,3 +1,4 @@
+import { BRAND } from "./i18n/brand";
 /**
  * The "Tekst van de dag" share image: a 1080 x 1920 portrait PNG (the 9:16 of
  * a WhatsApp or Instagram status), YouVersion style, drawn client-side on a
@@ -74,7 +75,7 @@ async function loadFonts(input: ShareImageInput): Promise<void> {
     await Promise.all([
       document.fonts.load(`500 ${VERSE_MAX}px ${input.serifFamily}`, input.text),
       document.fonts.load(`700 ${LABEL_SIZE}px ${input.sansFamily}`, input.label),
-      document.fonts.load(`600 39px ${input.sansFamily}`, 'bijbelstudie.io'),
+      document.fonts.load(`600 39px ${input.sansFamily}`, BRAND.host),
     ]);
   } catch {
     // The fallback serif and sans still draw a readable image.
@@ -244,7 +245,7 @@ export async function renderDailyVerseShareImage(input: ShareImageInput): Promis
 
   // The wordmark: app icon and domain, centred as one row, at 85 %.
   const markY = SHARE_HEIGHT - BOTTOM - WORDMARK_H;
-  const word = 'bijbelstudie.io';
+  const word = BRAND.host;
   ctx.font = `600 39px ${input.sansFamily}`;
   setSpacing(ctx, 1.2);
   const wordW = ctx.measureText(word).width;

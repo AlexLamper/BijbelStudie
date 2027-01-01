@@ -12,6 +12,7 @@ import { resolvePriceArm } from "../../../lib/priceTestServer"
 import { resolveArmPriceId } from "../../../lib/priceTestStripe"
 import { tooMany } from '../../../lib/writeGuard';
 import { LIMITS } from '../../../lib/limits';
+import { BRAND } from "../../../lib/i18n/brand";
 
 /**
  * Creates a Stripe Checkout session for the signed-in user.
@@ -29,7 +30,7 @@ import { LIMITS } from '../../../lib/limits';
  *    returned session. The customer is now derived from the session user alone.
  */
 
-const ALLOWED_ORIGIN = "https://www.bijbelstudie.io"
+const ALLOWED_ORIGIN = BRAND.origin
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": ALLOWED_ORIGIN,

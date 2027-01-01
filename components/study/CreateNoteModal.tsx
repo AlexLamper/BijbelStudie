@@ -11,6 +11,7 @@ import { HighlightDots } from "./VerseMenu";
 import s from "./reader.module.css";
 import { useTranslation } from "../../app/i18n/client";
 import { openProOffer } from "../../lib/proOffer";
+import { DEFAULT_BIBLE } from '../../lib/i18n/content';
 
 const LABEL = "bs-meta mb-[7px] block font-semibold";
 
@@ -85,7 +86,7 @@ export function CreateNoteModal({
   chapter,
   verse,
   verseText,
-  translation = "statenvertaling",
+  translation = DEFAULT_BIBLE,
   onSave,
   availableVerses = [],
   defaultScope,

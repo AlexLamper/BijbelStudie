@@ -7,6 +7,7 @@ import { JsonLd } from "../components/seo/JsonLd"
 import { HOME_FAQS } from "../lib/content/homeFaq"
 import { BASE_URL, HOME_TITLE, HOME_OG_IMAGE, SITE_NAME, TWITTER_HANDLE, SITE_LOCALE } from "../lib/seo/constants"
 import { graph, webPageNode, faqNode } from "../lib/seo/structuredData"
+import { INTL_LOCALE } from "../lib/i18n/locale";
 
 // The title is the brand first ("BijbelStudie - Bijbelstudie online en in de
 // app", lib/seo/constants): this page is the brand's home and has to win the
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${BASE_URL}/`,
     languages: {
-      "nl-NL": `${BASE_URL}/`,
+      [INTL_LOCALE]: `${BASE_URL}/`,
       "x-default": `${BASE_URL}/`,
     },
   },

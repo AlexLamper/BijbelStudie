@@ -2,6 +2,7 @@ import { tr } from "../../lib/i18n";
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { clientIp, consume } from "../../lib/rateLimit";
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * Per-page Open Graph card.
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
 
   const title = clamp(searchParams.get("title"), 90) || tr("app.og.route.bijbelstudie-online");
   const subtitle = clamp(searchParams.get("subtitle"), 150);
-  const eyebrow = clamp(searchParams.get("eyebrow"), 40) || "BijbelStudie";
+  const eyebrow = clamp(searchParams.get("eyebrow"), 40) || BRAND.name;
 
   return new ImageResponse(
     (
@@ -115,7 +116,7 @@ export async function GET(req: NextRequest) {
             paddingTop: 26,
           }}
         >
-          <span style={{ fontSize: 26, fontWeight: 600, color: TEAL }}>{tr("app.og.route.www-bijbelstudie-io")}</span>
+          <span style={{ fontSize: 26, fontWeight: 600, color: TEAL }}>{BRAND.origin.replace("https://", "")}</span>
           <span style={{ fontSize: 24, color: MUTED }}>{tr("app.og.route.gratis-beginnen-nederlandstalig")}</span>
         </div>
       </div>

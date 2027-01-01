@@ -15,6 +15,8 @@ import { cn } from "../../lib/utils"
 import { PathArt } from "../learn/art/PathArt"
 import { useStudyStyle, type StudyStyle } from "../providers/study-style-provider"
 import { TimeWheel } from "./time-wheel"
+import { siteBibleChoices } from "../../lib/i18n/content"
+import { CONTENT_LANG } from "../../lib/i18n/locale"
 
 /**
  * First-run questions - the same ones, in the same order and words, as the
@@ -90,14 +92,16 @@ const EXPERIENCE: Choice[] = [
  * answers; after that anything the deployment does not serve drops out and a
  * Dutch translation added to the manifest later is appended after these.
  */
-const TRANSLATIONS: Choice[] = [
+const ALL_TRANSLATIONS: { code: string; label: string }[] = [
   { code: "statenvertaling", label: tr("components.onboarding.onboarding-modal.statenvertaling") },
   { code: "hsv", label: tr("components.onboarding.onboarding-modal.herziene-statenvertaling") },
   { code: "openvertaling", label: "OpenVertaling" },
   { code: "nbg51", label: tr("components.onboarding.onboarding-modal.nbg-vertaling-1951") },
   { code: "canisiusbijbel", label: tr("components.onboarding.onboarding-modal.canisiusbijbel-1939") },
   { code: "heilige_schrift_1917", label: tr("components.onboarding.onboarding-modal.de-heilige-schrift-1917") },
-].map(c => ({ ...c, attribution: getBibleAttribution(c.code) }))
+]
+const TRANSLATIONS: Choice[] = siteBibleChoices(ALL_TRANSLATIONS.map(c => ({ ...c, id: c.code })), b => ({ id: b.id, code: b.id, label: b.name }))
+  .map(({ code, label }) => ({ code, label, attribution: getBibleAttribution(code) }))
 
 const UNSURE = "unsure"
 
@@ -143,7 +147,7 @@ const STEP_ART: Record<number, string> = { 1: "trail", 2: "sower", 3: "letter", 
 /** The served Dutch translations, known ones first in TRANSLATIONS order. */
 function servedTranslations(entries: unknown): Choice[] | null {
   if (!Array.isArray(entries)) return null
-  const dutch = (entries as ApiEntry[]).filter(e => e?.language === "nl" && e?.id)
+  const dutch = (entries as ApiEntry[]).filter(e => e?.language === CONTENT_LANG && e?.id)
   if (dutch.length === 0) return null
   const served = new Set(dutch.map(e => e.id))
   const known = new Set(TRANSLATIONS.map(c => c.code))

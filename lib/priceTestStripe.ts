@@ -1,6 +1,7 @@
 // Server only: talks to Stripe with the secret key.
 import { CONTROL_ARM, PRICE_ARMS, stripePriceIdFor, type PriceArmId } from "./priceTest"
 import type { BillingInterval } from "./pricing"
+import { BRAND } from "./i18n/brand";
 
 /**
  * The Stripe price of a plan (lib/priceTest.ts, lib/pricing.ts).
@@ -79,7 +80,7 @@ async function findOrCreate(arm: PriceArmId, interval: BillingInterval): Promise
       unit_amount: PRICE_ARMS[CONTROL_ARM].cents[interval],
       recurring: { interval: RECURRENCE[interval], interval_count: 1 },
       lookup_key: lookupKey,
-      nickname: `BijbelStudie Pro ${interval === "annual" ? "Jaarlijks" : "Wekelijks"}`,
+      nickname: `${BRAND.name} Pro ${interval === "annual" ? "Jaarlijks" : "Wekelijks"}`,
       metadata: { interval },
     })
     console.log(`[priceTest] Created Stripe price ${created.id} for ${arm}/${interval}`)

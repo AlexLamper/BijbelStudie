@@ -13,6 +13,7 @@ import { absoluteUrl, BASE_URL, ORG_ID } from "../../lib/seo/constants";
 import { graph, webPageNode, breadcrumbNode, faqNode } from "../../lib/seo/structuredData";
 import { ABONNEMENT_FAQ } from "./content";
 import { FREE_AI_DAILY_CAP, PRO_AI_DAILY_CAP } from "../../lib/entitlements";
+import { BRAND } from "../../lib/i18n/brand";
 
 export async function generateMetadata(): Promise<Metadata> {
   const cookieStore = await cookies();
@@ -48,7 +49,7 @@ function pricingGraph() {
     {
       "@type": tr("app.abonnement.layout.product"),
       "@id": `${url}#product`,
-      name: "BijbelStudie Pro",
+      name: `${BRAND.name} Pro`,
       description:
         tr("app.abonnement.layout.de-commentaren-van-matthew-henry-calvijn", { pRO_AI_DAILY_CAP: PRO_AI_DAILY_CAP }),
       brand: { "@id": ORG_ID },

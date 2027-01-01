@@ -1,4 +1,5 @@
 import { tr } from "../i18n";
+import { BRAND } from "../i18n/brand";
 /**
  * Single source of truth for every hard-coded SEO string on the site.
  *
@@ -19,9 +20,9 @@ import { tr } from "../i18n";
  * pointing at each other, which is an infinite loop and exactly the
  * "redirected you too many times" error this fixed.
  */
-export const BASE_URL = "https://www.bijbelstudie.io";
+export const BASE_URL = BRAND.origin;
 
-export const SITE_NAME = "BijbelStudie";
+export const SITE_NAME = BRAND.name;
 
 /**
  * Other spellings people search the brand by. Fed into the WebSite and
@@ -30,13 +31,13 @@ export const SITE_NAME = "BijbelStudie";
  * a search result - and what ties "bijbelstudie", "bijbel studie" and the bare
  * domain to this one entity.
  */
-export const SITE_ALTERNATE_NAMES = [tr("lib.seo.constants.bijbelstudie"), tr("lib.seo.constants.bijbel-studie"), "bijbelstudie.io"];
+export const SITE_ALTERNATE_NAMES = [tr("lib.seo.constants.bijbelstudie"), tr("lib.seo.constants.bijbel-studie"), ...BRAND.alternateNames];
 
 /**
  * Every tab title starts with the brand: "BijbelStudie - Lezen". The one place
  * that decides the separator.
  */
-export const TITLE_BRAND_PREFIX = "BijbelStudie - ";
+export const TITLE_BRAND_PREFIX = `${BRAND.name} - `;
 
 /**
  * The homepage <title>. Brand first, then the head term in the forms people
@@ -50,19 +51,19 @@ export const HOME_TITLE = tr("lib.seo.constants.bijbelstudie-bijbelstudie-online
  * accounts that exist and are run by BijbelStudie: a wrong profile here
  * merges someone else's entity into this one.
  */
-export const INSTAGRAM_URL = "https://www.instagram.com/bijbelstudie.io";
-export const TIKTOK_URL = "https://www.tiktok.com/@bijbelstudie.io";
+export const INSTAGRAM_URL = BRAND.instagram;
+export const TIKTOK_URL = BRAND.tiktok;
 
-export const SITE_LOCALE = "nl_NL";
+export const SITE_LOCALE = BRAND.ogLocale;
 
 /**
  * Twitter/X handle used for `twitter:site`. Kept in one place so a rename does
  * not leave half the pages pointing at a dead account.
  */
-export const TWITTER_HANDLE = "@BijbelStudieEdu";
+export const TWITTER_HANDLE = BRAND.twitter;
 
 /** Public contact address shown in Organization structured data. */
-export const CONTACT_EMAIL = "info@bijbelstudie.io";
+export const CONTACT_EMAIL = BRAND.email;
 
 /**
  * Stable JSON-LD node ids. Using @id lets every page reference the same
@@ -85,7 +86,7 @@ export const OG_IMAGE_HEIGHT = 630;
  * Discord and friends cache the preview per image URL.
  */
 export const HOME_OG_IMAGE = {
-  url: `${BASE_URL}/images/og/home-2026-12-b.jpg`,
+  url: `${BASE_URL}${BRAND.homeImage}`,
   width: 2400,
   height: 1260,
   alt: tr("lib.seo.constants.bijbelstudie-lees-de-bijbel-begrijp-wat"),

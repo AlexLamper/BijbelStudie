@@ -12,6 +12,7 @@ import type {
   ResumeSchedule,
   ResumeStep,
 } from './resumeTypes';
+import { DEFAULT_BIBLE } from './i18n/content';
 
 /**
  * Builds the "Verder waar je gebleven was" answer (lib/resumeTypes.ts).
@@ -286,7 +287,7 @@ export function chapterHref(book: string, chapter: number, version?: string | nu
   const params = new URLSearchParams({
     book,
     chapter: String(chapter),
-    version: version || 'statenvertaling',
+    version: version || DEFAULT_BIBLE,
   });
   return `/lezen?${params.toString()}`;
 }

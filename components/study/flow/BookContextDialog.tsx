@@ -9,6 +9,7 @@ import { FOCUS_RING, INK, INK_FAINT, INK_MUTED, PANEL_SOLID, RULE, scrim } from 
 import { formatSummaryText } from '../HistoricalContext';
 import { getPreferenceClasses, getPreferenceStyles } from '../../../lib/preferenceClasses';
 import type { ReadingPreferences } from '../../../hooks/useReadingPreferences';
+import { CONTENT_LANG } from "../../../lib/i18n/locale";
 
 /**
  * "Context van <boek>" - the same algemene info as the tab on /lezen.
@@ -52,7 +53,7 @@ export default function BookContextDialog({
     setLoading(true);
     setError(null);
 
-    fetch(`/api/summary?book=${encodeURIComponent(book)}&lang=nl`)
+    fetch(`/api/summary?book=${encodeURIComponent(book)}&lang=${CONTENT_LANG}`)
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (cancelled) return;

@@ -5,7 +5,7 @@ import { getBibleSummary } from '../../../lib/local-data';
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const book = searchParams.get('book');
-  const lang = searchParams.get('lang') || tr("app.api.summary.route.en");
+  const lang = searchParams.get('lang') || 'en';
 
   if (!book) return NextResponse.json({ error: 'Missing book param' }, { status: 400 });
 

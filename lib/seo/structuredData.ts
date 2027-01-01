@@ -27,6 +27,7 @@ import {
 } from "./constants";
 import { APP_STORE_URL, PLAY_STORE_URL } from "../appStore";
 import { AL_DESIGN } from "../family";
+import { BRAND } from "../i18n/brand";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Node = Record<string, any>;
@@ -191,7 +192,7 @@ export function mobileApplicationNodes(): Node[] {
     "@type": "MobileApplication",
     "@id": opts.id,
     name: SITE_NAME,
-    alternateName: "BijbelStudie app",
+    alternateName: `${BRAND.name} app`,
     operatingSystem: opts.os,
     applicationCategory: "EducationalApplication",
     applicationSubCategory: tr("lib.seo.structuredData.bijbelstudie"),

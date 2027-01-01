@@ -4,6 +4,7 @@ import Link from "next/link";
 import { generatePageMetadata } from "../../lib/pageMetadata";
 import { PublicFrame } from "../../components/content/PublicFrame";
 import CookieSettingsButton from "../../components/ui/CookieSettingsButton";
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * Privacy policy for the website and the app (the app links here via
@@ -22,7 +23,7 @@ export const metadata: Metadata = generatePageMetadata("privacyPolicy");
 export const dynamic = "force-static";
 
 const LAST_UPDATED = "25 december 2026";
-const SUPPORT_EMAIL = "info@bijbelstudie.io";
+const SUPPORT_EMAIL = BRAND.email;
 
 type Item = { title: string; body: string };
 

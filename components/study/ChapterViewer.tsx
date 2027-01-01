@@ -29,6 +29,7 @@ import type { CrossRefNavigateTarget } from './crossrefs/CrossRefList';
 import { useCrossRefCopy } from './crossrefs/copy';
 import OriginalVersePanel from './flow/OriginalVersePanel';
 import s from './reader.module.css';
+import { DEFAULT_BIBLE } from '../../lib/i18n/content';
 
 type Props = {
   version: string | null;
@@ -335,7 +336,7 @@ export default function ChapterViewer({
   const paint = async (verse: number, text: string, color: HighlightColor | null) => {
     setMenuVerse(null);
     const ok = await onHighlight?.(
-      { number: verse, text, reference: `${book} ${chapter}:${verse}`, translation: version || 'statenvertaling' },
+      { number: verse, text, reference: `${book} ${chapter}:${verse}`, translation: version || DEFAULT_BIBLE },
       color,
     );
     if (ok === false) toast({ title: tr("components.study.ChapterViewer.markering-niet-opgeslagen"), description: tr("components.study.ChapterViewer.probeer-het-nog-een-keer") });
@@ -544,7 +545,7 @@ export default function ChapterViewer({
           chapter={chapter}
           verse={parseInt(selectedVerse.verseNumber)}
           verseText={selectedVerse.text}
-          translation={version || "statenvertaling"}
+          translation={version || DEFAULT_BIBLE}
           onSave={handleNoteSaved}
           availableVerses={[...numbers].sort((a, b) => a - b)}
         />

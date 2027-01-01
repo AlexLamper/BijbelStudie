@@ -43,6 +43,7 @@ import {
   shareFileName,
   shareOrDownload,
 } from "../../lib/dailyVerseShareImage"
+import { DEFAULT_BIBLE } from '../../lib/i18n/content';
 
 /** The liked heart, on the photograph. Unliked it stays a white outline. */
 const HEART_RED = "#F87171"
@@ -294,7 +295,7 @@ export default function DailyVerseCard({
   }
 
   const chapterHref = verse
-    ? `/lezen?book=${encodeURIComponent(verse.book)}&chapter=${verse.chapter}&version=${encodeURIComponent(verse.readerVersion ?? verse.versionId ?? "statenvertaling")}`
+    ? `/lezen?book=${encodeURIComponent(verse.book)}&chapter=${verse.chapter}&version=${encodeURIComponent(verse.readerVersion ?? verse.versionId ?? DEFAULT_BIBLE)}`
     : "/lezen"
 
   const photo = dailyVersePhoto()
@@ -485,7 +486,7 @@ export default function DailyVerseCard({
               {earlierDays.map((entry) => (
                 <li key={entry.date} className="py-3.5">
                   <Link
-                    href={`/lezen?book=${encodeURIComponent(entry.book)}&chapter=${entry.chapter}&version=${encodeURIComponent(entry.versionId ?? "statenvertaling")}`}
+                    href={`/lezen?book=${encodeURIComponent(entry.book)}&chapter=${entry.chapter}&version=${encodeURIComponent(entry.versionId ?? DEFAULT_BIBLE)}`}
                     className="block group no-underline"
                     onClick={() => setHistoryOpen(false)}
                   >

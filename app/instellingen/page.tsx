@@ -25,10 +25,11 @@ import { Skeleton } from "../../components/kit/primitives"
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog"
 import RankingToggle from "../../components/ranking/RankingToggle"
 import { APP_STORE_URL } from "../../lib/appStore"
+import { siteBibleChoices } from "../../lib/i18n/content"
 
 interface OptionItem { id: string; name: string; language?: string }
 
-const AVAILABLE_VERSIONS: OptionItem[] = [
+const ALL_VERSIONS: OptionItem[] = [
   // Nederlands
   { id: 'statenvertaling',      name: tr("app.instellingen.page.statenvertaling"),         language: 'nl' },
   { id: 'hsv',                  name: tr("app.instellingen.page.herziene-statenvertaling"), language: 'nl' },
@@ -36,13 +37,14 @@ const AVAILABLE_VERSIONS: OptionItem[] = [
   { id: 'canisiusbijbel',       name: tr("app.instellingen.page.canisiusvertaling"),       language: 'nl' },
   { id: 'heilige_schrift_1917', name: tr("app.instellingen.page.de-heilige-schrift"),      language: 'nl' },
   // English
-  { id: 'kjv',       name: tr("app.instellingen.page.king-james-version"),        language: tr("app.instellingen.page.en") },
-  { id: 'asv',       name: tr("app.instellingen.page.american-standard-version"), language: tr("app.instellingen.page.en") },
-  { id: 'net',       name: tr("app.instellingen.page.net-bible"),                 language: tr("app.instellingen.page.en") },
-  { id: 'web',       name: tr("app.instellingen.page.world-english-bible"),       language: tr("app.instellingen.page.en") },
-  { id: 'geneva',    name: tr("app.instellingen.page.geneva-bible-1599"),       language: tr("app.instellingen.page.en") },
-  { id: 'coverdale', name: tr("app.instellingen.page.coverdale-bible-1535"),    language: tr("app.instellingen.page.en") },
+  { id: 'kjv',       name: tr("app.instellingen.page.king-james-version"),        language: 'en' },
+  { id: 'asv',       name: tr("app.instellingen.page.american-standard-version"), language: 'en' },
+  { id: 'net',       name: tr("app.instellingen.page.net-bible"),                 language: 'en' },
+  { id: 'web',       name: tr("app.instellingen.page.world-english-bible"),       language: 'en' },
+  { id: 'geneva',    name: tr("app.instellingen.page.geneva-bible-1599"),       language: 'en' },
+  { id: 'coverdale', name: tr("app.instellingen.page.coverdale-bible-1535"),    language: 'en' },
 ]
+const AVAILABLE_VERSIONS = siteBibleChoices(ALL_VERSIONS, (b): OptionItem => b)
 
 const LANGUAGE_LABELS: Record<string, string> = {
   nl: tr("app.instellingen.page.nederlands"),

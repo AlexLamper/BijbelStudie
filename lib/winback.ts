@@ -28,6 +28,7 @@
 import { tr } from "./i18n";
 import { NOT_STORE_ROBOT } from './storeRobots';
 import { dayKey } from './streak';
+import { BRAND } from './i18n/brand';
 
 export const WINBACK_STAGES = [3, 7, 14] as const;
 export type WinbackStageDays = (typeof WINBACK_STAGES)[number];
@@ -180,7 +181,7 @@ function firstNameOf(name: string | null | undefined, email: string | null | und
 
 function trackedLink(stage: number, path: string): string {
   const q = new URLSearchParams({ s: String(stage), to: path });
-  return `https://www.bijbelstudie.io/api/email/c?${q.toString()}`;
+  return `${BRAND.origin}/api/email/c?${q.toString()}`;
 }
 
 type ComposeDeps = {

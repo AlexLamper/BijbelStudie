@@ -14,6 +14,7 @@ import {
 import { buildLessonCore } from '../../../../../../lib/lessonPayload';
 import { isMobileAllowed } from '../../../../../../lib/mobileLicensing';
 import { lessonAccess, lessonRefusal } from '../../../../../../lib/lessonAllowance';
+import { DEFAULT_BIBLE, DEFAULT_COMMENTARY } from '../../../../../../lib/i18n/content';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export async function OPTIONS() {
 }
 
 /** The floor every client may show; see DEFAULT_COMMENTARY in lib/studyFlow. */
-const MOBILE_FALLBACK_COMMENTARY = 'kingcomments_nl';
+const MOBILE_FALLBACK_COMMENTARY = DEFAULT_COMMENTARY;
 
 /**
  * True for the Flutter app: a bearer token, or `?client=app` for a request
@@ -97,7 +98,7 @@ export async function GET(req: Request, { params }: RouteContext) {
     let translation = settings?.translation ?? study.startVersion;
     if (isMobileRequest(req, url)) {
       if (!isMobileAllowed('commentary', commentaryId)) commentaryId = MOBILE_FALLBACK_COMMENTARY;
-      if (!isMobileAllowed('bible', translation)) translation = 'statenvertaling';
+      if (!isMobileAllowed('bible', translation)) translation = DEFAULT_BIBLE;
     }
 
     return jsonV1({

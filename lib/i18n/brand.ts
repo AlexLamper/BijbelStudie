@@ -1,0 +1,70 @@
+/**
+ * The name and address of the site per language. In the Netherlands BijbelStudie
+ * on www.bijbelstudie.io, everywhere else BibleLeap on <taal>.bibleleap.app.
+ *
+ * A language is its own subdomain, not a folder: every language is its own
+ * build, and a folder would need one project in front of the others, which
+ * doubles the traffic bill and breaks every "/api/..." address in the code.
+ */
+import { LOCALE, type Locale } from "./locale";
+
+interface Brand {
+  name: string;
+  /** Canonical origin, no slash at the end. */
+  origin: string;
+  /** As printed on share images and in text. */
+  host: string;
+  alternateNames: readonly string[];
+  ogLocale: string;
+  email: string;
+  /** Sender of our mails when EMAIL_FROM is not set. */
+  from: string;
+  instagram: string | null;
+  tiktok: string | null;
+  twitter: string | null;
+  homeImage: string;
+}
+
+const NL: Brand = {
+  name: "BijbelStudie",
+  origin: "https://www.bijbelstudie.io",
+  host: "bijbelstudie.io",
+  alternateNames: ["bijbelstudie.io"],
+  ogLocale: "nl_NL",
+  email: "info@bijbelstudie.io",
+  from: "BijbelStudie <noreply@mail.bijbelstudie.io>",
+  instagram: "https://www.instagram.com/bijbelstudie.io",
+  tiktok: "https://www.tiktok.com/@bijbelstudie.io",
+  twitter: "@BijbelStudieEdu",
+  homeImage: "/images/og/home-2026-12-b.jpg",
+};
+
+const leap = (taal: Locale, ogLocale: string): Brand => ({
+  name: "BibleLeap",
+  origin: `https://${taal}.bibleleap.app`,
+  host: "bibleleap.app",
+  alternateNames: ["Bible Leap", "bibleleap.app"],
+  ogLocale,
+  // The mailbox we already read. Becomes an own address once it exists and forwards.
+  email: "info@bijbelstudie.io",
+  from: "BibleLeap <noreply@mail.bibleleap.app>",
+  // No accounts yet: a link to an account we do not run is worse than none.
+  instagram: null,
+  tiktok: null,
+  twitter: null,
+  // Drawn by app/og/route.tsx in the language of the build.
+  homeImage: "/og?title=BibleLeap&v=2",
+});
+
+const BRANDS: Record<Locale, Brand> = {
+  nl: NL,
+  proef: NL,
+  de: leap("de", "de_DE"),
+  en: leap("en", "en_US"),
+  es: leap("es", "es_ES"),
+  pt: leap("pt", "pt_BR"),
+  fr: leap("fr", "fr_FR"),
+  af: leap("af", "af_ZA"),
+};
+
+export const BRAND = BRANDS[LOCALE];

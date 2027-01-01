@@ -10,6 +10,7 @@ import { Skeleton } from "../kit/primitives"
 import { Btn } from "../kit/Btn"
 import { useIsPro } from "../../hooks/useIsPro"
 import type { ReferralOverview } from "../../lib/referral"
+import { BRAND } from "../../lib/i18n/brand";
 
 function formatDay(iso: string): string {
   return new Date(iso).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long" })
@@ -78,7 +79,7 @@ export default function InviteCard() {
   async function share() {
     if (!overview) return
     try {
-      await navigator.share({ title: "BijbelStudie", text: overview.shareText })
+      await navigator.share({ title: BRAND.name, text: overview.shareText })
     } catch {
       // Dismissed, or the share sheet failed: nothing to report.
     }

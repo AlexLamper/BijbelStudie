@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
       tags: clientTags(tags || []),
       isPrivate: isPrivate !== undefined ? isPrivate : true,
       type: type || "note",
-      language: language || tr("app.api.notes.route.en"),
+      language: language || 'en',
       groupId: groupId || null,
       // Backward-compatibility guard: some databases still carry the old unique
       // index on { userId, clientId } that indexed null for web notes. A stable

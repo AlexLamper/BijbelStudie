@@ -1,0 +1,76 @@
+{
+  "nu": [
+    "Duitse lessen schrijven: Mattheüs en Johannes (5 schrijvers)",
+    "Duitse lessen nakijken: Markus, Ruth, Habakuk en Filemon",
+    "Duitse bijbel: verzen tellen zoals in Duitsland, ontbrekende woorden herstellen",
+    "Duitse gidsen en hulppagina's schrijven",
+    "App klaarmaken voor andere talen",
+    "Engelse schermteksten schrijven (3 schrijvers)"
+  ],
+  "stappen": [
+    [
+      "Nederlandse site vastgelegd, zodat elk verschil opvalt",
+      "klaar"
+    ],
+    [
+      "Site klaar voor elke taal",
+      "klaar"
+    ],
+    [
+      "Duitse teksten, bijbel en lessen",
+      "bezig"
+    ],
+    [
+      "App klaar voor elke taal",
+      "bezig"
+    ],
+    [
+      "Duitse site op bibleleap.app",
+      "straks"
+    ],
+    [
+      "Betalen, Impressum en mails in het Duits",
+      "straks"
+    ],
+    [
+      "Duitse app in App Store en Google Play",
+      "straks"
+    ],
+    [
+      "Engels, daarna Spaans, Portugees en Frans",
+      "bezig"
+    ]
+  ],
+  "alex": [
+    [
+      "Domein bibleleap.app kopen",
+      true
+    ]
+  ],
+  "log": [
+    [
+      "1 jan 20:40",
+      "14 agents tegelijk: rest van het Nieuwe Testament, nakijken, app en Engels"
+    ],
+    [
+      "1 jan 20:33",
+      "12 agents tegelijk gestart"
+    ],
+    [
+      "1 jan 20:31",
+      "Eerste 24 Duitse lessen geschreven, door de controle"
+    ],
+    [
+      "1 jan 20:30",
+      "Domein bibleleap.app staat op je account"
+    ],
+    [
+      "1 jan 20:28",
+      "Alle Duitse schermteksten geschreven en door een tweede agent nagekeken"
+    ],
+    [
+      "1 jan 20:20",
+      "Nederlandse site vergeleken: 1.306 pagina's en 170 API-antwoorden, 0 verschillen"
+    ]
+  ]
+}

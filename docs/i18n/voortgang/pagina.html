@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BibleLeap voortgang</title>
+<meta name="claude:search" content="Voortgang van BibleLeap, de internationale versie van BijbelStudie: per taal hoeveel schermteksten, lessen en pagina's klaar zijn, waar nu aan gewerkt wordt, de stappen tot de lancering en een logboek.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1a19);--ink:light-dark(#10201e,#e9f2f0);--zacht:light-dark(#5a6b68,#9db3ae);--lijn:light-dark(#dbe5e3,#24383500);--vak:light-dark(#edf5f3,#16282600);--teal:light-dark(#0d7a66,#35b89c);--goud:#e0a91b;--veld:#0b4a41}
+:root{--lijn:light-dark(#dbe5e3,#27403c);--vak:light-dark(#edf5f3,#162927)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding:0 20px}h1,h2{line-height:1.1;margin:0}h2{font-size:22px;margin:40px 0 14px}ul{list-style:none;margin:0;padding:0}
+</style></head><body>
+<style>
+header{background:var(--veld);color:#fff;padding:34px 0 30px}h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.02em}header p{margin:8px 0 22px;color:#bfe0d8}
+#talen{display:grid;gap:12px}#talen li{display:grid;grid-template-columns:96px minmax(0,1fr) 150px;gap:14px;align-items:center}#talen b{font-size:18px}
+.balk{height:22px;border-radius:6px;background:#ffffff22;overflow:hidden}.balk i{display:block;height:100%;background:var(--goud)}#talen span{color:#d8ece7;font-size:14px;text-align:right}
+@media(max-width:600px){#talen li{grid-template-columns:84px minmax(0,1fr);row-gap:2px}#talen span{grid-column:2;text-align:left}}
+</style>
+<header><div class="in"><h1>BibleLeap voortgang</h1><p id="tijd"></p><ul id="talen"></ul></div></header>
+<main class="in">
+<style>#nu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px}#nu li{padding:11px 0 11px 22px;border-bottom:1px solid var(--lijn);position:relative}#nu li::before{content:"";position:absolute;left:0;top:19px;width:9px;height:9px;border-radius:50%;background:var(--goud)}</style>
+<h2 id="h-nu">Hier wordt nu aan gewerkt</h2><ul id="nu"></ul>
+<style>table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--lijn);vertical-align:top}th{font-size:14px;color:var(--zacht);font-weight:600}.scroll{overflow-x:auto}td.name{font-weight:600;min-width:130px}td small{display:block;color:var(--zacht);font-size:13px}.mini{display:block;height:6px;border-radius:3px;background:var(--vak);margin-top:6px;min-width:74px}.mini i{display:block;height:100%;border-radius:3px;background:var(--teal)}</style>
+<h2 id="h-deel">Per onderdeel</h2><div class="scroll"><table><thead id="kop"></thead><tbody id="rijen"></tbody></table></div>
+<style>.twee{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 48px}#stappen li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--lijn)}#stappen span{font-size:14px;color:var(--zacht);flex:none}#stappen .klaar span{color:var(--teal);font-weight:600}#stappen .bezig span{color:light-dark(#8a6200,#f0c14b);font-weight:600}#log li{padding:10px 0;border-bottom:1px solid var(--lijn)}#log time{display:block;font-size:13px;color:var(--zacht)}footer{padding:36px 0 48px;color:var(--zacht);font-size:14px}</style>
+<div class="twee"><section><h2 id="h-stap">Stappen tot de lancering</h2><ul id="stappen"></ul><h2 id="h-alex">Nodig van jou</h2><p id="alex"></p></section><section><h2 id="h-log">Logboek</h2><ul id="log"></ul></section></div>
+<footer>De aantallen komen uit de bestanden zelf, niet uit een schatting. Ik werk deze pagina bij na elk afgerond deel, ook 's nachts.</footer>
+</main>
+<script>{
+const D=/*DATA*/null/*EIND*/;
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),f=n=>n.toLocaleString('nl-NL');
+const pct=(a,b)=>b?Math.floor(100*a/b):0;
+$('tijd').textContent='Bijgewerkt op '+D.tijd;
+$('talen').innerHTML=D.talen.map(t=>{const w=D.delen.reduce((s,d)=>s+(d.n[t.id]||0)*d.w/d.tot,0),T=D.delen.reduce((s,d)=>s+d.w,0);return `<li><b>${e(t.naam)}</b><div class="balk"><i style="width:${100*w/T}%"></i></div><span>${f(Math.round(w))} van ${f(T)} woorden</span></li>`}).join('');
+$('nu').innerHTML=D.nu.map(x=>`<li>${e(x)}</li>`).join('');
+$('kop').innerHTML='<tr><th>Onderdeel</th>'+D.talen.map(t=>`<th>${e(t.naam)}</th>`).join('')+'</tr>';
+$('rijen').innerHTML=D.delen.map(d=>`<tr><td class="name">${e(d.naam)}<small>${f(d.tot)} ${e(d.een)}</small></td>`+D.talen.map(t=>{const n=d.n[t.id]||0;return `<td>${n?f(n):'-'}<span class="mini"><i style="width:${pct(n,d.tot)}%"></i></span></td>`}).join('')+'</tr>').join('');
+$('stappen').innerHTML=D.stappen.map(([a,b])=>`<li class="${e(b)}">${e(a)}<span>${e(b)}</span></li>`).join('');
+const open=D.alex.filter(x=>!x[1]);$('alex').innerHTML=open.length?open.map(x=>e(x[0])).join('<br>'):'Op dit moment niets.';
+$('log').innerHTML=D.log.slice(0,14).map(([a,b])=>`<li><time>${e(a)}</time>${e(b)}</li>`).join('');
+}</script></body></html>

@@ -5,6 +5,7 @@ import User from "../models/User";
 import { sendEmail, SITE_ORIGIN } from "./channels/email";
 import { renderPaymentFailedEmail } from "./emailTemplates/paymentFailed";
 import { LEVENSBOOM_RING_PATH, proRingGrant } from "./progressTree/proRing";
+import { BRAND } from "./i18n/brand";
 
 /**
  * Stripe -> Mongo billing state, in one place.
@@ -514,7 +515,7 @@ export async function markBillingIssue(invoice: Stripe.Invoice): Promise<void> {
     const sent = await sendEmail({
       to: local.email,
       ...mail,
-      replyTo: "info@bijbelstudie.io",
+      replyTo: BRAND.email,
     }).catch((error) => ({ status: "failed" as const, error: String(error) }));
     if (sent.status === "failed") {
       console.warn(`[stripe-webhook] payment-failed mail not sent to ${String(local._id)}: ${sent.error}`);

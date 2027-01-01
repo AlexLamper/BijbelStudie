@@ -31,6 +31,7 @@ import { ASKABLE_REVIEW, countAnswers, rememberMistake } from './review';
 import { upsertLessonState } from '../lessonStateWrite';
 import { doneFor, partReference, pathFor } from './state';
 import { lessonTitle } from './studies';
+import { DEFAULT_BIBLE } from '../i18n/content';
 
 export type SessionKind = 'lesson' | 'practice' | 'test' | 'review';
 
@@ -93,7 +94,7 @@ function viewOf(doc: SessionDoc): SessionView {
 }
 
 async function versesOf(book: string, chapter: number, from: number | null, to: number | null) {
-  const data = await getChapter('statenvertaling', book, chapter).catch(() => null);
+  const data = await getChapter(DEFAULT_BIBLE, book, chapter).catch(() => null);
   const verses = (data?.verses ?? null) as Record<string, string> | null;
   if (!verses) return [] as SourceVerse[];
   const all = Object.keys(verses)

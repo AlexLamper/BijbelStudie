@@ -48,6 +48,8 @@ import {
   mobileApplicationNodes,
 } from "../lib/seo/structuredData";
 import { PLANS } from "../lib/pricing";
+import { BRAND } from "../lib/i18n/brand";
+import { INTL_LOCALE } from "../lib/i18n/locale";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -122,7 +124,7 @@ export const metadata: Metadata = {
     languages: {
       // Dutch-only site: a self-referencing nl-NL plus x-default tells Google
       // there is no other language version to look for.
-      "nl-NL": `${BASE_URL}/`,
+      [INTL_LOCALE]: `${BASE_URL}/`,
       "x-default": `${BASE_URL}/`,
     },
   },
@@ -132,7 +134,7 @@ export const metadata: Metadata = {
   },
   description:
     tr("app.layout.bijbelstudie-is-de-plek-voor-bijbelstudie"),
-  authors: [{ name: "BijbelStudie", url: BASE_URL }],
+  authors: [{ name: BRAND.name, url: BASE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   category: "education",

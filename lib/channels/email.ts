@@ -1,4 +1,5 @@
 import { tr } from "../i18n";
+import { BRAND } from "../i18n/brand";
 /**
  * The one place this project sends email from.
  *
@@ -56,14 +57,14 @@ export type SendResult =
   | { status: 'failed'; error: string };
 
 /** The site's own origin. Every link in an email must be absolute. */
-export const SITE_ORIGIN = 'https://www.bijbelstudie.io';
+export const SITE_ORIGIN = BRAND.origin;
 
 /**
  * Sender identity. A subdomain, so that a future engagement-mail reputation
  * problem cannot take password reset down with it - the argument for splitting
  * the streams is in NOTIFICATIONS_PLAN.md, open decision O1.
  */
-const DEFAULT_FROM = 'BijbelStudie <noreply@mail.bijbelstudie.io>';
+const DEFAULT_FROM = BRAND.from;
 
 /** No CR or LF: a header value must stay one header. */
 function isSafeHeaderValue(value: string): boolean {

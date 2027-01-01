@@ -19,7 +19,7 @@
     "nulmeting": "node scripts/nulmeting/crawl.mjs",
     "nulmeting:api": "node scripts/nulmeting/api.mjs",
     "nulmeting:vergelijk": "node scripts/nulmeting/compare.mjs",
-    "prebuild": "node scripts/sync-data.mjs",
+    "prebuild": "node scripts/i18n/voorbereid.mjs && node scripts/sync-data.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

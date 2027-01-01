@@ -27,6 +27,7 @@ import { useCrossRefs } from '../../../hooks/useCrossRefs';
 import { HIGHLIGHT_TINTS, useVerseAnnotations } from '../../../hooks/useVerseAnnotations';
 import type { ReadingPreferences } from '../../../hooks/useReadingPreferences';
 import { useIsPro } from '../../../hooks/useIsPro';
+import { DEFAULT_BIBLE } from '../../../lib/i18n/content';
 
 type VerseMap = Record<string, string>;
 
@@ -460,7 +461,7 @@ export default function PassageReader({
             chapter={chapter}
             verse={parseInt(selected.verseNumber, 10)}
             verseText={selected.text}
-            translation={version || 'statenvertaling'}
+            translation={version || DEFAULT_BIBLE}
             onSave={() => {
               setSelected(null);
               void reloadAnnotations();

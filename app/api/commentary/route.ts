@@ -4,6 +4,7 @@ import { authOptions } from '../../../lib/authOptions';
 import { getCommentary } from '../../../lib/local-data';
 import { gateByAllowance, gateCommentary, isProCommentary } from '../../../lib/proContent';
 import { personalLimitField, studyAccess } from '../../../lib/studyAllowance';
+import { DEFAULT_COMMENTARY } from '../../../lib/i18n/content';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const source = searchParams.get('source') || 'kingcomments_nl';
+  const source = searchParams.get('source') || DEFAULT_COMMENTARY;
   const book = searchParams.get('book');
   const chapter = searchParams.get('chapter');
 

@@ -2,6 +2,7 @@ import { tr } from "./i18n";
 import type { CuratedStudy, Lesson } from './data/curated-studies';
 import { normaliseDashes } from './textFormat';
 import type { LessonContent } from './data/study-lessons/types';
+import { DEFAULT_COMMENTARY } from './i18n/content';
 
 /**
  * Pure resolution helpers for the guided study flow.
@@ -158,7 +159,7 @@ export function resolvePassage(lesson: Lesson, content?: LessonContent): Passage
  * default: it is a 19th-century exegetical commentary that is missing for many
  * chapters, and defaulting to it strands the reader with an empty panel.
  */
-const DEFAULT_COMMENTARY = 'kingcomments_nl';
+const FIRST_COMMENTARY = DEFAULT_COMMENTARY;
 
 /**
  * Which commentary step 3 shows.
@@ -182,7 +183,7 @@ export function resolveCommentaryId(options: {
   if (options.userPreference && isAvailable(options.userPreference)) {
     return options.userPreference;
   }
-  return DEFAULT_COMMENTARY;
+  return FIRST_COMMENTARY;
 }
 
 /** The reflection question, falling back to the lesson's legacy `focus` field. */

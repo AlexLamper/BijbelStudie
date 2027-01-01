@@ -2,6 +2,7 @@ import { tr } from "./i18n";
 import { getBookNameVariants, getBookNameFromNumber, BIBLE_BOOKS_ORDER, normalizeBookName } from './book-mapping';
 import { headers } from 'next/headers';
 import { fetchRemoteCommentary, remoteCommentaryId } from './commentaryRemote';
+import { isSiteBible, isSiteCommentary } from './i18n/content';
 
 // Interfaces
 interface FlatVerse {
@@ -155,8 +156,14 @@ async function getManifest(): Promise<Manifest> {
     if (MANIFEST_CACHE) return MANIFEST_CACHE;
     const manifest = await fetchJson('/data/manifest.json');
     if (manifest) {
-        MANIFEST_CACHE = manifest;
-        return manifest;
+        // Only the texts this language may show; findEntry() works on this list too,
+        // so a request for another id finds nothing. Dutch keeps all of them.
+        MANIFEST_CACHE = {
+            ...manifest,
+            bibles: manifest.bibles.filter((b: ManifestEntry) => isSiteBible(b.name)),
+            commentaries: manifest.commentaries.filter((c: ManifestEntry) => isSiteCommentary(c.name)),
+        } as Manifest;
+        return MANIFEST_CACHE;
     }
     return { bibles: [], commentaries: [] };
 }
@@ -527,11 +534,11 @@ export async function getCommentaries() {
             name: normaliseCommentaryTitle(
                 c.title || c.name.replace('.json', '').replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
             ),
-            language: c.language || tr("lib.local-data.en")
+            language: c.language || 'en'
         }));
 }
 
-export async function getBibleSummary(bookName: string, language: string = tr("lib.local-data.en")) {
+export async function getBibleSummary(bookName: string, language: string = 'en') {
     try {
         const filename = language === 'nl' ? 'bible_summary_nl.json' : 'bible_summary.json';
         const summaryData = await fetchJson(`/data/${filename}`);
@@ -554,7 +561,7 @@ export async function getVersions() {
     return manifest.bibles.map(b => ({
         id: b.name.replace('.json', ''),
         name: b.title || b.name.replace('.json', ''),
-        language: b.language || tr("lib.local-data.en")
+        language: b.language || 'en'
     }));
 }
 

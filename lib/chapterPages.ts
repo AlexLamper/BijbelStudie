@@ -5,6 +5,7 @@ import type { MetadataRoute } from "next";
 import { BIBLE_BOOKS, getBibleBook, type BibleBook, type OutlineSection } from "./content/bibleBooks";
 import { formatCrossRefRange } from "./crossRefs/format";
 import type { CrossRef, DecodedCrossRefShard } from "./crossRefs/types";
+import { DEFAULT_BIBLE } from './i18n/content';
 
 /**
  * The public chapter pages, /bijbel/<slug>/<chapter>: one indexable page per
@@ -22,7 +23,7 @@ import type { CrossRef, DecodedCrossRefShard } from "./crossRefs/types";
  */
 
 /** The only translation these pages may show. */
-export const CHAPTER_PAGE_VERSION = "statenvertaling" as const;
+export const CHAPTER_PAGE_VERSION = DEFAULT_BIBLE;
 
 /** Content date of the chapter pages, for the sitemap and structured data. */
 export const CHAPTER_PAGES_UPDATED = "2026-09-23";

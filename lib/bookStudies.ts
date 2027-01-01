@@ -5,6 +5,7 @@ import { curatedStudies, type CuratedStudy, type Lesson } from './data/curated-s
 import { studyPhotoFor } from './studyPhotos';
 import { chapterStudyTemplate } from './chapterStudyTemplate';
 import { normaliseDashes } from './textFormat';
+import { DEFAULT_BIBLE } from './i18n/content';
 
 /**
  * Banner for a generated book study: its cover photo from `lib/studyPhotos.ts`.
@@ -115,7 +116,7 @@ export function generateBookStudy(book: BibleBook): CuratedStudy {
     durationLabel: `${book.chapters} ${book.chapters === 1 ? tr("lib.bookStudies.les") : tr("lib.bookStudies.lessen")}`,
     startBook: readerBookName(book),
     startChapter: 1,
-    startVersion: 'statenvertaling',
+    startVersion: DEFAULT_BIBLE,
     // One cover photo per book, shared with the web catalogue.
     image: bookImage(book),
     lessons: generateLessons(book),

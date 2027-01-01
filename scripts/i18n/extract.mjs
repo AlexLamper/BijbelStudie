@@ -26,6 +26,7 @@ const only = args.filter(a => !a.startsWith("--"));
 /** The admin stays Dutch; drawings and API routes hold no interface text. */
 const SKIP = [/^app\/api\/(internal|admin|webhooks|mobile|health|analytics|feedback|subscription\/cancel|v1\/(admin|analytics|feedback))\//, /^app\/beheer\//, /^components\/admin\//, /^app\/i18n\//, /^components\/learn\/art\//, /^app\/(robots|sitemap)/, /^app\/sitemaps/,
   // Content per language, not interface text (lib/content has its own files per language).
+  /^lib\/(content|data)\.\w+\//,
   /^lib\/(i18n|content\/(bibleBooks|topics|guides|bronnen|library)|data|leerpad|admin\w*|progressTree|readChaptersCanon|studyArt)/, /^lib\/(beheer|priceTest|stripeMrr|book-mapping|bookCanon|place-name|analyticsRoutes|billingJourney|appEnv|geo-data|crossRefs\/osis|seo\/sitemapSections|storeReviews|storeRobots|revenuecat|stripe|push\/apns|mongodb|feedbackSignal|feedbackDashboard|feedbackSegments|cloudVoices)/];
 
 const TEXT_ATTRS = new Set(["aria-label", "aria-description", "aria-valuetext", "aria-roledescription", "title", "placeholder", "alt", "label", "description", "subtitle", "heading", "text", "message", "hint", "caption", "cta", "eyebrow", "body", "lead", "note", "confirmLabel", "cancelLabel", "emptyText", "srLabel", "kicker", "tooltip"]);

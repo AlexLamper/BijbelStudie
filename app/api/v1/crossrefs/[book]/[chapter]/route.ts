@@ -11,6 +11,7 @@ import { getMobileCrossRefChapter } from '../../../../../../lib/mobileContent';
 import { assertMobileAllowed } from '../../../../../../lib/mobileLicensing';
 import { gateCrossRefChapter } from '../../../../../../lib/proContent';
 import { recordTrialUsage } from '../../../../../../lib/reverseTrial';
+import { DEFAULT_BIBLE } from '../../../../../../lib/i18n/content';
 
 export const runtime = 'nodejs';
 
@@ -67,7 +68,7 @@ export async function GET(
   try {
     const { book, chapter } = await params;
     const search = new URL(req.url).searchParams;
-    const versionId = search.get('version') ?? 'statenvertaling';
+    const versionId = search.get('version') ?? DEFAULT_BIBLE;
     const wantsFull = search.get('full') === '1';
 
     // Licensing before anything else, and before the 400: a blocked source must

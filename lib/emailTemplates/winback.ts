@@ -14,6 +14,7 @@
 import { refLabel } from "../i18n/books";
 import { tr } from "../i18n";
 import { button, escapeHtml, paragraph, render, type FooterLinks, type RenderedEmail } from './layout';
+import { BRAND } from "../i18n/brand";
 
 export type WinbackStage = 3 | 7 | 14;
 
@@ -166,7 +167,7 @@ export function renderWinbackEmail(input: WinbackEmailInput): RenderedEmail {
     ...rest.flatMap((line) => [line, '']),
     `${copy.cta}: ${input.ctaUrl}`,
     '',
-    'BijbelStudie',
+    BRAND.name,
     '',
     tr("lib.emailTemplates.winback.deze-mails-uitzetten", { unsubscribeTypeUrl: input.footer.unsubscribeTypeUrl }),
     tr("lib.emailTemplates.winback.alle-e-mails-uitzetten", { unsubscribeAllUrl: input.footer.unsubscribeAllUrl }),

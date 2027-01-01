@@ -11,6 +11,7 @@
 
 import { tr } from "../i18n";
 import { button, escapeHtml, paragraph, render, type RenderedEmail } from './layout';
+import { BRAND } from "../i18n/brand";
 
 export function renderPaymentFailedEmail(params: {
   name: string;
@@ -46,7 +47,7 @@ export function renderPaymentFailedEmail(params: {
     '',
     tr("lib.emailTemplates.paymentFailed.vragen-beantwoord-gerust-deze-mail-dan"),
     '',
-    'BijbelStudie',
+    BRAND.name,
   ].join('\n');
 
   return render({

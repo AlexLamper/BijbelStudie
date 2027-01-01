@@ -5,6 +5,7 @@ import Bookmark from '../models/Bookmark';
 import ReadingHistory from '../models/ReadingHistory';
 import SyncTombstone from '../models/SyncTombstone';
 import { TEXT_LIMITS } from './textLimits';
+import { DEFAULT_BIBLE } from './i18n/content';
 
 /**
  * The four synchronisable record kinds, behind one interface so the CRUD
@@ -133,7 +134,7 @@ function noteFieldsFrom(data: Record<string, unknown>, kind: 'note' | 'highlight
     // website's validation happy without inventing content.
     verseText: str(data.verseText, ' ').slice(0, TEXT_LIMITS.verseText),
     noteText: str(data.noteText, kind === 'highlight' ? ' ' : '').slice(0, TEXT_LIMITS.noteText),
-    translation: str(data.translation, 'statenvertaling').slice(0, TEXT_LIMITS.label),
+    translation: str(data.translation, DEFAULT_BIBLE).slice(0, TEXT_LIMITS.label),
     highlightColor: HIGHLIGHT_COLORS.includes(color) ? color : 'yellow',
     tags: Array.isArray(data.tags) ? data.tags.filter((t) => typeof t === 'string').slice(0, 20).map((t) => (t as string).slice(0, TEXT_LIMITS.tag)) : [],
     type: kind === 'highlight' ? 'highlight' : 'note',

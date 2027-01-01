@@ -15,6 +15,8 @@ interface Content {
   bibles: readonly string[] | null;
   defaultCommentary: string;
   commentaries: readonly string[] | null;
+  /** Own Bibles of this language, for the lists in settings and onboarding. */
+  names?: readonly { id: string; name: string; language: string }[];
 }
 
 const NL: Content = {
@@ -26,7 +28,8 @@ const PER_LANGUAGE: Partial<Record<Locale, Content>> = {
   nl: NL,
   proef: NL,
   // Luther 1912 in the German verse numbering, see scripts/i18n/bijbels. No commentary yet.
-  de: { defaultBible: "luther1912", bibles: ["luther1912", "kjv", "web"], defaultCommentary: "", commentaries: [] },
+  de: { defaultBible: "luther1912", bibles: ["luther1912", "kjv", "web"], defaultCommentary: "", commentaries: [],
+    names: [{ id: "luther1912", name: "Lutherbibel 1912", language: "de" }] },
 };
 
 const content = PER_LANGUAGE[LOCALE];
@@ -41,3 +44,8 @@ const allowed = (list: readonly string[] | null, id: string) =>
 /** False for a text this language may not show. Checked where data is read, so no route can get around it. */
 export const isSiteBible = (id: string) => allowed(content.bibles, id);
 export const isSiteCommentary = (id: string) => allowed(content.commentaries, id);
+
+/** The list a reader chooses from: this language's own Bibles first, then what is left of the fixed Dutch/English list. */
+export function siteBibleChoices<T extends { id: string }>(fixed: readonly T[], make: (b: { id: string; name: string; language: string }) => T): T[] {
+  return [...(content!.names ?? []).map(make), ...fixed.filter((b) => isSiteBible(b.id))];
+}

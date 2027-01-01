@@ -14,6 +14,7 @@
 import { tr } from "../i18n";
 import { SITE_ORIGIN } from '../channels/email';
 import { button, escapeHtml, paragraph, render, type RenderedEmail } from './layout';
+import { BRAND } from "../i18n/brand";
 
 const QUOTE_MAX = 300;
 
@@ -55,7 +56,7 @@ export function renderFeedbackReplyEmail(params: {
     '',
     tr("lib.emailTemplates.feedbackReply.je-kunt-gewoon-op-deze-mail"),
     '',
-    'BijbelStudie',
+    BRAND.name,
   ].join('\n');
 
   const topic = params.subject?.trim();

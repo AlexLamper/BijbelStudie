@@ -7,10 +7,11 @@ import {
   RESTRICTED_TEXT_HEADERS,
   restrictedChapterThrottle,
 } from '../../../../lib/restrictedText';
+import { DEFAULT_BIBLE } from '../../../../lib/i18n/content';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const version = searchParams.get('version') || 'statenvertaling';
+  const version = searchParams.get('version') || DEFAULT_BIBLE;
   const book = searchParams.get('book');
   const chapter = searchParams.get('chapter');
 

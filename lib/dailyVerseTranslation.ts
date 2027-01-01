@@ -16,8 +16,9 @@
 import { tr } from "./i18n";
 import { MOBILE_ALLOWED_BIBLES } from './mobileLicensing';
 import { getBibleAttribution } from './bible-attribution';
+import { DEFAULT_BIBLE } from './i18n/content';
 
-export const DAYTEXT_DEFAULT_VERSION = 'statenvertaling';
+export const DAYTEXT_DEFAULT_VERSION = DEFAULT_BIBLE;
 
 /**
  * Display names, as the reader's translation picker prints them

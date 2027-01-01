@@ -26,6 +26,7 @@ import { PathArt } from "../../components/learn/art/PathArt"
 import NoteText from "./NoteText"
 import SavedStudies from "./SavedStudies"
 import { INTENT_EVENT } from "../../lib/commands/deepLink"
+import { DEFAULT_BIBLE } from '../../lib/i18n/content';
 
 interface Note {
   _id: string
@@ -332,7 +333,7 @@ export default function NotesPage() {
                     {/* Meta: where it is, when it was written, and the menu. */}
                     <div className="flex items-center gap-2">
                       <Link
-                        href={`/lezen?book=${encodeURIComponent(note.book)}&chapter=${note.chapter}&version=${encodeURIComponent(note.translation || "statenvertaling")}`}
+                        href={`/lezen?book=${encodeURIComponent(note.book)}&chapter=${note.chapter}&version=${encodeURIComponent(note.translation || DEFAULT_BIBLE)}`}
                         className="bs-link min-w-0 truncate"
                       >
                         {refLabel(note.verseReference)}

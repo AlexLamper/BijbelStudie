@@ -8,6 +8,7 @@ import { Btn } from "../kit/Btn"
 import { PathArt } from "../learn/art/PathArt"
 import { badgeDescription, badgeLabel } from "../../lib/badgeCatalog"
 import { BADGES } from "./badges"
+import { BRAND } from "../../lib/i18n/brand";
 
 /**
  * "Beloning behaald": the medal drops in, turns, its ribbons roll out, with
@@ -207,7 +208,7 @@ export default function BadgeReward({ id, onClose }: { id: string; onClose: () =
   async function share() {
     const text = tr("components.profile.BadgeReward.ik-heb-de-beloning-behaald-in", { label: label, lowerCase: description.charAt(0).toLowerCase(), slice: description.slice(1) })
     try {
-      if (typeof navigator.share === "function") await navigator.share({ title: "BijbelStudie", text })
+      if (typeof navigator.share === "function") await navigator.share({ title: BRAND.name, text })
       else {
         await navigator.clipboard.writeText(text)
         setCopied(true)

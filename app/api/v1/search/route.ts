@@ -10,6 +10,7 @@ import {
 import { checkRateLimit, clientIp } from '../../../../lib/mobileRateLimit';
 import { isCopyRestricted } from '../../../../lib/bibleCopyPolicy';
 import { RESTRICTED_SEARCH_MAX_HITS, RESTRICTED_TEXT_HEADERS } from '../../../../lib/restrictedText';
+import { DEFAULT_BIBLE } from '../../../../lib/i18n/content';
 
 export const runtime = 'nodejs';
 
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const q = (searchParams.get('q') ?? '').trim();
-    const version = searchParams.get('version') ?? 'statenvertaling';
+    const version = searchParams.get('version') ?? DEFAULT_BIBLE;
     const book = searchParams.get('book');
     const max = searchParams.get('limit');
 

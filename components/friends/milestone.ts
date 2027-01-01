@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import type { FriendPost } from "../../lib/friends/types"
+import { BRAND } from "../../lib/i18n/brand";
 
 /** The colour of an achievement, light and dark. */
 export const TONE = {
@@ -50,7 +51,7 @@ const BADGES: Record<string, Milestone> = {
   points100: make("100 XP", "100 XP verdiend", Zap, "positive"),
   points500: make("500 XP", "500 XP verdiend", Zap, "positive"),
   points1000: make("1000 XP", "1000 XP verdiend", Zap, "positive"),
-  premium: make("BijbelStudie Pro", tr("components.friends.milestone.leest-en-studeert-nu-met-pro"), Award, "teal"),
+  premium: make(`${BRAND.name} Pro`, tr("components.friends.milestone.leest-en-studeert-nu-met-pro"), Award, "teal"),
   invite: make(tr("components.friends.milestone.uitnodiger"), tr("components.friends.milestone.nodigde-een-vriend-uit"), UserPlus, "teal"),
   commenter: make(tr("components.friends.milestone.deelnemer"), tr("components.friends.milestone.plaatste-een-bericht"), MessageSquare, "ai"),
   profilepic: make(tr("components.friends.milestone.profielfoto"), tr("components.friends.milestone.stelde-een-profielfoto-in"), Camera, "teal"),

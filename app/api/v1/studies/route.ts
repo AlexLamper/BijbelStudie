@@ -1,11 +1,12 @@
 import { corsPreflight, cachedJsonV1, handleV1Error } from '../../../../lib/apiV1';
 import { curatedStudies } from '../../../../lib/data/curated-studies';
+import { BRAND } from "../../../../lib/i18n/brand";
 
 export async function OPTIONS() {
   return corsPreflight();
 }
 
-const SITE_ORIGIN = 'https://www.bijbelstudie.io';
+const SITE_ORIGIN = BRAND.origin;
 
 /**
  * The guided studies shown on `/studies`.

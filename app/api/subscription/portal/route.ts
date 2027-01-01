@@ -5,6 +5,7 @@ import { authOptions } from "../../../../lib/authOptions"
 import connectMongoDB from "../../../../lib/mongodb"
 import User from "../../../../models/User"
 import stripe from "../../../../lib/stripe"
+import { BRAND } from "../../../../lib/i18n/brand";
 
 /**
  * Opens the Stripe Billing Portal so a user can update the card behind a failed
@@ -32,7 +33,7 @@ export async function POST() {
 
     const portal = await stripe.billingPortal.sessions.create({
       customer: user.stripeCustomerId,
-      return_url: "https://www.bijbelstudie.io/instellingen",
+      return_url: `${BRAND.origin}/instellingen`,
     })
 
     return NextResponse.json({ url: portal.url })

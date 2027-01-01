@@ -14,6 +14,7 @@
 
 import { tr } from "../i18n";
 import { SITE_ORIGIN } from '../channels/email';
+import { BRAND } from '../i18n/brand';
 
 const TEAL = '#0D9488';
 const SLATE_900 = '#0F172A';
@@ -78,7 +79,7 @@ export function paragraph(html: string): string {
  */
 function footer(links: FooterLinks | null): string {
   const legal = `<p style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;color:${SLATE_400};">
-  BijbelStudie · <a href="${SITE_ORIGIN}/privacybeleid" style="color:${SLATE_400};">Privacybeleid</a>
+  ${BRAND.name} · <a href="${SITE_ORIGIN}/privacybeleid" style="color:${SLATE_400};">Privacybeleid</a>
 </p>`;
 
   if (!links) {
@@ -108,7 +109,7 @@ export function render(params: {
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border:1px solid ${BORDER};border-radius:14px;">
     <tr>
       <td style="padding:32px 32px 0;">
-        <a href="${SITE_ORIGIN}" style="display:inline-block;margin:0 0 24px;text-decoration:none;"><img src="${SITE_ORIGIN}/images/logo-pad-full.png" width="163" height="36" alt="BijbelStudie" style="display:block;border:0;width:163px;height:36px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};" /></a>
+        <a href="${SITE_ORIGIN}" style="display:inline-block;margin:0 0 24px;text-decoration:none;"><img src="${SITE_ORIGIN}/images/logo-pad-full.png" width="163" height="36" alt="${BRAND.name}" style="display:block;border:0;width:163px;height:36px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};" /></a>
         <h1 style="margin:0 0 16px;font-family:${FONT};font-size:21px;line-height:1.35;font-weight:700;color:${SLATE_900};">${escapeHtml(params.heading)}</h1>
       </td>
     </tr>

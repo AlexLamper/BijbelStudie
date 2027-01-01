@@ -1,6 +1,7 @@
 import { tr } from "../../../../lib/i18n";
 import { cachedJsonV1, corsPreflight, errorV1, handleV1Error } from '../../../../lib/apiV1';
 import { getBibleSummary } from '../../../../lib/local-data';
+import { CONTENT_LANG } from "../../../../lib/i18n/locale";
 
 export async function OPTIONS() {
   return corsPreflight();
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const book = searchParams.get('book');
-    const lang = searchParams.get('lang') || 'nl';
+    const lang = searchParams.get('lang') || CONTENT_LANG;
 
     if (!book) return errorV1('MISSING_FIELDS', 400, 'book is required');
 

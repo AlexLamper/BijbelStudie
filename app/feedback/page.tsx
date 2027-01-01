@@ -8,6 +8,7 @@ import AppShell from "../../components/shell/AppShell"
 import { Switch } from "../../components/ui/switch"
 import { PathArt } from "../../components/learn/art/PathArt"
 import MyFeedbackList from "../../components/feedback/MyFeedbackList"
+import { BRAND } from "../../lib/i18n/brand";
 
 type Category = "bug" | "feature" | "praise" | "other"
 
@@ -325,7 +326,7 @@ export default function FeedbackPage() {
             <p className="bs-meta mb-3 mt-1">{tr("app.feedback.page.voor-vragen-over-je-abonnement-of")}</p>
             {/* Straight to the mail client rather than to /contact, which sits
                 in the marketing chrome and only shows this same address. */}
-            <a href="mailto:info@bijbelstudie.io" className="bs-btn bs-btn-s bs-btn-full">
+            <a href={`mailto:${BRAND.email}`} className="bs-btn bs-btn-s bs-btn-full">
               <Mail size={17} aria-hidden />{tr("app.feedback.page.mail-het-team")}</a>
           </div>
         </aside>

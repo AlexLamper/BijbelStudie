@@ -62,6 +62,14 @@ niet wat het woordenboek geeft. De lezer is een gewone Duitstalige christen of z
 | Statenvertaling, HSV, NBG | laten staan, zijn eigennamen |
 | kanttekeningen | Randbemerkungen der Statenvertaling |
 
+## Vaste keuzes bij Luther 1912
+
+- Pascha = Passa, Passafest. Luther 1912 schrijft "Ostern"; leg dat de eerste keer in een les kort uit.
+- synagoge = Synagoge (Luther: "Schule"). losser = Löser, met bij de eerste keer dat Luther "Erbe" schrijft.
+- "de Joden" bij Johannes, waar het om de leiders gaat = die jüdischen Führer. Nooit een heel volk de schuld geven.
+- verlamde = Gelähmter (Luther: "Gichtbrüchiger"); herodianen = Anhänger des Herodes; talent = Zentner, met uitleg.
+- Oude woorden (Weib, Eidam, Kebsweib, Dirne) alleen in een letterlijk citaat, niet in eigen tekst.
+
 ## Boeknamen
 
 1. Mose (Genesis) tot 5. Mose, Josua, Richter, Rut, 1./2. Samuel, 1./2. Könige, 1./2. Chronik, Esra, Nehemia, Ester, Hiob,

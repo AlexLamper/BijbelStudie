@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { fallbackLng, cookieName } from "./app/i18n/settings";
 import { memberRedirectFor } from "./lib/memberRedirects";
 import { appLinkTarget } from "./lib/mobilePlatform";
+import { BRAND } from "./lib/i18n/brand";
 
 export const config = {
   matcher: [
@@ -69,15 +70,15 @@ export async function middleware(req: NextRequest) {
   // already redirects the apex to www at the edge, before this middleware ever
   // runs, so redirecting www back to the apex here created an infinite loop
   // ("redirected you too many times") rather than a real host mismatch.
-  if (host === "bijbelstudie.io") {
+  if (host && `https://www.${host}` === BRAND.origin) {
     const redirectUrl = req.nextUrl.clone();
-    redirectUrl.host = "www.bijbelstudie.io";
+    redirectUrl.host = `www.${host}`;
     return NextResponse.redirect(redirectUrl, 308);
   }
 
   if (pathname.startsWith("/api/")) {
     const response = NextResponse.next();
-    response.headers.set("Access-Control-Allow-Origin", "https://www.bijbelstudie.io");
+    response.headers.set("Access-Control-Allow-Origin", BRAND.origin);
     response.headers.set("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
     response.headers.set("Access-Control-Allow-Headers", "Content-Type");
     return response;

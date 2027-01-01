@@ -15,7 +15,7 @@ MONGO=mongodb-linux-x86_64-ubuntu2404-8.0.4
 # Placeholders: the build wants them to exist, no service is ever called.
 export MONGODB_URI=mongodb://127.0.0.1:27099/bstest NEXTAUTH_SECRET=alleen-lokaal STRIPE_SECRET_KEY=sk_test_lokaal STRIPE_WEBHOOK_SECRET=whsec_lokaal
 
-bouw() { (cd "$1"; [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null; npx next build >"$WERK/build-$2.log" 2>&1 || { tail -30 "$WERK/build-$2.log"; exit 1; }); }
+bouw() { (cd "$1"; [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null; { [ ! -f scripts/i18n/voorbereid.mjs ] || node scripts/i18n/voorbereid.mjs; } && npx next build >"$WERK/build-$2.log" 2>&1 || { tail -30 "$WERK/build-$2.log"; exit 1; }); }
 start() {
   PIDS+=" "; (cd "$1"; NEXTAUTH_URL="http://localhost:$2" exec npx next start -p "$2" >"$WERK/server-$2.log" 2>&1) & PIDS+="$!"
   for _ in $(seq 60); do curl -sf -o /dev/null "http://localhost:$2/login" || curl -s -o /dev/null "http://localhost:$2/" && return; sleep 1; done; exit 1
