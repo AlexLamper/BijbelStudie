@@ -86,3 +86,5 @@ Let op bij het werken:
 3. De geplande taak opnieuw maken met drie repo's gekoppeld: BijbelStudie, bijbelstudie-app en bijbelapi-data.
 4. Ter info: opzeggen en herroepen zonder inloggen komt binnen in /beheer/feedback en per mail; alleen een ingelogde, gewone opzegging
    gaat vanzelf. Laat een jurist de AGB en de privacytekst een keer lezen voor de eerste betaling.
+5. Ter info: de Franse bijbel in bijbelapi-data (en dus vermoedelijk in de live BijbelAPI) mist bij 62 verzen de eerste letters
+   (Titus 2:5 "tre retenues"). Hier hersteld met scripts/i18n/bijbels/lsg_verbeteringen.json; bijbelapi-data is niet aangeraakt.
