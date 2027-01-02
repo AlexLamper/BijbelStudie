@@ -10,11 +10,11 @@ export const IMPRINT = {
   owner: "Alex Lamper",
   kvk: "92873324",
   email: BRAND.email,
-  /** STILL TO BE FILLED IN: street and number, postcode and town. A deployment without it fails. */
-  address: "",
+  /** Street and number, postcode and town. Set in Vercel, not here: this repository is public. A deployment without it fails. */
+  address: process.env.NEXT_PUBLIC_IMPRINT_ADDRESS ?? "",
 };
 
 // Fails the build on Vercel, so an imprint without an address cannot go live.
 if (HAS_IMPRINT && !IMPRINT.address.trim() && process.env.VERCEL) {
-  throw new Error("Impressum onvolledig: vul `address` in lib/i18n/imprint.ts in voordat deze taal wordt gedeployd.");
+  throw new Error("Impressum onvolledig: zet NEXT_PUBLIC_IMPRINT_ADDRESS in Vercel voordat deze taal wordt gedeployd.");
 }

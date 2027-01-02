@@ -30,3 +30,15 @@ volgorde blijven van het script en kunnen dus niet fout gaan.
 
 Per vraag: klopt het aangewezen antwoord met de bijbeltekst, en zijn de andere echt fout? Per tekst: staat dit er, klinkt
 het als iemand uit dat land, en is er niets weggevallen? Twijfel over inhoud: in het verslag, niet zelf beslissen.
+
+## Gevonden in het Nederlands
+
+Gezien door schrijvers en nakijkers; nog niet aangepast, want de Nederlandse site blijft gelijk in deze branch.
+
+- 1 Thessalonicenzen: "Die liefde is voor elkaar" verwijst naar iets wat ervoor niet genoemd is.
+- Johannes 13, fout antwoord "Dat alleen knechten schoon werk doen": bedoeld is vuil werk.
+- 2 Samuel 6, 18 en 20: brood, vlees en wijn / drie pijlen / zwaard bij Amasa - nakijken bij de Statenvertaling.
+- 1 Korinthe 16: de titel kondigt vijf oproepen aan, er staan er vier.
+- `lib/data/curated-studies.ts` regel 95: bij Johannes 20:1-18 "de vrouwen", het is alleen Maria.
+- `lib/content/bibleBooks`: Haggai 2:10 als kernvers, bedoeld lijkt het vers over de heerlijkheid.
+- Nieuwe groep zonder weekopdracht toonde "undefined undefined" (hersteld in deze branch).

@@ -36,32 +36,50 @@ de Nederlandse app veranderen niet. Voortgang voor Alex: https://claude.ai/artif
 | Wat een taal niet heeft (commentaren, bibliotheek, BijbelQuiz, Nederlandse dagen) | schakelaars `HAS_...` in `lib/i18n/content.ts` |
 | Plaatsnamen | `lib/i18n/places.ts`, `lib/i18n/places/<taal>.json` |
 | Merk en adres | `lib/i18n/brand.ts`, webmanifest `app/app.webmanifest/route.ts` |
+| Impressum, opzeggen, herroepen | `lib/i18n/imprint.ts`, `app/impressum`, `app/kuendigen`, `app/widerruf` (schakelaar `HAS_IMPRINT`) |
+| Winkelknoppen | `public/images/hero/<taal>/` |
 | Lessen | `docs/i18n/lessen.md`, `scripts/i18n/lessen.py`, resultaat in `lib/leerpad/lessons.<taal>/` |
 | Lange teksten | `lib/content.<taal>/`, `lib/data.<taal>/`, controle `scripts/i18n/inhoud.mjs <taal>` |
 | App | repo bijbelstudie-app, branch `i18n/bibleleap`, `docs/i18n/STAND.md` |
 
 ## Nu aan de beurt
 
-1. Duitse lessen: `python3 scripts/i18n/lessen.py stand de` toont wat er is. Eerst het Nieuwe Testament, dan Genesis, Exodus,
-   Psalmen, de rest. Per boek: schrijven, door een ander laten nakijken, `bouw`.
-2. Duitse bijbel in Duitse telling: `scripts/i18n/bijbels/luther1912.py` -> `data-intl/de/luther1912.json.gz`
-3. Duitse boekpagina's (`lib/content/bibleBooks`), onderwerpen, gidsen, bronnen, `lib/data`.
-4. Duitse build draaien (`bewijs.sh --taal de`), alle schermen bekijken, Nederlandse resten en lege onderdelen wegwerken.
-5. Plaatsnamen op de kaart (`lib/leerpad/places.ts`) per taal.
-6. App: omzetting en Duitse teksten.
-7. Engels: bijbel (Berean Standard Bible), lessen, lange teksten. Daarna Spaans, Portugees, Frans.
-8. Adressen in de taal zelf (/lezen -> /lesen) met doorverwijzing; eerst als de rest klaar is.
+Klaar en nagekeken: Duits en Engels helemaal voor de site (schermteksten, bijbel, 1.189 lessen, boekpagina's, onderwerpen, gidsen,
+Impressum/AGB/opzegknop in het Duits), lokale builds zonder Nederlandse resten. Spaans: schermteksten, bijbel, Nieuwe Testament.
+
+1. Spaanse lessen: `lessen.py stand es` en `ls data-intl/es/lessen`. Pakketten van ongeveer 21.000 woorden, opdracht voor de agents in
+   `lessen-schrijver.md` en `lessen-nakijker.md`. Begin van een sessie: `lessen.py klaar es`, dan per pakket `lessen.py lijst`.
+   Daarna `voeg`, `keur`, `bouw`.
+2. Spaanse lange teksten (`lib/content.es/`, `lib/data.es/`) zoals bij Engels: 38 bestanden, daarna `inhoud.mjs es`.
+3. Portugees en Frans: lessen en lange teksten, zelfde werkwijze.
+4. App (repo bijbelstudie-app, branch `i18n/bibleleap`): omzetting, Duitse en Engelse teksten, winkelteksten, schermafbeeldingen.
+   Een geplande taak kan die repo alleen bereiken als hij bij het maken van de taak is gekoppeld.
+5. Woordbetekenissen bij de grondtekst zijn overal Engels (Strong); een Duitse versie is een verbetering voor later.
+6. Adressen in de taal zelf (/lezen -> /lesen) met doorverwijzing; eerst als de rest klaar is.
+7. Fouten die in het Nederlands gevonden zijn: zie "Gevonden in het Nederlands" in `lessen.md`. Die horen op `main`, niet hier.
+
+Let op bij het werken:
+- `bewijs.sh --taal <taal>` laat een build in die taal in deze map achter. Draai daarna `node scripts/i18n/voorbereid.mjs`, anders
+  falen vijf tests (de Nederlandse bijbels missen dan).
+- Het bewijs draait het best in een eigen worktree, zodat agents intussen kunnen schrijven.
+- `name` in `lib/content.<taal>/bibleBooks` blijft Nederlands: het is de sleutel naar de bijbelbestanden.
 
 ## Voorwaarden om live te gaan (per taal allemaal afvinken)
 
-- [ ] Duits: schermteksten, bijbel, alle 1.189 lessen, lange teksten klaar en nagekeken
-- [ ] Duits: lokale build zonder fouten, alle schermen bekeken, geen Nederlands en geen beschermde tekst
-- [ ] Nederlandse site: 0 verschillen
+- [x] Duits: schermteksten, bijbel, alle 1.189 lessen, lange teksten klaar en nagekeken
+- [x] Duits: lokale build zonder fouten, alle schermen bekeken, geen Nederlands en geen beschermde tekst
+- [x] Nederlandse site: 0 verschillen (laatst 2 jan 2027, commit 32079a45)
 - [ ] Eigen database, NEXTAUTH_SECRET, mail (afzender mail.bibleleap.app bij Resend), betalen (Stripe) ingesteld en getest
-- [ ] Impressum, Datenschutz en AGB in het Duits, met bedrijfsgegevens
+- [ ] Impressum, Datenschutz en AGB in het Duits, met bedrijfsgegevens: teksten klaar, adres ontbreekt (`NEXT_PUBLIC_IMPRINT_ADDRESS`)
 - [ ] Kosten: statische pagina's, geen onnodige bestanden in de deployment, team-budget van Vercel met pauzeren staat nog aan
 - [ ] Eigen Vercel-project `bibleleap-de`, gebouwd vanaf de werkbranch, alleen productie, geen previews
+- [ ] App: Duitse teksten in de app en de winkels
 
 ## Wacht op Alex
 
-Niets.
+1. Het adres dat in het Duitse Impressum komt (straat, postcode, plaats). Het wordt een instelling in Vercel, niet in deze openbare repo.
+   Een btw-nummer hoort er ook bij, als dat er is. Zonder adres weigert de Duitse build.
+2. Een eigen database voor BibleLeap (MongoDB Atlas, aparte database "bibleleap") en een domein mail.bibleleap.app bij Resend.
+3. De geplande taak opnieuw maken met drie repo's gekoppeld: BijbelStudie, bijbelstudie-app en bijbelapi-data.
+4. Ter info: opzeggen en herroepen zonder inloggen komt binnen in /beheer/feedback en per mail; alleen een ingelogde, gewone opzegging
+   gaat vanzelf. Laat een jurist de AGB en de privacytekst een keer lezen voor de eerste betaling.
