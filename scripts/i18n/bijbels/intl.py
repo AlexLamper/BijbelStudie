@@ -49,6 +49,19 @@ def lees_bsb(pad):
     return uit
 
 
+# The digital Reina-Valera puts the last nine verses of Job 39 in verse 30. The printed edition numbers them 30-38.
+JOB39 = ["¿Se remonta", "Ella habita", "Desde allí", "Sus pollos", "A más de eso", "¿Es sabiduría", "Y respondió Job", "He aquí que yo soy vil",
+         "Una vez hablé"]
+
+
+def herstel(taal, boeken):
+    if taal == "es":
+        t = boeken["JOB"][39][30]
+        plek = [t.index(x) for x in JOB39] + [len(t)]
+        for i, (van, tot) in enumerate(zip(plek, plek[1:])): boeken["JOB"][39][30 + i] = t[van:tot].strip()
+    return boeken
+
+
 def controle(taal, boeken):
     fout = []
     for code in CODES:
@@ -78,7 +91,7 @@ def main():
     mis = False
     for taal, meta, lees in werk:
         boeken = {code: {c: {v: schoon(taal, t) for v, t in vs.items()} for c, vs in b.items()} for code, b in lees().items()}
-        fout = controle(taal, boeken)
+        fout = controle(taal, herstel(taal, boeken))
         n = sum(len(vs) for b in boeken.values() for vs in b.values())
         print(f"{meta['id']}: {n} verzen, {len(fout)} fouten")
         for f in fout[:20]:
