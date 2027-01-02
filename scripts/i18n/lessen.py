@@ -8,7 +8,7 @@
   lessen.py lijst <boek> <taal> [van-tot]   what a writer reads: per lesson the chapter in the Bible of the language, then
                                   numbered lines "12|Dutch text" (* = right answer) -> <werk>/<taal>/<boek>.<van-tot>.lees.txt
   lessen.py lees  <boek> <taal> [van-tot]   the same for a checker, with the finished text instead of the Dutch
-  lessen.py voeg  <boek> <taal>   merges the writers' <boek>.<van-tot>.txt and the checkers' <boek>.<van-tot>.fix.txt
+  lessen.py voeg  <boek> <taal> [van-tot]   merges the writers' <boek>.<van-tot>.txt and the checkers' <boek>.<van-tot>.fix.txt
                                   ("12|text" per line) into <boek>.json
   lessen.py klaar [taal]          fills an empty <werk>: the Bible of the language (bijbel.json, {boek: {hoofdstuk: tekst
                                   with verse numbers}}) and the sources in data-intl/<taal>/lessen
@@ -17,7 +17,7 @@ Ids, answers, passages, icons and places are never given to a writer, so they
 cannot change. References ("Habakuk 1:5-11") are written by the script.
 <werk> is $WERK_LESSEN or /tmp/lessen; the finished files are committed.
 """
-import difflib, json, os, re, sys
+import difflib, fcntl, json, os, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -154,10 +154,11 @@ def lijst(boek, taal, bereik, nieuw):
     f = WERK / taal / f"{boek}.{bereik or 'alles'}.{'nakijk' if nieuw else 'lees'}.txt"; f.write_text("\n".join(uit)); print(f, f.stat().st_size // 1000, "kB")
 
 
-def voeg(boek, taal):
+def voeg(boek, taal, bereik=""):
+    slot = open(WERK / taal / f"{boek}.slot", "w"); fcntl.flock(slot, fcntl.LOCK_EX)  # several writers on one book
     keys = list(te_schrijven(boek, taal)); doel = WERK / taal / f"{boek}.json"
     new = json.loads(doel.read_text()) if doel.exists() else {}
-    namen = [f for f in (WERK / taal).glob(f"{boek}.*.txt") if not f.name.endswith((".lees.txt", ".nakijk.txt"))]
+    namen = [f for f in (WERK / taal).glob(f"{boek}.{bereik}*.txt") if not f.name.endswith((".lees.txt", ".nakijk.txt"))]
     for f in sorted(namen, key=lambda f: f.name.endswith(".fix.txt")):
         for regel in f.read_text().splitlines():
             m = re.match(r"\s*(\d+)\|[*-]?\s*(.*\S)", regel)
@@ -227,7 +228,7 @@ if __name__ == "__main__":
             print("x" if ok else ".", f.stem, n)
         print(f"{klaar} van {tot} lessen in {taal}")
     elif doe in ("lijst", "lees"): lijst(boek, taal or "de", (sys.argv[4:] + [""])[0], doe == "lees")
-    elif doe == "voeg": voeg(boek, taal or "de")
+    elif doe == "voeg": voeg(boek, taal or "de", (sys.argv[4:] + [""])[0])
     elif doe == "klaar":
         import gzip, shutil
         taal = boek or "de"; (WERK / taal).mkdir(parents=True, exist_ok=True); bron = REPO / "data-intl" / taal

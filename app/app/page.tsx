@@ -55,7 +55,7 @@ export default function AppDownloadPage() {
             className="press block no-underline"
           >
             <Image
-              src="/images/hero/app-store-badge.png"
+              src={`${BRAND.badges}/app-store-badge.png`}
               alt={tr("app.app.page.download-in-de-app-store")}
               width={800}
               height={238}
@@ -77,7 +77,7 @@ export default function AppDownloadPage() {
               className="press block no-underline"
             >
               <Image
-                src="/images/hero/play-store-badge.png"
+                src={`${BRAND.badges}/play-store-badge.png`}
                 alt={tr("app.app.page.ontdek-het-op-google-play")}
                 width={646}
                 height={192}

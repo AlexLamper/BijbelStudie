@@ -27,6 +27,8 @@ interface Brand {
   homeImage: string;
   /** The app in the App Store; Apple sends a visitor without a country to their own store. */
   appStoreUrl: string;
+  /** Folder with the official store badges in this language (800x238 and 646x192, same file names everywhere). */
+  badges: string;
   /** Dutch: the file in public/. Elsewhere app/app.webmanifest/route.ts writes it from this object. */
   manifest: string;
   /** Countries we write for, for structured data. Empty: the whole world. */
@@ -47,6 +49,7 @@ const NL: Brand = {
   twitter: "@BijbelStudieEdu",
   homeImage: "/images/og/home-2026-12-b.jpg",
   appStoreUrl: "https://apps.apple.com/nl/app/bijbelstudie-lees-leer/id6800668187",
+  badges: "/images/hero",
   manifest: "/site.webmanifest",
   countries: ["Nederland", "België"],
 };
@@ -68,6 +71,7 @@ const leap = (taal: Locale, ogLocale: string, countries: readonly string[] = [])
   // Drawn by app/og/route.tsx in the language of the build.
   homeImage: "/og?title=BibleLeap&v=2",
   appStoreUrl: "https://apps.apple.com/app/id6800668187",
+  badges: `/images/hero/${taal}`,
   manifest: "/app.webmanifest",
   countries,
 });

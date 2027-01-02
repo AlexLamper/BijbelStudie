@@ -214,7 +214,7 @@ export default function SettingsPage() {
     fetch(`/api/bible/chapter?version=${settings.translation}&book=Johannes&chapter=3`)
       .then(r => r.ok ? r.json() : null)
       .then(data => {
-        const verse = data?.["16"] || FALLBACK_VERSE[settings.translation] || ""
+        const verse = data?.["16"] || FALLBACK_VERSE[settings.translation] || data?.verses?.["16"] || ""
         setPreviewVerse(verse)
       })
       .catch(() => setPreviewVerse(FALLBACK_VERSE[settings.translation] || ""))
