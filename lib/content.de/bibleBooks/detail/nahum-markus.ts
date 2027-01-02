@@ -66,7 +66,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
         text: "Einer der bekanntesten Trostverse der kleinen Propheten: Gott als Feste zur Zeit der Not.",
       },
       {
-        ref: "Nahum 1:15",
+        ref: "Nahum 2:1",
         chapter: 1,
         title: "Füße auf den Bergen",
         text: "Der gute Bote, der Frieden verkündigt, ein Bild, das auch in Jesaja 52,7 steht und von Paulus angeführt wird.",
@@ -514,10 +514,10 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
         text: "Auf die Klage, Gott lasse das Böse geschehen, antwortet er mit der Ankündigung seines Boten, der den Weg bereitet, und des Herrn, der bald zu seinem Tempel kommt wie das Feuer eines Goldschmieds. Dann die Zehnten: Wer sie zurückhält, beraubt Gott; wer sie bringt, darf ihn auf die Probe stellen. Der Abschnitt mündet in den Denkzettel, das Gedenkbuch für alle, die den HERRN fürchten.",
       },
       {
-        range: "4",
+        range: "3",
         chapter: 4,
         title: "Der Tag, der kommt",
-        text: "In deutschen Bibeln gehört der Schluss meist noch zu Kapitel 3 (3,19-24), andere Ausgaben zählen ihn als Kapitel 4. Der Tag kommt, brennend wie ein Ofen für die Verächter, doch wer Gottes Namen fürchtet, dem geht die Sonne der Gerechtigkeit auf, und er springt hinaus wie ein Kalb aus dem Stall. Das Volk soll des Gesetzes Moses gedenken, und Gott verheißt, den Propheten Elia zu senden, der die Herzen von Vätern und Kindern zueinander bekehrt.",
+        text: "In deutschen Bibeln gehört der Schluss noch zu Kapitel 3 (3,19-24), andere Ausgaben zählen ihn als Kapitel 4. Der Tag kommt, brennend wie ein Ofen für die Verächter, doch wer Gottes Namen fürchtet, dem geht die Sonne der Gerechtigkeit auf, und er springt hinaus wie ein Kalb aus dem Stall. Das Volk soll des Gesetzes Moses gedenken, und Gott verheißt, den Propheten Elia zu senden, der die Herzen von Vätern und Kindern zueinander bekehrt.",
       },
     ],
     themes: [
@@ -566,7 +566,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
         text: "Die den HERRN fürchten, reden miteinander, und Gott lässt sie als sein Eigentum aufschreiben.",
       },
       {
-        ref: "Maleachi 4:2-6",
+        ref: "Maleachi 3:20-24",
         chapter: 4,
         title: "Die Sonne der Gerechtigkeit",
         text: "Heil unter ihren Flügeln und die Verheißung Elias vor dem großen Tag des HERRN.",

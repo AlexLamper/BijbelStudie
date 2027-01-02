@@ -477,7 +477,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
       { range: "8-10", title: "Das Gesetz", summary: "Esra liest vor, das Laubhüttenfest, das Schuldbekenntnis und der Bund." },
       { range: "11-13", title: "Besiedlung und Rückfall", summary: "Wer in Jerusalem wohnen soll, die Einweihung der Mauer und Nehemias letzte Maßnahmen." },
     ],
-    keyVerses: ["Nehemia 1:4-6", "Nehemia 4:6", "Nehemia 6:3", "Nehemia 8:10"],
+    keyVerses: ["Nehemia 1:4-6", "Nehemia 3:38", "Nehemia 6:3", "Nehemia 8:10"],
     studyQuestions: [
       "Zähle die kurzen Gebete, die Nehemia mitten im Handeln spricht. Was fällt an ihrer Länge und ihrem Zeitpunkt auf?",
       "Welchen fünf Formen des Widerstands begegnet Nehemia, und wie reagiert er auf jede?",

@@ -331,7 +331,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       { range: "4-10", title: "Die Anklage", summary: "Keine Erkenntnis Gottes, versagende Priester und politisches Lavieren." },
       { range: "11-14", title: "Liebe, die nicht loslässt", summary: "Ephraim als Kind, Gottes Umkehr und der Ruf zur Rückkehr." },
     ],
-    keyVerses: ["Hosea 2:18", "Hosea 4:6", "Hosea 6:6", "Hosea 11:8"],
+    keyVerses: ["Hosea 2:21", "Hosea 4:6", "Hosea 6:6", "Hosea 11:8"],
     studyQuestions: [
       "Was bedeuten die Namen von Hoseas Kindern, und was geschieht später mit diesen Namen?",
       "Was meint 6,6 mit „Ich habe Lust an der Liebe, und nicht am Opfer“? Wo zitiert Jesus diesen Satz?",
@@ -353,14 +353,14 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     summary: [
       "Joel beginnt mit einer Katastrophe, die alle sehen können: Heuschrecken haben das Land kahlgefressen. Vier Arten werden genannt, Welle für Welle, bis nichts mehr übrig ist. Die Priester können kein Speisopfer mehr bringen, weil es kein Getreide gibt.",
       "Der Prophet nutzt dieses Unglück als Fenster. Was ihr jetzt seht, sagt er, ist ein Vorgeschmack auf den Tag des HERRN - einen Tag, der nicht von selbst gut ausgeht, auch nicht für Israel. Er ruft zu einem Fasttag des ganzen Volkes auf: „Zerreißet eure Herzen und nicht eure Kleider“.",
-      "Am Ende von Kapitel 2 steht die Verheißung, die Petrus an Pfingsten anführt: Gott wird seinen Geist über alles Fleisch ausgießen, und Söhne und Töchter, Alte und Junge, Knechte und Mägde werden weissagen. Für das Neue Testament erklärt dieser Abschnitt, was in Apostelgeschichte 2 geschieht.",
+      "In Kapitel 3 steht die Verheißung, die Petrus an Pfingsten anführt: Gott wird seinen Geist über alles Fleisch ausgießen, und Söhne und Töchter, Alte und Junge, Knechte und Mägde werden weissagen. Für das Neue Testament erklärt dieser Abschnitt, was in Apostelgeschichte 2 geschieht.",
     ],
     outline: [
       { range: "1", title: "Die Plage", summary: "Heuschrecken, Missernte und der Aufruf zur Klage." },
-      { range: "2", title: "Der Tag des HERRN", summary: "Das Heer aus dem Norden, der Ruf, das Herz zu zerreißen, und die Verheißung des Geistes (3,1-5)." },
-      { range: "3", title: "Gericht über die Völker", summary: "Das Tal Josaphat und der HERR, der auf Zion wohnt." },
+      { range: "2-3", title: "Der Tag des HERRN", summary: "Das Heer aus dem Norden, der Ruf, das Herz zu zerreißen, und die Verheißung des Geistes (3,1-5)." },
+      { range: "4", title: "Gericht über die Völker", summary: "Das Tal Josaphat und der HERR, der auf Zion wohnt." },
     ],
-    keyVerses: ["Joël 2:13", "Joël 2:25", "Joël 2:28-29"],
+    keyVerses: ["Joël 2:13", "Joël 2:25", "Joël 3:1-2"],
     studyQuestions: [
       "Was meint Joel mit „Zerreißet eure Herzen und nicht eure Kleider“?",
       "Lies Apostelgeschichte 2,16-21 neben Joel 3,1-5. Was übernimmt Petrus, und was lässt er aus?",
@@ -446,7 +446,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       { range: "3", title: "Ninive", summary: "Die Predigt aus einem Satz und die Umkehr der ganzen Stadt." },
       { range: "4", title: "Der zornige Prophet", summary: "Jonas Zorn, der Rizinus und Gottes Schlussfrage." },
     ],
-    keyVerses: ["Jona 1:3", "Jona 2:10", "Jona 3:10", "Jona 4:2"],
+    keyVerses: ["Jona 1:3", "Jona 2:11", "Jona 3:10", "Jona 4:2"],
     studyQuestions: [
       "Warum flieht Jona? Die Antwort steht erst in 4,2 - was macht das mit deinem Lesen von Kapitel 1?",
       "Vergleiche das Verhalten der Heiden (Seeleute, Leute von Ninive) mit dem des Propheten.",
@@ -648,9 +648,9 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       { range: "1", title: "Liebe und Verachtung", summary: "Gottes Liebe zu Jakob und die Opfer der Priester." },
       { range: "2", title: "Priester und Ehe", summary: "Der Bund mit Levi und die Untreue in der Ehe." },
       { range: "3", title: "Der Bote und die Zehnten", summary: "Der Herr, der zu seinem Tempel kommt, und die Probe mit den Zehnten." },
-      { range: "4", title: "Der Tag, der kommt", summary: "Die Sonne der Gerechtigkeit und die Verheißung Elias." },
+      { range: "3", title: "Der Tag, der kommt", summary: "Die Sonne der Gerechtigkeit und die Verheißung Elias." },
     ],
-    keyVerses: ["Maleachi 1:8", "Maleachi 2:16", "Maleachi 3:10", "Maleachi 4:2"],
+    keyVerses: ["Maleachi 1:8", "Maleachi 2:16", "Maleachi 3:10", "Maleachi 3:20"],
     studyQuestions: [
       "Suche die sechs Stellen, an denen das Volk zurückfragt. Was sagt diese Reaktion über sein Selbstbild?",
       "Was ist an den Opfern in Kapitel 1 falsch, praktisch und grundsätzlich gesehen?",

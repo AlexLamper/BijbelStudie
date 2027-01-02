@@ -332,13 +332,13 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
         text: "Joel fragt die Ältesten, ob so etwas je geschehen ist: Schwarm um Schwarm haben Heuschrecken Weinstock, Feigenbaum und Getreide gefressen. Die Trinker vermissen ihren Wein, die Bauern ihre Ernte, der Tempel sein Speisopfer und Trankopfer. Sogar das Vieh läuft verwirrt umher. Der Prophet ruft alle zur Klage auf, zum Fasten und zum Schreien zum HERRN, denn der Tag des HERRN ist nahe.",
       },
       {
-        range: "2",
+        range: "2-3",
         chapter: 2,
         title: "Der Tag des HERRN",
-        text: "Die Posaune soll auf Zion erklingen: Ein Heer rückt an, wie Rosse und Reiter, nicht aufzuhalten und in vollkommener Ordnung, und der HERR selbst führt es an. Noch ist es aber nicht zu spät. Wer von Herzen umkehrt, trifft auf einen gnädigen Gott. Dann wendet sich das Blatt: Gott eifert um sein Land und verspricht, zu erstatten, was verloren ging. Am Ende steht die Verheißung des Geistes, in deutschen Bibeln meist als Kapitel 3,1-5 gezählt.",
+        text: "Die Posaune soll auf Zion erklingen: Ein Heer rückt an, wie Rosse und Reiter, nicht aufzuhalten und in vollkommener Ordnung, und der HERR selbst führt es an. Noch ist es aber nicht zu spät. Wer von Herzen umkehrt, trifft auf einen gnädigen Gott. Dann wendet sich das Blatt: Gott eifert um sein Land und verspricht, zu erstatten, was verloren ging. Am Ende steht die Verheißung des Geistes, in deutschen Bibeln als Kapitel 3,1-5 gezählt.",
       },
       {
-        range: "3",
+        range: "4",
         chapter: 3,
         title: "Gericht über die Völker",
         text: "Nach der Verheißung des Geistes wird das Gericht angekündigt. Gott versammelt die Völker im Tal Josaphat und rechnet mit denen ab, die sein Volk zerstreut und verkauft haben. Die Völker werden herausgefordert, aus Pflugscharen Schwerter zu machen, doch was kommt, ist Gottes Gericht. Das Buch endet mit Bergen, die von süßem Wein triefen, einer Quelle aus dem Haus des HERRN und Gott, der auf Zion wohnt.",
@@ -378,7 +378,7 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
         text: "Gott verspricht zu erstatten, was verloren ging, eine Zusage, die vielen Gläubigen persönlich zum Trost geworden ist.",
       },
       {
-        ref: "Joël 2:28-32",
+        ref: "Joël 3:1-5",
         chapter: 2,
         title: "Die Ausgießung des Geistes",
         text: "Die Verheißung, die Petrus an Pfingsten anführt: Wer den Namen des HERRN anruft, soll errettet werden.",
@@ -395,7 +395,7 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
       "In Apostelgeschichte 2 erklärt Petrus, dass die Menge sieht, wie sich erfüllt, was durch den Propheten Joel gesagt ist. Paulus nutzt Joel 3,5, um zu zeigen, dass zwischen Juden und Griechen kein Unterschied ist: Wer den Namen des Herrn anruft, soll selig werden (Römer 10,12-13). Durch die Ausgießung des Geistes macht der auferstandene Christus Joels Verheißung wahr.",
     ],
     readingTip:
-      "Joel liest du in einer Viertelstunde. Lies es zuerst in einem Zug und achte auf die Wende in 2,18, wo das Buch von der Klage zur Verheißung umschlägt. Lies danach Apostelgeschichte 2 daneben. Manche Übersetzungen zählen anders: Was in deutschen Bibeln meist Kapitel 3 ist, heißt dort 2,28-32, und Kapitel 4 heißt dort Kapitel 3.",
+      "Joel liest du in einer Viertelstunde. Lies es zuerst in einem Zug und achte auf die Wende in 2,18, wo das Buch von der Klage zur Verheißung umschlägt. Lies danach Apostelgeschichte 2 daneben. Manche Übersetzungen zählen anders: Was hier 3,1-5 ist, heißt dort 2,28-32, und unser Kapitel 4 ist dort Kapitel 3.",
     related: [
       { slug: "handelingen", reason: "Kapitel 2 zeigt, wie sich Joels Verheißung an Pfingsten erfüllt." },
       { slug: "amos", reason: "Folgt direkt auf Joel, mit demselben HERRN, der aus Zion brüllt, und demselben Tag des HERRN." },

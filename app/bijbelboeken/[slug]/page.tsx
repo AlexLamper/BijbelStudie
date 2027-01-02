@@ -19,7 +19,8 @@ import {
 import { bookStudyId } from "../../../lib/bookStudies";
 import { bijbelquizBookUrl } from "../../../lib/family";
 import { chapterPageCount, genreLabel } from "../../../lib/chapterPages";
-import { HAS_SISTER_PRODUCTS } from "../../../lib/i18n/content";
+import { DEFAULT_BIBLE, HAS_SISTER_PRODUCTS } from "../../../lib/i18n/content";
+import { versePieces } from "../../../lib/leerpad/verseNumbering";
 import { chapterStudyPath } from "../../../lib/chapterStudyRef";
 import {
   CONTENT_CARD,
@@ -83,6 +84,16 @@ const BRAND_TEAL = "#0D9488";
 /** Public chapter page. The route is owned by app/bijbel; this page only links. */
 function chapterPath(book: BibleBook, chapter: number): string {
   return `/bijbel/${book.slug}/${chapter}`;
+}
+
+/**
+ * `chapter` in the book detail counts like the Statenvertaling; the own Bible of
+ * a language may cut a book elsewhere (Maleachi 4 is 3 in German). A reference
+ * with a verse is already written in that Bible's numbering.
+ */
+function ownChapter(book: BibleBook, chapter: number, ref?: string): number {
+  const written = ref?.match(/(\d+):\d/)?.[1];
+  return written ? Number(written) : versePieces(DEFAULT_BIBLE, { chapter, from: 1 }, book.name)[0].chapter;
 }
 
 function bookTitle(name: string): string {
@@ -361,7 +372,7 @@ function StructureSection({ book, detail }: { book: BibleBook; detail: BookDetai
           >
             <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] font-bold text-ink">
               <Link
-                href={chapterPath(book, block.chapter)}
+                href={chapterPath(book, ownChapter(book, block.chapter))}
                 prefetch={false}
                 className="whitespace-nowrap rounded-[7px] bg-teal-faint px-2 py-0.5 text-[12px] font-bold tabular-nums text-teal-dark no-underline hover:underline dark:text-teal-400"
               >
@@ -401,7 +412,7 @@ function PassagesSection({ book, detail }: { book: BibleBook; detail: BookDetail
           <li key={`${passage.ref}-${passage.title}`} className="rounded-card border border-line bg-surface p-[18px]">
             <h3 className="text-[14.5px] font-bold text-ink">{passage.title}</h3>
             <Link
-              href={chapterPath(book, passage.chapter)}
+              href={chapterPath(book, ownChapter(book, passage.chapter, passage.ref))}
               prefetch={false}
               className="mt-0.5 inline-block text-[12.5px] font-semibold text-teal-dark no-underline hover:underline dark:text-teal-400"
             >
