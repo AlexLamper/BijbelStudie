@@ -88,3 +88,9 @@ Let op bij het werken:
    gaat vanzelf. Laat een jurist de AGB en de privacytekst een keer lezen voor de eerste betaling.
 5. Ter info: de Franse bijbel in bijbelapi-data (en dus vermoedelijk in de live BijbelAPI) mist bij 62 verzen de eerste letters
    (Titus 2:5 "tre retenues"). Hier hersteld met scripts/i18n/bijbels/lsg_verbeteringen.json; bijbelapi-data is niet aangeraakt.
+
+## Gezien in de Nederlandse lessen (niet aangepast)
+
+- Richteren 20: de les noemt Betel als "huis van God"; niet elke vertaling noemt Betel in dat vers.
+- Ruth 2: de les zegt dat Noomi de HEER "prijst"; in de tekst zegent ze Boaz namens de HEER.
+- Even controleren tegen de Statenvertaling voordat iets verandert.
