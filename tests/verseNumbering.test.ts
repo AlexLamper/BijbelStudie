@@ -50,3 +50,49 @@ describe('verse numbers of a lesson in the reader’s Bible', () => {
     }
   });
 });
+
+describe('every passage of every built lesson', () => {
+  const fs = require('fs') as typeof import('fs');
+  const zlib = require('zlib') as typeof import('zlib');
+
+  it.each([['de', 'luther1912'], ['en', 'bsb'], ['es', 'rv1909'], ['pt', 'blivre'], ['fr', 'lsg1910']])(
+    'shows verses that exist in %s',
+    async (locale, bible) => {
+      const { versePieces, ownRef } = await build(locale, bible);
+      const { toBookCode } = await import('../lib/bookCanon');
+      const books = JSON.parse(zlib.gunzipSync(fs.readFileSync(`data-intl/${locale}/${bible}.json.gz`)).toString()).books;
+      const wrong: string[] = [];
+      for (const file of fs.readdirSync(`lib/leerpad/lessons.${locale}`)) {
+        const course = JSON.parse(fs.readFileSync(`lib/leerpad/lessons.${locale}/${file}`, 'utf8'));
+        for (const lesson of Object.values<any>(course.lessons)) {
+          const book: string = lesson.book ?? course.book;
+          const exists = (b: string, c: number, v: number) => !!books[toBookCode(b)!]?.[c]?.[v];
+          const walk = (node: any) => {
+            if (!node || typeof node !== 'object') return;
+            if (typeof node.chapter === 'number' && typeof node.from === 'number') {
+              const pieces = versePieces(bible, node, book);
+              // Both ends of every piece, so a verse the Bible leaves out in between does not count.
+              for (const p of pieces) {
+                if (p.from > p.to || !exists(node.book ?? book, p.chapter, p.from) || !exists(node.book ?? book, p.chapter, p.to)) {
+                  wrong.push(`${book} ${node.chapter}:${node.from}-${node.to} -> ${p.chapter}:${p.from}-${p.to}`);
+                }
+              }
+            }
+            if (typeof node.ref === 'string') {
+              const shown = ownRef(node.ref, book);
+              const [, chapter, verses] = /^.+? (\d+)[:,](\d.*)$/.exec(shown) ?? [];
+              let c = Number(chapter);
+              for (const m of verses?.matchAll(/(?:(\d+)[:,])?(\d+)/g) ?? []) {
+                if (m[1]) c = Number(m[1]);
+                if (!exists(book, c, Number(m[2]))) wrong.push(`${node.ref} -> ${shown}`);
+              }
+            }
+            Object.values(node).forEach(walk);
+          };
+          walk(lesson);
+        }
+      }
+      expect([...new Set(wrong)]).toEqual([]);
+    },
+  );
+});

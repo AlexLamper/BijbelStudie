@@ -248,7 +248,10 @@ console.log(JSON.stringify(out));
 
 def vaste_telling(uit, sv, doel, kjv, regels):
     """Overrules the alignment for every chapter that is numbered as in the KJV or the Statenvertaling."""
-    gelijk = lambda a, b, code, c: set(a[code].get(c, {})) == set(b[code].get(c, {}))
+    def gelijk(a, b, code, c):
+        """Same numbering. A verse or two left out in between (BSB: Acts 8:37, 24:7) does not change it."""
+        x, y = set(a[code].get(c, {})), set(b[code].get(c, {}))
+        return bool(x) and x <= y and max(x) == max(y) and len(y - x) <= 3
     # German Bibles count a psalm title as a verse; Psalm 13 alone cannot tell which kind this is.
     engels = sum(gelijk(doel, kjv, "PS", c) for c in sv["PS"]) > sum(gelijk(doel, sv, "PS", c) for c in sv["PS"])
     for code in CODES:
@@ -263,6 +266,8 @@ def vaste_telling(uit, sv, doel, kjv, regels):
             for k, (d, w) in naar.items():
                 if w in doel[code].get(d, {}):
                     uit[code][k] = (d, w)
+                elif w - 1 in doel[code].get(d, {}):
+                    uit[code][k] = (d, w - 1)  # left out there: the verse before
 
 
 def schrijf_werk(taal, boeken):
