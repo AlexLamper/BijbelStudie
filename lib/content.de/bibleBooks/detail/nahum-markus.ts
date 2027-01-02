@@ -362,7 +362,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
     ],
     inScripture: [
       "Haggai gehört zu Esra, wo der Wiederaufbau des Tempels erzählt wird, und zu seinem Zeitgenossen Sacharja. Die Zusage an Serubabel kehrt ein früheres Gericht um: In Jeremia 22,24 sagt Gott, er würde König Chonja, Serubabels Großvater, wie einen Siegelring von seiner Hand reißen. Serubabel steht in beiden Stammbäumen Jesu (Matthäus 1,12; Lukas 3,27).",
-      "Hebräer 12,26-27 zitiert Haggai 2,6, um zu zeigen, dass Gott alles Wankende erschüttern wird, damit das unbewegliche Reich bleibt. In 2,7 übersetzt Luther 1912 „aller Heiden Bestes“; die niederländische Statenvertaling liest „der Wunsch aller Heiden“ und sieht darin den Messias. In der christlichen Auslegung ist die größere Herrlichkeit dieses Hauses mit dem Kommen Christi in den Tempel verbunden.",
+      "Hebräer 12,26-27 zitiert Haggai 2,6, um zu zeigen, dass Gott alles Wankende erschüttern wird, damit das unbewegliche Reich bleibt. In 2,7 übersetzt Luther 1912 „aller Heiden Bestes“; die englische King-James-Bibel liest „der Wunsch aller Heiden“ und sieht darin den Messias. In der christlichen Auslegung ist die größere Herrlichkeit dieses Hauses mit dem Kommen Christi in den Tempel verbunden.",
     ],
     readingTip:
       "Haggai ist in zehn Minuten gelesen. Markiere die vier Daten (1,1; 2,1; 2,10; 2,20) und lies das Buch als vier kurze Predigten. Lies dazu Esra 5 und 6 wegen der Geschichte drumherum und danach Sacharja 1-8, das in denselben Monaten beginnt. Stell dir bei 1,5 und 1,7 dieselbe Frage, die Haggai dem Volk stellt.",

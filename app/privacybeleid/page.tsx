@@ -5,6 +5,7 @@ import { generatePageMetadata } from "../../lib/pageMetadata";
 import { PublicFrame } from "../../components/content/PublicFrame";
 import CookieSettingsButton from "../../components/ui/CookieSettingsButton";
 import { BRAND } from "../../lib/i18n/brand";
+import { INTL_LOCALE } from "../../lib/i18n/locale";
 
 /**
  * Privacy policy for the website and the app (the app links here via
@@ -22,7 +23,7 @@ export const metadata: Metadata = generatePageMetadata("privacyPolicy");
 /** Prerendered: the text is the same for everyone. See app/bijbelstudie/[slug]/page.tsx. */
 export const dynamic = "force-static";
 
-const LAST_UPDATED = "25 december 2026";
+const LAST_UPDATED = new Date(Date.UTC(2026, 11, 25)).toLocaleDateString(INTL_LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const SUPPORT_EMAIL = BRAND.email;
 
 type Item = { title: string; body: string };

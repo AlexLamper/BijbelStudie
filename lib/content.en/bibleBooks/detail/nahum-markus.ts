@@ -362,7 +362,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
     ],
     inScripture: [
       "Haggai belongs with Ezra, where the rebuilding of the temple is told, and with his contemporary Zechariah. The promise to Zerubbabel reverses an earlier judgment: in Jeremiah 22:24 God says he would pull off King Coniah, Zerubbabel's grandfather, even if he were a signet ring on his right hand. Zerubbabel appears in both genealogies of Jesus (Matthew 1:12; Luke 3:27).",
-      "Hebrews 12:26-27 quotes Haggai 2:6 to show that God will shake everything that is unstable, so that the unshakable kingdom remains. In 2:7 the Statenvertaling, like the King James Version, reads that the “desire of all nations” will come and sees in this the Messiah; other translations read here the treasures of the nations. In Christian interpretation the greater glory of this house is connected with Christ's coming to the temple.",
+      "Hebrews 12:26-27 quotes Haggai 2:6 to show that God will shake everything that is unstable, so that the unshakable kingdom remains. In 2:7 the King James Version reads that the “desire of all nations” will come and sees in this the Messiah; other translations read here the treasures of the nations. In Christian interpretation the greater glory of this house is connected with Christ's coming to the temple.",
     ],
     readingTip:
       "You can read Haggai in ten minutes. Mark the four dates (1:1; 2:1; 2:10; 2:20) and read the book as four short sermons. Read Ezra 5 and 6 alongside it for the surrounding story, and then Zechariah 1-8, which begins in the same months. At 1:5 and 1:7, ask yourself the same question Haggai asks the people.",
@@ -517,7 +517,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
         range: "4",
         chapter: 4,
         title: "The coming day",
-        text: "In English Bibles, as in the Statenvertaling, the ending forms a separate chapter. The day is coming, burning like a furnace for the arrogant, but for those who fear God's name the sun of righteousness will rise, and they will go out and leap like calves from the stall. The people are called to remember the law of Moses, and God promises to send the prophet Elijah to turn the hearts of fathers and children toward each other.",
+        text: "In English Bibles the ending forms a separate chapter. The day is coming, burning like a furnace for the arrogant, but for those who fear God's name the sun of righteousness will rise, and they will go out and leap like calves from the stall. The people are called to remember the law of Moses, and God promises to send the prophet Elijah to turn the hearts of fathers and children toward each other.",
       },
     ],
     themes: [

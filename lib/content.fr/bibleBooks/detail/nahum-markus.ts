@@ -362,7 +362,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
     ],
     inScripture: [
       "Aggée va avec Esdras, qui raconte la reconstruction du temple, et avec son contemporain Zacharie. La promesse faite à Zorobabel renverse un jugement antérieur : en Jérémie 22.24, Dieu dit qu’il arracherait de sa main le roi Jéconia, grand-père de Zorobabel, comme un anneau à cacheter. Zorobabel figure dans les deux généalogies de Jésus (Matthieu 1.12 ; Luc 3.27).",
-      "Hébreux 12.26-27 cite Aggée 2.6 pour montrer que Dieu ébranlera tout ce qui chancelle, afin que demeure le royaume inébranlable. En 2.7, la Segond lit que les trésors de toutes les nations viendront ; la Bible néerlandaise des États lit que viendra le Désir de toutes les nations et y voit le Messie. L’interprétation chrétienne rattache la gloire plus grande de cette maison à la venue de Christ dans le temple.",
+      "Hébreux 12.26-27 cite Aggée 2.6 pour montrer que Dieu ébranlera tout ce qui chancelle, afin que demeure le royaume inébranlable. En 2.7, la Segond lit que les trésors de toutes les nations viendront ; la King James anglaise lit que viendra le Désir de toutes les nations et y voit le Messie. L’interprétation chrétienne rattache la gloire plus grande de cette maison à la venue de Christ dans le temple.",
     ],
     readingTip:
       "Aggée se lit en dix minutes. Marque les quatre dates (1.1 ; 2.1 ; 2.10 ; 2.20) et lis le livre comme quatre courtes prédications. Lis aussi Esdras 5 et 6 pour le récit qui l’entoure, puis Zacharie 1-8, qui commence dans les mêmes mois. À 1.5 et 1.7, pose-toi la question qu’Aggée pose au peuple.",
