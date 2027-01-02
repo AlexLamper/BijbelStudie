@@ -144,7 +144,11 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 { href: "/privacybeleid",   label: tr("components.landing.footer.privacybeleid") },
                 { href: "/algemene-voorwaarden", label: tr("components.landing.footer.servicevoorwaarden") },
                 { href: "/account-verwijderen", label: tr("components.landing.footer.account-verwijderen") },
-                ...(HAS_IMPRINT ? [{ href: "/impressum", label: tr("components.landing.footer.impressum") }] : []),
+                ...(HAS_IMPRINT ? [
+                  { href: "/impressum", label: tr("components.landing.footer.impressum") },
+                  { href: "/kuendigen", label: tr("components.landing.footer.abonnement-opzeggen") },
+                  { href: "/widerruf", label: tr("components.landing.footer.overeenkomst-herroepen") },
+                ] : []),
               ].map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href}

@@ -6,7 +6,7 @@ niet wat het woordenboek geeft. Lezer: gewone christen of zoeker, 16 tot 70 jaar
 ## Toon
 
 - Amerikaanse spelling. Aanspreken met "you". Kort, warm, rustig, eenvoudige woorden. Samentrekkingen mogen (you're, don't).
-- God en Jezus: "he/him" klein, zoals in de gebruikte bijbel. "de HEER / de HEERE" wordt "the LORD".
+- God en Jezus: "he/him" klein in onze eigen tekst; in een letterlijk citaat zoals de bijbel het schrijft (BSB: He/Him). "de HEER / de HEERE" wordt "the LORD".
 - Alleen het gewone streepje "-", nooit een lang streepje. Aanhalingstekens “ ”.
 - Knoppen en koppen in sentence case: "Start lesson", "Manage subscription". Knoppen beginnen met een werkwoord.
 - Geen uitroeptekens toevoegen, geen reclametaal.

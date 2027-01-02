@@ -40,6 +40,11 @@ export const LIMITS = {
   referralIpDay: limit("referral:ip", 3, DAY),
   referralGlobalDay: limit("global:referral", 50, DAY),
 
+  // Cancellation and withdrawal forms: two mails each, to an address anyone can type.
+  contractIp: limit("contract:ip", 5, HOUR),
+  contractAddress: limit("contract:address", 3, DAY),
+  contractGlobalDay: limit("global:contract-mail", 40, DAY),
+
   // Storage.
   writeAccountDay: limit("write:account", 3000, DAY),
   syncAccountDay: limit("sync:account", 6000, DAY),
