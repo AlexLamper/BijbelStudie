@@ -102,7 +102,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     testament: "oude-testament",
     genre: "Poëzie en wijsheid",
     chapters: 12,
-    author: "“O Pregador, filho de Davi”; a tradição entende que é Salomão.",
+    author: "“Pregador, filho de Davi”; a tradição entende que é Salomão.",
     written: "Incerto; para muitos intérpretes, o hebraico aponta para uma data tardia.",
     theme: "Tudo é passageiro - e justamente por isso a vida comum é um presente.",
     blurb:
@@ -322,7 +322,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     blurb:
       "Oseias: o casamento como profecia, os nomes dos filhos e a recusa de Deus em desistir. Linhas principais e perguntas de estudo.",
     summary: [
-      "Oseias recebe a tarefa mais pesada de todos os profetas: casar-se com Gômer, uma mulher que com certeza lhe será infiel, e dar aos filhos nomes de juízo - Jezreel, Lo-Ruama (“sem compaixão”) e Lo-Ami (“não meu povo”). A família dele vira a pregação.",
+      "Oseias recebe a tarefa mais pesada de todos os profetas: casar-se com Gômer, uma mulher que com certeza lhe será infiel, e dar aos filhos nomes de juízo - Jezreel, Lo-Ruama (“Não-Amada”) e Lo-Ami (“Não-Meu-Povo”). A família dele vira a pregação.",
       "A mensagem atinge o reino do norte em suas últimas décadas. Israel é próspero em bens e, na religião, está completamente misturado com o culto a Baal. Oseias chama isso pelo nome que, para ele, é o certo: adultério. Não é quebrar uma regrinha, mas trair uma relação.",
       "O que torna o livro inesquecível é o capítulo 11, onde Deus luta em voz alta: “Como posso te abandonar, ó Efraim? [...] Meu coração se comove dentro de mim.” O juízo não é retirado, mas o amor que está por baixo dele se mostra mais forte que a ira. O livro termina com um convite: “Converte-te, ó Israel, ao SENHOR teu Deus.”",
     ],
@@ -583,7 +583,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       "Ageu: quatro oráculos datados que põem a reconstrução do templo em andamento de novo. Linhas principais e perguntas de estudo.",
     summary: [
       "Ageu é o livro com as datas mais precisas da Bíblia: quatro oráculos, cada um com dia e mês, distribuídos por quatro meses do ano 520 a.C. A essa altura a obra do templo está parada há dezesseis anos.",
-      "O diagnóstico é curto. O povo diz que ainda não chegou a hora, enquanto isso reveste de madeira as próprias casas. Ageu aponta as colheitas perdidas e as bolsas vazias: “Semeais muito, mas colheis pouco.” Quem inverte as prioridades fica sem nada.",
+      "O diagnóstico é curto. O povo diz que o tempo não chegou, enquanto isso reveste de madeira as próprias casas. Ageu aponta as colheitas perdidas e as bolsas vazias: “Semeais muito, mas colheis pouco.” Quem inverte as prioridades fica sem nada.",
       "O que chama a atenção é a reação. Ao contrário do que acontece com quase todos os outros profetas, o povo de fato ouve: vinte e três dias depois do primeiro oráculo, a obra recomeça. O segundo oráculo consola os idosos que conheceram o primeiro templo e acham este muito pobre - a glória desta última casa será maior que a da primeira.",
     ],
     outline: [
@@ -592,7 +592,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     ],
     keyVerses: ["Ageu 1:4", "Ageu 1:6", "Ageu 2:9"],
     studyQuestions: [
-      "Por que “ainda não chegou a hora” é uma desculpa tão conhecida?",
+      "Por que “O tempo não chegou” é uma desculpa tão conhecida?",
       "Que ligação Ageu faz entre a obra parada e as colheitas perdidas?",
       "Como ele consola os idosos que ainda viram o primeiro templo?",
     ],
@@ -608,7 +608,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     written: "A partir de 520 a.C.; a segunda metade talvez seja posterior.",
     theme: "Oito visões noturnas e um rei que vem montado num jumento.",
     blurb:
-      "Zacarias: visões noturnas, o sumo sacerdote de roupas sujas, “não por força” e o rei num jumento. Linhas principais e perguntas.",
+      "Zacarias: visões noturnas, o sumo sacerdote de roupas sujas, “Não se fará por força” e o rei num jumento. Linhas principais e perguntas.",
     summary: [
       "Zacarias trabalha ao lado de Ageu pelo mesmo objetivo - o templo precisa ser terminado -, mas com meios bem diferentes. Enquanto Ageu exorta com sobriedade, Zacarias recebe oito visões noturnas em sequência: cavaleiros entre as murtas, chifres e ferreiros, um homem com uma corda de medir, um rolo voador, uma mulher dentro de um cesto.",
       "A mais conhecida é a quarta: o sumo sacerdote Josué está de roupas sujas diante do anjo, Satanás está à sua direita para acusá-lo, e ele recebe roupas limpas. A quinta traz a frase que sustentou gerações: “Não se fará por força, nem por violência, mas sim por meu espírito.”",
@@ -641,7 +641,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       "Malaquias: seis disputas sobre ofertas pela metade, divórcio e dízimos, e a promessa de Elias. Linhas principais e perguntas.",
     summary: [
       "Malaquias é o último livro do Antigo Testamento e se passa numa época sem crise. O templo foi reconstruído, o culto funciona, não há exílio à vista. E é justamente aí que está o problema: tudo ficou gasto.",
-      "O livro é montado como seis disputas, todas com o mesmo padrão - Deus afirma algo, o povo pergunta “em quê?”, e Deus responde. Os sacerdotes levam ao altar animais cegos e mancos; Malaquias diz: ofereça isso ao seu governador. Homens mandam embora a mulher da sua juventude. Os dízimos são retidos.",
+      "O livro é montado como seis disputas, todas com o mesmo padrão - Deus afirma algo, o povo pergunta “Em que...?”, e Deus responde. Os sacerdotes levam ao altar animais cegos e mancos; Malaquias diz: ofereça isso ao seu governador. Homens mandam embora a mulher da sua juventude. Os dízimos são retidos.",
       "Mesmo assim, não termina em amargura. Há um memorial escrito para os que temem o SENHOR, há a promessa do Sol da justiça com cura em suas asas, e há o anúncio de Elias que virá - o texto com que o Novo Testamento, quatrocentos anos depois, apresenta João Batista.",
     ],
     outline: [
@@ -652,7 +652,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     ],
     keyVerses: ["Malaquias 1:8", "Malaquias 2:16", "Malaquias 3:10", "Malaquias 4:2"],
     studyQuestions: [
-      "Procure as seis vezes em que o povo responde perguntando (“em quê?”). O que essa reação diz sobre como eles se viam?",
+      "Procure as seis vezes em que o povo responde perguntando (como em “Em que nos amaste?”, 1:2). O que essa reação diz sobre como eles se viam?",
       "O que há de errado com as ofertas do capítulo 1, do ponto de vista técnico e de princípio?",
       "Por que o Antigo Testamento termina com a promessa de Elias?",
     ],

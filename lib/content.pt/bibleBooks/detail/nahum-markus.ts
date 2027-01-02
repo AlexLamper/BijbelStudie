@@ -577,7 +577,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
       "Marcos abre o seu evangelho com Malaquias 3:1, e Paulo cita Malaquias 1:2-3 em Romanos 9:13. Na tradição judaica, depois do último versículo se repete a promessa de Elias, para que os profetas não terminem com a ameaça de maldição. A igreja continua a leitura: o Senhor que de repente vem ao seu templo é Cristo.",
     ],
     readingTip:
-      "Leia Malaquias como uma série de conversas: marque cada vez que o povo retruca com “Em quê?” e depois leia a resposta de Deus. Assim a estrutura fica clara por si. Para o contexto, leia Neemias 13 e, depois do último versículo, abra Lucas 1 e Marcos 1, onde a história continua.",
+      "Leia Malaquias como uma série de conversas: marque cada vez que o povo retruca com “Em que...?” e depois leia a resposta de Deus. Assim a estrutura fica clara por si. Para o contexto, leia Neemias 13 e, depois do último versículo, abra Lucas 1 e Marcos 1, onde a história continua.",
     related: [
       { slug: "nehemia", reason: "Descreve os mesmos abusos com dízimos, casamentos e sacerdotes." },
       { slug: "lukas", reason: "Começa com o anúncio de João, no espírito e no poder de Elias." },

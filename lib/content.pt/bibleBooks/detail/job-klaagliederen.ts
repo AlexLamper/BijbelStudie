@@ -677,7 +677,7 @@ export const DETAIL_JOB_KLAAGLIEDEREN: BookDetail[] = [
         range: "21-33",
         chapter: 21,
         title: "Reis e restauração",
-        text: "Jeremias julga os reis de Judá, mas promete um Renovo justo de Davi, chamado “o SENHOR, justiça nossa” (23:6). Desmascara falsos profetas, prediz setenta anos sob a Babilônia e escreve aos exilados que construam casas e busquem a paz da cidade (29:7). Os capítulos 30-33 são chamados o livro da consolação: retorno, o novo pacto e um campo que Jeremias compra enquanto o inimigo está às portas.",
+        text: "Jeremias julga os reis de Judá, mas promete um Renovo justo de Davi, chamado “O SENHOR é nossa justiça” (23:6). Desmascara falsos profetas, prediz setenta anos sob a Babilônia e escreve aos exilados que construam casas e busquem a paz da cidade (29:7). Os capítulos 30-33 são chamados o livro da consolação: retorno, o novo pacto e um campo que Jeremias compra enquanto o inimigo está às portas.",
       },
       {
         range: "34-45",

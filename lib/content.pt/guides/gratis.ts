@@ -47,8 +47,8 @@ export const GUIDE_FREE: Guide = {
           text: "De domínio público. Uma revisão em inglês atual baseada na American Standard Version, prática para comparar.",
         },
         {
-          title: "Outras traduções históricas",
-          text: "Edições antigas de Almeida, a tradução católica do padre Antônio Pereira de Figueiredo e a Tradução Brasileira de 1917 também são antigas o bastante para serem encontradas de graça na internet. Elas ampliam muito o seu material de comparação.",
+          title: "Edições antigas de Almeida",
+          text: "Edições antigas da tradução de João Ferreira de Almeida podem ser encontradas de graça na internet, por exemplo no Project Gutenberg. Elas ampliam o seu material de comparação.",
         },
       ],
       callout:
@@ -154,7 +154,7 @@ export const GUIDE_FREE: Guide = {
     },
     {
       q: "Que traduções da Bíblia podem ser usadas de graça?",
-      a: "Em português, entre outras, a Bíblia Livre (com atribuição), edições antigas de Almeida e a Tradução Brasileira de 1917. Em inglês, a King James Version (com direitos da Coroa no Reino Unido), a World English Bible e a American Standard Version. A maioria das traduções modernas continua protegida e só está disponível com licença.",
+      a: "Em português, entre outras, a Bíblia Livre (com atribuição) e edições antigas de Almeida. Em inglês, a King James Version (com direitos da Coroa no Reino Unido), a World English Bible e a American Standard Version. A maioria das traduções modernas continua protegida e só está disponível com licença.",
     },
     {
       q: "Comentários bíblicos gratuitos são confiáveis?",

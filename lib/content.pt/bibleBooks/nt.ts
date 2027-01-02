@@ -240,7 +240,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
     ],
     keyVerses: ["2 Coríntios 1:3-4", "2 Coríntios 4:7", "2 Coríntios 5:17", "2 Coríntios 12:9"],
     studyQuestions: [
-      "O que Paulo quer dizer com “o tesouro em vasos de barro”, e como essa imagem funciona no restante da carta?",
+      "O que Paulo quer dizer com “este tesouro em vasos de barro”, e como essa imagem funciona no restante da carta?",
       "Que argumentos ele usa nos capítulos 8-9 para levar a igreja a ofertar?",
       "Por que Paulo se orgulha justamente de sua fraqueza, e não de suas realizações?",
     ],
@@ -505,7 +505,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
     ],
     keyVerses: ["Tito 1:16", "Tito 2:11-12", "Tito 3:5"],
     studyQuestions: [
-      "Qual é a ligação entre o “ensino sadio” e o comportamento nesta carta?",
+      "Qual é a ligação entre a “sã doutrina” e o comportamento nesta carta?",
       "Segundo 2:11-12, o que a graça nos ensina?",
       "Por que Paulo evita discussões tolas e genealogias (3:9)?",
     ],
@@ -639,7 +639,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
     written: "Incerto; fim do primeiro século ou começo do segundo.",
     theme: "Contra os zombadores que dizem que nada vai acontecer.",
     blurb:
-      "2 Pedro: um alerta contra falsos mestres e a zombaria sobre a volta de Cristo, com “um dia é como mil anos”. Linhas e perguntas.",
+      "2 Pedro: um alerta contra falsos mestres e a zombaria sobre a volta de Cristo, com “um dia para o Senhor é como mil anos”. Linhas e perguntas.",
     summary: [
       "2 Pedro começa de modo positivo: tudo o que é necessário para a vida e a piedade foi dado. Segue-se uma corrente de virtudes que se apoiam umas nas outras - fé, virtude, conhecimento, domínio próprio, perseverança, piedade, afeto fraternal, amor.",
       "O capítulo 2 vira um alerta feroz contra falsos mestres. As imagens são impiedosas: fontes sem água, nuvens levadas pela tempestade, um cão que volta ao próprio vômito. O trecho tem semelhanças notáveis com a carta de Judas.",
@@ -765,7 +765,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
     studyQuestions: [
       "Que exemplos do passado Judas usa, e o que eles têm em comum?",
       "Como as imagens duras se relacionam com a ordem suave dos versículos 22-23?",
-      "O que significa “a fé que de uma vez foi entregue aos santos”?",
+      "O que significa a “fé que de uma vez foi entregue aos santos”?",
     ],
   },
   {
