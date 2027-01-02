@@ -40,7 +40,7 @@ export const TOPIC_VREDE: Topic = {
           chapter: 9,
           verses: "6-7",
           quote: "y llamaráse su nombre Admirable, Consejero, Dios fuerte, Padre eterno, Príncipe de paz.",
-          text: "Cuando la guerra amenaza, Isaías promete un niño de la casa de David cuya paz “no tendrán término” (versículo 7). El Nuevo Testamento ve esto cumplido en Jesús.",
+          text: "Cuando la guerra amenaza, Isaías promete un niño de la casa de David y anuncia que su imperio y la paz “no tendrán término” (versículo 7). El Nuevo Testamento ve esto cumplido en Jesús.",
         },
         {
           book: "jeremia",

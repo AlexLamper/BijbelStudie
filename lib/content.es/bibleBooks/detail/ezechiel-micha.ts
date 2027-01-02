@@ -429,7 +429,7 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
         range: "3-6",
         chapter: 3,
         title: "Tres acusaciones",
-        text: "Tres veces empieza Amós con “Oíd esta palabra”. Israel tiene un vínculo especial con Dios, y precisamente por eso se le pide cuentas. Las mujeres ricas de Samaria hacen que sus maridos expriman a los pobres para sus borracheras. Las plagas no han hecho recapacitar al pueblo, y por eso tiene que prepararse para encontrarse con Dios (4:12). Quien desea el día del SEÑOR recibirá tinieblas y no luz (5:18).",
+        text: "Tres veces empieza Amós con “Oid esta palabra”. Israel tiene un vínculo especial con Dios, y precisamente por eso se le pide cuentas. Las mujeres ricas de Samaria hacen que sus maridos expriman a los pobres para sus borracheras. Las plagas no han hecho recapacitar al pueblo, y por eso tiene que prepararse para encontrarse con Dios (4:12). Quien desea el día del SEÑOR recibirá tinieblas y no luz (5:18).",
       },
       {
         range: "7-9",
@@ -445,7 +445,7 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
       },
       {
         title: "Culto sin vida",
-        text: "Dios dice que aborrece las fiestas, los sacrificios y los cantos de Israel mientras continúe la injusticia (5:21-23). El problema no es el culto en sí, sino una piedad desligada de la vida diaria. Buscadme, y viviréis, dice Dios, y no a Bet-el ni a Gilgal (5:4-5).",
+        text: "Dios dice que aborrece las fiestas, los sacrificios y los cantos de Israel mientras continúe la injusticia (5:21-23). El problema no es el culto en sí, sino una piedad desligada de la vida diaria. “Buscadme, y viviréis”, dice Dios, y advierte que no busquen a Bet-el ni entren en Gilgal (5:4-5).",
       },
       {
         title: "Ser elegido es ser responsable",
@@ -783,7 +783,7 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
       "Cuando los magos de oriente preguntan dónde ha nacido el Rey de los judíos, los principales sacerdotes y los escribas responden con Miqueas 5:2: en Belén (Mateo 2:5-6). Jesús usa Miqueas 7:6, sobre los de la propia casa que se vuelven enemigos, al describir el precio de seguirlo (Mateo 10:35-36). Así Miqueas señala a Cristo, el Pastor que sale de Belén, de quien Pablo dice: “él es nuestra paz” (Efesios 2:14).",
     ],
     readingTip:
-      "Lee Miqueas en los tres bloques de arriba y fíjate en la palabra “Oíd”, con la que Miqueas abre cada nueva ronda (1:2; 3:1; 6:1). El nombre Miqueas significa “¿Quién como el SEÑOR?”; con esa pregunta en mente, lee el canto final de 7:18-20. Lee la promesa sobre Belén junto con Mateo 2.",
+      "Lee Miqueas en los tres bloques de arriba y fíjate en la palabra “Oid”, con la que Miqueas abre cada nueva ronda (1:2; 3:1; 6:1). El nombre Miqueas significa “¿Quién como el SEÑOR?”; con esa pregunta en mente, lee el canto final de 7:18-20. Lee la promesa sobre Belén junto con Mateo 2.",
     related: [
       { slug: "jesaja", reason: "Un contemporáneo en Jerusalén, con la misma visión del monte de la casa del SEÑOR." },
       { slug: "amos", reason: "Un profeta algo anterior que denuncia con la misma fuerza la injusticia contra los pobres." },

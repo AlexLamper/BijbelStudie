@@ -255,7 +255,7 @@ export const DETAIL_EFEZIERS_FILEMON: BookDetail[] = [
       },
       {
         title: "Vivir desde la resurrección",
-        text: "El capítulo 3 empieza con una condición: si habéis pues resucitado con Cristo. La vida nueva no es superación personal, sino el despliegue de lo que ya es verdad. La vida del creyente está escondida con Cristo en Dios (3:3), y eso determina cómo habla, perdona y trabaja.",
+        text: "El capítulo 3 empieza con una condición: “si habéis pues resucitado con Cristo”. La vida nueva no es superación personal, sino el despliegue de lo que ya es verdad. La vida del creyente está escondida con Cristo en Dios (3:3), y eso determina cómo habla, perdona y trabaja.",
       },
     ],
     passages: [

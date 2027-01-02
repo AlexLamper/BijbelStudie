@@ -274,7 +274,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
     ],
     inScripture: [
       "Sofonías está en la línea de Joel y Amós, que también hablaron del día del SEÑOR, y de su contemporáneo Jeremías. Lo que dice sobre Nínive enlaza con Nahúm. El Nuevo Testamento retoma la imagen del gran día de la ira de Dios (Apocalipsis 6:17), pero también la esperanza: de todas las naciones Dios forma un solo pueblo que lo invoca.",
-      "Intérpretes cristianos han visto en la promesa de 3:9 un anuncio de Pentecostés, cuando personas de muchas lenguas oyeron juntas las grandezas de Dios (Hechos 2). Y la imagen de Dios como un Poderoso que está en medio de su pueblo y salva (3:17) se cumple en Cristo, Emmanuel: Dios con nosotros.",
+      "Intérpretes cristianos han visto en la promesa de 3:9 un anuncio de Pentecostés, cuando personas de muchas lenguas oyeron juntas las grandezas de Dios (Hechos 2). Y la imagen de Dios como un Poderoso que está en medio de su pueblo y salva (3:17) se cumple en Cristo, Emanuel: Dios con nosotros.",
     ],
     readingTip:
       "Sofonías es tan breve que se puede leer de una vez, y es la mejor manera: así se percibe el paso de la oscuridad a la luz. Después lee 1:12 y 3:17 uno junto al otro: gente que piensa que Dios no hace nada, frente a un Dios que canta. Como trasfondo, lee 2 Reyes 22 y 23, sobre el rey Josías.",
@@ -605,7 +605,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
         range: "1-4",
         chapter: 1,
         title: "Nacimiento y comienzo",
-        text: "Mateo abre con una genealogía de tres veces catorce generaciones, de Abraham a Jesús pasando por David. El nacimiento se cuenta desde José: un ángel en un sueño, el nombre Jesús porque salvará a su pueblo de sus pecados, y el nombre Emmanuel, Dios con nosotros. Unos magos del oriente se arrodillan, la familia huye a Egipto y, tras el bautismo, Jesús resiste la tentación con palabras de Deuteronomio.",
+        text: "Mateo abre con una genealogía de tres veces catorce generaciones, de Abraham a Jesús pasando por David. El nacimiento se cuenta desde José: un ángel en un sueño, el nombre Jesús porque salvará a su pueblo de sus pecados, y el nombre Emanuel, Dios con nosotros. Unos magos del oriente se arrodillan, la familia huye a Egipto y, tras el bautismo, Jesús resiste la tentación con palabras de Deuteronomio.",
       },
       {
         range: "5-7",
@@ -643,7 +643,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
       },
       {
         title: "Discipulado e iglesia",
-        text: "Mateo es el único evangelio en el que aparece la palabra “iglesia” (16:18; 18:17). Jesús forma una comunidad nueva que vive del perdón (18:21-35) y que recibe el encargo de hacer discípulos a todas las naciones. El libro empieza con Emmanuel, Dios con nosotros (1:23), y termina con la promesa: “yo estoy con vosotros” (28:20).",
+        text: "Mateo es el único evangelio en el que aparece la palabra “iglesia” (16:18; 18:17). Jesús forma una comunidad nueva que vive del perdón (18:21-35) y que recibe el encargo de hacer discípulos a todas las naciones. El libro empieza con Emanuel, Dios con nosotros (1:23), y termina con la promesa: “yo estoy con vosotros” (28:20).",
       },
     ],
     passages: [
@@ -692,7 +692,7 @@ export const DETAIL_NAHUM_MARKUS: BookDetail[] = [
       "Lee Mateo siguiendo los cinco discursos: cada vez lee primero el bloque narrativo y después el discurso que le sigue. Subraya cada vez la fórmula “para que se cumpliese” y busca en el Antiguo Testamento el texto citado. Dedica más tiempo al Sermón del monte: lee los capítulos 5, 6 y 7 en días distintos.",
     related: [
       { slug: "markus", reason: "El evangelio más corto, con el que Mateo comparte mucho material." },
-      { slug: "jesaja", reason: "El profeta que Mateo cita a menudo, desde Emmanuel hasta el Siervo que llevó nuestras enfermedades." },
+      { slug: "jesaja", reason: "El profeta que Mateo cita a menudo, desde Emanuel hasta el Siervo que llevó nuestras enfermedades." },
       { slug: "deuteronomium", reason: "Jesús resiste la tentación en el desierto con tres palabras de este libro." },
     ],
   },

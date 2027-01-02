@@ -365,7 +365,7 @@ export const DETAIL_WET_SAMUEL: BookDetail[] = [
         range: "26-36",
         chapter: 26,
         title: "La nueva generación",
-        text: "Un segundo censo muestra que de la generación antigua solo quedan Caleb y Josué (26:64-65). Las hijas de Salfaad reciben la razón cuando piden una herencia. Josué es designado sucesor de Moisés. Siguen las ofrendas de las fiestas, la guerra contra Madián, las tribus del oriente que ya reciben su herencia, el itinerario, los límites de la tierra y las ciudades de refugio.",
+        text: "Un segundo censo muestra que de la generación antigua solo quedan Caleb y Josué (26:64-65). Las hijas de Zelofehad reciben la razón cuando piden una herencia. Josué es designado sucesor de Moisés. Siguen las ofrendas de las fiestas, la guerra contra Madián, las tribus del oriente que ya reciben su herencia, el itinerario, los límites de la tierra y las ciudades de refugio.",
       },
     ],
     themes: [
@@ -416,7 +416,7 @@ export const DETAIL_WET_SAMUEL: BookDetail[] = [
       {
         ref: "Números 27:1-11",
         chapter: 27,
-        title: "Las hijas de Salfaad",
+        title: "Las hijas de Zelofehad",
         text: "Cinco hermanas piden una herencia para su familia, y Dios les da la razón.",
       },
     ],
@@ -889,7 +889,7 @@ export const DETAIL_WET_SAMUEL: BookDetail[] = [
         range: "21-31",
         chapter: 21,
         title: "David en fuga",
-        text: "David vive años como fugitivo, primero en la cueva de Adullam con un grupo de marginados y más tarde incluso entre los filisteos. Dos veces tiene a Saúl en su poder y le perdona la vida, porque no quiere tocar al ungido del SEÑOR. Abigail lo frena antes de derramar sangre. Saúl, desesperado, consulta a una pitonisa en Endor y muere con sus hijos en Gilboa.",
+        text: "David vive años como fugitivo, primero en la cueva de Adulam con un grupo de marginados y más tarde incluso entre los filisteos. Dos veces tiene a Saúl en su poder y le perdona la vida, porque no quiere tocar al ungido del SEÑOR. Abigail lo frena antes de derramar sangre. Saúl, desesperado, consulta a una pitonisa en Endor y muere con sus hijos en Gilboa.",
       },
     ],
     themes: [

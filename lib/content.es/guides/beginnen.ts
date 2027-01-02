@@ -132,7 +132,7 @@ export const GUIDE_START: Guide = {
         { title: "Día 15 - Marcos 13", text: "El capítulo más difícil de Marcos. Anota lo que no entiendas y fíjate en qué llamado vuelve una y otra vez al final." },
         { title: "Día 16 - Marcos 14", text: "Compara la promesa de Pedro (versículos 29-31) con lo que hace al final del capítulo (versículos 66-72)." },
         { title: "Día 17 - Marcos 15", text: "¿Quién dice quién es Jesús en este capítulo? Lee el versículo 39 y vuelve después al primer versículo de Marcos." },
-        { title: "Día 18 - Marcos 16", text: "¿Cómo reaccionan las mujeres a lo que oyen en la tumba (versículo 8)? Algunas ediciones indican en los versículos 9-20 que los manuscritos más antiguos terminan en el versículo 8." },
+        { title: "Día 18 - Marcos 16", text: "¿Cómo reaccionan las mujeres a lo que oyen en la tumba (versículo 8)? Algunas ediciones señalan, junto a los versículos 9-20, que los manuscritos más antiguos terminan en el versículo 8." },
         { title: "Día 19 - Salmo 1", text: "¿Qué dos caminos describe este salmo y con qué imágenes?" },
         { title: "Día 20 - Salmo 23", text: "A mitad del salmo la imagen cambia: de pastor a anfitrión. ¿En qué versículo ocurre?" },
         { title: "Día 21 - Día de recuperación", text: "Recupera un día perdido o mira atrás: la poesía se lee distinto que un relato. ¿Qué hiciste de otra manera con los salmos que con Marcos?" },

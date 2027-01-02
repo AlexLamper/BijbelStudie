@@ -138,7 +138,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     blurb:
       "Cantares: poesía de amor entre la esposa y el esposo, y las dos maneras en que se ha leído a lo largo de los siglos. Líneas principales y preguntas de estudio.",
     summary: [
-      "Cantares es una colección de cantos de amor entre una mujer y un hombre, con un coro de “hijas de Jerusalén”. No se habla de Dios, ni del templo, ni de la ley. Se habla de deseo, cuerpos, huertos, aromas y añoranza.",
+      "Cantares es una colección de cantos de amor entre una mujer y un hombre, con un coro de hijas de Jerusalén. No se habla de Dios, ni del templo, ni de la ley. Se habla de deseo, cuerpos, huertos, aromas y añoranza.",
       "A lo largo de los siglos se ha leído de dos maneras. La lectura alegórica ve en él el amor de Dios por Israel o de Cristo por la iglesia; esa interpretación dominó durante siglos y está en muchos comentarios antiguos. La lectura literal lo toma como lo que es: un elogio del amor conyugal que, al estar en el canon, dice que el amor físico no queda fuera de la vida de fe.",
       "Las dos lecturas pueden complementarse. Quien lo estudia hará bien en leer primero con atención lo que dice, y solo después preguntar qué más puede sostener la imagen.",
     ],
@@ -228,7 +228,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     written: "Poco después de la caída de Jerusalén en 586 a. C.",
     theme: "Duelo por una ciudad destruida, con un punto de luz en el centro.",
     blurb:
-      "Lamentaciones: cinco poemas sobre la destrucción de Jerusalén, con las misericordias que son “nuevas cada mañana” en el centro. Líneas principales y preguntas de estudio.",
+      "Lamentaciones: cinco poemas sobre la destrucción de Jerusalén, con las misericordias nuevas cada mañana en el centro. Líneas principales y preguntas de estudio.",
     summary: [
       "Lamentaciones consta de cinco poemas sobre las ruinas de Jerusalén. Cuatro son acrósticos: cada estrofa empieza con la letra siguiente del alfabeto hebreo. Esa forma estricta para un contenido tan desolado es intencionada: es un duelo que se deja contener para no enmudecer.",
       "El libro no disimula nada. Hay un hambre que llega al canibalismo, sacerdotes que mueren en el santuario, niños que desfallecen en las calles. Además, el poeta dice sin rodeos que este juicio es merecido; no se señala a ningún chivo expiatorio.",
@@ -430,7 +430,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     testament: "oude-testament",
     genre: "Kleine profeten",
     chapters: 4,
-    author: "Anónimo; el libro trata de Jonás, hijo de Amittai.",
+    author: "Anónimo; el libro trata de Jonás, hijo de Amitai.",
     written: "Incierta; a menudo se fecha después del cautiverio.",
     theme: "Un profeta que huye porque teme que Dios tenga misericordia.",
     blurb:
@@ -551,7 +551,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     written: "Siglo VII a. C., durante el reinado de Josías.",
     theme: "El día del SEÑOR viene sobre todos, y al otro lado es Dios mismo quien canta.",
     blurb:
-      "Sofonías: el día del SEÑOR, las personas “sentadas sobre sus heces” y el canto final en el que Dios canta de alegría. Líneas principales y preguntas de estudio.",
+      "Sofonías: el día del SEÑOR, los que están “sentados sobre sus heces” y el canto final en el que Dios canta de alegría. Líneas principales y preguntas de estudio.",
     summary: [
       "Sofonías profetiza en tiempos del rey Josías, probablemente antes de su reforma. Empieza con la mayor amplitud posible: Dios lo barrerá todo de sobre la tierra. Después se centra en Judá y Jerusalén.",
       "Su imagen más aguda no va contra los impíos, sino contra los indiferentes: los “hombres que están sentados sobre sus heces”, que dicen en su corazón que el SEÑOR no hace ni bien ni mal. Para Sofonías, la indiferencia religiosa no es una posición neutral.",
@@ -564,7 +564,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     ],
     keyVerses: ["Sofonías 1:12", "Sofonías 2:3", "Sofonías 3:17"],
     studyQuestions: [
-      "¿Qué actitud es estar “sentado sobre sus heces”, y cómo la reconoces hoy?",
+      "¿Qué actitud tienen los que están “sentados sobre sus heces”, y cómo la reconoces hoy?",
       "¿Quién es el remanente que describe Sofonías, y en qué se le reconoce?",
       "¿Qué cambia 3:17 en tu imagen de Dios?",
     ],
@@ -592,7 +592,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     ],
     keyVerses: ["Hageo 1:4", "Hageo 1:6", "Hageo 2:9"],
     studyQuestions: [
-      "¿Por qué “aún no ha llegado el momento” es una excusa tan reconocible?",
+      "¿Por qué “No es aún venido el tiempo” es una excusa tan reconocible?",
       "¿Qué relación establece Hageo entre la obra parada y las malas cosechas?",
       "¿Cómo consuela a los ancianos que todavía vieron el primer templo?",
     ],

@@ -97,7 +97,7 @@ export const TOPIC_ZORGEN: Topic = {
   ],
   misunderstandings: [
     {
-      title: "No puedes inquietarte por nada",
+      title: "No hay que preocuparse por nada",
       text: "Pablo escribe que cada día se le agolpa “la solicitud de todas las iglesias” (2 Corintios 11:28), y elogia a Timoteo por preocuparse sinceramente por otros (Filipenses 2:20). Cuidar de las personas es bueno. Jesús advierte contra la preocupación que paraliza y deja a Dios fuera del cuadro.",
     },
     {

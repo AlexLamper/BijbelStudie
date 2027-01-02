@@ -134,7 +134,7 @@ export const TOPIC_ANGST: Topic = {
   faqs: [
     {
       q: "¿La Biblia dice “no temas” 365 veces?",
-      a: "Se dice a menudo, una vez para cada día del año, pero la cifra no se sostiene. Cuántas veces la encuentres depende de la traducción y de qué variantes cuentes. Desde luego aparece muchas decenas de veces, y casi siempre con un motivo: Dios está contigo.",
+      a: "Se oye a menudo que aparece 365 veces, una para cada día del año, pero la cifra no se sostiene. Cuántas veces la encuentres depende de la traducción y de qué variantes cuentes. Desde luego aparece muchas decenas de veces, y casi siempre con un motivo: Dios está contigo.",
     },
     {
       q: "¿El miedo es pecado según la Biblia?",

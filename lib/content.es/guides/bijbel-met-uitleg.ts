@@ -72,7 +72,7 @@ export const GUIDE_EXPLAINED: Guide = {
       id: "eerst-zelf-lezen",
       heading: "Usar explicaciones sin saltarte tu propia lectura",
       body: [
-        "El mayor riesgo no es que una explicación esté equivocada, sino que la leas demasiado pronto. Si abres primero el comentario, miras el texto con las gafas del intérprete y solo ves lo que él ya vio. Tus propias preguntas nunca llegan a salir.",
+        "El mayor riesgo no es que una explicación esté equivocada, sino que la leas demasiado pronto. Si abres primero el comentario, miras el texto con los ojos del intérprete y solo ves lo que él ya vio. Tus propias preguntas nunca llegan a salir.",
         "Los de Berea, en Hechos 17, reciben elogios porque no aceptaron sin más la enseñanza de Pablo, sino que la recibieron “escudriñando cada día las Escrituras, si estas cosas eran así” (Hechos 17:11, Reina-Valera 1909). Lee toda explicación con esa actitud, también las buenas. Estos seis pasos ayudan.",
       ],
       steps: [

@@ -253,7 +253,7 @@ export const DETAIL_LUKAS_GALATEN: BookDetail[] = [
         range: "21-28",
         chapter: 21,
         title: "Hacia Roma",
-        text: "En Jerusalén Pablo está a punto de ser linchado en el templo y lo rescatan soldados romanos. Siguen años de prisión en Cesarea, discursos de defensa ante Félix, Festo y el rey Agripa, y por último la apelación al emperador. El viaje por mar a Roma termina en un naufragio junto a la isla de Melita, en el que nadie muere. En Roma, Pablo recibe en su casa alquilada a todos los que quieren oírlo.",
+        text: "En Jerusalén Pablo está a punto de ser linchado en el templo y lo rescatan soldados romanos. Siguen años de prisión en Cesarea, discursos de defensa ante Félix, Festo y el rey Agripa, y por último la apelación al emperador. El viaje por mar a Roma termina en un naufragio junto a la isla de Malta, en el que nadie muere. En Roma, Pablo recibe en su casa alquilada a todos los que quieren oírlo.",
       },
     ],
     themes: [

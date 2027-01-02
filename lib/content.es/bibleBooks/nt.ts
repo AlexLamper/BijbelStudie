@@ -160,7 +160,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
     testament: "nieuwe-testament",
     genre: "Brief",
     chapters: 16,
-    author: "Pablo, dictada a Tercio.",
+    author: "Pablo; la carta fue dictada a Tercio.",
     written: "Probablemente 56-58 d. C., desde Corinto.",
     theme: "El evangelio como potencia de Dios para salvación, para el judío y el griego.",
     blurb:
@@ -260,7 +260,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
     summary: [
       "Gálatas es la única carta de Pablo sin acción de gracias al principio. En su lugar: “Estoy maravillado de que tan pronto os hayáis traspasado del que os llamó á la gracia de Cristo, á otro evangelio”. Han pasado maestros que exigen que los creyentes gentiles se circunciden.",
       "Pablo defiende primero su propia posición, incluido el momento en que se opuso en público a Pedro en Antioquía porque este se apartaba de la mesa de los gentiles. Luego viene el argumento: Abraham fue justificado por la fe, mucho antes de que existiera la ley. La ley fue un ayo para llevar a Cristo, no el camino a Dios.",
-      "El final deja claro que la libertad no es desenfreno. “A libertad habéis sido llamados” está justo al lado del encargo de servirse unos a otros por amor, y luego sigue la enumeración más conocida de la carta: las obras de la carne frente al fruto del Espíritu.",
+      "El final deja claro que la libertad no es desenfreno. “á libertad habéis sido llamados” está justo al lado del encargo de servirse unos a otros por amor, y luego sigue la enumeración más conocida de la carta: las obras de la carne frente al fruto del Espíritu.",
     ],
     outline: [
       { range: "1-2", title: "No hay otro evangelio", summary: "El llamado de Pablo, la consulta en Jerusalén y el conflicto con Pedro." },
