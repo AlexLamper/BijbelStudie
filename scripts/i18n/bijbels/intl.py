@@ -21,7 +21,7 @@ BIJBELS = {
     "fr": {"id": "lsg1910", "title": "Louis Segond 1910", "license": "Public Domain"},
     "pt": {"id": "blivre", "title": "Bíblia Livre (CC BY)", "license": "CC BY 4.0 Brasil",
            "attribution": "Bíblia Livre (BLIVRE), Copyright © 2018 Diego Santos, Mario Sérgio e Marco Teles, "
-                          "http://sites.google.com/site/biblialivre/. Licença Creative Commons Atribuição 4.0 Brasil."},
+                          "http://sites.google.com/site/biblialivre/. Licença Creative Commons Atribuição 4.0 Brasil. Com correções de digitação (blivre_verbeteringen.json)."},
 }
 BSB = {"id": "bsb", "title": "Berean Standard Bible", "license": "Public Domain"}
 # Verses the BSB leaves out of its main text.
@@ -62,6 +62,23 @@ def herstel(taal, boeken):
     return boeken
 
 
+# Digitisation errors in the Bíblia Livre source: [book, chapter, verse, old, new], applied in order.
+VERBETERINGEN = Path(__file__).with_name("blivre_verbeteringen.json")
+
+
+def verbeter(taal, boeken):
+    fout = []
+    if taal != "pt":
+        return fout
+    for code, c, v, oud, nieuw in json.loads(VERBETERINGEN.read_text(encoding="utf-8")):
+        t = boeken.get(code, {}).get(c, {}).get(v, "")
+        if t.count(oud) != 1:
+            fout.append(f'{code} {c}:{v} verbetering: "{oud}" staat er {t.count(oud)} keer')
+            continue
+        boeken[code][c][v] = t.replace(oud, nieuw)
+    return fout
+
+
 def controle(taal, boeken):
     fout = []
     for code in CODES:
@@ -91,7 +108,7 @@ def main():
     mis = False
     for taal, meta, lees in werk:
         boeken = {code: {c: {v: schoon(taal, t) for v, t in vs.items()} for c, vs in b.items()} for code, b in lees().items()}
-        fout = controle(taal, herstel(taal, boeken))
+        fout = verbeter(taal, boeken) + controle(taal, herstel(taal, boeken))
         n = sum(len(vs) for b in boeken.values() for vs in b.values())
         print(f"{meta['id']}: {n} verzen, {len(fout)} fouten")
         for f in fout[:20]:

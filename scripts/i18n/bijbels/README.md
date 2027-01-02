@@ -67,3 +67,17 @@ Niet opgezocht:
 - Dan 2,15 ausgegangan
 - Mal 2,10 entheilgen
 - Apg 21,23/24 (de zin over de vier mannen staat in vers 24; mogelijk hoort die bij 23); 27,37 sechundsiebzig
+
+## Bíblia Livre: gewijzigd ten opzichte van de bron (`intl.py`)
+
+`data-intl/pt/blivre.json.gz` is niet gelijk aan de Bíblia Livre (BLIVRE, CC BY 4.0 Brasil) zoals in
+`bijbelapi-data`: digitaliseringsfouten zijn door ons verbeterd (tikfouten, aaneengeplakte of
+gesplitste en dubbele woorden, spaties rond leestekens). Vertaalkeuzes en stijl zijn niet veranderd.
+Alle 1557 wijzigingen in 1476 verzen staan in `blivre_verbeteringen.json` als
+`[boek, hoofdstuk, vers, oud, nieuw]`; `intl.py` stopt als `oud` niet precies een keer in het vers staat.
+De vierkante haken van de bron (ingevoegde woorden) worden zoals voorheen verwijderd.
+
+Niet gewijzigd, omdat de juiste lezing niet vaststaat (na te kijken in de uitgave van de makers):
+2Sam 16,2 ("em que s;", letters weg), Joz 6,13 (vers breekt af op "tocando l"), Joz 13,5 ("o pdo monte"),
+Lv 19,29 ("para não se prostitua"), 1Sam 25,25 ("O se chama"), Am 9,3 ("mandia"), Spr 15,4 ("é faz"),
+Hag 2,18 ("desde o dia em o fundamento").
