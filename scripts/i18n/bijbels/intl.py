@@ -62,20 +62,27 @@ def herstel(taal, boeken):
     return boeken
 
 
-# Digitisation errors in the Bíblia Livre source: [book, chapter, verse, old, new], applied in order.
-VERBETERINGEN = Path(__file__).with_name("blivre_verbeteringen.json")
+# Digitisation errors in the sources: [book, chapter, verse, old, new], applied in order.
+# In the Segond source the accented opening of some verses is gone, so there old and new are the start of the verse.
+VERBETERINGEN = {"pt": Path(__file__).with_name("blivre_verbeteringen.json"),
+                 "fr": Path(__file__).with_name("lsg_verbeteringen.json")}
+ALLEEN_BEGIN = {"fr"}
 
 
 def verbeter(taal, boeken):
     fout = []
-    if taal != "pt":
+    if taal not in VERBETERINGEN:
         return fout
-    for code, c, v, oud, nieuw in json.loads(VERBETERINGEN.read_text(encoding="utf-8")):
+    for code, c, v, oud, nieuw in json.loads(VERBETERINGEN[taal].read_text(encoding="utf-8")):
         t = boeken.get(code, {}).get(c, {}).get(v, "")
-        if t.count(oud) != 1:
+        if taal in ALLEEN_BEGIN:
+            if not t.startswith(oud):
+                fout.append(f'{code} {c}:{v} verbetering: vers begint niet met "{oud}"')
+                continue
+        elif t.count(oud) != 1:
             fout.append(f'{code} {c}:{v} verbetering: "{oud}" staat er {t.count(oud)} keer')
             continue
-        boeken[code][c][v] = t.replace(oud, nieuw)
+        boeken[code][c][v] = t.replace(oud, nieuw, 1)
     return fout
 
 

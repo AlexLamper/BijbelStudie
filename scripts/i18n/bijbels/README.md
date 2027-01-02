@@ -81,3 +81,10 @@ Niet gewijzigd, omdat de juiste lezing niet vaststaat (na te kijken in de uitgav
 2Sam 16,2 ("em que s;", letters weg), Joz 6,13 (vers breekt af op "tocando l"), Joz 13,5 ("o pdo monte"),
 Lv 19,29 ("para não se prostitua"), 1Sam 25,25 ("O se chama"), Am 9,3 ("mandia"), Spr 15,4 ("é faz"),
 Hag 2,18 ("desde o dia em o fundamento").
+
+## Louis Segond 1910: versbegin hersteld (`intl.py`)
+
+In `bijbelapi-data` mist bij 62 verzen het begin als dat met een geaccentueerde letter begon
+("tre retenues" voor "à être retenues"). Vergeleken met de USFM-uitgave van eBible.org
+(`fraLSG_usfm.zip`, publiek domein). Alleen die beginstukken zijn overgenomen, in
+`lsg_verbeteringen.json` als `[boek, hoofdstuk, vers, oud begin, nieuw begin]`.
