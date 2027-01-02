@@ -1,9 +1,9 @@
 {
   "nu": [
-    "Portugese lessen (350 van 1.189 klaar) en lange teksten",
-    "Franse lessen",
-    "De app omzetten naar meerdere talen",
-    "Daarna: alles nakijken en Duits klaarzetten om live te gaan"
+    "Portugese lessen (526 van 1.189 klaar)",
+    "Franse lessen (182 van 1.189 klaar)",
+    "App: Duits en Engels aanzetten (alle app-teksten zijn vertaald)",
+    "Daarna: Duits klaarzetten om live te gaan"
   ],
   "stappen": [
     [
@@ -16,7 +16,7 @@
     ],
     [
       "Duitse teksten, bijbel en lessen",
-      "bezig"
+      "klaar"
     ],
     [
       "App klaar voor elke taal",
@@ -46,6 +46,10 @@
     ]
   ],
   "log": [
+    [
+      "2 jan 10:03",
+      "App-teksten in Duits en Engels volledig vertaald. Portugees: Samuël, Koningen, Kronieken en Amos erbij. Frans: Mattheüs tot en met Colossenzen"
+    ],
     [
       "2 jan 10:00",
       "Duits, Engels en Spaans klaar voor de site; Portugees en Frans opgestart"
