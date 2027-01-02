@@ -1555,5 +1555,8 @@
 ["REV", 20, 8, "numero", "número"],
 ["REV", 21, 1, "e já", "já"],
 ["REV", 22, 9, "isto !", "isto!"],
-["REV", 22, 13, "principio", "princípio"]
+["REV", 22, 13, "principio", "princípio"],
+ ["PS", 37, 21, "e paga de volta", "e não paga de volta"],
+ ["DEUT", 32, 11, "Como a água", "Como a águia"],
+ ["DEUT", 14, 12, "a água,", "a águia,"]
 ]
