@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from '../lib/i18n/locale';
 import mongoose from "mongoose"
 import { DEFAULT_BIBLE, DEFAULT_COMMENTARY } from "../lib/i18n/content"
 
@@ -336,7 +337,7 @@ const UserSchema = new mongoose.Schema(
       reminderEnabled: { type: Boolean, default: false },
       // Minutes past local midnight, matching the app's `app.dailyReminderMinutes`.
       reminderMinutes: { type: Number, default: 480 },
-      reminderTimezone: { type: String, default: "Europe/Amsterdam" },
+      reminderTimezone: { type: String, default: SITE_TIME_ZONE },
       updatedAt: { type: Date },
     },
     lastReadChapter: {

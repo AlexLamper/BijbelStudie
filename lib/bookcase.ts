@@ -1,4 +1,5 @@
 import { tr } from "./i18n";
+import { INTL_LOCALE } from "./i18n/locale";
 import { START_BOOK } from './book-mapping';
 import type { BibleProgress, BookProgress } from './bibleProgress';
 import { toCanonicalDutchBook } from './readChaptersCanon';
@@ -9,8 +10,9 @@ import { toCanonicalDutchBook } from './readChaptersCanon';
  * `features/profile/domain/bookcase.dart`.
  */
 
-/** A whole number with the Dutch thousands separator: 1189 -> "1.189". */
+/** A whole number with the language's thousands separator; in Dutch 1189 -> "1.189". */
 export function formatShelfCount(n: number): string {
+  if (INTL_LOCALE !== 'nl-NL') return Math.max(0, Math.round(n)).toLocaleString(INTL_LOCALE);
   return String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
@@ -19,6 +21,12 @@ export function formatShelfCount(n: number): string {
  * and "<0,1%" for a single chapter. As `formatBiblePercent` in the app.
  */
 export function formatBiblePercent(pct: number): string {
+  if (INTL_LOCALE !== 'nl-NL') {
+    // One decimal below 10, none from there on, always rounded down.
+    const shown = pct >= 10 ? Math.floor(pct) : Math.floor(Math.max(0, pct) * 10) / 10;
+    const format = (v: number) => new Intl.NumberFormat(INTL_LOCALE, { style: 'percent', maximumFractionDigits: 1 }).format(v / 100);
+    return pct > 0 && pct < 0.1 ? `<${format(0.1)}` : format(shown);
+  }
   if (pct <= 0) return '0%';
   if (pct < 0.1) return '<0,1%';
   if (pct >= 10) return `${Math.floor(pct)}%`;

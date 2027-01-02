@@ -43,7 +43,7 @@ import { bookLabel } from '../i18n/books';
  */
 
 import { tr } from "../i18n";
-import { BIBLE_CHAPTER_WEIGHTS } from '../data/bible-chapter-weights';
+import { BOOK_WEIGHTS } from './weights';
 import type {
   BibleYearPlanKey,
   BibleYearPortion,
@@ -70,7 +70,7 @@ const STRAND_ORDER: readonly BibleYearStrand[] = ['ot', 'nt', 'poetry', 'all'];
 
 type WeightedRef = BibleYearRef & { weight: number };
 
-const ALL_REFS: readonly WeightedRef[] = BIBLE_CHAPTER_WEIGHTS.flatMap((b) =>
+const ALL_REFS: readonly WeightedRef[] = BOOK_WEIGHTS.flatMap((b) =>
   b.weights.map((weight, i) => ({ book: b.name, code: b.code, chapter: i + 1, weight })),
 );
 
@@ -136,7 +136,7 @@ export function chronologicalRefs(): readonly WeightedRef[] {
 function strandsFor(track: BibleYearTrackKey): Strand[] {
   if (track === 'canoniek') return [{ strand: 'all', refs: ALL_REFS }];
   if (track === 'chronologisch') return [{ strand: 'all', refs: chronologicalRefs() }];
-  const ntStart = BIBLE_CHAPTER_WEIGHTS.slice(0, 39).reduce((n, b) => n + b.weights.length, 0);
+  const ntStart = BOOK_WEIGHTS.slice(0, 39).reduce((n, b) => n + b.weights.length, 0);
   return [
     { strand: 'ot', refs: ALL_REFS.slice(0, ntStart).filter((r) => !POETRY.has(r.code)) },
     { strand: 'nt', refs: ALL_REFS.slice(ntStart) },

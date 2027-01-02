@@ -32,7 +32,9 @@ const parse = file => ts.createSourceFile(file, readFileSync(file, "utf8"), ts.S
 const children = node => { const out = []; node.forEachChild(c => { out.push(c); }); return out; };
 // Imports and types are erased from the build; only what runs has to match.
 const statements = source => source.statements.filter(s => !ts.isImportDeclaration(s) && !ts.isExportDeclaration(s) &&
-  !ts.isInterfaceDeclaration(s) && !ts.isTypeAliasDeclaration(s));
+  !ts.isInterfaceDeclaration(s) && !ts.isTypeAliasDeclaration(s) &&
+  // Names of Bible books that only a translated topics index needs.
+  !/^const BOOK_NAMES\b/.test(s.getText()));
 
 const isTr = n => ts.isCallExpression(n) && n.expression.getText() === "tr";
 const isText = n => ts.isStringLiteralLike(n) || ts.isTemplateExpression(n) || isTr(n) ||
@@ -123,7 +125,11 @@ const lang = process.argv[2];
 if (!lang || lang === "nl") { console.error("Gebruik: node scripts/i18n/inhoud.mjs <taal>"); process.exit(2); }
 
 let done = 0, missing = 0, total = 0;
-const originals = files(LIB).filter(f => TRANSLATABLE.test(path.relative(LIB, f).split(path.sep).join("/")) && !f.endsWith(`${path.sep}types.ts`));
+const originals = files(LIB).filter(f => TRANSLATABLE.test(path.relative(LIB, f).split(path.sep).join("/")) && !f.endsWith(`${path.sep}types.ts`) &&
+  // The library is Dutch only (HAS_LIBRARY in lib/i18n/content.ts).
+  !f.includes(`${path.sep}bronnen${path.sep}`) &&
+  // Lists the other files and finds its own book names; tsc checks these.
+  !/(topics|bibleBooks)[\\/]index\.ts$/.test(f));
 for (const original of originals.sort()) {
   const rel = path.relative(LIB, original).split(path.sep).join("/");
   const other = rel.replace(/^(content|data)/, `$1.${lang}`);

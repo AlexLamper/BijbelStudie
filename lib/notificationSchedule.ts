@@ -381,7 +381,7 @@ export function buildScheduleDay(
   ctx: ScheduleContext,
   rawVerse: ScheduleVerse | null,
 ): NotificationScheduleDay {
-  const verse = rawVerse ? { ...rawVerse, reference: notificationReference(rawVerse.reference) } : null;
+  const verse = rawVerse ? { ...rawVerse, reference: refLabel(notificationReference(rawVerse.reference)) } : null;
   const task = taskForDate(ctx);
   return {
     date,

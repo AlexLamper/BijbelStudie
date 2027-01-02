@@ -168,7 +168,7 @@ def voeg(boek, taal, bereik=""):
                 if f.name.endswith(".fix.txt") and k in new:
                     lijkt = lambda x: difflib.SequenceMatcher(None, new.get(x, ""), m[2], autojunk=False).ratio()
                     beste = max(keys, key=lambda x: lijkt(x) if abs(int(x.split(".")[0]) - int(k.split(".")[0])) < 2 else 0) if lijkt(k) < 0.45 else k
-                    if beste != k and lijkt(beste) > 0.6: print(f"VERKEERD NUMMER {m[1]} -> {keys.index(beste) + 1}: {m[2][:80]}"); k = beste
+                    if beste != k and lijkt(beste) > 0.6 and len(m[2]) > 40: print(f"VERKEERD NUMMER {m[1]} -> {keys.index(beste) + 1}: {m[2][:80]}"); k = beste
                     elif beste != k: print(f"HEEL ANDERS {m[1]}: {new[k][:90]} -> {m[2][:90]}")
                 new[k] = m[2]
             elif regel.strip(): print("niet gelezen:", f.name, regel[:80])

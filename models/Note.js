@@ -1,3 +1,4 @@
+import { CONTENT_LANG } from "../lib/i18n/locale";
 import mongoose from "mongoose";
 
 const NoteSchema = new mongoose.Schema(
@@ -61,7 +62,7 @@ const NoteSchema = new mongoose.Schema(
     },
     language: {
       type: String,
-      default: "nl"
+      default: CONTENT_LANG
     },
     groupId: {
       type: mongoose.Schema.Types.ObjectId,

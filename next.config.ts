@@ -6,6 +6,9 @@ import { vervang } from "./scripts/i18n/vervang";
 /** The language of this build, see lib/i18n/locale.ts. Unset = Dutch. "proef" marks every text, to find what is still hard-coded. */
 const LOCALE = process.env.NEXT_PUBLIC_SITE_LOCALE || "nl";
 
+/** Lessons per language, see lib/leerpad/server.ts. */
+const LESSONS = LOCALE === "nl" || LOCALE === "proef" ? "lessons" : `lessons.${LOCALE}`;
+
 const nextConfig: NextConfig = {
   // Only a build for another language touches webpack; the Dutch one is configured exactly as before.
   ...(LOCALE === "nl" ? {} : {
@@ -105,8 +108,8 @@ const nextConfig: NextConfig = {
   // listed here or the files are missing at runtime. Bibles and commentaries
   // are split so a bible route doesn't carry KingComments' 46 MB.
   outputFileTracingIncludes: {
-    "/studie/[studyId]/[day]": ["./lib/leerpad/lessons/**/*"],
-    "/api/v1/learn/guide": ["./lib/leerpad/lessons/**/*"],
+    "/studie/[studyId]/[day]": [`./lib/leerpad/${LESSONS}/**/*`],
+    "/api/v1/learn/guide": [`./lib/leerpad/${LESSONS}/**/*`],
     "/api/bible/**": ["./private/data/bibles/**/*"],
     "/api/ai/**": ["./private/data/bibles/**/*"],
     "/api/v1/ai/**": ["./private/data/bibles/**/*"],

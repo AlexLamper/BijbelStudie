@@ -1,3 +1,4 @@
+import { CONTENT_LANG } from './i18n/locale';
 import { tr } from "./i18n";
 import connectMongoDB from './mongodb';
 import StudyProgress from '../models/StudyProgress.js';
@@ -256,7 +257,7 @@ export async function promoteReflectionToNote(
     noteText,
     tags,
     type: 'note',
-    language: 'nl',
+    language: CONTENT_LANG,
   });
 
   return String(note._id);

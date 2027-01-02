@@ -1,3 +1,4 @@
+import { SITE_TIME_ZONE } from '../lib/i18n/locale';
 import mongoose from 'mongoose';
 
 /**
@@ -34,7 +35,7 @@ const bibleYearEnrollmentSchema = new mongoose.Schema(
     // 'YYYY-MM-DD', a calendar date in `timeZone` - not an instant, so DST and
     // travel never move "day 1".
     startDate: { type: String, required: true },
-    timeZone: { type: String, default: 'Europe/Amsterdam' },
+    timeZone: { type: String, default: SITE_TIME_ZONE },
     shiftDays: { type: Number, default: 0 },
 
     status: {

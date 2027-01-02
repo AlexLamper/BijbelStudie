@@ -15,6 +15,7 @@
 import { tr } from "../i18n";
 import { SITE_ORIGIN } from '../channels/email';
 import { BRAND } from '../i18n/brand';
+import { HAS_IMPRINT } from '../i18n/content';
 
 const TEAL = '#0D9488';
 const SLATE_900 = '#0F172A';
@@ -79,7 +80,7 @@ export function paragraph(html: string): string {
  */
 function footer(links: FooterLinks | null): string {
   const legal = `<p style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;color:${SLATE_400};">
-  ${BRAND.name} · <a href="${SITE_ORIGIN}/privacybeleid" style="color:${SLATE_400};">${tr("app.instellingen.page.privacybeleid")}</a>
+  ${BRAND.name} · <a href="${SITE_ORIGIN}/privacybeleid" style="color:${SLATE_400};">${tr("app.instellingen.page.privacybeleid")}</a>${HAS_IMPRINT ? ` · <a href="${SITE_ORIGIN}/impressum" style="color:${SLATE_400};">${tr("components.landing.footer.impressum")}</a>` : ''}
 </p>`;
 
   if (!links) {
@@ -133,6 +134,6 @@ export function render(params: {
     subject: params.subject,
     preheader: params.preheader,
     html,
-    text: params.text,
+    text: HAS_IMPRINT ? `${params.text}\n\n${tr("components.landing.footer.impressum")}: ${SITE_ORIGIN}/impressum` : params.text,
   };
 }

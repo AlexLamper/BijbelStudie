@@ -1,3 +1,4 @@
+import { refLabel } from "./i18n/books";
 import { tr } from "./i18n";
 import type { CuratedStudy, Lesson, StudyRhythm } from './data/curated-studies';
 import { BOOK_STUDIES, findAnyStudy } from './bookStudies';
@@ -379,7 +380,7 @@ function chapterItem(lastRead: ResumeLastRead, input: ResumeInput): ResumeItem |
 
   return {
     kind: 'chapter',
-    title: `${canonical} ${chapter}`,
+    title: refLabel(`${canonical} ${chapter}`),
     subtitle: total ? tr("lib.dashboardResume.van-hoofdstukken", { total: Math.min(read, total), total2: total }) : null,
     studyId: null,
     lessonDay: null,

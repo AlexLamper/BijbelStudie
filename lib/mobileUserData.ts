@@ -1,3 +1,4 @@
+import { CONTENT_LANG } from './i18n/locale';
 import { clientTags } from './noteXp';
 import mongoose from 'mongoose';
 import Note from '../models/Note';
@@ -138,7 +139,7 @@ function noteFieldsFrom(data: Record<string, unknown>, kind: 'note' | 'highlight
     highlightColor: HIGHLIGHT_COLORS.includes(color) ? color : 'yellow',
     tags: Array.isArray(data.tags) ? data.tags.filter((t) => typeof t === 'string').slice(0, 20).map((t) => (t as string).slice(0, TEXT_LIMITS.tag)) : [],
     type: kind === 'highlight' ? 'highlight' : 'note',
-    language: 'nl',
+    language: CONTENT_LANG,
   };
 }
 

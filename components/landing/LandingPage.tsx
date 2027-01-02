@@ -18,6 +18,10 @@ import { ReviewsRow, type ReviewsData } from "./ReviewsRow"
 import { FREE_AI_DAILY_CAP, FREE_NOTE_LIMIT, PRO_AI_DAILY_CAP } from "../../lib/entitlements"
 import { BRAND } from "../../lib/i18n/brand";
 import { HAS_COMMENTARIES, OWN_BIBLES, isSiteBible } from "../../lib/i18n/content";
+import { INTL_LOCALE } from "../../lib/i18n/locale";
+
+const FREE_PRICE = INTL_LOCALE === "nl-NL" ? "€0"
+  : new Intl.NumberFormat(INTL_LOCALE, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(0)
 
 /* ─── Design tokens ──────────────────────────────────────────── */
 /* The neutrals are CSS variables so the page follows dark mode: the global
@@ -685,7 +689,7 @@ function Pricing() {
               >
                 <p className="text-[0.6875rem] font-bold uppercase" style={{ color: T.muted, letterSpacing: "0.16em" }}>{tr("components.landing.LandingPage.gratis")}</p>
                 <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold tracking-tight" style={{ color: T.text }}>€0</span>
+                  <span className="text-4xl font-extrabold tracking-tight" style={{ color: T.text }}>{FREE_PRICE}</span>
                   <span className="text-sm" style={{ color: T.muted }}>{tr("components.landing.LandingPage.maand")}</span>
                 </div>
                 <p className="mt-2 text-xs" style={{ color: T.muted }}>{tr("components.landing.LandingPage.voor-altijd")}</p>

@@ -47,6 +47,10 @@ const PER_LANGUAGE: Partial<Record<Locale, Content>> = {
     chapters: { joel: 4, maleachi: 3 },
     imprint: true,
     names: [{ id: "luther1912", name: "Lutherbibel 1912", language: "de" }] },
+  // Berean Standard Bible, public domain since 30 April 2023. English numbering: Joel 3, Malachi 4, as in the KJV.
+  en: { defaultBible: "bsb", bibles: ["bsb", "kjv", "web"], defaultCommentary: "", commentaries: [],
+    defaultBibleName: "Berean Standard Bible", defaultBibleCode: "BSB",
+    names: [{ id: "bsb", name: "Berean Standard Bible", language: "en" }] },
 };
 
 const content = PER_LANGUAGE[LOCALE];

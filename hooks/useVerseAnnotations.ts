@@ -1,5 +1,6 @@
 'use client';
 
+import { CONTENT_LANG } from '../lib/i18n/locale';
 import { useCallback, useEffect, useState } from 'react';
 
 /**
@@ -185,7 +186,7 @@ export function useVerseAnnotations(book: string | null | undefined, chapter: nu
             tags: [],
             isPrivate: true,
             type: 'highlight',
-            language: 'nl',
+            language: CONTENT_LANG,
           }),
         })).ok;
       }

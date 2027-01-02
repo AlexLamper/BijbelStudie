@@ -17,7 +17,7 @@
 
 import { SITE_TIME_ZONE } from "../i18n/locale";
 import { tr } from "../i18n";
-import { BIBLE_CHAPTER_WEIGHTS } from '../data/bible-chapter-weights';
+import { BOOK_WEIGHTS } from './weights';
 import { toAnyBookCode } from '../readChaptersCanon';
 import {
   PLAN_DAYS,
@@ -87,7 +87,7 @@ export const BIBLE_YEAR_TRACKS: readonly BibleYearTrackEntry[] = [
 // Refs
 // ---------------------------------------------------------------------------
 
-const BOOKS = new Map(BIBLE_CHAPTER_WEIGHTS.map((b) => [b.code, { name: b.name, chapters: b.weights.length }]));
+const BOOKS = new Map(BOOK_WEIGHTS.map((b) => [b.code, { name: b.name, chapters: b.weights.length }]));
 
 /** "GEN.1". Does not validate; use `toRef` / `parseRefKey` for input. */
 export function refKey(code: string, chapter: number): string {

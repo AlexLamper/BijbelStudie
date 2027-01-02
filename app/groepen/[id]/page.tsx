@@ -351,7 +351,8 @@ export default function GroupDetailPage() {
             </Card>
 
             <AssignmentCard
-              assignment={group.weeklyAssignment}
+              // Mongoose hands a group without an assignment an empty object.
+              assignment={group.weeklyAssignment?.book ? group.weeklyAssignment : null}
               groupId={params.id}
               isLeader={currentUserRole === "leader"}
               onUpdate={fetchGroup}

@@ -1,3 +1,4 @@
+import { bookLabel, refLabel } from '../../../../../lib/i18n/books';
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../lib/mongodb';
@@ -111,7 +112,7 @@ export async function GET(req: Request) {
 
     const baseTokens: CopyTokens = {
       voornaam: firstNameOf(user.name),
-      boek: book,
+      boek: book && bookLabel(book),
       hoofdstuk: chapter,
       volgendHoofdstuk: nextChapter,
       // The shown streak (lib/streak `streakView`), not the stored number,
@@ -130,7 +131,7 @@ export async function GET(req: Request) {
       return {
         ...baseTokens,
         vers: dayTexts[day]?.text ?? undefined,
-        versverwijzing: reference ? notificationReference(reference) : undefined,
+        versverwijzing: reference ? refLabel(notificationReference(reference)) : undefined,
       };
     };
 

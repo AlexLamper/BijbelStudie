@@ -1,3 +1,5 @@
+import { chaptersInDefaultBible } from "../i18n/content"
+
 export const CHAPTER_COUNTS: Record<string, number> = {
   "Genesis": 50, "Exodus": 40, "Leviticus": 27, "Numeri": 36,
   "Deuteronomium": 34, "Jozua": 24, "Richteren": 21, "Ruth": 4,
@@ -17,3 +19,7 @@ export const CHAPTER_COUNTS: Record<string, number> = {
   "1 Petrus": 5, "2 Petrus": 3, "1 Johannes": 5, "2 Johannes": 1,
   "3 Johannes": 1, "Judas": 1, "Openbaring": 22,
 }
+
+// The default Bible of another language may divide these two differently (lib/i18n/content.ts).
+CHAPTER_COUNTS["Joël"] = chaptersInDefaultBible("joel", CHAPTER_COUNTS["Joël"])
+CHAPTER_COUNTS["Maleachi"] = chaptersInDefaultBible("maleachi", CHAPTER_COUNTS["Maleachi"])
