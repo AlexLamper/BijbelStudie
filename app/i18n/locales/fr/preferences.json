@@ -1,0 +1,19 @@
+{
+  "reading_preferences": "Réglages de lecture",
+  "font_size": "Taille du texte",
+  "font_family": "Police",
+  "line_height": "Interligne",
+  "letter_spacing": "Espacement des lettres",
+  "verse_numbers": "Numéros des versets",
+  "high_contrast": "Contraste élevé",
+  "reset_to_default": "Rétablir par défaut",
+  "reset_confirm": "Veux-tu vraiment rétablir tous les réglages de lecture ?",
+  "sans": "Sans",
+  "serif": "Serif",
+  "mono": "Mono",
+  "compact": "Compact",
+  "normal": "Normal",
+  "loose": "Aéré",
+  "tight": "Serré",
+  "wide": "Large"
+}

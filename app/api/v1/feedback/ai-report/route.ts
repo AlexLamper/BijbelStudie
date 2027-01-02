@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n"
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../lib/mongodb';
@@ -34,11 +35,11 @@ export async function POST(req: Request) {
 
     const declaredLength = Number(req.headers.get('content-length') ?? '0');
     if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
-      return errorV1('PAYLOAD_TOO_LARGE', 413, 'Melding is te lang');
+      return errorV1('PAYLOAD_TOO_LARGE', 413, tr("app.api.v1.feedback.ai-report.route.melding-is-te-lang"));
     }
 
     if (consume(PER_USER, auth.id).limited) {
-      return errorV1('RATE_LIMITED', 429, 'Je hebt vandaag al veel meldingen gestuurd. Probeer het morgen opnieuw.');
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.feedback.ai-report.route.veel-meldingen"));
     }
 
     let body: Record<string, unknown> = {};
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
       const parsed = await req.json();
       if (parsed && typeof parsed === 'object') body = parsed as Record<string, unknown>;
     } catch {
-      return errorV1('INVALID_JSON', 400, 'Ongeldige melding');
+      return errorV1('INVALID_JSON', 400, tr("app.api.v1.feedback.ai-report.route.ongeldige-melding"));
     }
 
     const built = buildAiReport(

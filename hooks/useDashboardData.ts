@@ -1,5 +1,7 @@
 "use client"
 
+import { tr } from "../lib/i18n"
+
 import { useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { CHAPTER_COUNTS } from "../lib/data/bible-chapter-counts"
@@ -76,17 +78,17 @@ export interface StudyCounts { lessonsCompleted: number; studiesCompleted: numbe
 export type { DailyVerse }
 export type { StreakLoss }
 
-export const EMPTY_WEEK: WeekDay[] = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"].map(label => ({
+export const EMPTY_WEEK: WeekDay[] = [tr("hooks.useDashboardData.ma"), tr("hooks.useDashboardData.di"), tr("hooks.useDashboardData.wo"), tr("hooks.useDashboardData.do"), tr("hooks.useDashboardData.vr"), tr("hooks.useDashboardData.za"), tr("hooks.useDashboardData.zo")].map(label => ({
   label, count: 0, heightPct: 0, isToday: false, frozen: false,
 }))
 
 export function getGreeting(name: string, date = new Date()): string {
   const h = date.getHours()
-  if (h >= 0 && h < 6) return `Goedenacht, ${name}`
-  if (h < 12) return `Goedemorgen, ${name}`
-  if (h < 18) return `Goedemiddag, ${name}`
-  if (h < 22) return `Goedenavond, ${name}`
-  return `Goedenacht, ${name}`
+  if (h >= 0 && h < 6) return tr("hooks.useDashboardData.goedenacht", { name: name })
+  if (h < 12) return tr("hooks.useDashboardData.goedemorgen", { name: name })
+  if (h < 18) return tr("hooks.useDashboardData.goedemiddag", { name: name })
+  if (h < 22) return tr("hooks.useDashboardData.goedenavond", { name: name })
+  return tr("hooks.useDashboardData.goedenacht", { name: name })
 }
 
 /** "Dinsdag 8 september" - only the first letter raised, unlike CSS `capitalize`. */
@@ -142,7 +144,7 @@ export function useDashboardData() {
   const [greeting, setGreeting] = useState("")
   const [dateLabel, setDateLabel] = useState("")
 
-  const firstName = session?.user?.name?.split(" ")[0] || "Gebruiker"
+  const firstName = session?.user?.name?.split(" ")[0] || tr("hooks.useDashboardData.gebruiker")
 
   // Greeting and date are computed on the client, in the reader's own
   // timezone, and refreshed every minute so they stay right across midnight.

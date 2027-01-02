@@ -1,0 +1,13 @@
+{
+  "title": "Nous contacter",
+  "description": "Écris-nous.",
+  "name": "Nom",
+  "email": "E-mail",
+  "message": "Message",
+  "send": "Envoyer le message",
+  "success_message": "Merci pour ton message. Nous te répondrons dès que possible.",
+  "get_in_touch": "Prendre contact",
+  "contact_info": "Coordonnées",
+  "address": "Adresse",
+  "phone": "Téléphone"
+}

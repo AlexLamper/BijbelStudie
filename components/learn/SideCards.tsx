@@ -84,9 +84,16 @@ function Fact({ art, label, value }: { art: string; label: string; value: string
   );
 }
 
+/** The study type stays the Dutch key in the data; this is what the reader sees. */
+const TYPE_LABELS: Record<string, string> = {
+  Persoon: tr("components.learn.SideCards.persoon"),
+  Gedeelte: tr("components.learn.SideCards.gedeelte"),
+  Onderwerp: tr("components.learn.SideCards.onderwerp"),
+};
+
 export function StudyFactsCard({ onClick, type, count, hours, done }: { onClick: () => void; type: string; count: number; hours: string; done: number }) {
   // Every book study is one bible book; the catalogue calls it "Boek".
-  const kind = type === 'Boek' ? tr("components.learn.SideCards.bijbelboek") : type;
+  const kind = type === 'Boek' ? tr("components.learn.SideCards.bijbelboek") : TYPE_LABELS[type] ?? type;
   return (
     <button
       type="button"

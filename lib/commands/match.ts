@@ -164,9 +164,7 @@ export const GROUP_LABELS: Record<ResultGroupKey, string> = {
 const GROUP_ORDER: CommandItem["group"][] = ["actie", "pagina", "instelling", "hulp"];
 const PER_GROUP = 5;
 const HELP_QUESTION_CAP = 8;
-const QUESTION_WORDS = new Set([
-  "hoe", "wat", "waar", "wanneer", "waarom", "welke", "wie", "kan", "kun", "kunnen", "is", "zijn", "heb", "hebben", "mag", "moet",
-]);
+const QUESTION_WORDS = new Set(tr("lib.commands.match.vraagwoorden").split(", ").map((word) => fold(word)));
 
 export function isQuestionLike(foldedQuery: string): boolean {
   if (foldedQuery.endsWith("?")) return true;

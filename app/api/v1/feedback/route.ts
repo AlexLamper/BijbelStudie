@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n"
 import { requireUser } from '../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../lib/apiV1';
 import connectMongoDB from '../../../../lib/mongodb';
@@ -79,18 +80,18 @@ export async function POST(req: Request) {
 
     const declaredLength = Number(req.headers.get('content-length') ?? '0');
     if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
-      return errorV1('PAYLOAD_TOO_LARGE', 413, 'Bericht is te lang');
+      return errorV1('PAYLOAD_TOO_LARGE', 413, tr("app.api.v1.feedback.route.bericht-is-te-lang"));
     }
 
     if (consume(PER_USER, auth.id).limited) {
-      return errorV1('RATE_LIMITED', 429, 'Je hebt vandaag al veel feedback gestuurd. Bedankt - morgen weer.');
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.feedback.route.vandaag-al-veel-feedback"));
     }
 
     // The declared length is only a hint (a chunked body has none), so the
     // actual text is measured too before it is parsed.
     const raw = await req.text();
     if (raw.length > MAX_BODY_BYTES) {
-      return errorV1('PAYLOAD_TOO_LARGE', 413, 'Bericht is te lang');
+      return errorV1('PAYLOAD_TOO_LARGE', 413, tr("app.api.v1.feedback.route.bericht-is-te-lang"));
     }
     let body: Record<string, unknown>;
     try {
@@ -99,7 +100,7 @@ export async function POST(req: Request) {
         ? (parsed as Record<string, unknown>)
         : {};
     } catch {
-      return errorV1('INVALID_JSON', 400, 'Ongeldige JSON');
+      return errorV1('INVALID_JSON', 400, tr("app.api.v1.feedback.route.ongeldige-json"));
     }
 
     if (typeof body.message !== 'string' || body.message.trim().length === 0) {

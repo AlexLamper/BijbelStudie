@@ -227,7 +227,7 @@ export const PROMPTS: Record<string, PromptDef> = {
     question: tr("lib.feedbackPrompts.ging-deze-quiz-over-wat-je"),
     input: 'choice',
     options: [
-      { key: 'ja', label: 'Ja' },
+      { key: 'ja', label: tr("lib.feedbackPrompts.ja") },
       { key: 'deels', label: tr("lib.feedbackPrompts.deels") },
       { key: 'nee', label: tr("lib.feedbackPrompts.nee") },
     ],

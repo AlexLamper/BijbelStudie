@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n"
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../lib/mongodb';
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
     const auth = await requireUser(req);
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body || typeof body.optedOut !== 'boolean') {
-      return errorV1('MISSING_FIELDS', 400, 'optedOut (true of false) is verplicht');
+      return errorV1('MISSING_FIELDS', 400, tr("app.api.v1.feedback.opt-out.route.optedout-is-verplicht"));
     }
     await connectMongoDB();
     await FeedbackState.updateOne(

@@ -25,6 +25,8 @@ interface Content {
    * BijbelQuiz and BijbelAPI, and days such as biddag and dankdag.
    */
   dutchExtras?: boolean;
+  /** The law there asks for a page naming who runs the site (/impressum). */
+  imprint?: boolean;
   /** Chapter counts of the default Bible that differ from the Dutch ones, by book slug. */
   chapters?: Readonly<Record<string, number>>;
 }
@@ -43,6 +45,7 @@ const PER_LANGUAGE: Partial<Record<Locale, Content>> = {
   de: { defaultBible: "luther1912", bibles: ["luther1912", "kjv", "web"], defaultCommentary: "", commentaries: [],
     defaultBibleName: "Lutherbibel 1912", defaultBibleCode: "LUT",
     chapters: { joel: 4, maleachi: 3 },
+    imprint: true,
     names: [{ id: "luther1912", name: "Lutherbibel 1912", language: "de" }] },
 };
 
@@ -60,6 +63,7 @@ export const HAS_COMMENTARIES = content.commentaries === null || content.comment
 export const HAS_LIBRARY = !!content.dutchExtras;
 export const HAS_SISTER_PRODUCTS = !!content.dutchExtras;
 export const HAS_DUTCH_FEAST_DAYS = !!content.dutchExtras;
+export const HAS_IMPRINT = !!content.imprint;
 /** The Dutch Bible, whose text the daily verse service and the verse numbers in our lessons follow. */
 export const IS_DUTCH_BIBLE = content.defaultBible === NL.defaultBible;
 

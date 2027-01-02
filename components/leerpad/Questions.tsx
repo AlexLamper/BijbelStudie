@@ -44,7 +44,7 @@ function shuffled(n: number, seed: string): number[] {
 // ── Choose ──────────────────────────────────────────────────────────────
 
 export function Choice({ step, stage, locked, onReady }: QuestionProps<'mc'>) {
-  const statement = step.options.length === 2 && step.options[0] === 'Waar' && step.options[1] === 'Onwaar';
+  const statement = step.options.length === 2 && step.options[0] === tr("components.leerpad.Questions.waar") && step.options[1] === tr("components.leerpad.Questions.onwaar");
   const [order] = useState(() => (statement ? [0, 1] : shuffled(step.options.length, step.id)));
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => {
@@ -135,7 +135,7 @@ export function Order({ step, stage, locked, onReady }: QuestionProps<'order'>) 
     <div>
       {tight ? null : (
         <>
-          <Stage kind="Volgorde">{stage}</Stage>
+          <Stage kind={tr("components.leerpad.Questions.volgorde")}>{stage}</Stage>
           <h1 className={`mt-1 ${TITLE}`}>{step.q}</h1>
           <p className={`mb-3.5 mt-[3px] ${SOFT}`}>{tr("components.leerpad.Questions.tik-aan-wat-eerst-komt-dan")}</p>
         </>
@@ -326,7 +326,7 @@ export function Match({ step, stage, locked, onReady }: QuestionProps<'match'>) 
 
   return (
     <div>
-      <Stage kind="Koppelen">{stage}</Stage>
+      <Stage kind={tr("components.leerpad.Questions.koppelen")}>{stage}</Stage>
       <h1 className={`mt-1 ${TITLE}`}>{tr("components.leerpad.Questions.wat-hoort-bij-elkaar")}</h1>
       <p className={`mb-3.5 mt-[3px] ${SOFT}`}>{tr("components.leerpad.Questions.tik-links-en-dan-rechts-op")}</p>
       <div ref={board} className="relative grid grid-cols-2 items-center gap-x-[52px] pb-[3px] sm:gap-x-24">

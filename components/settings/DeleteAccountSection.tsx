@@ -121,7 +121,7 @@ export default function DeleteAccountSection() {
         title={tr("components.settings.DeleteAccountSection.account-definitief-verwijderen")}
         description={tr("components.settings.DeleteAccountSection.dit-kun-je-niet-ongedaan-maken")}
         confirmLabel={tr("components.settings.DeleteAccountSection.account-verwijderen")}
-        pendingLabel="Verwijderen..."
+        pendingLabel={tr("components.settings.DeleteAccountSection.verwijderen-bezig")}
         pending={pending}
         destructive
         confirmDisabled={!ready}

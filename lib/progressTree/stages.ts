@@ -1,3 +1,4 @@
+import { tr } from "../i18n"
 /**
  * The five growth phases: bands of growth steps with a name.
  *
@@ -32,11 +33,11 @@ export type StageDef = {
 };
 
 export const STAGES: readonly StageDef[] = [
-  { id: 'kiem', name: 'Kiem', from: 1, to: 2, blurb: 'Het zaadje is open; de eerste blaadjes staan boven de grond.' },
-  { id: 'zaailing', name: 'Scheut', from: 3, to: 6, blurb: 'Een jonge scheut die houtig wordt, met blad na blad.' },
-  { id: 'jonge_boom', name: 'Jonge boom', from: 7, to: 12, blurb: 'De eerste takken; de kroon krijgt vorm.' },
-  { id: 'volwassen_boom', name: 'Volwassen boom', from: 13, to: 20, blurb: 'Een volle kroon die elke stap breder wordt.' },
-  { id: 'eeuwenoude_boom', name: 'Eeuwenoude boom', from: 21, to: null, blurb: 'Volgroeid. Met elk niveau komt er een jaarring bij.' },
+  { id: 'kiem', name: tr("lib.progressTree.stages.kiem"), from: 1, to: 2, blurb: tr("lib.progressTree.stages.kiem-tekst") },
+  { id: 'zaailing', name: tr("lib.progressTree.stages.scheut"), from: 3, to: 6, blurb: tr("lib.progressTree.stages.scheut-tekst") },
+  { id: 'jonge_boom', name: tr("lib.progressTree.stages.jonge-boom"), from: 7, to: 12, blurb: tr("lib.progressTree.stages.jonge-boom-tekst") },
+  { id: 'volwassen_boom', name: tr("lib.progressTree.stages.volwassen-boom"), from: 13, to: 20, blurb: tr("lib.progressTree.stages.volwassen-boom-tekst") },
+  { id: 'eeuwenoude_boom', name: tr("lib.progressTree.stages.eeuwenoude-boom"), from: 21, to: null, blurb: tr("lib.progressTree.stages.eeuwenoude-boom-tekst") },
 ];
 
 export type Stage = StageDef & {

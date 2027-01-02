@@ -1,0 +1,22 @@
+{
+  "title": "Assinatura concluída",
+  "subtitle": "Boas-vindas ao BibleLeap Pro",
+  "status": "Sua assinatura Pro está ativa.",
+  "message": "Obrigado por assinar o BibleLeap Pro. Agora você pode estudar a Bíblia com mais profundidade.",
+  "features": {
+    "full_access": "Acesso completo",
+    "full_access_desc": "Todo o conteúdo Pro e o material de estudo estão liberados",
+    "advanced": "Mais recursos",
+    "advanced_desc": "Use anotações, marcadores e planos de estudo pessoais",
+    "billing_weekly": "Cobrança semanal",
+    "billing_monthly": "Cobrança mensal",
+    "billing_annual": "Cobrança anual",
+    "billing_weekly_desc": "Sua assinatura renova automaticamente toda semana por € 4,99",
+    "billing_monthly_desc": "Sua assinatura renova automaticamente todo mês",
+    "billing_annual_desc": "Sua assinatura renova automaticamente todo ano por € 79,99"
+  },
+  "reference": "Referência:",
+  "cta_study": "Ir estudar",
+  "cta_courses": "Ver estudos",
+  "verifying": "Verificando sua assinatura..."
+}

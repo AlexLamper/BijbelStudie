@@ -1,0 +1,13 @@
+{
+  "title": "Fale conosco",
+  "description": "Entre em contato com a gente.",
+  "name": "Nome",
+  "email": "E-mail",
+  "message": "Mensagem",
+  "send": "Enviar mensagem",
+  "success_message": "Obrigado pela mensagem. Vamos responder o mais rápido possível.",
+  "get_in_touch": "Entre em contato",
+  "contact_info": "Dados de contato",
+  "address": "Endereço",
+  "phone": "Telefone"
+}

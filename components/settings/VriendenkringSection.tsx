@@ -278,7 +278,7 @@ export default function VriendenkringSection() {
         title={FORGET_CONTACTS_COPY.confirmTitle}
         description={FORGET_CONTACTS_COPY.confirmBody}
         confirmLabel={FORGET_CONTACTS_COPY.confirmAction}
-        pendingLabel="Verwijderen..."
+        pendingLabel={tr("components.settings.VriendenkringSection.verwijderen-bezig")}
         pending={forgetting}
         destructive
       />

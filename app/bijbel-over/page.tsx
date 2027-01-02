@@ -42,9 +42,9 @@ export const metadata: Metadata = buildMetadata({
   keywords: [
     tr("app.bijbel-over.page.wat-zegt-de-bijbel-2"),
     tr("app.bijbel-over.page.wat-zegt-de-bijbel-over"),
-    "bijbelse onderwerpen",
-    "bijbelteksten per onderwerp",
-    "bijbel uitleg",
+    tr("app.bijbel-over.page.zoekwoord-onderwerpen"),
+    tr("app.bijbel-over.page.zoekwoord-teksten-per-onderwerp"),
+    tr("app.bijbel-over.page.zoekwoord-bijbel-uitleg"),
   ],
 });
 

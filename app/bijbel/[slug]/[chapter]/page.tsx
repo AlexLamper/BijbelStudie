@@ -201,7 +201,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
   const position =
     chapterCount === 1
       ? tr("app.bijbel.slug.chapter.page.het-enige-hoofdstuk-van", { name: bookLabel(book.name), verseCount: verseCount })
-      : tr("app.bijbel.slug.chapter.page.van-in", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: chapterCount, name: bookLabel(book.name), verseCount: verseCount });
+      : tr("app.bijbel.slug.chapter.page.van-in", { hoofdstuk: isPsalm ? tr("app.bijbel.slug.chapter.page.psalm") : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: chapterCount, name: bookLabel(book.name), verseCount: verseCount });
 
   return (
     <ContentShell crumbs={crumbs}>
@@ -340,7 +340,7 @@ export default async function BijbelHoofdstukPage({ params }: PageProps) {
                 <Fact label={tr("app.bijbel.slug.chapter.page.plaats-in-het-boek")}>
                   {chapterCount === 1
                     ? tr("app.bijbel.slug.chapter.page.het-enige-hoofdstuk")
-                    : tr("app.bijbel.slug.chapter.page.van", { hoofdstuk: isPsalm ? "Psalm" : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: chapterCount, laatste: n === chapterCount ? (isPsalm ? tr("app.bijbel.slug.chapter.page.de-laatste") : tr("app.bijbel.slug.chapter.page.het-laatste")) : "" })}
+                    : tr("app.bijbel.slug.chapter.page.van", { hoofdstuk: isPsalm ? tr("app.bijbel.slug.chapter.page.psalm") : tr("app.bijbel.slug.chapter.page.hoofdstuk"), n: n, chapters: chapterCount, laatste: n === chapterCount ? (isPsalm ? tr("app.bijbel.slug.chapter.page.de-laatste") : tr("app.bijbel.slug.chapter.page.het-laatste")) : "" })}
                 </Fact>
               </dl>
 

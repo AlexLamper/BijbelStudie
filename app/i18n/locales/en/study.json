@@ -1,0 +1,208 @@
+{
+  "page_title": "Study the Bible",
+  "select_passage": "Choose a passage",
+  "translation": "Translation",
+  "loading_translations": "Loading translations...",
+  "no_translations": "No translations",
+  "select_translation": "Choose translation",
+  "loading_books": "Loading books...",
+  "no_books": "No books",
+  "select_book": "Choose book",
+  "loading_chapters": "Loading chapters...",
+  "no_chapters": "No chapters",
+  "select_chapter": "Choose chapter",
+  "previous_chapter": "Previous chapter",
+  "next_chapter": "Next chapter",
+  "print_download": "Print or download",
+  "download_chapter": "Download chapter",
+  "download_verse": "Download verse",
+  "download_options": "Download options",
+  "download_as_pdf": "Download as PDF",
+  "study_materials": "Study materials",
+  "bible_text": "Bible text",
+  "comparison_view": "Compare view",
+  "add_bookmark": "Add bookmark",
+  "remove_bookmark": "Remove bookmark",
+  "bookmarks": "Bookmarks",
+  "play_audio": "Play audio",
+  "pause_audio": "Pause audio",
+  "keyboard_shortcuts": "Keyboard shortcuts",
+  "no_translations_available": "No translations available.",
+  "no_books_available": "No books available for this translation.",
+  "no_commentary_for_chapter": "No commentary from “{{source}}” for this chapter.",
+  "select_book_chapter": "Choose a book and chapter to start reading.",
+  "select_translation_start": "Choose a Bible translation to start studying.",
+  "ready_to_study": "Ready to dig deeper into God's Word",
+  "read_scripture": "Read the Bible",
+  "explore_bible": "Explore the Bible at your own pace",
+  "daily_reading": "Daily reading",
+  "reading_plan_context": "Reading from a plan",
+  "day": "Day",
+  "back_to_plan": "Back to plan",
+  "follow_plan_reading": "Follow your reading plan",
+  "reading_progress": "Reading progress",
+  "mark_complete": "Mark as done",
+  "day_marked_complete": "Day marked as done.",
+  "error_marking_complete": "Couldn't mark the day as done",
+  "tabs": {
+    "inductive_study": "Inductive study",
+    "commentary": "Commentary",
+    "crossrefs": "Cross-references",
+    "historical": "Historical context",
+    "general_info": "Overview",
+    "related": "Related verses",
+    "notes": "My notes",
+    "original": "Original text"
+  },
+  "thinking_question": {
+    "title": "Question to think about",
+    "default_text": "What does this passage say about God's character and his relationship with people? How can we live out these truths every day?"
+  },
+  "explanation": {
+    "title": "What does this passage say about creation?",
+    "intro": "tells about God's work of creation. But what does it mean for us today? How can we apply this text to our life and view of the world?",
+    "commentary_title": "Commentary",
+    "commentary_text": "tells about God's work of creation. The seven days form the first week of God's work. The words “God”, “create” and “heaven and earth” appear at the beginning and, in reverse order, at the end of this passage.",
+    "creation_text": "Creation unfolds in a rising series of events, in a different order than today's theory of evolution. Humans do not come from animals through chance and survival of the fittest, but came into being through God's creating words."
+  },
+  "historical": {
+    "loading": "Loading overview...",
+    "general_info_title": "Overview: {{book}}",
+    "premium_title": "Pro content",
+    "premium_desc": "Unlock detailed historical context, themes and background for every book of the Bible with BibleLeap Pro.",
+    "upgrade_button": "Upgrade to Pro",
+    "preview_text": "The book of {{book}} is an essential part of the biblical story...",
+    "no_info": "There's no overview for this book yet.",
+    "title": "Historical context of",
+    "time_period": "Time period",
+    "time_period_text": "Genesis was written in the setting of the ancient Near East, probably in the time of Moses (around 1400 BC).",
+    "cultural_background": "Cultural background",
+    "cultural_background_text": "The creation account differs from other ancient Near Eastern creation myths in its belief in one God and the dignity of humankind.",
+    "literary_context": "Literary context",
+    "literary_context_text": "Genesis 1-11 forms the “primeval history” that lays the foundation for the stories of the patriarchs that follow.",
+    "original_languages": "Original languages",
+    "hebrew_greek_tools": "Hebrew and Greek tools",
+    "timeline": "Historical timeline",
+    "maps_context": "Maps and culture"
+  },
+  "related_verses": {
+    "title": "Related passages",
+    "john_1": "In the beginning was the Word, and the Word was with God, and the Word was God.",
+    "john_1_theme": "Theme: creation through the Word",
+    "psalm_33": "By the word of the LORD the heavens were made, and all the stars by the breath of His mouth.",
+    "psalm_33_theme": "Theme: God's creating word",
+    "hebrews_11": "By faith we understand that the universe was formed at God’s command, so that what is seen was not made out of what was visible.",
+    "hebrews_11_theme": "Theme: faith in creation"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "next_chapter": "→ Next chapter",
+    "prev_chapter": "← Previous chapter",
+    "bookmark": "B - Bookmark on/off",
+    "download": "D - Download",
+    "play_audio": "Space - Play/pause audio",
+    "search": "/ - Search"
+  },
+  "inductive": {
+    "title": "Inductive study",
+    "subtitle": "A step-by-step way to study the Bible",
+    "step": "Step",
+    "observe": {
+      "title": "Observe",
+      "subtitle": "What do you see?",
+      "description": "Read the text carefully and notice what it actually says.",
+      "questions": {
+        "who": "Who are the main people?",
+        "what": "What happens?",
+        "when": "When does it happen?",
+        "where": "Where does it happen?",
+        "why": "Why does it happen?",
+        "how": "How does it happen?"
+      },
+      "notes_placeholder": "Write your observations here..."
+    },
+    "interpret": {
+      "title": "Interpret",
+      "subtitle": "What does it mean?",
+      "description": "Discover the meaning of what you observed.",
+      "tools": {
+        "context": "Context",
+        "cross_references": "Cross-references",
+        "word_study": "Word study",
+        "commentary": "Commentary"
+      },
+      "questions": {
+        "main_point": "What is the main point of this passage?",
+        "principles": "What principles do you learn?",
+        "meaning": "What would this have meant to its first readers?"
+      },
+      "notes_placeholder": "Write your interpretation here..."
+    },
+    "apply": {
+      "title": "Apply",
+      "subtitle": "How will you apply it?",
+      "description": "Put these truths into practice in your daily life.",
+      "categories": {
+        "personal": "Personal",
+        "relational": "Relationships",
+        "spiritual": "Spiritual"
+      },
+      "questions": {
+        "lessons": "What can I learn from this?",
+        "changes": "What do I need to change?",
+        "actions": "What concrete steps will I take?"
+      },
+      "notes_placeholder": "Write your application here..."
+    },
+    "progress": {
+      "completed_steps": "Completed steps",
+      "save_progress": "Save progress",
+      "load_progress": "Load progress"
+    }
+  },
+  "cross_references": {
+    "panel_title": "Cross-references · {{ref}}",
+    "expand": "Show all {{n}}",
+    "collapse": "Show less",
+    "navigate": "Go to passage",
+    "back": "Back to {{ref}}",
+    "empty": "No cross-references for this verse.",
+    "error": "Couldn't load cross-references.",
+    "numbering_fallback": "Verse numbering may differ in this translation.",
+    "sort_hint": "Most relevant first",
+    "open_in_lezen": "Open in reader",
+    "missing_target": "This verse is missing in this translation.",
+    "offline": "Not available offline",
+    "tab_intro": "Other Bible texts that speak about the same thing.",
+    "chapter_empty": "No cross-references in this chapter.",
+    "passage_empty": "No cross-references in this passage.",
+    "verse_heading": "Verse {{n}}",
+    "loading": "Loading cross-references…",
+    "aria": {
+      "verse_actions": "Actions for verse {{n}}",
+      "toggle": "Cross-references for verse {{n}}",
+      "expand_row": "Show the text of {{ref}}",
+      "collapse_row": "Hide the text of {{ref}}",
+      "jump_to_verse": "Jump to verse {{n}} in the text"
+    }
+  },
+  "file_type": "File type",
+  "study_self_title": "Study the Bible yourself",
+  "study_self_description": "Open the study page to read, take notes and highlight verses.",
+  "start_study": "Start study",
+  "studies_completed": "Studies completed",
+  "notes_made": "Notes made",
+  "last_active": "Last active",
+  "last_activity_example": "Genesis 3 - 2 hours ago",
+  "geo_images": {
+    "locations_in_chapter": "Places in this chapter",
+    "locations_in_book_chapter": "Places in {{book}} {{chapter}}",
+    "view_details": "View details",
+    "mentioned_in": "Mentioned in:",
+    "description": "Description",
+    "modern_id": "Modern name:",
+    "credit": "Credit:",
+    "view_source": "View source",
+    "error_loading": "Couldn't load the pictures of these places"
+  }
+}

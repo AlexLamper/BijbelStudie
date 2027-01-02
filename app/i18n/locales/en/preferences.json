@@ -1,0 +1,19 @@
+{
+  "reading_preferences": "Reading preferences",
+  "font_size": "Font size",
+  "font_family": "Font",
+  "line_height": "Line height",
+  "letter_spacing": "Letter spacing",
+  "verse_numbers": "Verse numbers",
+  "high_contrast": "High contrast",
+  "reset_to_default": "Reset to default",
+  "reset_confirm": "Are you sure you want to reset all reading preferences to default?",
+  "sans": "Sans",
+  "serif": "Serif",
+  "mono": "Mono",
+  "compact": "Compact",
+  "normal": "Normal",
+  "loose": "Loose",
+  "tight": "Tight",
+  "wide": "Wide"
+}

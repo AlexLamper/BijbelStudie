@@ -1,3 +1,4 @@
+import { tr } from "./i18n"
 import { BRAND } from "./i18n/brand";
 /**
  * The "Tekst van de dag" share image: a 1080 x 1920 portrait PNG (the 9:16 of
@@ -286,7 +287,7 @@ export async function renderDailyVerseShareImage(input: ShareImageInput): Promis
 /** `tekst-van-de-dag-20260930.png`, from the local calendar day. */
 export function shareFileName(date = new Date()): string {
   const two = (n: number) => String(n).padStart(2, '0');
-  return `tekst-van-de-dag-${date.getFullYear()}${two(date.getMonth() + 1)}${two(date.getDate())}.png`;
+  return `${tr("lib.dailyVerseShareImage.bestandsnaam")}-${date.getFullYear()}${two(date.getMonth() + 1)}${two(date.getDate())}.png`;
 }
 
 /**

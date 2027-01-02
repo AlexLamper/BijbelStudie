@@ -1,3 +1,4 @@
+import { bookLabel } from '../i18n/books';
 /**
  * Static reading schedules for "Bijbel in een jaar" (DAILY_HABIT_PLAN.md §4).
  *
@@ -238,8 +239,8 @@ function fillEmptyDays(ends: number[][], days: number): void {
 }
 
 function displayName(ref: BibleYearRef, plural: boolean): string {
-  if (ref.code === 'PS') return plural ? 'Psalmen' : 'Psalm';
-  return ref.book;
+  if (ref.code === 'PS') return plural ? tr("lib.bibleYear.schedule.psalmen") : tr("lib.bibleYear.schedule.psalm");
+  return bookLabel(ref.book);
 }
 
 /** "Genesis 4-6", "Psalm 5", "Psalmen 5-6", "Genesis 50 - Exodus 2". */

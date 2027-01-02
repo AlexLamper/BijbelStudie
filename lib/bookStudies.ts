@@ -1,3 +1,4 @@
+import { genreLabel } from './chapterPages';
 import { bookLabel } from "./i18n/books";
 import { tr } from "./i18n";
 import { BIBLE_BOOKS, getBibleBook, readerBookName, type BibleBook } from './content/bibleBooks';
@@ -246,7 +247,7 @@ export const CATALOGUE_ENTRIES: CatalogueEntry[] = [
   ...BOOK_STUDY_ENTRIES.map(({ book, study }) => ({
     study,
     book,
-    kind: book.genre,
+    kind: genreLabel(book.genre),
     category: (book.testament === 'oude-testament' ? 'ot' : 'nt') as StudyCategory,
     lessonCount: study.lessons.length,
     avgMinutes: avgMinutesOf(study),
@@ -255,7 +256,7 @@ export const CATALOGUE_ENTRIES: CatalogueEntry[] = [
     const isPerson = study.type === 'Persoon';
     return {
       study,
-      kind: isPerson ? 'Persoon' : study.type === 'Gedeelte' ? 'Gedeelte' : tr("lib.bookStudies.thema"),
+      kind: isPerson ? tr("components.learn.SideCards.persoon") : study.type === 'Gedeelte' ? tr("components.learn.SideCards.gedeelte") : tr("lib.bookStudies.thema"),
       category: (isPerson ? 'personen' : 'themas') as StudyCategory,
       lessonCount: study.lessons.length,
       avgMinutes: avgMinutesOf(study),

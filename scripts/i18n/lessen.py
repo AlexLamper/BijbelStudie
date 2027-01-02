@@ -3,14 +3,21 @@
 
   lessen.py pak   <boek> [taal]   lib/leerpad/lessons/<boek>.json -> <werk>/<taal>/<boek>.nl.json   {sleutel: tekst}
   lessen.py keur  <boek> [taal]   checks <werk>/<taal>/<boek>.json against it, prints every fault, exit 1
-  lessen.py bouw  <boek> [taal]   keur, then writes lib/leerpad/lessons.<taal>/<boek>.json
+  lessen.py bouw  <boek> [taal]   keur, then writes lib/leerpad/lessons.<taal>/<boek>.json and keeps the source in data-intl/<taal>/lessen
   lessen.py stand [taal]          which books are done
+  lessen.py lijst <boek> <taal> [van-tot]   what a writer reads: per lesson the chapter in the Bible of the language, then
+                                  numbered lines "12|Dutch text" (* = right answer) -> <werk>/<taal>/<boek>.<van-tot>.lees.txt
+  lessen.py lees  <boek> <taal> [van-tot]   the same for a checker, with the finished text instead of the Dutch
+  lessen.py voeg  <boek> <taal>   merges the writers' <boek>.<van-tot>.txt and the checkers' <boek>.<van-tot>.fix.txt
+                                  ("12|text" per line) into <boek>.json
+  lessen.py klaar [taal]          fills an empty <werk>: the Bible of the language (bijbel.json, {boek: {hoofdstuk: tekst
+                                  with verse numbers}}) and the sources in data-intl/<taal>/lessen
 
 Ids, answers, passages, icons and places are never given to a writer, so they
 cannot change. References ("Habakuk 1:5-11") are written by the script.
 <werk> is $WERK_LESSEN or /tmp/lessen; the finished files are committed.
 """
-import json, os, re, sys
+import difflib, json, os, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -113,11 +120,61 @@ def keur(boek, taal):
     bijbel = WERK / taal / "bijbel.json"
     if bijbel.exists():
         kaal = lambda s: re.sub(r"[^\wäöüßéèêàâçñáíóú]+", " ", s.lower()).strip()
-        tekst = kaal(" ".join(json.loads(bijbel.read_text()).get(data["book"], {"": ""}).values()))
+        tekst = kaal(re.sub(r"\[\d+\]", "", " ".join(json.loads(bijbel.read_text()).get(data["book"], {"": ""}).values())))
         for k, w in new.items():
             for q in re.findall({"de": r"„([^“]{12,})“", "es": r"«([^»]{12,})»", "fr": r"«\s*([^»]{12,}?)\s*»"}.get(taal, r"“([^”]{12,})”"), w):
                 if kaal(q) not in tekst: let_op.append(f"CITAAT niet letterlijk in {data['book']} {k}: {q[:90]}")
     return fout, let_op, new
+
+
+ALIAS = {"1 Korinthe": "1 Corinthiërs", "2 Korinthe": "2 Corinthiër", "Kolossenzen": "Colossenzen"}
+
+
+def lijst(boek, taal, bereik, nieuw):
+    """Keys are long and a writer repeats them, so a writer sees line numbers: the place in te_schrijven()."""
+    nl = te_schrijven(boek, taal); data, _ = proza(boek)
+    klaar = json.loads((WERK / taal / f"{boek}.json").read_text()) if nieuw else nl
+    bijbel = json.loads((WERK / taal / "bijbel.json").read_text())[data["book"]]
+    van, tot = map(int, bereik.split("-")) if bereik else (1, 999)
+    uit, les, vorige = [], None, None
+    for n, k in enumerate(nl, 1):
+        d = k.split(".")
+        if not van <= int(d[0]) <= tot: continue
+        if d[0] != les:
+            les = d[0]; l = data["lessons"][les]; h = str(l.get("chapter", les))
+            uit += ["", f"##### LES {les} ({data['book']} {h}) - BIJBELTEKST", bijbel.get(h, "(zie het vorige hoofdstuk, deze bijbel telt anders)"), "--- TEKSTEN"]
+        if d[:3] != vorige: uit.append(""); vorige = d[:3]
+        ster = ""
+        if d[-2] == "options":
+            node = data["lessons"]
+            for x in d[:-2]: node = node[int(x)] if isinstance(node, list) else node[x]
+            ster = "*" if node["answer"] == int(d[-1]) else "-"
+        elif d[1] == "steps" and d[-1] in ("title", "q", "label", "exp", "reply", "wise"): ster = d[-1] + ": " if nieuw else ""
+        uit.append(f"{n}|{ster}{klaar.get(k, '')}")
+    f = WERK / taal / f"{boek}.{bereik or 'alles'}.{'nakijk' if nieuw else 'lees'}.txt"; f.write_text("\n".join(uit)); print(f, f.stat().st_size // 1000, "kB")
+
+
+def voeg(boek, taal):
+    keys = list(te_schrijven(boek, taal)); doel = WERK / taal / f"{boek}.json"
+    new = json.loads(doel.read_text()) if doel.exists() else {}
+    namen = [f for f in (WERK / taal).glob(f"{boek}.*.txt") if not f.name.endswith((".lees.txt", ".nakijk.txt"))]
+    for f in sorted(namen, key=lambda f: f.name.endswith(".fix.txt")):
+        for regel in f.read_text().splitlines():
+            m = re.match(r"\s*(\d+)\|[*-]?\s*(.*\S)", regel)
+            if m and 1 <= int(m[1]) <= len(keys):
+                k = keys[int(m[1]) - 1]
+                # A checker who miscounts would put a good sentence in the wrong place.
+                if f.name.endswith(".fix.txt") and k in new:
+                    lijkt = lambda x: difflib.SequenceMatcher(None, new.get(x, ""), m[2], autojunk=False).ratio()
+                    beste = max(keys, key=lambda x: lijkt(x) if abs(int(x.split(".")[0]) - int(k.split(".")[0])) < 2 else 0) if lijkt(k) < 0.45 else k
+                    if beste != k and lijkt(beste) > 0.6: print(f"VERKEERD NUMMER {m[1]} -> {keys.index(beste) + 1}: {m[2][:80]}"); k = beste
+                    elif beste != k: print(f"HEEL ANDERS {m[1]}: {new[k][:90]} -> {m[2][:90]}")
+                new[k] = m[2]
+            elif regel.strip(): print("niet gelezen:", f.name, regel[:80])
+    new = {k: new[k] for k in keys if k in new}
+    doel.write_text(json.dumps(new, ensure_ascii=False, indent=0))
+    for f in namen: f.rename(f.with_suffix(".klaar"))
+    print(f"{boek}: {len(new)} van {len(keys)} teksten")
 
 
 def ref(tekst, taal):
@@ -155,6 +212,8 @@ def bouw(boek, taal):
         else: node[delen[-1]] = waarde
     doel = REPO / f"lib/leerpad/lessons.{taal}"; doel.mkdir(exist_ok=True)
     (doel / f"{boek}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    bron = REPO / f"data-intl/{taal}/lessen"; bron.mkdir(parents=True, exist_ok=True)
+    (bron / f"{boek}.json").write_text((WERK / taal / f"{boek}.json").read_text())
     print(f"{boek}: {len(data['lessons'])} lessen gebouwd, {len(let_op)} aandachtspunten")
 
 
@@ -167,6 +226,23 @@ if __name__ == "__main__":
             ok = (REPO / f"lib/leerpad/lessons.{taal}" / f.name).exists(); klaar += n if ok else 0
             print("x" if ok else ".", f.stem, n)
         print(f"{klaar} van {tot} lessen in {taal}")
+    elif doe in ("lijst", "lees"): lijst(boek, taal or "de", (sys.argv[4:] + [""])[0], doe == "lees")
+    elif doe == "voeg": voeg(boek, taal or "de")
+    elif doe == "klaar":
+        import gzip, shutil
+        taal = boek or "de"; (WERK / taal).mkdir(parents=True, exist_ok=True); bron = REPO / "data-intl" / taal
+        mjs = (REPO / "scripts/i18n/voorbereid.mjs").read_text()
+        rij = lambda naam, op: re.sub(r'"\s*\+\s*"', "", re.search(rf'const {naam} = \("(.*?)"\)\.split', mjs, re.S)[1]).split(op)
+        namen = [x.strip() for x in rij("BOEKEN", "|")]; codes = [x for x in rij("CODES", " ") if x]
+        t = json.load(gzip.open(bron / json.loads((bron / "bijbels.json").read_text())[0]["file"])); t = t.get("books", t)
+        assert len(namen) == len(codes) == 66
+        uit = {n: {h: " ".join(f"[{v}] {x}" for v, x in vs.items()) for h, vs in t[c].items()} for n, c in zip(namen, codes)}
+        uit.update({a: uit[b] for a, b in ALIAS.items()})
+        mis = {json.loads(f.read_text())["book"] for f in NL.glob("*.json")} - set(uit)
+        (WERK / taal / "bijbel.json").write_text(json.dumps(uit, ensure_ascii=False, indent=1))
+        for f in (bron / "lessen").glob("*.json") if (bron / "lessen").exists() else []:
+            if not (WERK / taal / f.name).exists(): shutil.copy(f, WERK / taal / f.name)
+        print("boeken zonder bijbeltekst:", sorted(mis) or "geen")
     elif doe == "pak":
         taal = taal or "de"; (WERK / taal).mkdir(parents=True, exist_ok=True)
         t = te_schrijven(boek, taal); (WERK / taal / f"{boek}.nl.json").write_text(json.dumps(t, ensure_ascii=False, indent=0))

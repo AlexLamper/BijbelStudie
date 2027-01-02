@@ -1,0 +1,19 @@
+{
+  "reading_preferences": "Preferências de leitura",
+  "font_size": "Tamanho da letra",
+  "font_family": "Fonte",
+  "line_height": "Altura da linha",
+  "letter_spacing": "Espaço entre letras",
+  "verse_numbers": "Números dos versículos",
+  "high_contrast": "Alto contraste",
+  "reset_to_default": "Restaurar padrão",
+  "reset_confirm": "Tem certeza de que quer restaurar todas as preferências de leitura?",
+  "sans": "Sans",
+  "serif": "Serif",
+  "mono": "Mono",
+  "compact": "Compacto",
+  "normal": "Normal",
+  "loose": "Amplo",
+  "tight": "Apertado",
+  "wide": "Largo"
+}

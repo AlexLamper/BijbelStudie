@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n"
 import { type NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../../lib/authOptions"
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.email) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.subscription.cancel.route.niet-ingelogd") }, { status: 401 })
     }
 
     const body = await req.json().catch(() => ({}))
@@ -78,11 +79,11 @@ export async function POST(req: NextRequest) {
       }>()
 
     if (!user) {
-      return NextResponse.json({ error: "Gebruiker niet gevonden" }, { status: 404 })
+      return NextResponse.json({ error: tr("app.api.subscription.cancel.route.gebruiker-niet-gevonden") }, { status: 404 })
     }
 
     if (!user.subscribed || !user.stripeSubscriptionId) {
-      return NextResponse.json({ error: "Geen actief abonnement" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.subscription.cancel.route.geen-actief-abonnement") }, { status: 400 })
     }
 
     const subscription = await stripe.subscriptions.update(user.stripeSubscriptionId, {
@@ -141,12 +142,12 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Je abonnement loopt door tot het einde van de periode",
+      message: tr("app.api.subscription.cancel.route.loopt-door-tot-einde"),
       cancelDate: currentPeriodEnd,
     })
   } catch (error) {
     console.error("[subscription/cancel] Failed:", error)
-    return NextResponse.json({ error: "Opzeggen mislukt" }, { status: 500 })
+    return NextResponse.json({ error: tr("app.api.subscription.cancel.route.opzeggen-mislukt") }, { status: 500 })
   }
 }
 

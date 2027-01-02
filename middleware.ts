@@ -100,7 +100,7 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Always set Dutch
+  // Always the language of this build (Dutch unless set otherwise)
   const response = NextResponse.next();
   if (req.cookies.get(cookieName)?.value !== fallbackLng) {
     response.cookies.set(cookieName, fallbackLng, {

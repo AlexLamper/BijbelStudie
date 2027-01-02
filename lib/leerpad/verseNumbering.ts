@@ -1,3 +1,4 @@
+import { tr } from "../i18n"
 /**
  * The lessons count verses the way the Statenvertaling does. The Dutch
  * translations of that line (SV, HSV, OpenVertaling, NBG 1951) agree; the ones in
@@ -136,5 +137,5 @@ export function versePieces(version: string, passage: Passage, lessonBook: strin
 
 /** "Psalmen 51:1-2", or "Job 38:39-41 en 39:1-2". */
 export function piecesLabel(book: string, pieces: VersePiece[]): string {
-  return `${book} ${pieces.map((p) => `${p.chapter}:${p.from}${p.from === p.to ? '' : `-${p.to}`}`).join(' en ')}`;
+  return `${book} ${pieces.map((p) => `${p.chapter}:${p.from}${p.from === p.to ? '' : `-${p.to}`}`).join(tr("lib.leerpad.verseNumbering.en"))}`;
 }

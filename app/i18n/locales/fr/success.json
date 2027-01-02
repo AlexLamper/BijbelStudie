@@ -1,0 +1,22 @@
+{
+  "title": "Abonnement confirmé",
+  "subtitle": "Bienvenue dans BibleLeap Pro",
+  "status": "Ton abonnement Pro est maintenant actif.",
+  "message": "Merci de t’être abonné à BibleLeap Pro. Tu peux maintenant étudier la Bible plus en profondeur.",
+  "features": {
+    "full_access": "Accès complet",
+    "full_access_desc": "Tout le contenu Pro et les outils d’étude sont débloqués",
+    "advanced": "Plus de fonctions",
+    "advanced_desc": "Utilise les notes, les signets et les plans d’étude personnels",
+    "billing_weekly": "Paiement hebdomadaire",
+    "billing_monthly": "Paiement mensuel",
+    "billing_annual": "Paiement annuel",
+    "billing_weekly_desc": "Ton abonnement est renouvelé automatiquement chaque semaine pour 4,99 €",
+    "billing_monthly_desc": "Ton abonnement est renouvelé automatiquement chaque mois",
+    "billing_annual_desc": "Ton abonnement est renouvelé automatiquement chaque année pour 79,99 €"
+  },
+  "reference": "Référence :",
+  "cta_study": "Aller étudier",
+  "cta_courses": "Découvrir les études",
+  "verifying": "Vérification de l’abonnement..."
+}

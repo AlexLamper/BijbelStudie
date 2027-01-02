@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
     if (cap === null || cap <= 0) return jsonV1({ allowed: false, mode: 'free', feature });
 
     const rawKey = typeof body?.key === 'string' ? body.key : '';
-    if (!rawKey.trim()) return errorV1('MISSING_KEY', 400, 'key ontbreekt.');
+    if (!rawKey.trim()) return errorV1('MISSING_KEY', 400, tr("app.api.v1.allowance.route.key-ontbreekt"));
     // The commentary routes key a chapter as "book:chapter" (lib/studyAllowance);
     // the grondtekst sends the same, so one chapter is one slot whichever of
     // the two was opened first.

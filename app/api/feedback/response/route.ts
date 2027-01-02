@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n"
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 
@@ -33,10 +34,10 @@ export async function POST(req: Request) {
   }
 
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
-  if (!body) return NextResponse.json({ message: "Ongeldige aanvraag" }, { status: 400 })
+  if (!body) return NextResponse.json({ message: tr("app.api.feedback.response.route.ongeldige-aanvraag") }, { status: 400 })
 
   const promptId = typeof body.promptId === "string" ? body.promptId : ""
-  if (!promptId) return NextResponse.json({ message: "promptId is verplicht" }, { status: 400 })
+  if (!promptId) return NextResponse.json({ message: tr("app.api.feedback.response.route.promptid-is-verplicht") }, { status: 400 })
 
   await connectMongoDB()
   const user = await User.findOne({ email: session.user.email }).select("_id").lean<{ _id: unknown }>()

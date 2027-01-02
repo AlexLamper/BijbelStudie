@@ -1,3 +1,5 @@
+import { refLabel } from '../i18n/books';
+import { tr } from "../i18n"
 /**
  * What the tree gains with level, beyond size.
  *
@@ -24,12 +26,12 @@ export const TRAIT_LEVELS: Record<TreeTrait, number> = {
 
 const TRAIT_ORDER: TreeTrait[] = ['blossom', 'fruit', 'twin', 'seasons'];
 
-/** Dutch, one line, shown on the Groei timeline next to the level it arrives at. */
+/** One line, shown on the Groei timeline next to the level it arrives at. */
 export const TRAIT_LABELS: Record<TreeTrait, string> = {
-  blossom: 'Bloesem in het voorjaar',
-  fruit: 'De eerste vrucht van de Geest',
-  twin: 'Een tweede stam',
-  seasons: 'Zeldzame seizoenen: sneeuw en bloesemstorm',
+  blossom: tr("lib.progressTree.traits.bloesem"),
+  fruit: tr("lib.progressTree.traits.eerste-vrucht"),
+  twin: tr("lib.progressTree.traits.tweede-stam"),
+  seasons: tr("lib.progressTree.traits.seizoenen"),
 };
 
 export function traitsForLevel(level: number): TreeTrait[] {
@@ -64,15 +66,15 @@ export function traitAtLevel(level: number): TreeTrait | null {
 export type SpiritFruit = { name: string; reference: string; level: number };
 
 const FRUIT_NAMES = [
-  'Liefde',
-  'Blijdschap',
-  'Vrede',
-  'Geduld',
-  'Vriendelijkheid',
-  'Goedheid',
-  'Geloof',
-  'Zachtmoedigheid',
-  'Zelfbeheersing',
+  tr("lib.progressTree.traits.liefde"),
+  tr("lib.progressTree.traits.blijdschap"),
+  tr("lib.progressTree.traits.vrede"),
+  tr("lib.progressTree.traits.geduld"),
+  tr("lib.progressTree.traits.vriendelijkheid"),
+  tr("lib.progressTree.traits.goedheid"),
+  tr("lib.progressTree.traits.geloof"),
+  tr("lib.progressTree.traits.zachtmoedigheid"),
+  tr("lib.progressTree.traits.zelfbeheersing"),
 ];
 
 export const FRUIT_REFERENCE = 'Galaten 5:22-23';
@@ -91,7 +93,7 @@ export function fruitLevel(index: number): number {
 export function allFruits(): SpiritFruit[] {
   return FRUIT_NAMES.map((name, index) => ({
     name,
-    reference: FRUIT_REFERENCE,
+    reference: refLabel(FRUIT_REFERENCE),
     level: fruitLevel(index),
   }));
 }

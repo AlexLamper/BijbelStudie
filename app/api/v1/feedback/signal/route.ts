@@ -1,3 +1,4 @@
+import { tr } from "../../../../../lib/i18n"
 import { requireUser } from '../../../../../lib/apiAuth';
 import { corsPreflight, errorV1, handleV1Error, jsonV1 } from '../../../../../lib/apiV1';
 import connectMongoDB from '../../../../../lib/mongodb';
@@ -30,23 +31,23 @@ export async function POST(req: Request) {
   try {
     const declaredLength = Number(req.headers.get('content-length') ?? '0');
     if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
-      return errorV1('PAYLOAD_TOO_LARGE', 413, 'Te groot');
+      return errorV1('PAYLOAD_TOO_LARGE', 413, tr("app.api.v1.feedback.signal.route.te-groot"));
     }
 
     const auth = await requireUser(req);
 
     if (consume(SIGNAL_RATE, signalRateKey(auth.id, clientIp(req))).limited) {
-      return errorV1('RATE_LIMITED', 429, 'Te veel reacties achter elkaar. Probeer het later opnieuw.');
+      return errorV1('RATE_LIMITED', 429, tr("app.api.v1.feedback.signal.route.te-veel-reacties"));
     }
 
     const raw = await req.text();
-    if (raw.length > MAX_BODY_BYTES) return errorV1('PAYLOAD_TOO_LARGE', 413, 'Te groot');
+    if (raw.length > MAX_BODY_BYTES) return errorV1('PAYLOAD_TOO_LARGE', 413, tr("app.api.v1.feedback.signal.route.te-groot"));
     let body: Record<string, unknown> = {};
     try {
       const parsed: unknown = raw ? JSON.parse(raw) : {};
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) body = parsed as Record<string, unknown>;
     } catch {
-      return errorV1('INVALID_JSON', 400, 'Ongeldige JSON');
+      return errorV1('INVALID_JSON', 400, tr("app.api.v1.feedback.signal.route.ongeldige-json"));
     }
 
     const built = buildSignal(

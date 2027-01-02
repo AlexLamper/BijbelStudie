@@ -139,7 +139,7 @@ export default function PathScreen({
       return;
     }
     // Something new needs energy; a finished lesson can always be reread.
-    if (empty && !(node.kind === 'lesson' && node.state === 'done') && !node.button.startsWith('Verder')) {
+    if (empty && !(node.kind === 'lesson' && node.state === 'done') && node.button !== tr("lib.learn.state.verder-met-de-les-15-xp")) {
       setSheet('energy');
       return;
     }

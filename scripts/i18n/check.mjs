@@ -20,6 +20,8 @@ const edge = s => `${/^\s/.test(s)}${/\s$/.test(s)}`;
 /** Words that exist in Dutch and not in the other languages we ship. */
 // Words that are Dutch and nothing else in the languages we make ("je" is French and German too).
 const DUTCH = /\b(het|een|jouw|niet|jij|wordt|hebt|geen|deze|naar|nog|lees|versen|versie|versies|hoofdstuk(ken)?|uitleg|bijbelstudie)\b/i;
+/** Real words in that language too, and our own address. */
+const ALSO = { de: /\bversen\b/gi, es: /\blees\b/gi, en: /\blees\b/gi };
 
 function faults(lang) {
   const dict = load(lang), out = [];
@@ -30,7 +32,7 @@ function faults(lang) {
     if (holes(text) !== holes(nl[key])) out.push(["andere {velden}", `${key}: ${holes(nl[key])} -> ${holes(text)}`]);
     if (edge(text) !== edge(nl[key])) out.push(["spatie aan de rand", key]);
     if (/[–—]/.test(text)) out.push(["lang streepje", key]);
-    if (DUTCH.test(text.replace(/\{\w+\}/g, "")) && lang !== "af") out.push(["lijkt Nederlands", `${key}: ${text.slice(0, 70)}`]);
+    if (DUTCH.test(text.replace(/\{\w+\}/g, "").replace(/\b(www\.)?bijbelstudie\.io(\/[\w-]+)*/g, "").replace(ALSO[lang] ?? /$^/, "")) && lang !== "af") out.push(["lijkt Nederlands", `${key}: ${text.slice(0, 70)}`]);
   }
   for (const key of Object.keys(dict)) if (!(key in nl)) out.push(["bestaat niet meer", key]);
   return out;

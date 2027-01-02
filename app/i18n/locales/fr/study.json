@@ -1,0 +1,208 @@
+{
+  "page_title": "Étudie la Bible",
+  "select_passage": "Choisir un passage",
+  "translation": "Traduction",
+  "loading_translations": "Chargement des traductions...",
+  "no_translations": "Aucune traduction",
+  "select_translation": "Choisir la traduction",
+  "loading_books": "Chargement des livres...",
+  "no_books": "Aucun livre",
+  "select_book": "Choisir le livre",
+  "loading_chapters": "Chargement des chapitres...",
+  "no_chapters": "Aucun chapitre",
+  "select_chapter": "Choisir le chapitre",
+  "previous_chapter": "Chapitre précédent",
+  "next_chapter": "Chapitre suivant",
+  "print_download": "Imprimer ou télécharger",
+  "download_chapter": "Télécharger le chapitre",
+  "download_verse": "Télécharger le verset",
+  "download_options": "Options de téléchargement",
+  "download_as_pdf": "Télécharger en PDF",
+  "study_materials": "Outils d’étude",
+  "bible_text": "Texte biblique",
+  "comparison_view": "Comparaison",
+  "add_bookmark": "Ajouter un signet",
+  "remove_bookmark": "Retirer le signet",
+  "bookmarks": "Signets",
+  "play_audio": "Écouter",
+  "pause_audio": "Mettre en pause",
+  "keyboard_shortcuts": "Raccourcis clavier",
+  "no_translations_available": "Aucune traduction disponible.",
+  "no_books_available": "Aucun livre disponible pour cette traduction.",
+  "no_commentary_for_chapter": "Pas de commentaire de « {{source}} » pour ce chapitre.",
+  "select_book_chapter": "Choisis un livre et un chapitre pour commencer à lire.",
+  "select_translation_start": "Choisis une traduction de la Bible pour commencer ton étude.",
+  "ready_to_study": "Prêt à plonger plus profond dans la Parole de Dieu",
+  "read_scripture": "Lire la Bible",
+  "explore_bible": "Explore la Bible à ton rythme",
+  "daily_reading": "Lecture du jour",
+  "reading_plan_context": "Lecture du plan",
+  "day": "Jour",
+  "back_to_plan": "Retour au plan",
+  "follow_plan_reading": "Suis ton plan de lecture",
+  "reading_progress": "Progression",
+  "mark_complete": "Marquer comme fait",
+  "day_marked_complete": "Jour marqué comme fait.",
+  "error_marking_complete": "Impossible de marquer le jour comme fait",
+  "tabs": {
+    "inductive_study": "Étude inductive",
+    "commentary": "Commentaire",
+    "crossrefs": "Références",
+    "historical": "Contexte historique",
+    "general_info": "Vue d’ensemble",
+    "related": "Versets liés",
+    "notes": "Mes notes",
+    "original": "Texte original"
+  },
+  "thinking_question": {
+    "title": "Question pour réfléchir",
+    "default_text": "Que dit ce passage sur le caractère de Dieu et sa relation avec les humains ? Comment vivre ces vérités au quotidien ?"
+  },
+  "explanation": {
+    "title": "Que dit ce passage sur la création ?",
+    "intro": "est racontée l’œuvre créatrice de Dieu. Mais qu’est-ce que cela signifie pour nous aujourd’hui ? Comment appliquer ce texte à notre vie et à notre vision du monde ?",
+    "commentary_title": "Commentaire",
+    "commentary_text": "est racontée l’œuvre créatrice de Dieu. Les sept jours forment la première semaine de l’action de Dieu. Les mots « Dieu », « créer » et « les cieux et la terre » apparaissent au début et, dans l’ordre inverse, à la fin de ce passage.",
+    "creation_text": "La création se déroule en une série croissante d’événements, dans un ordre différent de la théorie actuelle de l’évolution. Les humains ne viennent pas des animaux par le hasard et la survie du plus fort, mais sont nés de la parole créatrice de Dieu."
+  },
+  "historical": {
+    "loading": "Chargement de la vue d’ensemble...",
+    "general_info_title": "Vue d’ensemble : {{book}}",
+    "premium_title": "Contenu Pro",
+    "premium_desc": "Débloque le contexte historique, les thèmes et les repères de chaque livre de la Bible avec BibleLeap Pro.",
+    "upgrade_button": "Passer à Pro",
+    "preview_text": "Le livre de {{book}} est une partie essentielle du récit biblique...",
+    "no_info": "Pas encore de vue d’ensemble pour ce livre.",
+    "title": "Contexte historique de",
+    "time_period": "Époque",
+    "time_period_text": "La Genèse a été écrite dans le cadre du Proche-Orient ancien, probablement au temps de Moïse (vers 1400 av. J.-C.).",
+    "cultural_background": "Contexte culturel",
+    "cultural_background_text": "Le récit de la création se distingue des autres mythes du Proche-Orient ancien par sa foi en un seul Dieu et la dignité de l’être humain.",
+    "literary_context": "Contexte littéraire",
+    "literary_context_text": "Genèse 1-11 forme l’« histoire des origines », qui prépare les récits des patriarches qui suivent.",
+    "original_languages": "Langues originales",
+    "hebrew_greek_tools": "Outils d’hébreu et de grec",
+    "timeline": "Chronologie",
+    "maps_context": "Cartes et culture"
+  },
+  "related_verses": {
+    "title": "Passages liés",
+    "john_1": "Au commencement était la Parole, et la Parole était avec Dieu, et la Parole était Dieu.",
+    "john_1_theme": "Thème : la création par la Parole",
+    "psalm_33": "Les cieux ont été faits par la parole de l'Eternel, Et toute leur armée par le souffle de sa bouche.",
+    "psalm_33_theme": "Thème : la parole créatrice de Dieu",
+    "hebrews_11": "C'est par la foi que nous reconnaissons que le monde a été formé par la parole de Dieu, en sorte que ce qu'on voit n'a pas été fait de choses visibles.",
+    "hebrews_11_theme": "Thème : la foi en la création"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "next_chapter": "→ Chapitre suivant",
+    "prev_chapter": "← Chapitre précédent",
+    "bookmark": "B - Ajouter/retirer le signet",
+    "download": "D - Télécharger",
+    "play_audio": "Espace - Écouter/pause",
+    "search": "/ - Chercher"
+  },
+  "inductive": {
+    "title": "Étude inductive",
+    "subtitle": "Une méthode pas à pas pour étudier la Bible",
+    "step": "Étape",
+    "observe": {
+      "title": "Observer",
+      "subtitle": "Que vois-tu ?",
+      "description": "Lis le texte attentivement et observe ce qu’il dit vraiment.",
+      "questions": {
+        "who": "Qui sont les personnages principaux ?",
+        "what": "Que se passe-t-il ?",
+        "when": "Quand cela se passe-t-il ?",
+        "where": "Où cela se passe-t-il ?",
+        "why": "Pourquoi cela se passe-t-il ?",
+        "how": "Comment cela se passe-t-il ?"
+      },
+      "notes_placeholder": "Écris ici tes observations..."
+    },
+    "interpret": {
+      "title": "Interpréter",
+      "subtitle": "Qu’est-ce que cela signifie ?",
+      "description": "Découvre le sens de ce que tu as observé.",
+      "tools": {
+        "context": "Contexte",
+        "cross_references": "Références croisées",
+        "word_study": "Étude de mots",
+        "commentary": "Commentaire"
+      },
+      "questions": {
+        "main_point": "Quel est le point principal de ce passage ?",
+        "principles": "Quels principes apprends-tu ?",
+        "meaning": "Qu’est-ce que cela voulait dire pour les premiers lecteurs ?"
+      },
+      "notes_placeholder": "Écris ici ton interprétation..."
+    },
+    "apply": {
+      "title": "Appliquer",
+      "subtitle": "Comment vas-tu l’appliquer ?",
+      "description": "Mets ces vérités en pratique dans ta vie quotidienne.",
+      "categories": {
+        "personal": "Personnel",
+        "relational": "Relations",
+        "spiritual": "Spirituel"
+      },
+      "questions": {
+        "lessons": "Qu’est-ce que je peux en retenir ?",
+        "changes": "Que dois-je changer ?",
+        "actions": "Quelles actions concrètes vais-je mener ?"
+      },
+      "notes_placeholder": "Écris ici ta mise en pratique..."
+    },
+    "progress": {
+      "completed_steps": "Étapes terminées",
+      "save_progress": "Enregistrer la progression",
+      "load_progress": "Charger la progression"
+    }
+  },
+  "cross_references": {
+    "panel_title": "Références croisées · {{ref}}",
+    "expand": "Afficher les {{n}}",
+    "collapse": "Afficher moins",
+    "navigate": "Aller au texte",
+    "back": "Retour à {{ref}}",
+    "empty": "Aucune référence croisée pour ce verset.",
+    "error": "Impossible de charger les références croisées.",
+    "numbering_fallback": "La numérotation des versets peut différer dans cette traduction.",
+    "sort_hint": "Les plus pertinentes d’abord",
+    "open_in_lezen": "Ouvrir dans la lecture",
+    "missing_target": "Ce verset manque dans cette traduction.",
+    "offline": "Indisponible hors ligne",
+    "tab_intro": "D’autres textes bibliques qui parlent du même sujet.",
+    "chapter_empty": "Aucune référence croisée dans ce chapitre.",
+    "passage_empty": "Aucune référence croisée dans ce passage.",
+    "verse_heading": "Verset {{n}}",
+    "loading": "Chargement des références croisées…",
+    "aria": {
+      "verse_actions": "Actions pour le verset {{n}}",
+      "toggle": "Références croisées du verset {{n}}",
+      "expand_row": "Afficher le texte de {{ref}}",
+      "collapse_row": "Masquer le texte de {{ref}}",
+      "jump_to_verse": "Aller au verset {{n}} dans le texte"
+    }
+  },
+  "file_type": "Type de fichier",
+  "study_self_title": "Étudie la Bible par toi-même",
+  "study_self_description": "Ouvre la page d’étude pour lire, prendre des notes et surligner des versets.",
+  "start_study": "Commencer l’étude",
+  "studies_completed": "Études terminées",
+  "notes_made": "Notes prises",
+  "last_active": "Dernière activité",
+  "last_activity_example": "Genèse 3 - il y a 2 heures",
+  "geo_images": {
+    "locations_in_chapter": "Lieux de ce chapitre",
+    "locations_in_book_chapter": "Lieux de {{book}} {{chapter}}",
+    "view_details": "Voir les détails",
+    "mentioned_in": "Mentionné dans :",
+    "description": "Description",
+    "modern_id": "Nom actuel :",
+    "credit": "Crédit :",
+    "view_source": "Voir la source",
+    "error_loading": "Impossible de charger les images des lieux"
+  }
+}

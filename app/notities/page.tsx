@@ -527,7 +527,7 @@ export default function NotesPage() {
         title={tr("app.notities.page.notitie-verwijderen")}
         description={tr("app.notities.page.deze-notitie-wordt-definitief-verwijderd-dit")}
         confirmLabel={tr("app.notities.page.verwijderen-2")}
-        pendingLabel="Verwijderen…"
+        pendingLabel={tr("app.notities.page.verwijderen-bezig")}
         cancelLabel={tr("app.notities.page.annuleren")}
         pending={deleting}
         destructive

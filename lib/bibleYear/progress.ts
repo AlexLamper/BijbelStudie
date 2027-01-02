@@ -55,8 +55,8 @@ export const BIBLE_YEAR_HREF = '/studies/bijbel-in-een-jaar' as const;
 
 export const BIBLE_YEAR_CATALOGUE: readonly BibleYearCatalogueEntry[] = (
   [
-    ['jaar-1', '1 jaar'],
-    ['jaar-2', '2 jaar'],
+    ['jaar-1', tr("lib.bibleYear.progress.1-jaar")],
+    ['jaar-2', tr("lib.bibleYear.progress.2-jaar")],
   ] as [BibleYearPlanKey, string][]
 ).map(([planKey, label]) => ({
   planKey,

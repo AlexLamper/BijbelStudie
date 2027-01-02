@@ -5,7 +5,7 @@ import CookieSettingsButton from "../ui/CookieSettingsButton"
 import { APP_STORE_URL, PLAY_STORE_URL } from "../../lib/appStore"
 import { AL_DESIGN, FAMILY_PRODUCTS } from "../../lib/family"
 import { BRAND } from "../../lib/i18n/brand";
-import { HAS_SISTER_PRODUCTS } from "../../lib/i18n/content";
+import { HAS_IMPRINT, HAS_SISTER_PRODUCTS } from "../../lib/i18n/content";
 
 /**
  * Labels are inline rather than pulled through i18next. The site ships one
@@ -144,6 +144,7 @@ export function Footer({ frame }: { frame?: string } = {}) {
                 { href: "/privacybeleid",   label: tr("components.landing.footer.privacybeleid") },
                 { href: "/algemene-voorwaarden", label: tr("components.landing.footer.servicevoorwaarden") },
                 { href: "/account-verwijderen", label: tr("components.landing.footer.account-verwijderen") },
+                ...(HAS_IMPRINT ? [{ href: "/impressum", label: tr("components.landing.footer.impressum") }] : []),
               ].map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href}

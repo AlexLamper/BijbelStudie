@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n"
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 
@@ -24,14 +25,14 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>
   const promptId = typeof body.promptId === "string" ? body.promptId : ""
-  if (!promptId) return NextResponse.json({ message: "promptId is verplicht" }, { status: 400 })
+  if (!promptId) return NextResponse.json({ message: tr("app.api.feedback.dismiss.route.promptid-is-verplicht") }, { status: 400 })
 
   await connectMongoDB()
   const user = await User.findOne({ email: session.user.email }).select("_id").lean<{ _id: unknown }>()
   if (!user) return NextResponse.json({ message: "User not found" }, { status: 404 })
 
   const known = await recordDismiss(String(user._id), promptId)
-  if (!known) return NextResponse.json({ message: "Onbekende prompt" }, { status: 400 })
+  if (!known) return NextResponse.json({ message: tr("app.api.feedback.dismiss.route.onbekende-prompt") }, { status: 400 })
 
   return NextResponse.json({ ok: true }, { status: 200 })
 }

@@ -1,0 +1,19 @@
+{
+  "reading_preferences": "Leseansicht",
+  "font_size": "Schriftgröße",
+  "font_family": "Schriftart",
+  "line_height": "Zeilenhöhe",
+  "letter_spacing": "Zeichenabstand",
+  "verse_numbers": "Versnummern",
+  "high_contrast": "Hoher Kontrast",
+  "reset_to_default": "Standard wiederherstellen",
+  "reset_confirm": "Möchtest du wirklich alle Einstellungen der Leseansicht auf den Standard zurücksetzen?",
+  "sans": "Sans",
+  "serif": "Serif",
+  "mono": "Mono",
+  "compact": "Kompakt",
+  "normal": "Normal",
+  "loose": "Weit",
+  "tight": "Eng",
+  "wide": "Breit"
+}

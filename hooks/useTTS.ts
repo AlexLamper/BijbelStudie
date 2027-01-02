@@ -1,5 +1,7 @@
 'use client';
 
+import { tr } from "../lib/i18n"
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CLOUD_VOICES, type CloudVoice } from '../lib/cloudVoices';
 import { CONTENT_LANG, INTL_LOCALE } from '../lib/i18n/locale';
@@ -101,21 +103,20 @@ const SILENT_WAV =
   'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
 
 /**
- * Every way voorlezen can fail, in Dutch.
+ * Every way voorlezen can fail, in the words the reader gets.
  *
  * All of these used to be swallowed - a bare `catch {}`, a `return` on a null
  * voice, an `onerror` that only reset the button. The reader saw a spinner flick
  * back to Play and nothing else, which is exactly the "it doesn't work" report.
  */
-const ERR_VOICES_LOADING = 'De stemmen worden nog geladen. Probeer het zo nog een keer.';
-const ERR_NO_VOICE =
-  'Geen Nederlandse stem gevonden. Kies een stem bij de instellingen, of probeer Chrome of Edge.';
-const ERR_NO_TEXT = 'Er is geen tekst gevonden om voor te lezen.';
-const ERR_NETWORK = 'De voorleesdienst is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.';
-const ERR_BLOCKED = 'De browser blokkeerde het geluid. Tik nog een keer op voorlezen.';
-const ERR_PLAYBACK = 'Het geluidsfragment kon niet worden afgespeeld.';
-const ERR_EMPTY_AUDIO = 'De voorleesdienst stuurde geen audio terug.';
-const ERR_BROWSER_VOICE = 'De browser-stem stopte onverwacht. Probeer een andere stem.';
+const ERR_VOICES_LOADING = tr("hooks.useTTS.stemmen-laden");
+const ERR_NO_VOICE = tr("hooks.useTTS.geen-stem");
+const ERR_NO_TEXT = tr("hooks.useTTS.geen-tekst");
+const ERR_NETWORK = tr("hooks.useTTS.niet-bereikbaar");
+const ERR_BLOCKED = tr("hooks.useTTS.geluid-geblokkeerd");
+const ERR_PLAYBACK = tr("hooks.useTTS.niet-afgespeeld");
+const ERR_EMPTY_AUDIO = tr("hooks.useTTS.geen-audio");
+const ERR_BROWSER_VOICE = tr("hooks.useTTS.stem-gestopt");
 
 // Shared across all hook instances so mounting many SpeakButtons (e.g. one per
 // verse) does not fire one request per instance. Deduped to a single in-flight
@@ -752,9 +753,9 @@ export function useTTS(): UseTTSReturn {
     }
 
     if (!res.ok) {
-      // The route always sends a Dutch `hint` now; Google's own English
+      // The route always sends a `hint` in the reader's language now; Google's own English
       // `message` is deliberately no longer used as user-facing copy.
-      let errMsg = `Voorlezen lukte niet (${res.status}).`;
+      let errMsg = tr("hooks.useTTS.voorlezen-mislukt", { status: res.status });
       try {
         const data = await res.json();
         if (data?.hint) errMsg = data.hint;

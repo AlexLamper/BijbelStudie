@@ -1,3 +1,4 @@
+import { tr } from "./i18n"
 /**
  * One-tap signals: a thumb under an AI answer, a thumb under a finished lesson.
  *
@@ -19,22 +20,34 @@ export type SignalKind = (typeof SIGNAL_KINDS)[number];
 export const SIGNAL_VALUES = ['up', 'down'] as const;
 export type SignalValue = (typeof SIGNAL_VALUES)[number];
 
-/** The follow-up chips after a thumbs-down, per kind. Dutch labels for both clients. */
+/** The follow-up chips after a thumbs-down, per kind. Labels in the language of the site, for both clients. */
 export const SIGNAL_REASONS: Record<SignalKind, { key: string; label: string }[]> = {
   ai_answer: [
-    { key: 'onjuist', label: 'Onjuist' },
-    { key: 'te_vaag', label: 'Te vaag' },
-    { key: 'niet_mijn_vraag', label: 'Niet mijn vraag' },
-    { key: 'te_lang', label: 'Te lang' },
-    { key: 'anders', label: 'Anders' },
+    { key: 'onjuist', label: tr("lib.feedbackSignal.onjuist") },
+    { key: 'te_vaag', label: tr("lib.feedbackSignal.te-vaag") },
+    { key: 'niet_mijn_vraag', label: tr("lib.feedbackSignal.niet-mijn-vraag") },
+    { key: 'te_lang', label: tr("lib.feedbackSignal.te-lang") },
+    { key: 'anders', label: tr("lib.feedbackSignal.anders") },
   ],
   lesson_quality: [
-    { key: 'onduidelijk', label: 'Onduidelijk' },
-    { key: 'te_lang', label: 'Te lang' },
-    { key: 'te_oppervlakkig', label: 'Te oppervlakkig' },
-    { key: 'fout', label: 'Er klopt iets niet' },
-    { key: 'anders', label: 'Anders' },
+    { key: 'onduidelijk', label: tr("lib.feedbackSignal.onduidelijk") },
+    { key: 'te_lang', label: tr("lib.feedbackSignal.te-lang") },
+    { key: 'te_oppervlakkig', label: tr("lib.feedbackSignal.te-oppervlakkig") },
+    { key: 'fout', label: tr("lib.feedbackSignal.er-klopt-iets-niet") },
+    { key: 'anders', label: tr("lib.feedbackSignal.anders") },
   ],
+};
+
+/** The same reasons as stored in the message, which only the admin reads: Dutch in every build. */
+const INBOX_REASONS: Record<string, string> = {
+  onjuist: 'onjuist',
+  te_vaag: 'te vaag',
+  niet_mijn_vraag: 'niet mijn vraag',
+  te_lang: 'te lang',
+  anders: 'anders',
+  onduidelijk: 'onduidelijk',
+  te_oppervlakkig: 'te oppervlakkig',
+  fout: 'er klopt iets niet',
 };
 
 /**
@@ -102,11 +115,11 @@ export function buildSignal(
 ): SignalBuildResult {
   const kind = body.kind;
   if (typeof kind !== 'string' || !(SIGNAL_KINDS as readonly string[]).includes(kind)) {
-    return { ok: false, code: 'INVALID_KIND', message: 'Onbekend soort signaal' };
+    return { ok: false, code: 'INVALID_KIND', message: tr("lib.feedbackSignal.onbekend-soort-signaal") };
   }
   const value = body.value;
   if (typeof value !== 'string' || !(SIGNAL_VALUES as readonly string[]).includes(value)) {
-    return { ok: false, code: 'INVALID_VALUE', message: 'Ongeldige waarde' };
+    return { ok: false, code: 'INVALID_VALUE', message: tr("lib.feedbackSignal.ongeldige-waarde") };
   }
 
   const signalKind = kind as SignalKind;
@@ -114,7 +127,7 @@ export function buildSignal(
   if (body.reason !== undefined && body.reason !== null && body.reason !== '') {
     const allowed = SIGNAL_REASONS[signalKind].map((option) => option.key);
     if (value !== 'down' || typeof body.reason !== 'string' || !allowed.includes(body.reason)) {
-      return { ok: false, code: 'INVALID_REASON', message: 'Ongeldige reden' };
+      return { ok: false, code: 'INVALID_REASON', message: tr("lib.feedbackSignal.ongeldige-reden") };
     }
     reason = body.reason;
   }
@@ -123,7 +136,7 @@ export function buildSignal(
   const lessonDayRaw = Number(body.lessonDay);
   const lessonDay = Number.isInteger(lessonDayRaw) && lessonDayRaw > 0 ? lessonDayRaw : null;
   if (signalKind === 'lesson_quality' && (!studyId || lessonDay === null)) {
-    return { ok: false, code: 'MISSING_FIELDS', message: 'studyId en lessonDay zijn verplicht' };
+    return { ok: false, code: 'MISSING_FIELDS', message: tr("lib.feedbackSignal.studyid-en-lessonday") };
   }
 
   const platformRaw = typeof body.platform === 'string' ? body.platform.toLowerCase() : 'web';
@@ -131,7 +144,7 @@ export function buildSignal(
   const appVersionRaw = str(body.appVersion, 40);
   const appVersion = appVersionRaw && /^[0-9A-Za-z.+_-]+$/.test(appVersionRaw) ? appVersionRaw : null;
 
-  const reasonLabel = reason ? SIGNAL_REASONS[signalKind].find((option) => option.key === reason)?.label : null;
+  const reasonLabel = reason ? INBOX_REASONS[reason] : null;
   const subject = signalKind === 'ai_answer' ? 'AI-antwoord' : 'Les';
   const verdict = value === 'up' ? 'nuttig' : 'niet nuttig';
 
@@ -146,7 +159,7 @@ export function buildSignal(
       email: user.email,
       category: 'other',
       touchpoint: signalKind,
-      message: `${subject} ${verdict}${reasonLabel ? ` (${reasonLabel.toLowerCase()})` : ''}`,
+      message: `${subject} ${verdict}${reasonLabel ? ` (${reasonLabel})` : ''}`,
       page: '',
       answers,
       context: {

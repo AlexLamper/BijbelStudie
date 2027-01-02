@@ -81,7 +81,7 @@ function SignInPageInner() {
             <Link href="/wachtwoord-vergeten" className="bs-link !text-[13px] no-underline hover:underline">{tr("app.inloggen.page.vergeten")}</Link>
           }
         />
-        <SubmitButton busy={emailLoading} busyLabel="Inloggen...">{tr("app.inloggen.page.inloggen")}</SubmitButton>
+        <SubmitButton busy={emailLoading} busyLabel={tr("app.inloggen.page.inloggen-bezig")}>{tr("app.inloggen.page.inloggen")}</SubmitButton>
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />

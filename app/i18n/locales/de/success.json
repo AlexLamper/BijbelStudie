@@ -1,0 +1,22 @@
+{
+  "title": "Abo abgeschlossen",
+  "subtitle": "Willkommen bei BibleLeap Pro",
+  "status": "Dein Pro-Abo ist jetzt aktiv.",
+  "message": "Danke, dass du BibleLeap Pro abonniert hast. Jetzt kannst du die Bibel noch gründlicher studieren.",
+  "features": {
+    "full_access": "Voller Zugang",
+    "full_access_desc": "Alle Pro-Inhalte und Studienmaterialien sind freigeschaltet",
+    "advanced": "Erweiterte Funktionen",
+    "advanced_desc": "Nutze Notizen, Lesezeichen und persönliche Studienpläne",
+    "billing_weekly": "Wöchentliche Abrechnung",
+    "billing_monthly": "Monatliche Abrechnung",
+    "billing_annual": "Jährliche Abrechnung",
+    "billing_weekly_desc": "Dein Abo verlängert sich jede Woche automatisch für 4,99 €",
+    "billing_monthly_desc": "Dein Abo verlängert sich jeden Monat automatisch",
+    "billing_annual_desc": "Dein Abo verlängert sich jedes Jahr automatisch für 79,99 €"
+  },
+  "reference": "Referenz:",
+  "cta_study": "Zum Studium",
+  "cta_courses": "Studien entdecken",
+  "verifying": "Abo wird geprüft..."
+}

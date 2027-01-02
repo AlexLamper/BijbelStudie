@@ -25,7 +25,7 @@ import { Skeleton } from "../../components/kit/primitives"
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog"
 import RankingToggle from "../../components/ranking/RankingToggle"
 import { APP_STORE_URL } from "../../lib/appStore"
-import { DEFAULT_BIBLE, HAS_COMMENTARIES, siteBibleChoices } from "../../lib/i18n/content"
+import { DEFAULT_BIBLE, HAS_COMMENTARIES, HAS_IMPRINT, siteBibleChoices } from "../../lib/i18n/content"
 import { CONTENT_LANG } from "../../lib/i18n/locale"
 
 interface OptionItem { id: string; name: string; language?: string }
@@ -551,6 +551,7 @@ export default function SettingsPage() {
                 <div>
                   <AboutRow href="/privacybeleid" label={tr("app.instellingen.page.privacybeleid")} />
                   <AboutRow href="/algemene-voorwaarden" label={tr("app.instellingen.page.algemene-voorwaarden")} />
+                  {HAS_IMPRINT && <AboutRow href="/impressum" label={tr("app.instellingen.page.impressum")} />}
                   <AboutRow href="/help" label={tr("app.instellingen.page.help")} />
                   <AboutRow href="/contact" label={tr("app.instellingen.page.contact")} />
                   <AboutRow href={APP_STORE_URL} label={tr("app.instellingen.page.ook-als-iphone-app")} external />

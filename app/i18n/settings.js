@@ -1,5 +1,7 @@
-export const fallbackLng = "nl"
-export const languages = ["nl"]
+import { HTML_LANG } from "../../lib/i18n/locale"
+// A build serves one language (lib/i18n/locale.ts); Dutch when nothing is set.
+export const fallbackLng = HTML_LANG
+export const languages = [HTML_LANG]
 export const defaultNS = "translation"
 export const cookieName = "i18next"
 

@@ -1,3 +1,4 @@
+import { genreLabel } from './chapterPages';
 import { tr } from "./i18n";
 import { findBook } from './chapterStudyRef';
 import { normaliseDashes } from './textFormat';
@@ -89,7 +90,7 @@ export function buildLessonContext(
     facts.push(
       { label: tr("lib.lessonContext.schrijver"), value: book.author },
       { label: tr("lib.lessonContext.geschreven"), value: book.written },
-      { label: tr("lib.lessonContext.soort-boek"), value: book.genre },
+      { label: tr("lib.lessonContext.soort-boek"), value: genreLabel(book.genre) },
       { label: tr("lib.lessonContext.kern"), value: book.theme },
     );
   }

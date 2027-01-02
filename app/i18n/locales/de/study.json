@@ -1,0 +1,208 @@
+{
+  "page_title": "Studiere die Bibel",
+  "select_passage": "Bibelstelle wählen",
+  "translation": "Übersetzung",
+  "loading_translations": "Übersetzungen laden...",
+  "no_translations": "Keine Übersetzungen",
+  "select_translation": "Übersetzung wählen",
+  "loading_books": "Bücher laden...",
+  "no_books": "Keine Bücher",
+  "select_book": "Buch wählen",
+  "loading_chapters": "Kapitel laden...",
+  "no_chapters": "Keine Kapitel",
+  "select_chapter": "Kapitel wählen",
+  "previous_chapter": "Voriges Kapitel",
+  "next_chapter": "Nächstes Kapitel",
+  "print_download": "Drucken oder herunterladen",
+  "download_chapter": "Kapitel herunterladen",
+  "download_verse": "Vers herunterladen",
+  "download_options": "Download-Optionen",
+  "download_as_pdf": "Als PDF herunterladen",
+  "study_materials": "Studienmaterial",
+  "bible_text": "Bibeltext",
+  "comparison_view": "Vergleichsansicht",
+  "add_bookmark": "Lesezeichen setzen",
+  "remove_bookmark": "Lesezeichen entfernen",
+  "bookmarks": "Lesezeichen",
+  "play_audio": "Audio abspielen",
+  "pause_audio": "Audio pausieren",
+  "keyboard_shortcuts": "Tastenkürzel",
+  "no_translations_available": "Keine Übersetzungen verfügbar.",
+  "no_books_available": "Für diese Übersetzung sind keine Bücher verfügbar.",
+  "no_commentary_for_chapter": "Kein Kommentar von „{{source}}“ zu diesem Kapitel.",
+  "select_book_chapter": "Wähle ein Buch und ein Kapitel, um mit dem Lesen zu beginnen.",
+  "select_translation_start": "Wähle eine Übersetzung, um dein Studium zu beginnen.",
+  "ready_to_study": "Bereit, tiefer in Gottes Wort einzutauchen",
+  "read_scripture": "Bibel lesen",
+  "explore_bible": "Entdecke die Bibel in deinem Tempo",
+  "daily_reading": "Tägliche Lesung",
+  "reading_plan_context": "Lesen nach Plan",
+  "day": "Tag",
+  "back_to_plan": "Zurück zum Plan",
+  "follow_plan_reading": "Folge deinem Leseplan",
+  "reading_progress": "Lesefortschritt",
+  "mark_complete": "Als erledigt markieren",
+  "day_marked_complete": "Tag als erledigt markiert.",
+  "error_marking_complete": "Der Tag konnte nicht als erledigt markiert werden",
+  "tabs": {
+    "inductive_study": "Induktive Methode",
+    "commentary": "Kommentar",
+    "crossrefs": "Querverweise",
+    "historical": "Historischer Hintergrund",
+    "general_info": "Überblick",
+    "related": "Verwandte Verse",
+    "notes": "Meine Notizen",
+    "original": "Urtext"
+  },
+  "thinking_question": {
+    "title": "Frage zum Nachdenken",
+    "default_text": "Was sagt dieser Abschnitt über Gottes Wesen und seine Beziehung zu den Menschen? Wie können wir diese Wahrheiten im Alltag leben?"
+  },
+  "explanation": {
+    "title": "Was sagt dieser Abschnitt über die Schöpfung?",
+    "intro": "wird von Gottes Schöpfungswerk erzählt. Aber was bedeutet das für uns heute? Wie können wir diesen Text in unserem Leben und unserer Weltsicht anwenden?",
+    "commentary_title": "Kommentar",
+    "commentary_text": "wird von Gottes Schöpfungswerk erzählt. Die sieben Tage bilden die erste Woche von Gottes Handeln. Die Ausdrücke „Gott“, „schaffen“ und „Himmel und Erde“ kommen am Anfang vor und in umgekehrter Reihenfolge am Ende dieses Abschnitts.",
+    "creation_text": "Die Schöpfung geschieht in einer aufsteigenden Folge von Ereignissen, in einer anderen Reihenfolge als in der heutigen Evolutionstheorie. Die Menschen gehen nicht durch Zufall und das Überleben des Stärksten aus Tieren hervor, sondern sind durch Gottes Schöpfungswort entstanden."
+  },
+  "historical": {
+    "loading": "Überblick wird geladen...",
+    "general_info_title": "Überblick: {{book}}",
+    "premium_title": "Pro-Inhalt",
+    "premium_desc": "Schalte mit BibleLeap Pro ausführlichen historischen Hintergrund, Themen und Wissenswertes zu jedem Buch der Bibel frei.",
+    "upgrade_button": "Zu Pro wechseln",
+    "preview_text": "Das Buch {{book}} ist ein wesentlicher Teil der biblischen Geschichte...",
+    "no_info": "Zu diesem Buch gibt es noch keinen Überblick.",
+    "title": "Historischer Hintergrund zu",
+    "time_period": "Zeitraum",
+    "time_period_text": "Genesis entstand im Umfeld des Alten Orients, wahrscheinlich zur Zeit Moses (um 1400 v. Chr.).",
+    "cultural_background": "Kultureller Hintergrund",
+    "cultural_background_text": "Der Schöpfungsbericht unterscheidet sich von anderen altorientalischen Schöpfungsmythen durch seinen Glauben an den einen Gott und die Würde des Menschen.",
+    "literary_context": "Literarischer Zusammenhang",
+    "literary_context_text": "1. Mose 1-11 bildet die „Urgeschichte“, die die Grundlage für die folgenden Erzählungen von den Erzvätern legt.",
+    "original_languages": "Ursprachen",
+    "hebrew_greek_tools": "Hilfen zu Hebräisch und Griechisch",
+    "timeline": "Historische Zeitleiste",
+    "maps_context": "Karten und Kultur"
+  },
+  "related_verses": {
+    "title": "Verwandte Bibelstellen",
+    "john_1": "Im Anfang war das Wort, und das Wort war bei Gott, und Gott war das Wort.",
+    "john_1_theme": "Thema: Schöpfung durch das Wort",
+    "psalm_33": "Der Himmel ist durch das Wort des HERRN gemacht und all sein Heer durch den Geist seines Mundes.",
+    "psalm_33_theme": "Thema: Gottes schöpferisches Wort",
+    "hebrews_11": "Durch den Glauben merken wir, daß die Welt durch Gottes Wort fertig ist, daß alles, was man sieht, aus nichts geworden ist.",
+    "hebrews_11_theme": "Thema: Glaube an die Schöpfung"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "next_chapter": "→ Nächstes Kapitel",
+    "prev_chapter": "← Voriges Kapitel",
+    "bookmark": "B - Lesezeichen an/aus",
+    "download": "D - Download",
+    "play_audio": "Leertaste - Audio abspielen/pausieren",
+    "search": "/ - Suchen"
+  },
+  "inductive": {
+    "title": "Induktive Methode",
+    "subtitle": "Ein systematischer Weg zum Bibelstudium",
+    "step": "Schritt",
+    "observe": {
+      "title": "Beobachten",
+      "subtitle": "Was siehst du?",
+      "description": "Lies den Text sorgfältig und beobachte, was wirklich dasteht.",
+      "questions": {
+        "who": "Wer sind die Hauptpersonen?",
+        "what": "Was geschieht?",
+        "when": "Wann geschieht es?",
+        "where": "Wo geschieht es?",
+        "why": "Warum geschieht es?",
+        "how": "Wie geschieht es?"
+      },
+      "notes_placeholder": "Schreib hier deine Beobachtungen auf..."
+    },
+    "interpret": {
+      "title": "Deuten",
+      "subtitle": "Was bedeutet es?",
+      "description": "Entdecke die Bedeutung dessen, was du beobachtet hast.",
+      "tools": {
+        "context": "Zusammenhang",
+        "cross_references": "Querverweise",
+        "word_study": "Wortstudie",
+        "commentary": "Kommentar"
+      },
+      "questions": {
+        "main_point": "Was ist die Hauptaussage dieses Abschnitts?",
+        "principles": "Welche Grundsätze lernst du?",
+        "meaning": "Was hat das für die ersten Leserinnen und Leser bedeutet?"
+      },
+      "notes_placeholder": "Schreib hier deine Deutung auf..."
+    },
+    "apply": {
+      "title": "Anwenden",
+      "subtitle": "Wie setzt du es um?",
+      "description": "Wende die Wahrheiten in deinem Alltag an.",
+      "categories": {
+        "personal": "Persönlich",
+        "relational": "Beziehungen",
+        "spiritual": "Geistlich"
+      },
+      "questions": {
+        "lessons": "Was kann ich daraus lernen?",
+        "changes": "Was sollte ich ändern?",
+        "actions": "Welche konkreten Schritte gehe ich?"
+      },
+      "notes_placeholder": "Schreib hier deine Anwendung auf..."
+    },
+    "progress": {
+      "completed_steps": "Erledigte Schritte",
+      "save_progress": "Fortschritt speichern",
+      "load_progress": "Fortschritt laden"
+    }
+  },
+  "cross_references": {
+    "panel_title": "Querverweise · {{ref}}",
+    "expand": "Alle {{n}} anzeigen",
+    "collapse": "Weniger anzeigen",
+    "navigate": "Zur Stelle",
+    "back": "Zurück zu {{ref}}",
+    "empty": "Keine Querverweise zu diesem Vers.",
+    "error": "Querverweise konnten nicht geladen werden.",
+    "numbering_fallback": "Die Verszählung kann in dieser Übersetzung abweichen.",
+    "sort_hint": "Die wichtigsten zuerst",
+    "open_in_lezen": "Im Lesemodus öffnen",
+    "missing_target": "Dieser Vers fehlt in dieser Übersetzung.",
+    "offline": "Offline nicht verfügbar",
+    "tab_intro": "Andere Bibelstellen, die vom selben sprechen.",
+    "chapter_empty": "Keine Querverweise in diesem Kapitel.",
+    "passage_empty": "Keine Querverweise in diesem Abschnitt.",
+    "verse_heading": "Vers {{n}}",
+    "loading": "Querverweise werden geladen…",
+    "aria": {
+      "verse_actions": "Aktionen zu Vers {{n}}",
+      "toggle": "Querverweise zu Vers {{n}}",
+      "expand_row": "Text von {{ref}} anzeigen",
+      "collapse_row": "Text von {{ref}} ausblenden",
+      "jump_to_verse": "Zu Vers {{n}} im Text springen"
+    }
+  },
+  "file_type": "Dateityp",
+  "study_self_title": "Studiere selbst in der Bibel",
+  "study_self_description": "Öffne die Studienseite, um zu lesen, Notizen zu machen und Verse zu markieren.",
+  "start_study": "Studie starten",
+  "studies_completed": "Abgeschlossene Studien",
+  "notes_made": "Notizen",
+  "last_active": "Zuletzt aktiv",
+  "last_activity_example": "1. Mose 3 - vor 2 Stunden",
+  "geo_images": {
+    "locations_in_chapter": "Orte in diesem Kapitel",
+    "locations_in_book_chapter": "Orte in {{book}} {{chapter}}",
+    "view_details": "Details ansehen",
+    "mentioned_in": "Erwähnt in:",
+    "description": "Beschreibung",
+    "modern_id": "Heutiger Name:",
+    "credit": "Bildnachweis:",
+    "view_source": "Quelle ansehen",
+    "error_loading": "Bilder zu den Orten konnten nicht geladen werden"
+  }
+}

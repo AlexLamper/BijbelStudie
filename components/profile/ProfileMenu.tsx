@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { signOut } from "next-auth/react"
 import {
-  BookMarked, Check, Crown, FileText, GraduationCap, HelpCircle, LibraryBig, LogOut, Menu,
+  BookMarked, Check, Crown, FileText, GraduationCap, HelpCircle, Info, LibraryBig, LogOut, Menu,
   MessageSquare, NotebookPen, Settings, Share, ShieldCheck, type LucideIcon,
 } from "lucide-react"
 import {
@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
 import { BRAND } from "../../lib/i18n/brand";
-import { HAS_LIBRARY } from "../../lib/i18n/content";
+import { HAS_IMPRINT, HAS_LIBRARY } from "../../lib/i18n/content";
 
 /**
  * The three buttons in the corner of the profile card: share the app, settings
@@ -40,6 +40,7 @@ const SUPPORT: Entry[] = [
   { label: tr("components.profile.ProfileMenu.feedback"), href: "/feedback", icon: MessageSquare },
   { label: tr("components.profile.ProfileMenu.privacybeleid"), href: "/privacybeleid", icon: ShieldCheck },
   { label: tr("components.profile.ProfileMenu.gebruiksvoorwaarden"), href: "/algemene-voorwaarden", icon: FileText },
+  ...(HAS_IMPRINT ? [{ label: tr("components.profile.ProfileMenu.impressum"), href: "/impressum", icon: Info }] : []),
 ]
 
 function Entries({ items }: { items: Entry[] }) {

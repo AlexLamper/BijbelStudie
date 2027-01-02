@@ -1,3 +1,4 @@
+import { tr } from "../../../../lib/i18n"
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url)
   const touchpointRaw = url.searchParams.get("touchpoint")
   if (!touchpointRaw || !(TOUCHPOINTS as readonly string[]).includes(touchpointRaw)) {
-    return NextResponse.json({ message: "Onbekend touchpoint" }, { status: 400 })
+    return NextResponse.json({ message: tr("app.api.feedback.next.route.onbekend-touchpoint") }, { status: 400 })
   }
   const touchpoint = touchpointRaw as Touchpoint
   // The unprompted inbox is not something anyone is invited to; it is a page

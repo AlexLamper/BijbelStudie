@@ -1,3 +1,4 @@
+import { tr } from "../../../lib/i18n"
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "../../../lib/authOptions"
@@ -84,22 +85,22 @@ export async function POST(request: Request) {
   // nothing to refuse.
   const declaredLength = Number(request.headers.get("content-length") ?? "0")
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "Bericht is te lang" }, { status: 413 })
+    return NextResponse.json({ error: tr("app.api.feedback.route.bericht-is-te-lang") }, { status: 413 })
   }
 
   let body: Record<string, unknown>
   try {
     const raw = await request.text()
     if (raw.length > MAX_BODY_BYTES) {
-      return NextResponse.json({ error: "Bericht is te lang" }, { status: 413 })
+      return NextResponse.json({ error: tr("app.api.feedback.route.bericht-is-te-lang") }, { status: 413 })
     }
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return NextResponse.json({ error: "Ongeldige JSON" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.feedback.route.ongeldige-json") }, { status: 400 })
     }
     body = parsed as Record<string, unknown>
   } catch {
-    return NextResponse.json({ error: "Ongeldige JSON" }, { status: 400 })
+    return NextResponse.json({ error: tr("app.api.feedback.route.ongeldige-json") }, { status: 400 })
   }
 
   // Honeypot. A bot fills every field it finds; a person never sees this one.
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
   // any database work.
   if (!isQuizSignal && consume(PER_IP, ip).limited) {
     return NextResponse.json(
-      { error: "Je hebt net al feedback gestuurd. Probeer het later opnieuw." },
+      { error: tr("app.api.feedback.route.net-al-feedback") },
       { status: 429 },
     )
   }
@@ -147,7 +148,7 @@ export async function POST(request: Request) {
         email = u.email || ""
         if (!isQuizSignal && consume(PER_USER, String(u._id)).limited) {
           return NextResponse.json(
-            { error: "Je hebt vandaag al veel feedback gestuurd. Bedankt - morgen weer." },
+            { error: tr("app.api.feedback.route.vandaag-al-veel-feedback") },
             { status: 429 },
           )
         }
@@ -165,12 +166,12 @@ export async function POST(request: Request) {
     const quizKey = signalRateKey(userId ? String(userId) : null, ip)
     if (consume(PER_QUIZ_SIGNAL, quizKey).limited) {
       return NextResponse.json(
-        { error: "Te veel reacties achter elkaar. Probeer het later opnieuw." },
+        { error: tr("app.api.feedback.route.te-veel-reacties") },
         { status: 429 },
       )
     }
     if (!userId) {
-      return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 })
+      return NextResponse.json({ error: tr("app.api.feedback.route.niet-ingelogd") }, { status: 401 })
     }
 
     const clear = body.clear === true
@@ -188,7 +189,7 @@ export async function POST(request: Request) {
     const answeredCorrectly = typeof body.answeredCorrectly === "boolean" ? body.answeredCorrectly : null
 
     if (!quizQuestionId) {
-      return NextResponse.json({ error: "quizQuestionId is verplicht" }, { status: 400 })
+      return NextResponse.json({ error: tr("app.api.feedback.route.quizquestionid-is-verplicht") }, { status: 400 })
     }
 
     const message = clear
@@ -224,11 +225,11 @@ export async function POST(request: Request) {
     typeof body.message === "string" ? body.message.trim() : "",
   )
   if (!message || message.length < MIN_MESSAGE_LENGTH) {
-    return NextResponse.json({ error: "Bericht is te kort" }, { status: 400 })
+    return NextResponse.json({ error: tr("app.api.feedback.route.bericht-is-te-kort") }, { status: 400 })
   }
   if (message.length > MAX_MESSAGE_LENGTH) {
     return NextResponse.json(
-      { error: `Bericht is te lang (max ${MAX_MESSAGE_LENGTH} tekens)` },
+      { error: tr("app.api.feedback.route.bericht-is-te-lang-max", { max: MAX_MESSAGE_LENGTH }) },
       { status: 400 },
     )
   }

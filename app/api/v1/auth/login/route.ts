@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
 
     // One message for "no such user" and "wrong password": distinguishing them
     // turns this endpoint into an account-existence oracle.
-    const invalid = errorV1('INVALID_CREDENTIALS', 401, 'E-mailadres of wachtwoord klopt niet.');
+    const invalid = errorV1('INVALID_CREDENTIALS', 401, tr("app.api.v1.auth.login.route.klopt-niet"));
     if (!user) return invalid;
 
     if (!user.password) {

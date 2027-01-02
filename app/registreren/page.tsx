@@ -96,7 +96,7 @@ function RegisterPageInner() {
           <AuthField id="password" label={tr("app.registreren.page.wachtwoord")} reveal required autoComplete="new-password" value={formData.password} onChange={handleChange} placeholder={tr("app.registreren.page.minimaal-8-tekens")} />
           <AuthField id="confirmPassword" label={tr("app.registreren.page.bevestig-wachtwoord")} reveal required autoComplete="new-password" value={formData.confirmPassword} onChange={handleChange} placeholder={tr("app.registreren.page.herhaal-wachtwoord")} />
         </div>
-        <SubmitButton busy={isLoading} busyLabel="Account aanmaken...">{tr("app.registreren.page.account-aanmaken")}</SubmitButton>
+        <SubmitButton busy={isLoading} busyLabel={tr("app.registreren.page.account-aanmaken-bezig")}>{tr("app.registreren.page.account-aanmaken")}</SubmitButton>
       </form>
 
       <OAuthButtons callbackUrl={nextTarget} />

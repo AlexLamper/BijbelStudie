@@ -47,8 +47,8 @@ function spaced(amount: string): string {
 }
 
 const PLAN_COPY: Record<BillingInterval, { name: string; period: string }> = {
-  annual: { name: tr("app.abonnement.PricingPlans.jaarlijks"), period: "per jaar" },
-  weekly: { name: tr("app.abonnement.PricingPlans.wekelijks"), period: "per week" },
+  annual: { name: tr("app.abonnement.PricingPlans.jaarlijks"), period: tr("app.abonnement.PricingPlans.per-jaar") },
+  weekly: { name: tr("app.abonnement.PricingPlans.wekelijks"), period: tr("app.abonnement.PricingPlans.per-week") },
 }
 
 /** The filled or empty circle at the head of a plan card. Also marks the current plan for a Pro reader. */

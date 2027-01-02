@@ -48,11 +48,11 @@ export default function BijbelstudieHubPage() {
       datePublished: GUIDE_HUB.datePublished,
       dateModified: GUIDE_HUB.dateModified,
       keywords: [
-        "bijbelstudie",
-        "bijbel studie",
-        "bijbelstudie methoden",
-        "bijbel bestuderen",
-        "inductieve bijbelstudie",
+        tr("app.bijbelstudie.page.zoekwoord-bijbelstudie"),
+        tr("app.bijbelstudie.page.zoekwoord-bijbel-studie"),
+        tr("app.bijbelstudie.page.zoekwoord-methoden"),
+        tr("app.bijbelstudie.page.zoekwoord-bestuderen"),
+        tr("app.bijbelstudie.page.zoekwoord-inductief"),
       ],
     }),
     GUIDE_HUB.faqs ? faqNode(GUIDE_HUB.faqs, url) : null

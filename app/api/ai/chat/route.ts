@@ -171,7 +171,7 @@ export async function POST(req: NextRequest) {
           personal,
           hint: unlimited
             ? undefined
-            : tr("app.api.ai.chat.route.morgen-kun-je-weer-stellen-of", { vragen: cap === 1 ? "1 vraag" : `${cap} vragen`, pREMIUM_DAILY_CAP: PREMIUM_DAILY_CAP }),
+            : tr("app.api.ai.chat.route.morgen-kun-je-weer-stellen-of", { vragen: cap === 1 ? tr("app.api.ai.chat.route.1-vraag") : tr("app.api.ai.chat.route.vragen", { cap: cap }), pREMIUM_DAILY_CAP: PREMIUM_DAILY_CAP }),
         },
         { status: 429 },
       );
