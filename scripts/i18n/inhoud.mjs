@@ -72,7 +72,8 @@ function compare(a, b, key, where, out) {
     const x = fields(a).sort().join(", "), y = fields(b).sort().join(", ");
     if (x !== y) fault(`andere ingevulde waarden: [${x}] -> [${y}]`);
     const text = words(b);
-    if (DUTCH.test(text)) fault(`lijkt Nederlands: ${text.slice(0, 70)}`);
+    // "lees" is Spanish too (you read).
+    if (DUTCH.test(lang === "es" ? text.replace(/\blees\b/gi, "") : text)) fault(`lijkt Nederlands: ${text.slice(0, 70)}`);
     else if (text === words(a) && (text.match(/(^|\s)\p{Ll}{2,}/gu)?.length ?? 0) >= 3) fault(`niet vertaald: ${text.slice(0, 70)}`);
     return;
   }

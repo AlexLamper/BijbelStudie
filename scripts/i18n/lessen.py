@@ -175,7 +175,9 @@ def naamvorm(tekst, taal):
         if not re.search(r"[âêîôû]|[tp]h|Ph|Th", w): return w
         for a, b in ES_OUD: w = w.replace(a, b)
         return w
-    return "".join(d if d.startswith("“") else re.sub(r"\b[A-ZÁÉÍÓÚ][\wáéíóúñâêîôû]+", woord, d) for d in re.split(r"(“[^”]*”)", tekst))
+    # "él" for God is small in our own text, like "he" in English.
+    klein = lambda d: re.sub(r"(?<=[a-záéíóúñ,;] )Él\b", "él", d)
+    return "".join(d if d.startswith("“") else re.sub(r"\b[A-ZÁÉÍÓÚ][\wáéíóúñâêîôû]+", woord, klein(d)) for d in re.split(r"(“[^”]*”)", tekst))
 
 
 def voeg(boek, taal, bereik=""):
