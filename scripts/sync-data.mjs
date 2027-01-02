@@ -194,6 +194,12 @@ async function main() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Only the Dutch site may contain the licensed Dutch data; other languages need no token.
+  const locale = process.env.NEXT_PUBLIC_SITE_LOCALE || 'nl';
+  if (locale !== 'nl') {
+    log(`skipped for locale ${locale}.`);
+    process.exit(0);
+  }
   main().catch(err => {
     console.error(`[sync-data] FAILED: ${err.message}`);
     process.exit(1); // token was present but sync failed -> fail the build
