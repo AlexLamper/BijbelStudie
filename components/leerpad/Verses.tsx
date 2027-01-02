@@ -11,6 +11,7 @@ import { copyGuardProps, COPY_RESTRICTED_NOTICE, isCopyRestricted } from '../../
 import { getBibleAttribution } from '../../lib/bible-attribution';
 import type { ReadingPreferences } from '../../hooks/useReadingPreferences';
 import type { Passage } from '../../lib/leerpad/types';
+import { DEFAULT_BIBLE } from '../../lib/i18n/content';
 import { piecesLabel, versePieces } from '../../lib/leerpad/verseNumbering';
 import { useChapters } from './data';
 import { useReaderPanel } from './ReaderPanel';
@@ -110,7 +111,8 @@ function PassageText({ passage }: { passage: Passage }) {
 /** The verses under one reference, with a note where this translation counts otherwise. */
 function PassageBody({ passage }: { passage: Passage }) {
   const { book, version } = useReader();
-  const inLesson = passageLabel(passage, book);
+  // The lesson names its verses as the site's own Bible counts them; in Dutch that is the Statenvertaling.
+  const inLesson = labelIn(DEFAULT_BIBLE, passage, book);
   return (
     <>
       <PassageText passage={passage} />

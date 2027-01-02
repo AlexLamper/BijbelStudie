@@ -2,6 +2,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import type { Lesson, Part, Step } from './types';
 import { HTML_LANG } from '../i18n/locale';
+import { ownRef } from './verseNumbering';
 
 /** Written by lessen/bouw.py in the app repository; copied here unchanged. */
 const DIR = path.join(process.cwd(), 'lib', 'leerpad', HTML_LANG === 'nl' ? 'lessons' : `lessons.${HTML_LANG}`);
@@ -31,7 +32,13 @@ function course(studyId: string): Promise<Course | null> {
 export async function loadLesson(studyId: string, day: number): Promise<Lesson | null> {
   const c = await course(studyId);
   const lesson = c?.lessons[String(day)];
-  return c && lesson ? { ...lesson, book: lesson.book ?? c.book } : null;
+  if (!c || !lesson) return null;
+  const book = lesson.book ?? c.book;
+  // The scene headings are written in the numbering of the Dutch lesson.
+  const steps = lesson.steps.map((s) =>
+    s.t === 'journey' ? { ...s, scenes: s.scenes.map((scene) => ({ ...scene, ref: ownRef(scene.ref, book) })) } : s,
+  );
+  return { ...lesson, steps, book };
 }
 
 export interface LessonGuide {
@@ -60,7 +67,7 @@ export async function loadGuide(studyId: string, day: number): Promise<LessonGui
   }
   return {
     outline,
-    scenes: (of(lesson.steps, 'journey')?.scenes ?? []).map(({ title, ref }) => ({ title, ref })),
+    scenes: (of(lesson.steps, 'journey')?.scenes ?? []).map(({ title, ref }) => ({ title, ref: ownRef(ref, lesson.book ?? c.book) })),
     facts: of(lesson.steps, 'info')?.facts ?? [],
   };
 }

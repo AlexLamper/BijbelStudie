@@ -1,4 +1,8 @@
 import { tr } from "../i18n"
+import { toBookCode } from "../bookCanon"
+import { DEFAULT_BIBLE } from "../i18n/content"
+/** Empty in the Dutch build; next.config.ts swaps in lib/i18n/telling/<bible>.json for the own Bible of a language. */
+import telling from './telling.json';
 /**
  * The lessons count verses the way the Statenvertaling does. The Dutch
  * translations of that line (SV, HSV, OpenVertaling, NBG 1951) agree; the ones in
@@ -10,6 +14,9 @@ import { tr } from "../i18n"
  * Canisiusbijbel (Dec 2026). Keep in step with `domain/verse_numbering.dart` in the
  * app repo.
  * An unknown translation keeps the numbers of the lesson.
+ *
+ * The own Bible of another language (bsb, rv1909, ...) follows its table instead
+ * of the rules here, see scripts/i18n/bijbels/telling.py.
  */
 import type { Passage } from './types';
 
@@ -122,17 +129,52 @@ function pieceOf(version: string, book: string, chapter: number, verse: number):
   return { chapter: row[1], from: v, to: v + (row[3] ?? 0) };
 }
 
+/** Book code -> "chapter:verse" in the Statenvertaling -> the same in the own Bible; only what differs. */
+const OWN = telling as Record<string, Record<string, string> | undefined>;
+
+function ownPieceOf(book: string, chapter: number, verse: number): VersePiece {
+  const moved = OWN[toBookCode(book) ?? ''] ?? {};
+  const [c, from] = (moved[`${chapter}:${verse}`] ?? `${chapter}:${verse}`).split(':').map(Number);
+  // A verse that is two there: it runs up to where the next one starts.
+  const [nc, next] = moved[`${chapter}:${verse + 1}`]?.split(':').map(Number) ?? [];
+  return { chapter: c, from, to: nc === c && next - 1 > from ? next - 1 : from };
+}
+
 /** The passage in the numbering of `version`: one piece, or two when it runs over the end of a chapter there. */
 export function versePieces(version: string, passage: Passage, lessonBook: string): VersePiece[] {
   const book = passage.book ?? lessonBook;
   const pieces: VersePiece[] = [];
   for (let verse = passage.from; verse <= (passage.to ?? passage.from); verse += 1) {
-    const next = pieceOf(version, book, passage.chapter, verse);
+    const next = version === DEFAULT_BIBLE && Object.keys(OWN).length > 0
+      ? ownPieceOf(book, passage.chapter, verse)
+      : pieceOf(version, book, passage.chapter, verse);
     const last = pieces[pieces.length - 1];
     if (last?.chapter === next.chapter) last.to = Math.max(last.to, next.to);
     else pieces.push(next);
   }
   return pieces;
+}
+
+/**
+ * The reference above a scene ("Psalm 51:5-8, 12"), written in the numbering of
+ * the lesson, as the own Bible of the language has it. The German lessons carry
+ * the German book name, so the book of the lesson comes along.
+ */
+export function ownRef(ref: string, lessonBook: string): string {
+  const match = /^(.+?) (\d+)([:,])(\d.*)$/.exec(ref);
+  if (!match || Object.keys(OWN).length === 0) return ref;
+  const [, name, chapter, colon, verses] = match;
+  let shown: number | undefined;
+  const rest = verses.replace(/(\d+)(?:-(\d+))?/g, (_, from: string, to?: string) => {
+    const pieces = versePieces(DEFAULT_BIBLE, { chapter: Number(chapter), from: Number(from), to: Number(to ?? from) }, lessonBook);
+    const first = pieces[0];
+    const last = pieces[pieces.length - 1];
+    const start = shown === undefined || shown === first.chapter ? `${first.from}` : `${first.chapter}${colon}${first.from}`;
+    shown ??= first.chapter;
+    const end = last.chapter === first.chapter ? `${last.to}` : `${last.chapter}${colon}${last.to}`;
+    return end === `${first.from}` ? start : `${start}-${end}`;
+  });
+  return `${name} ${shown}${colon}${rest}`;
 }
 
 /** "Psalmen 51:1-2", or "Job 38:39-41 en 39:1-2". */

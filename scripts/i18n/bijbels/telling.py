@@ -6,9 +6,11 @@
 
 Schrijft lib/i18n/telling/<id>.json: {"GEN": {"31:55": "32:1"}}. Per boek (Psalmen: per
 psalm) worden de twee reeksen verzen op elkaar gelegd op lengte, eigennamen, getallen en
-hoofdstukgrenzen. Er staat niets met de hand in.
+hoofdstukgrenzen. Dat gokt soms een vers ernaast. Waar een heel hoofdstuk de nummers van de
+KJV of de Statenvertaling heeft, geldt daarom die telling (KJV: de nagekeken regels van
+lib/leerpad/verseNumbering.ts); de uitlijning blijft voor wat geen van beide is.
 """
-import gzip, json, math, os, random, re, sys, unicodedata
+import gzip, json, math, os, random, re, subprocess, sys, unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -208,6 +210,61 @@ def tabel(sv, doel, taal):
     return uit
 
 
+def engelse_regels():
+    """{code: {(c, v): (c, v)}} for the Statenvertaling verses that are numbered otherwise in the KJV."""
+    script = """
+import fs from 'fs';
+import { versePieces } from './lib/leerpad/verseNumbering';
+import { toBookCode } from './lib/bookCanon';
+const codes = %s;
+const names = new Map(fs.readdirSync('lib/leerpad/lessons').map((f) => {
+  const { book } = JSON.parse(fs.readFileSync('lib/leerpad/lessons/' + f, 'utf8'));
+  return [toBookCode(book), book];
+}));
+const out: Record<string, [number, number, number, number][]> = {};
+const verses = JSON.parse(fs.readFileSync('public/data/bibles/statenvertaling.json', 'utf8')).verses.filter((x: any) => x.text.trim());
+const last: Record<string, number> = {};
+for (const x of verses) last[x.book + ':' + x.chapter] = Math.max(last[x.book + ':' + x.chapter] ?? 0, Number(x.verse));
+for (const x of verses) {
+  const code = codes[x.book - 1];
+  const name = names.get(code);
+  if (!name) continue;
+  const chapter = Number(x.chapter), verse = Number(x.verse);
+  const p = versePieces('kjv', { chapter, from: verse }, name)[0];
+  // The last verse of a chapter points at the end of what says the same, the others at its start.
+  const to = verse === last[x.book + ':' + x.chapter] ? p.to : p.from;
+  if (p.chapter !== chapter || to !== verse) (out[code] ??= []).push([chapter, verse, p.chapter, to]);
+}
+console.log(JSON.stringify(out));
+""" % json.dumps(CODES)
+    pad = REPO / f".telling-regels-{os.getpid()}.ts"
+    pad.write_text(script)
+    try:
+        r = subprocess.run(["npx", "tsx", pad.name], cwd=REPO, capture_output=True, text=True, check=True)
+    finally:
+        pad.unlink()
+    return {code: {(c, v): (d, w) for c, v, d, w in l} for code, l in json.loads(r.stdout).items()}
+
+
+def vaste_telling(uit, sv, doel, kjv, regels):
+    """Overrules the alignment for every chapter that is numbered as in the KJV or the Statenvertaling."""
+    gelijk = lambda a, b, code, c: set(a[code].get(c, {})) == set(b[code].get(c, {}))
+    # German Bibles count a psalm title as a verse; Psalm 13 alone cannot tell which kind this is.
+    engels = sum(gelijk(doel, kjv, "PS", c) for c in sv["PS"]) > sum(gelijk(doel, sv, "PS", c) for c in sv["PS"])
+    for code in CODES:
+        for c in sv[code]:
+            naar = {(c, v): regels.get(code, {}).get((c, v), (c, v)) for v in sv[code][c]}
+            if engels and all(gelijk(doel, kjv, code, d) for d in {c} | {d for d, _ in naar.values()}):
+                pass
+            elif gelijk(doel, sv, code, c):
+                naar = {k: k for k in naar}
+            else:
+                continue
+            for k, (d, w) in naar.items():
+                if w in doel[code].get(d, {}):
+                    uit[code][k] = (d, w)
+
+
 def schrijf_werk(taal, boeken):
     """Bible text per lesson book, for the writers (same shape as /tmp/lessen/de)."""
     namen = re.search(r"const BOEKEN = \((.*?)\)\.split", (REPO / "scripts/i18n/voorbereid.mjs").read_text(), re.S)[1]
@@ -228,6 +285,7 @@ def schrijf_werk(taal, boeken):
 def main():
     keuze = [x for x in sys.argv[1:] if not x.startswith("--")]
     sv = lees_vlak(SV)
+    kjv, regels = lees_vlak(REPO / "public/data/bibles/kjv.json"), engelse_regels()
     UIT.mkdir(parents=True, exist_ok=True)
     namen_sv = {}
     for bid, (taal, lees) in doelbijbels().items():
@@ -235,6 +293,7 @@ def main():
             continue
         doel = lees()
         t = tabel(sv, doel, taal)
+        vaste_telling(t, sv, doel, kjv, regels)
         anders = {code: {f"{c}:{v}": f"{d}:{w}" for (c, v), (d, w) in sorted(m.items()) if (c, v) != (d, w)} for code, m in t.items()}
         anders = {k: v for k, v in anders.items() if v}
         (UIT / f"{bid}.json").write_text(json.dumps(anders, separators=(",", ":")) + "\n")

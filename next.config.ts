@@ -17,6 +17,9 @@ const nextConfig: NextConfig = {
         /i18n[\\/]dict[\\/]nl\.json$|^\.\/dict\/nl\.json$/,
         path.join(__dirname, `lib/i18n/dict/${LOCALE}.json`),
       ));
+      // Verse numbers of the language's own Bible (lib/leerpad/verseNumbering.ts); the Dutch build has none.
+      const bijbel = ({ de: "luther1912", en: "bsb", es: "rv1909", pt: "blivre", fr: "lsg1910" } as Record<string, string>)[LOCALE];
+      if (bijbel) config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^\.\/telling\.json$/, path.join(__dirname, `lib/i18n/telling/${bijbel}.json`)));
       // Place names, if this language has a file; otherwise nl.json stays, which is empty.
       const plaatsen = path.join(__dirname, `lib/i18n/places/${LOCALE}.json`);
       if (fs.existsSync(plaatsen)) config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^\.\/places\/nl\.json$/, plaatsen));
