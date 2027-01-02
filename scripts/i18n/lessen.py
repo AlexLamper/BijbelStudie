@@ -17,7 +17,7 @@ Ids, answers, passages, icons and places are never given to a writer, so they
 cannot change. References ("Habakuk 1:5-11") are written by the script.
 <werk> is $WERK_LESSEN or /tmp/lessen; the finished files are committed.
 """
-import difflib, fcntl, json, os, re, sys
+import difflib, fcntl, json, os, re, sys, unicodedata
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -119,7 +119,8 @@ def keur(boek, taal):
     # Everything between quotation marks has to be in this language's Bible.
     bijbel = WERK / taal / "bijbel.json"
     if bijbel.exists():
-        kaal = lambda s: re.sub(r"[^\wäöüßéèêàâçñáíóú]+", " ", s.lower()).strip()
+        # Accents do not count: the Reina-Valera of 1909 writes "á ti" where we write "a ti".
+        kaal = lambda s: re.sub(r"[^\w]+", " ", "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c))).strip()
         tekst = kaal(re.sub(r"\[\d+\]", "", " ".join(json.loads(bijbel.read_text()).get(data["book"], {"": ""}).values())))
         for k, w in new.items():
             for q in re.findall({"de": r"„([^“]{12,})“", "fr": r"«\s*([^»]{12,}?)\s*»"}.get(taal, r"“([^”]{12,})”"), w):
