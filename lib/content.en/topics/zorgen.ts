@@ -75,7 +75,7 @@ export const TOPIC_ZORGEN: Topic = {
           book: "lukas",
           chapter: 10,
           verses: "38-42",
-          quote: "Martha, Martha, you are worried and upset about many things. But only one thing is necessary.",
+          quote: "Martha, Martha, … you are worried and upset about many things. But only one thing is necessary.",
           text: "Martha is doing something good - being hospitable - but it leaves her rushed and angry with her sister. Jesus doesn't correct her for serving, but for her restlessness. Mary, listening at his feet, has chosen “the good portion.”",
         },
         {

@@ -4,7 +4,7 @@ import type { BibleBook } from "../../content/bibleBooks/types";
 export const NEW_TESTAMENT: BibleBook[] = [
   {
     slug: "mattheus",
-    name: "Matthew",
+    name: "Mattheüs",
     position: 40,
     testament: "nieuwe-testament",
     genre: "Evangelie",
@@ -35,7 +35,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "markus",
-    name: "Mark",
+    name: "Markus",
     position: 41,
     testament: "nieuwe-testament",
     genre: "Evangelie",
@@ -65,7 +65,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "lukas",
-    name: "Luke",
+    name: "Lukas",
     position: 42,
     testament: "nieuwe-testament",
     genre: "Evangelie",
@@ -95,7 +95,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "johannes",
-    name: "John",
+    name: "Johannes",
     position: 43,
     testament: "nieuwe-testament",
     genre: "Evangelie",
@@ -125,7 +125,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "handelingen",
-    name: "Acts",
+    name: "Handelingen",
     position: 44,
     testament: "nieuwe-testament",
     genre: "Geschiedenis",
@@ -155,7 +155,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "romeinen",
-    name: "Romans",
+    name: "Romeinen",
     position: 45,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -186,7 +186,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "1-corinthiers",
-    name: "1 Corinthians",
+    name: "1 Corinthiërs",
     position: 46,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -217,7 +217,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "2-corinthiers",
-    name: "2 Corinthians",
+    name: "2 Corinthiërs",
     appBook: "2 Corinthiër",
     position: 47,
     testament: "nieuwe-testament",
@@ -247,7 +247,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "galaten",
-    name: "Galatians",
+    name: "Galaten",
     position: 48,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -276,7 +276,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "efeziers",
-    name: "Ephesians",
+    name: "Efeziërs",
     position: 49,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -305,7 +305,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "filippenzen",
-    name: "Philippians",
+    name: "Filippenzen",
     position: 50,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -335,7 +335,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "colossenzen",
-    name: "Colossians",
+    name: "Colossenzen",
     position: 51,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -365,7 +365,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "1-thessalonicenzen",
-    name: "1 Thessalonians",
+    name: "1 Thessalonicenzen",
     position: 52,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -394,7 +394,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "2-thessalonicenzen",
-    name: "2 Thessalonians",
+    name: "2 Thessalonicenzen",
     position: 53,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -423,7 +423,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "1-timotheus",
-    name: "1 Timothy",
+    name: "1 Timotheüs",
     position: 54,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -453,7 +453,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "2-timotheus",
-    name: "2 Timothy",
+    name: "2 Timotheüs",
     position: 55,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -512,7 +512,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "filemon",
-    name: "Philemon",
+    name: "Filémon",
     position: 57,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -539,7 +539,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "hebreeen",
-    name: "Hebrews",
+    name: "Hebreeën",
     position: 58,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -570,7 +570,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "jakobus",
-    name: "James",
+    name: "Jakobus",
     position: 59,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -600,7 +600,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "1-petrus",
-    name: "1 Peter",
+    name: "1 Petrus",
     position: 60,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -630,7 +630,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "2-petrus",
-    name: "2 Peter",
+    name: "2 Petrus",
     position: 61,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -659,7 +659,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "1-johannes",
-    name: "1 John",
+    name: "1 Johannes",
     position: 62,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -689,7 +689,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "2-johannes",
-    name: "2 John",
+    name: "2 Johannes",
     position: 63,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -716,7 +716,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "3-johannes",
-    name: "3 John",
+    name: "3 Johannes",
     position: 64,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -743,7 +743,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "judas",
-    name: "Jude",
+    name: "Judas",
     position: 65,
     testament: "nieuwe-testament",
     genre: "Brief",
@@ -755,7 +755,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
       "Jude: twenty-five verses against false teachers who have slipped in, with one of the most beautiful closing blessings in the Bible. Outline and study questions.",
     summary: [
       "Jude writes that he had actually wanted to send a very different letter - about the salvation we share - but that circumstances force him to something more urgent: contend for the faith entrusted once for all to the saints.",
-      "The occasion is people who have “slipped in” and turn the grace of God into a license for immorality. Jude piles up examples from history and from Jewish tradition - including a reference to the book of Enoch and to a dispute about the body of Moses, which makes the letter extra interesting for interpreters.",
+      "The occasion is people who have “crept in” and turn the grace of God into a license for immorality. Jude piles up examples from history and from Jewish tradition - including a reference to the book of Enoch and to a dispute about the body of Moses, which makes the letter extra interesting for interpreters.",
       "His imagery is fierce: clouds without water, trees in late autumn without fruit, wandering stars. But the ending is strikingly gentle: have mercy on some, save others with fear, and then that closing blessing - “Now to Him who is able to keep you from stumbling.”",
     ],
     outline: [
@@ -770,7 +770,7 @@ export const NEW_TESTAMENT: BibleBook[] = [
   },
   {
     slug: "openbaring",
-    name: "Revelation",
+    name: "Openbaring",
     position: 66,
     testament: "nieuwe-testament",
     genre: "Apocalyptiek",

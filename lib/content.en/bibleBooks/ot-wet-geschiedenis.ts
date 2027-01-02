@@ -76,7 +76,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
     blurb:
       "Leviticus: sacrifices, priests, purity and the Day of Atonement. The main line explained, with key verses and study questions.",
     summary: [
-      "Leviticus is where most readers get stuck, and that is a pity, because it answers the question Exodus leaves open. If God now lives in the middle of the camp - how do you survive that? How do you come near to Someone who is completely different from you?",
+      "Leviticus is where most readers get stuck, and that’s a shame, because it answers the question Exodus leaves open. If God now lives in the middle of the camp - how do you survive that? How do you come near to Someone who is completely different from you?",
       "The answer comes in two parts. The first half is about the sacrifices and the priesthood: there is an ordered way to deal with guilt and to celebrate fellowship. The hinge is chapter 16, the Day of Atonement, when the whole people are cleansed in a single rite. The second half, often called the Holiness Code, carries the line into everyday life: sexuality, honesty in trade, the treatment of foreigners, the sabbath year and the year of jubilee.",
       "The key sentence is in 19:2: “Be holy because I, the LORD your God, am holy.” In Leviticus holiness is not a mood but a way of life that reaches all the way to the edges of your field and the scales you weigh with.",
     ],
@@ -96,7 +96,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "numeri",
-    name: "Numbers",
+    name: "Numeri",
     position: 4,
     testament: "oude-testament",
     genre: "Wet",
@@ -126,7 +126,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "deuteronomium",
-    name: "Deuteronomy",
+    name: "Deuteronomium",
     position: 5,
     testament: "oude-testament",
     genre: "Wet",
@@ -156,7 +156,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "jozua",
-    name: "Joshua",
+    name: "Jozua",
     position: 6,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -186,7 +186,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "richteren",
-    name: "Judges",
+    name: "Richteren",
     position: 7,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -247,7 +247,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "1-samuel",
-    name: "1 Samuel",
+    name: "1 Samuël",
     position: 9,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -260,7 +260,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
     summary: [
       "1 Samuel is the hinge between the judges and the monarchy. It starts small: a childless woman, Hannah, prays so passionately at Shiloh that the priest thinks she is drunk. Her son Samuel becomes the last judge and the prophet who will anoint two kings.",
       "The people ask for a king “like all the other nations.” Samuel warns exactly what that will cost - military service, taxes, confiscation - and the people want it anyway. Saul starts out full of promise and founders on disobedience; the verdict in 15:22 is the sharpest sentence in the book: “Behold, obedience is better than sacrifice.”",
-      "Then the spotlight moves to David: anointed as the youngest son, a hero against Goliath, and then hunted for years by the king whom he twice could have killed and twice spares. The book ends with Saul's death on Mount Gilboa, and David not yet on the throne.",
+      "Then the spotlight moves to David: anointed as the youngest son, a hero against Goliath, and then hunted for years by the king, whom he twice could have killed and twice spares. The book ends with Saul's death on Mount Gilboa, and David not yet on the throne.",
     ],
     outline: [
       { range: "1-7", title: "Samuel", summary: "Hannah's prayer, the call at Shiloh, the ark among the Philistines and Ebenezer." },
@@ -277,7 +277,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "2-samuel",
-    name: "2 Samuel",
+    name: "2 Samuël",
     position: 10,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -307,7 +307,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "1-koningen",
-    name: "1 Kings",
+    name: "1 Koningen",
     position: 11,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -318,7 +318,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
     blurb:
       "1 Kings: Solomon, the building of the temple, the split of the kingdom and Elijah on Mount Carmel. Outline and study questions.",
     summary: [
-      "1 Kings begins at the high point. Solomon asks for an understanding heart instead of riches, builds the temple, and receives the queen of Sheba, who is left breathless. It is the shortest period of splendor in all of Israel's history.",
+      "1 Kings begins at the high point. Solomon asks for an understanding heart instead of riches, builds the temple, and receives the queen of Sheba, who is left breathless. It is a brief golden age in Israel's history.",
       "It does not last. Solomon's many foreign wives bring their gods with them, and after his death the kingdom splits in two: ten tribes in the north under Jeroboam, Judah and Benjamin in the south under Rehoboam. Jeroboam sets up two golden calves so that no one needs to go to Jerusalem anymore, and that becomes the standard formula by which the rest of the book judges the northern kings.",
       "The second half is dominated by Ahab, Jezebel and the prophet Elijah. The showdown on Carmel is the best-known chapter, but the most moving one comes after it: Elijah under the broom tree, dead tired, and God who meets him not in a storm or a fire but in a still, small voice.",
     ],
@@ -337,7 +337,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "2-koningen",
-    name: "2 Kings",
+    name: "2 Koningen",
     position: 12,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -367,7 +367,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "1-kronieken",
-    name: "1 Chronicles",
+    name: "1 Kronieken",
     position: 13,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -397,7 +397,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "2-kronieken",
-    name: "2 Chronicles",
+    name: "2 Kronieken",
     position: 14,
     testament: "oude-testament",
     genre: "Geschiedenis",
@@ -457,7 +457,7 @@ export const OT_LAW_HISTORY: BibleBook[] = [
   },
   {
     slug: "nehemia",
-    name: "Nehemiah",
+    name: "Nehemia",
     position: 16,
     testament: "oude-testament",
     genre: "Geschiedenis",

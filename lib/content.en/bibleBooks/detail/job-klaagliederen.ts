@@ -553,7 +553,7 @@ export const DETAIL_JOB_KLAAGLIEDEREN: BookDetail[] = [
         range: "1-12",
         chapter: 1,
         title: "Judgment on Judah",
-        text: "God calls heaven and earth as witnesses against his rebellious children, but offers cleansing: though their sins are like scarlet (1:18). The song of the vineyard (5) shows God's disappointment. In the year that Uzziah dies, Isaiah sees the Lord on his throne and hears the seraphim calling: “Holy, holy, holy” (6:3). To King Ahaz comes the promise of Immanuel, leading to a child who is born (9:6) and a shoot from the stump of Jesse (11).",
+        text: "God calls heaven and earth as witnesses against his rebellious children, but offers cleansing: though their sins are like scarlet, they can become as white as snow (1:18). The song of the vineyard (5) shows God's disappointment. In the year that Uzziah dies, Isaiah sees the Lord on his throne and hears the seraphim calling: “Holy, holy, holy” (6:3). To King Ahaz comes the promise of Immanuel, leading to a child who is born (9:6) and a shoot from the stump of Jesse (11).",
       },
       {
         range: "13-27",

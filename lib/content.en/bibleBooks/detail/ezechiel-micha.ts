@@ -140,8 +140,8 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
       {
         range: "8-9",
         chapter: 8,
-        title: "Ram, goat, and seventy sevens",
-        text: "A ram with two horns is defeated by a goat with one large horn, which later breaks into four. The angel Gabriel explains that it is about the Medes and Persians and about Greece (8:20-21). In chapter 9 Daniel reads in Jeremiah that the exile will last seventy years, and he confesses the sins of his people in one of the most beautiful prayers in the Bible. The answer speaks of seventy sevens until an Anointed One.",
+        title: "Ram, goat, and seventy weeks",
+        text: "A ram with two horns is defeated by a goat with one large horn, which later breaks into four. The angel Gabriel explains that it is about the Medes and Persians and about Greece (8:20-21). In chapter 9 Daniel reads in Jeremiah that the exile will last seventy years, and he confesses the sins of his people in one of the most beautiful prayers in the Bible. The answer speaks of seventy weeks until an Anointed One.",
       },
       {
         range: "10-12",
@@ -207,7 +207,7 @@ export const DETAIL_EZECHIEL_MICHA: BookDetail[] = [
       "Hebrews 11 counts those who shut the mouths of lions and quenched the raging fire among the heroes of faith. In the Jewish Bible Daniel is among the Writings; the Christian order places it among the prophets, right after Ezekiel.",
     ],
     readingTip:
-      "First read the stories of chapters 1 through 6 in one sitting; they read like a thriller. Take more time for the visions of chapters 7 through 12, and start with what the text itself explains, such as 7:17 and 8:20-21, before you draw further connections. Be careful with calculations: interpretations of the seventy sevens differ widely.",
+      "First read the stories of chapters 1 through 6 in one sitting; they read like a thriller. Take more time for the visions of chapters 7 through 12, and start with what the text itself explains, such as 7:17 and 8:20-21, before you draw further connections. Be careful with calculations: interpretations of the seventy weeks differ widely.",
     related: [
       { slug: "ezechiel", reason: "A contemporary in the same exile, with visions of God's throne." },
       { slug: "esther", reason: "Another story of faithfulness to God and danger at a Persian court." },

@@ -85,7 +85,7 @@ export const TOPIC_TWIJFEL: Topic = {
     },
     {
       title: "If you doubt, you never really believed",
-      text: "Thomas had spent three years with Jesus, and John the Baptist had baptized him. Doubt also happens to people with a deep and genuine faith.",
+      text: "Thomas had spent three years with Jesus, and John the Baptist had baptized Jesus himself. Doubt also happens to people with a deep and genuine faith.",
     },
   ],
   practiceHeading: "How do you deal with doubt?",

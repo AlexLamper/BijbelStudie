@@ -66,7 +66,7 @@ export const TOPIC_DANKBAARHEID: Topic = {
           book: "lukas",
           chapter: 17,
           verses: "11-19",
-          quote: "Were not all ten cleansed? Where then are the other nine?",
+          quote: "Were not all ten cleansed? … Where then are the other nine?",
           text: "Ten men with leprosy are healed; one comes back to say thank you, and he's a Samaritan, an outsider. Jesus tells him, “your faith has made you well.” Gratitude brings you back to the Giver.",
         },
         {

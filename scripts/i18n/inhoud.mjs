@@ -64,7 +64,8 @@ function compare(a, b, key, where, out) {
   if (ts.isParenthesizedExpression(b)) return compare(a, b.expression, key, where, out);
 
   if (isText(a) && isText(b)) {
-    if (FIXED.has(key) || isCode(a)) {
+    // The name of a Bible book is the key into the Bible files; the screen shows bookLabel(name).
+    if (FIXED.has(key) || isCode(a) || (key === "name" && /bibleBooks/.test(a.getSourceFile().fileName))) {
       if (words(a) !== words(b)) fault(`moet gelijk blijven: ${short(a)} -> ${short(b)}`);
       return;
     }

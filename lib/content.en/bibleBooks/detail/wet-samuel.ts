@@ -422,7 +422,7 @@ export const DETAIL_WET_SAMUEL: BookDetail[] = [
     ],
     inScripture: [
       "The rest of Scripture often holds up Numbers as a mirror. Psalms 78 and 106 retell the wilderness years as a warning, and Paul writes that these things happened to them as examples for us (1 Corinthians 10:1-11). Jude names Balaam and Korah in the same breath as examples of error and rebellion (Jude 11).",
-      "Jesus himself uses the bronze snake to explain his crucifixion: just as Moses lifted up the snake in the wilderness, so the Son of Man must be lifted up, so that everyone who believes in him will not perish (John 3:14-15). And the star from Jacob that Balaam speaks of (24:17) is read in Jewish and Christian interpretation as an announcement of the Messiah.",
+      "Jesus himself uses the bronze snake to explain his crucifixion: just as Moses lifted up the snake in the wilderness, so the Son of Man must be lifted up, so that everyone who believes in him may have eternal life (John 3:14-15). And the star from Jacob that Balaam speaks of (24:17) is read in Jewish and Christian interpretation as an announcement of the Messiah.",
     ],
     readingTip:
       "Read Numbers with a map beside you: from Sinai to Kadesh and from there to the plains of Moab. You don't need to study the lists in chapters 1-4 and 26, but do compare the totals of the two censuses. The stories in chapters 11-25 read quickly and work well in one or two sittings. As you read, keep noticing who complains and how God responds.",

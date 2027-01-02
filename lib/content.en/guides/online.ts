@@ -67,7 +67,7 @@ export const GUIDE_ONLINE: Guide = {
         },
         {
           title: "Remembering where you read it",
-          text: "Research on reading comprehension consistently shows that people remember better on paper where something was. If you want to memorize texts, paper is still the better ground.",
+          text: "Research on reading suggests that many people remember better where something was when they read it on paper. If you want to memorize texts, paper is still the better ground.",
         },
       ],
       callout:

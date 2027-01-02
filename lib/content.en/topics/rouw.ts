@@ -96,7 +96,7 @@ export const TOPIC_ROUW: Topic = {
   misunderstandings: [
     {
       title: "A Christian shouldn't be this sad",
-      text: "Paul doesn't write that Christians don't grieve, but that they don't grieve like people without hope. Jesus wept, and Paul dreaded “sorrow upon sorrow” when his friend Epaphroditus nearly died (Philippians 2:27).",
+      text: "Paul doesn't write that Christians don't grieve, but that they don't grieve like people without hope. Jesus wept, and when his friend Epaphroditus nearly died, Paul was grateful to be spared “sorrow upon sorrow” (Philippians 2:27).",
     },
     {
       title: "Everything happens for a reason, so just accept it",

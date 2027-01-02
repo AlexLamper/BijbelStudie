@@ -907,7 +907,7 @@ export const DETAIL_HEBREEEN_OPENBARING: BookDetail[] = [
       "At the same time the book brings the whole Bible to a close. What began in Genesis comes to fulfillment here: the tree of life returns, there is no more curse (22:3), and God lives with people again as in the garden. The center is Christ, the Alpha and the Omega, the Lamb and the Lion of the tribe of Judah (5:5), who comes to complete all things.",
     ],
     readingTip:
-      "Read Revelation first in large sections, without trying to explain every detail, and notice what happens in heaven between the judgments. Interpreters read the book roughly as a report on the first century, historically as a survey of church history, as futurist prediction of the end times, or idealistically as a timeless picture of the struggle between Christ and evil; many combine these lines. Start with chapters 1 through 5 and 21 through 22.",
+      "Read Revelation first in large sections, without trying to explain every detail, and notice what happens in heaven between the judgments. Broadly speaking, interpreters read the book as being about the first century (preterist), as a survey of church history (historicist), as a prediction of the end times (futurist), or as a timeless picture of the struggle between Christ and evil (idealist); many combine these approaches. Start with chapters 1 through 5 and 21 through 22.",
     related: [
       { slug: "daniel", reason: "The visions of the four kingdoms and the Son of Man that Revelation keeps reaching back to." },
       { slug: "ezechiel", reason: "The throne chariot, the measuring rod, and the temple river return in Revelation." },

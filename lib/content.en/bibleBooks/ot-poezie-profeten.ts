@@ -35,7 +35,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "psalmen",
-    name: "Psalms",
+    name: "Psalmen",
     position: 19,
     testament: "oude-testament",
     genre: "Poëzie en wijsheid",
@@ -66,7 +66,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "spreuken",
-    name: "Proverbs",
+    name: "Spreuken",
     position: 20,
     testament: "oude-testament",
     genre: "Poëzie en wijsheid",
@@ -77,7 +77,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
     blurb:
       "Proverbs: wisdom for daily life, about money, the tongue, friendship and work. Outline, key verses and study questions.",
     summary: [
-      "Proverbs teaches how to live, not what to believe. It is about lending money, gossip, laziness, drink, raising children, guaranteeing a loan, honest scales and the company you keep. Wisdom here is not an abstract idea but a craft for ordinary life.",
+      "Proverbs teaches how to live, not what to believe. It is about lending money, gossip, laziness, drink, raising children, cosigning a loan, honest scales and the company you keep. Wisdom here is not an abstract idea but a craft for ordinary life.",
       "The first nine chapters form one connected appeal from a father to his son, with Wisdom as a woman calling out in the street and Folly as her opposite. From chapter 10 come the individual proverbs: hundreds of two-line sayings that you should not read in one go but weigh one at a time.",
       "Important to remember as you study: proverbs are rules of thumb, not promises. “Train up a child in the way he should go” describes how things usually go, not how they always go. Job and Ecclesiastes stand in the same Bible precisely to guard those edges.",
     ],
@@ -97,7 +97,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "prediker",
-    name: "Ecclesiastes",
+    name: "Prediker",
     position: 21,
     testament: "oude-testament",
     genre: "Poëzie en wijsheid",
@@ -127,7 +127,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "hooglied",
-    name: "Song of Solomon",
+    name: "Hooglied",
     position: 22,
     testament: "oude-testament",
     genre: "Poëzie en wijsheid",
@@ -157,7 +157,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "jesaja",
-    name: "Isaiah",
+    name: "Jesaja",
     position: 23,
     testament: "oude-testament",
     genre: "Grote profeten",
@@ -179,7 +179,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       { range: "40-55", title: "Comfort", summary: "The return from Babylon, the emptiness of idols and the four Servant Songs." },
       { range: "56-66", title: "Restoration", summary: "Justice, true fasting, and new heavens and a new earth." },
     ],
-    keyVerses: ["Isaiah 6:8", "Isaiah 9:5", "Isaiah 40:31", "Isaiah 53:5", "Isaiah 55:8-9"],
+    keyVerses: ["Isaiah 6:8", "Isaiah 9:6", "Isaiah 40:31", "Isaiah 53:5", "Isaiah 55:8-9"],
     studyQuestions: [
       "What does Isaiah see in chapter 6, and what is his first reaction before he says “Send me”?",
       "Find the four Servant Songs (42, 49, 50, 52-53). What changes from song to song?",
@@ -188,7 +188,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "jeremia",
-    name: "Jeremiah",
+    name: "Jeremia",
     position: 24,
     testament: "oude-testament",
     genre: "Grote profeten",
@@ -200,7 +200,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       "Jeremiah: called as a young man, the temple sermon, the potter, and the new covenant. Outline and study questions.",
     summary: [
       "Jeremiah prophesies during Judah's last forty years, from King Josiah until after the fall of Jerusalem. He is called as a young man, protests that he cannot speak, and receives a message that will make him lonely and hated.",
-      "His main point is that it has become unavoidable: Babylon is coming, and resistance is useless. In the eyes of the court that makes him a traitor. He is put in the stocks, thrown into a muddy cistern, and the king cuts up his scroll piece by piece and throws it into the fire. Jeremiah dictates it again.",
+      "His main message is that judgment can no longer be avoided: Babylon is coming, and resistance is useless. In the eyes of the court that makes him a traitor. He is put in the stocks, thrown into a muddy cistern, and the king cuts up his scroll piece by piece and throws it into the fire. Jeremiah dictates it again.",
       "What makes the book exceptional are the “confessions”: passages in which Jeremiah directly reproaches God for having deceived him. And in the middle of all that darkness stands the promise of chapter 31, about a covenant that God writes on the heart - the passage the letter to the Hebrews quotes in full.",
     ],
     outline: [
@@ -219,7 +219,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "klaagliederen",
-    name: "Lamentations",
+    name: "Klaagliederen",
     position: 25,
     testament: "oude-testament",
     genre: "Grote profeten",
@@ -250,7 +250,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "ezechiel",
-    name: "Ezekiel",
+    name: "Ezechiël",
     position: 26,
     testament: "oude-testament",
     genre: "Grote profeten",
@@ -281,7 +281,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "daniel",
-    name: "Daniel",
+    name: "Daniël",
     position: 27,
     testament: "oude-testament",
     genre: "Apocalyptiek",
@@ -323,7 +323,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       "Hosea: marriage as prophecy, the names of the children, and God's refusal to let go. Outline and study questions.",
     summary: [
       "Hosea gets the hardest assignment of all the prophets: marry Gomer, a woman who is certain to be unfaithful to him, and name your children after the judgment - Jezreel, Lo-ruhamah (“no compassion”) and Lo-ammi (“not my people”). His family becomes the sermon.",
-      "The message reaches the northern kingdom in its last decades. Israel is materially prosperous and religiously mixed through and through with Baal worship. Hosea calls that what he says it is: adultery. Not breaking a little rule but betraying a relationship.",
+      "The message reaches the northern kingdom in its last decades. Israel is materially prosperous and its religion is thoroughly mixed with Baal worship. Hosea calls this by its name: adultery. Not breaking a little rule but betraying a relationship.",
       "What makes the book unforgettable is chapter 11, where God wrestles out loud: “How could I give you up, O Ephraim? ... My heart is turned within Me.” The judgment is not withdrawn, but the love underneath it proves stronger than the anger. The book ends with an invitation: “Return, O Israel, to the LORD your God.”",
     ],
     outline: [
@@ -340,7 +340,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "joel",
-    name: "Joel",
+    name: "Joël",
     position: 29,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -398,7 +398,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "obadja",
-    name: "Obadiah",
+    name: "Obadja",
     position: 31,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -425,7 +425,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "jona",
-    name: "Jonah",
+    name: "Jona",
     position: 32,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -455,7 +455,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "micha",
-    name: "Micah",
+    name: "Micha",
     position: 33,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -513,7 +513,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "habakuk",
-    name: "Habakkuk",
+    name: "Habakuk",
     position: 35,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -542,7 +542,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "zefanja",
-    name: "Zephaniah",
+    name: "Zefanja",
     position: 36,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -571,7 +571,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "haggai",
-    name: "Haggai",
+    name: "Haggaï",
     position: 37,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -590,7 +590,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       { range: "1", title: "Build the house", summary: "The charge about putting it off, and the work starting again." },
       { range: "2", title: "Three messages", summary: "Comfort for those who knew the first temple, a lesson about clean and unclean, and the promise to Zerubbabel." },
     ],
-    keyVerses: ["Haggai 1:4", "Haggai 1:6", "Haggai 2:10"],
+    keyVerses: ["Haggai 1:4", "Haggai 1:6", "Haggai 2:9"],
     studyQuestions: [
       "Why is “the time has not yet come” such a familiar excuse?",
       "What link does Haggai draw between the standstill and the failed harvests?",
@@ -599,7 +599,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "zacharia",
-    name: "Zechariah",
+    name: "Zacharia",
     position: 38,
     testament: "oude-testament",
     genre: "Kleine profeten",
@@ -611,7 +611,7 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
       "Zechariah: night visions, the high priest in filthy garments, “not by might nor by power,” and the king on a donkey. Outline and study questions.",
     summary: [
       "Zechariah works alongside Haggai toward the same goal - the temple must be finished - but with very different means. Where Haggai urges in plain terms, Zechariah receives eight night visions in a row: riders among the myrtle trees, horns and craftsmen, a man with a measuring line, a flying scroll, a woman in a measuring basket.",
-      "The best known is the fourth: the high priest Joshua stands before the angel in filthy garments, Satan stands at his right side to accuse him, and he is given clean clothes. The fifth delivers the sentence that has carried generations: “Not by might nor by power, but by My Spirit.”",
+      "The best known is the fourth: the high priest Joshua stands before the angel in filthy garments, Satan stands at his right side to accuse him, and he is given clean clothes. The fifth delivers the sentence that has sustained generations: “Not by might nor by power, but by My Spirit.”",
       "The second half of the book is different in tone and contains the texts the Gospels quote most in connection with the last week of Jesus: the king riding on the foal of a donkey, the thirty pieces of silver, the shepherd who is struck, and “They will look on Me, the One they have pierced.”",
     ],
     outline: [
@@ -629,18 +629,18 @@ export const OT_POETRY_PROPHETS: BibleBook[] = [
   },
   {
     slug: "maleachi",
-    name: "Malachi",
+    name: "Maleachi",
     position: 39,
     testament: "oude-testament",
     genre: "Kleine profeten",
     chapters: 4,
     author: "Malachi; the name means “my messenger” and is sometimes read as a title.",
     written: "Probably the 5th century BC.",
-    theme: "Wear and tear: the temple is standing again, and worship has become a routine.",
+    theme: "Spiritual fatigue: the temple is standing again, and worship has become a routine.",
     blurb:
       "Malachi: six disputes about half-hearted sacrifices, divorce and tithes, and the promise of Elijah. Outline and study questions.",
     summary: [
-      "Malachi is the last book of the Old Testament and is set in a time without a crisis. The temple has been rebuilt, worship is running, there is no exile in sight. And that is exactly where the problem lies: everything has become worn out.",
+      "Malachi is the last book of the Old Testament and is set in a time without a crisis. The temple has been rebuilt, worship is running, there is no exile in sight. And that is exactly where the problem lies: everything has grown stale.",
       "The book is built as six disputes, each with the same pattern - God states something, the people ask “how?”, and God answers. Priests bring blind and lame animals to the altar; Malachi says: try offering that to your governor. Men break faith with the wife of their youth. The tithes are held back.",
       "Still it does not end in bitterness. There is a scroll of remembrance for those who fear the LORD, there is the promise of the sun of righteousness with healing in its wings, and there is the announcement of Elijah who is to come - the text with which the New Testament introduces John the Baptist four hundred years later.",
     ],

@@ -22,7 +22,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: tr("lib.content.homeFaq.kan-ik-de-bijbel-in-de"),
-    a: "Yes. For every chapter you can open the original Hebrew or Greek text, word for word, with transliteration and a brief meaning. You see which original word lies behind a translation without needing to know Hebrew or Greek.",
+    a: "Yes. For every chapter you can open the original Hebrew or Greek text, word for word, with transliteration and a brief meaning. You see which original word lies behind a translation without needing to know Hebrew or Greek. Without Pro you see the first verse of each chapter; Pro shows every verse.",
   },
   {
     q: tr("lib.content.homeFaq.worden-mijn-notities-opgeslagen"),

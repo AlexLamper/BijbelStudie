@@ -47,7 +47,7 @@ export const DETAIL_KONINGEN_ESTHER: BookDetail[] = [
     themes: [
       {
         title: "Wisdom as a gift from God",
-        text: "Solomon's wisdom is a gift, asked for in prayer (3:9-12), which shows in judging, governing, and knowledge of plants and animals (chapter 4). The tragedy is that the same wise king lets his heart be led astray (11:4). Wisdom keeps only those who go on fearing the LORD.",
+        text: "Solomon's wisdom is a gift, asked for in prayer (3:9-12), which shows in judging, governing, and knowledge of plants and animals (chapter 4). The tragedy is that the same wise king lets his heart be led astray (11:4). Wisdom protects only those who go on fearing the LORD.",
       },
       {
         title: "God who lives among his people",
@@ -627,7 +627,7 @@ export const DETAIL_KONINGEN_ESTHER: BookDetail[] = [
       },
     ],
     inScripture: [
-      "In time, Nehemiah contains the last story of Old Testament history; after it the historical record falls silent until the Gospels. Malachi, who points out the same abuses as Nehemiah 13, probably belongs to the same period. Through the wall Jerusalem becomes a city again, the city where the Messiah would later suffer, die, and rise.",
+      "Chronologically, Nehemiah contains the last story of Old Testament history; after it the historical record falls silent until the Gospels. Malachi, who points out the same abuses as Nehemiah 13, probably belongs to the same period. Through the wall Jerusalem becomes a city again, the city where the Messiah would later suffer, die, and rise.",
       "The prayer of chapter 9 sums up the history from Abraham on, as Stephen later does in Acts 7. And a people that learns from the Word and then loses its first joy shows how much a better covenant is needed: not on stone tablets, but written on the heart (Jeremiah 31:33; Hebrews 8:10).",
     ],
     readingTip:

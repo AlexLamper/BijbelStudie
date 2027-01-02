@@ -92,7 +92,7 @@ export const curatedStudies: CuratedStudy[] = [
       "You can explain what the resurrection means for doubt, hope and witness",
     ],
     lessons: [
-      { day: 1, title: "The empty tomb", book: 'Johannes', chapter: 20, verseRange: '1-18', focus: "What did the women find when they came to the tomb?" },
+      { day: 1, title: "The empty tomb", book: 'Johannes', chapter: 20, verseRange: '1-18', focus: "What did Mary find when she came to the tomb?" },
       { day: 2, title: "“My Lord and my God”", book: 'Johannes', chapter: 20, verseRange: '19-31', focus: "Where do you see yourself in Thomas?" },
       { day: 3, title: "What it means for the church", book: 'Handelingen', chapter: 2, verseRange: '22-36', focus: "Which words of David does Peter use in his speech?" },
     ],

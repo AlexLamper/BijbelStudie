@@ -77,7 +77,7 @@ export const danielLessons: Record<number, LessonContent> = {
       ],
       terms: [
         { term: "Mystery", meaning: "In Aramaic “raz”: a secret that only becomes known when it is revealed. The key word of this chapter." },
-        { term: "Chaldeans", meaning: "Here not a people but a professional group: the learned priestly class of Babylon." },
+        { term: "Astrologers", meaning: "In Aramaic “Chaldeans”: here not a people but a professional group, the learned priestly class of Babylon." },
       ],
     },
     reflection: {

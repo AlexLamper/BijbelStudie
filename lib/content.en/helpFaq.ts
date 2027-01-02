@@ -60,7 +60,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: tr("lib.content.helpFaq.wat-is-de-grondtekstfunctie"),
-        a: "For every chapter you can open the original Hebrew or Greek text, word for word, with transliteration and a brief meaning. You don't need to know the language: you see which original word lies behind a translation and where that same word appears elsewhere.",
+        a: "For every chapter you can open the original Hebrew or Greek text, word for word, with transliteration and a brief meaning. You don't need to know the language: you see which original word lies behind a translation and where that same word appears elsewhere. Without Pro you see the first verse of each chapter; Pro shows every verse.",
       },
       {
         q: "Are there Bible commentaries?",
@@ -72,7 +72,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         q: tr("lib.content.helpFaq.kan-ik-een-los-hoofdstuk-bestuderen"),
-        a: "Yes. In the reader, choose 'Study this chapter', or pick a book and chapter on the Studies page. You then go through the same steps as in a study: introduction, Bible background, reading, go deeper, quiz and application. You don't need to start a study, and the chapter still counts toward that book's study if you follow it later. Single studies are free; only the extra AI questions and study material such as the full original text are part of Pro.",
+        a: "Yes. In the reader, choose “Study this chapter”, or pick a book and chapter on the Studies page. You then go through the same steps as in a study: introduction, Bible background, reading, go deeper, quiz and application. You don't need to start a study, and the chapter still counts toward that book's study if you follow it later. Single studies are free; only the extra AI questions and study material such as the full original text are part of Pro.",
       },
     ],
   },

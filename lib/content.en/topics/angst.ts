@@ -68,7 +68,7 @@ export const TOPIC_ANGST: Topic = {
           book: "markus",
           chapter: 4,
           verses: "35-41",
-          quote: "Why are you so afraid? Do you still have no faith?",
+          quote: "Why are you so afraid? … Do you still have no faith?",
           text: "Experienced fishermen think they're going to drown. Jesus calms the storm and then asks this question. He isn't pointing at the feeling itself, but at what they forgot: who was in the boat with them.",
         },
         {

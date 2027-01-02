@@ -96,7 +96,7 @@ export const TOPIC_EEUWIG_LEVEN: Topic = {
     },
     {
       title: "You earn eternal life by being a good person",
-      text: "“The gift of God is eternal life in Christ Jesus our Lord” (Romans 6:23). You can't earn a gift. When a rich man asked what he had to do to inherit eternal life, the conversation ended with: “With man this is impossible, but not with God” (Mark 10:27).",
+      text: "“The gift of God is eternal life in Christ Jesus our Lord” (Romans 6:23). You can't earn a gift. When a rich man asked what he had to do to inherit eternal life, the conversation led Jesus to say: “With man this is impossible, but not with God” (Mark 10:27).",
     },
     {
       title: "Eternal life sounds boring: the same thing forever",
