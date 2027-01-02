@@ -1,131 +1,131 @@
 {
-  "nu": [
-    "Portugese lessen (240 van 1.189 klaar)",
-    "Franse lessen (132 van 1.189 klaar)",
-    "Franse boekpagina's, onderwerpen en gidsen",
-    "App: Spaans, Portugees en Frans (Duits en Engels staan aan)",
-    "Daarna: Duits klaarzetten om live te gaan"
+ "nu": [
+  "Portugese lessen (1.104 van 1.189 klaar)",
+  "Franse lessen (457 van 1.189 klaar)",
+  "Franse boekpagina's, onderwerpen en gidsen",
+  "App: Spaans, Portugees en Frans (Duits en Engels staan aan)",
+  "Daarna: Duits klaarzetten om live te gaan"
+ ],
+ "stappen": [
+  [
+   "Nederlandse site vastgelegd, zodat elk verschil opvalt",
+   "klaar"
   ],
-  "stappen": [
-    [
-      "Nederlandse site vastgelegd, zodat elk verschil opvalt",
-      "klaar"
-    ],
-    [
-      "Site klaar voor elke taal",
-      "klaar"
-    ],
-    [
-      "Duitse teksten, bijbel en lessen",
-      "klaar"
-    ],
-    [
-      "App klaar voor elke taal",
-      "bezig"
-    ],
-    [
-      "Duitse site op bibleleap.app",
-      "straks"
-    ],
-    [
-      "Betalen, Impressum en mails in het Duits",
-      "straks"
-    ],
-    [
-      "Duitse app in App Store en Google Play",
-      "straks"
-    ],
-    [
-      "Engels, daarna Spaans, Portugees en Frans",
-      "bezig"
-    ]
+  [
+   "Site klaar voor elke taal",
+   "klaar"
   ],
-  "alex": [
-    [
-      "Domein bibleleap.app kopen",
-      true
-    ]
+  [
+   "Duitse teksten, bijbel en lessen",
+   "klaar"
   ],
-  "log": [
-    [
-      "2 jan 10:41",
-      "Portugees: alle 150 Psalmen en de boekpagina's klaar. Frans: 1 Samuël en 2 Koningen klaar"
-    ],
-    [
-      "2 jan 10:25",
-      "App kan Duits en Engels, met winkelteksten. Portugees: boekpagina's, Jesaja, Job en meer. Frans: Genesis en Exodus"
-    ],
-    [
-      "2 jan 10:16",
-      "Frans: hele Nieuwe Testament klaar. Portugees: Deuteronomium, Ezechiël, Jeremia en meer erbij. Franse bijbeltekst hersteld (62 verzen)"
-    ],
-    [
-      "2 jan 10:03",
-      "App-teksten in Duits en Engels volledig vertaald. Portugees: Samuël, Koningen, Kronieken en Amos erbij. Frans: Mattheüs tot en met Colossenzen"
-    ],
-    [
-      "2 jan 10:00",
-      "Duits, Engels en Spaans klaar voor de site; Portugees en Frans opgestart"
-    ],
-    [
-      "2 jan 06:36",
-      "Spaans voor de site af: alle 1.189 lessen, boekpagina's, onderwerpen en gidsen nagekeken. Portugees: Nieuwe Testament, Genesis en Exodus geschreven"
-    ],
-    [
-      "2 jan 06:17",
-      "Spaanse lessen: bijna alles geschreven, tot en met 2 Koningen nagekeken"
-    ],
-    [
-      "2 jan 05:52",
-      "Alle 1.189 Engelse lessen af en nagekeken, met boekpagina's, onderwerpen en gidsen. Spaans: Nieuwe Testament geschreven"
-    ],
-    [
-      "2 jan 04:57",
-      "Alle 1.189 Duitse lessen af en nagekeken. Duits: Impressum, voorwaarden, opzegknop en eigen winkelknoppen. Engels: Nieuwe Testament (260 lessen) klaar"
-    ],
-    [
-      "1 jan 21:10",
-      "Alle 1.189 Duitse lessen geschreven. Frans: alle schermteksten geschreven"
-    ],
-    [
-      "1 jan 21:10",
-      "Logo-opties getekend; advies: huidig icoon houden"
-    ],
-    [
-      "1 jan 20:58",
-      "Wet, Jozua, Richteren, 1 Samuel, alle Psalmen en vijf kleine profeten geschreven in het Duits"
-    ],
-    [
-      "1 jan 20:52",
-      "Engels, Spaans en Portugees: alle schermteksten geschreven. Genesis en de brieven van Paulus nagekeken"
-    ],
-    [
-      "1 jan 20:49",
-      "Hele Nieuwe Testament geschreven in het Duits; Duitse bijbel telt goed; Engels nagekeken; Spaans geschreven"
-    ],
-    [
-      "1 jan 20:40",
-      "14 agents tegelijk: rest van het Nieuwe Testament, nakijken, app en Engels"
-    ],
-    [
-      "1 jan 20:33",
-      "12 agents tegelijk gestart"
-    ],
-    [
-      "1 jan 20:31",
-      "Eerste 24 Duitse lessen geschreven, door de controle"
-    ],
-    [
-      "1 jan 20:30",
-      "Domein bibleleap.app staat op je account"
-    ],
-    [
-      "1 jan 20:28",
-      "Alle Duitse schermteksten geschreven en door een tweede agent nagekeken"
-    ],
-    [
-      "1 jan 20:20",
-      "Nederlandse site vergeleken: 1.306 pagina's en 170 API-antwoorden, 0 verschillen"
-    ]
+  [
+   "App klaar voor elke taal",
+   "bezig"
+  ],
+  [
+   "Duitse site op bibleleap.app",
+   "straks"
+  ],
+  [
+   "Betalen, Impressum en mails in het Duits",
+   "straks"
+  ],
+  [
+   "Duitse app in App Store en Google Play",
+   "straks"
+  ],
+  [
+   "Engels, daarna Spaans, Portugees en Frans",
+   "bezig"
   ]
+ ],
+ "alex": [
+  [
+   "Domein bibleleap.app kopen",
+   true
+  ]
+ ],
+ "log": [
+  [
+   "2 jan 10:41",
+   "Portugees: alle 150 Psalmen en de boekpagina's klaar. Frans: 1 Samuël en 2 Koningen klaar"
+  ],
+  [
+   "2 jan 10:25",
+   "App kan Duits en Engels, met winkelteksten. Portugees: boekpagina's, Jesaja, Job en meer. Frans: Genesis en Exodus"
+  ],
+  [
+   "2 jan 10:16",
+   "Frans: hele Nieuwe Testament klaar. Portugees: Deuteronomium, Ezechiël, Jeremia en meer erbij. Franse bijbeltekst hersteld (62 verzen)"
+  ],
+  [
+   "2 jan 10:03",
+   "App-teksten in Duits en Engels volledig vertaald. Portugees: Samuël, Koningen, Kronieken en Amos erbij. Frans: Mattheüs tot en met Colossenzen"
+  ],
+  [
+   "2 jan 10:00",
+   "Duits, Engels en Spaans klaar voor de site; Portugees en Frans opgestart"
+  ],
+  [
+   "2 jan 06:36",
+   "Spaans voor de site af: alle 1.189 lessen, boekpagina's, onderwerpen en gidsen nagekeken. Portugees: Nieuwe Testament, Genesis en Exodus geschreven"
+  ],
+  [
+   "2 jan 06:17",
+   "Spaanse lessen: bijna alles geschreven, tot en met 2 Koningen nagekeken"
+  ],
+  [
+   "2 jan 05:52",
+   "Alle 1.189 Engelse lessen af en nagekeken, met boekpagina's, onderwerpen en gidsen. Spaans: Nieuwe Testament geschreven"
+  ],
+  [
+   "2 jan 04:57",
+   "Alle 1.189 Duitse lessen af en nagekeken. Duits: Impressum, voorwaarden, opzegknop en eigen winkelknoppen. Engels: Nieuwe Testament (260 lessen) klaar"
+  ],
+  [
+   "1 jan 21:10",
+   "Alle 1.189 Duitse lessen geschreven. Frans: alle schermteksten geschreven"
+  ],
+  [
+   "1 jan 21:10",
+   "Logo-opties getekend; advies: huidig icoon houden"
+  ],
+  [
+   "1 jan 20:58",
+   "Wet, Jozua, Richteren, 1 Samuel, alle Psalmen en vijf kleine profeten geschreven in het Duits"
+  ],
+  [
+   "1 jan 20:52",
+   "Engels, Spaans en Portugees: alle schermteksten geschreven. Genesis en de brieven van Paulus nagekeken"
+  ],
+  [
+   "1 jan 20:49",
+   "Hele Nieuwe Testament geschreven in het Duits; Duitse bijbel telt goed; Engels nagekeken; Spaans geschreven"
+  ],
+  [
+   "1 jan 20:40",
+   "14 agents tegelijk: rest van het Nieuwe Testament, nakijken, app en Engels"
+  ],
+  [
+   "1 jan 20:33",
+   "12 agents tegelijk gestart"
+  ],
+  [
+   "1 jan 20:31",
+   "Eerste 24 Duitse lessen geschreven, door de controle"
+  ],
+  [
+   "1 jan 20:30",
+   "Domein bibleleap.app staat op je account"
+  ],
+  [
+   "1 jan 20:28",
+   "Alle Duitse schermteksten geschreven en door een tweede agent nagekeken"
+  ],
+  [
+   "1 jan 20:20",
+   "Nederlandse site vergeleken: 1.306 pagina's en 170 API-antwoorden, 0 verschillen"
+  ]
+ ]
 }
