@@ -1,7 +1,7 @@
 {
   "nu": [
-    "Franse lessen (773 van 1.189 klaar)",
-    "Leerpad: versnummers per bijbelvertaling goed zetten",
+    "Alle vijf talen in de browser nalopen op achtergebleven Nederlands",
+    "App: boeknamen bij lessen controleren",
     "Daarna: Duits klaarzetten om live te gaan"
   ],
   "stappen": [
@@ -34,8 +34,8 @@
       "straks"
     ],
     [
-      "Engels, daarna Spaans, Portugees en Frans",
-      "bezig"
+      "Engels, Spaans, Portugees en Frans: teksten en lessen",
+      "klaar"
     ]
   ],
   "alex": [
@@ -45,6 +45,10 @@
     ]
   ],
   "log": [
+    [
+      "2 jan 11:40",
+      "Alle 1.189 lessen klaar in Duits, Engels, Spaans, Portugees en Frans. Versnummers en boeknamen per taal hersteld"
+    ],
     [
       "2 jan 11:16",
       "Portugees: alle 1.189 lessen klaar. Franse boekpagina's, onderwerpen en gidsen klaar. App in Spaans, Portugees en Frans aangezet"
