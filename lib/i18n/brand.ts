@@ -61,8 +61,8 @@ const leap = (taal: Locale, ogLocale: string, countries: readonly string[] = [])
   host: "bibleleap.app",
   alternateNames: ["Bible Leap", "bibleleap.app"],
   ogLocale,
-  // The mailbox we already read. Becomes an own address once it exists and forwards.
-  email: "info@bijbelstudie.io",
+  // Alex chose the AL Design mailbox (2 Jan 2027).
+  email: "info@aldesign.nl",
   from: "BibleLeap <noreply@mail.bibleleap.app>",
   // No accounts yet: a link to an account we do not run is worse than none.
   instagram: null,

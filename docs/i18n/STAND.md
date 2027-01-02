@@ -65,7 +65,7 @@ Let op bij het werken:
 
 de, en, es, pt en fr lokaal gebouwd en bekeken (publiek: 6537 adressen per taal, plus de schermen als gast en lid, telefoon en
 desktop, en een stuk van de les Johannes 3). Gevonden fouten hersteld. Nederlandse site daarna 0 verschillen met main, tsc en
-tests goed. Nog open: contactadres is overal info@bijbelstudie.io (keuze); React-fout #418 komt af en toe voor, ook op main;
+tests goed. Nog open: contactadres buiten Nederland is info@aldesign.nl (keuze Alex, gedaan); React-fout #418 komt af en toe voor, ook op main;
 de lessen zijn niet tot het eindscherm doorgeklikt.
 
 ## Voorwaarden om live te gaan (per taal allemaal afvinken)
