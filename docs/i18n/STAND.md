@@ -44,6 +44,9 @@ de Nederlandse app veranderen niet. Voortgang voor Alex: https://claude.ai/artif
 
 ## Nu aan de beurt
 
+Portugese en Franse lessen gaan per pakket uit `docs/i18n/pakketten.json` (schrijver, dan nakijker; 6 tot 8 agents tegelijk
+vanwege de gebruikslimiet). Een pakket is klaar als zijn boeken in `lib/leerpad/lessons.<taal>/` staan.
+
 Klaar en nagekeken: Duits en Engels helemaal voor de site (schermteksten, bijbel, 1.189 lessen, boekpagina's, onderwerpen, gidsen,
 Impressum/AGB/opzegknop in het Duits), lokale builds zonder Nederlandse resten. Spaans: schermteksten, bijbel, Nieuwe Testament.
 

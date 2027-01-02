@@ -1,0 +1,300 @@
+{
+ "pt": [
+  [
+   "boek-1-koningen 1-22",
+   "boek-1-kronieken 1-7"
+  ],
+  [
+   "boek-1-kronieken 8-29",
+   "boek-1-samuel 1-7"
+  ],
+  [
+   "boek-1-samuel 8-31",
+   "boek-2-koningen 1-4"
+  ],
+  [
+   "boek-2-koningen 5-25",
+   "boek-2-kronieken 1-10"
+  ],
+  [
+   "boek-2-kronieken 11-36",
+   "boek-2-samuel 1-5"
+  ],
+  [
+   "boek-2-samuel 6-24",
+   "boek-amos 1-9",
+   "boek-deuteronomium 1-1"
+  ],
+  [
+   "boek-deuteronomium 2-31"
+  ],
+  [
+   "boek-deuteronomium 32-34",
+   "boek-esther 1-10",
+   "boek-ezechiel 1-19"
+  ],
+  [
+   "boek-ezechiel 20-48",
+   "boek-ezra 1-3"
+  ],
+  [
+   "boek-ezra 4-10",
+   "boek-habakuk 1-3",
+   "boek-haggai 1-2",
+   "boek-hooglied 1-8",
+   "boek-hosea 1-13"
+  ],
+  [
+   "boek-hosea 14-14",
+   "boek-jeremia 1-29"
+  ],
+  [
+   "boek-jeremia 30-52",
+   "boek-jesaja 1-7"
+  ],
+  [
+   "boek-jesaja 8-38"
+  ],
+  [
+   "boek-jesaja 39-66",
+   "boek-job 1-4"
+  ],
+  [
+   "boek-job 5-37"
+  ],
+  [
+   "boek-job 38-42",
+   "boek-joel 1-3",
+   "boek-jona 1-4",
+   "boek-jozua 1-21"
+  ],
+  [
+   "boek-jozua 22-24",
+   "boek-klaagliederen 1-5",
+   "boek-leviticus 1-22"
+  ],
+  [
+   "boek-leviticus 23-27",
+   "boek-maleachi 1-4",
+   "boek-micha 1-7",
+   "boek-nahum 1-3",
+   "boek-nehemia 1-9"
+  ],
+  [
+   "boek-nehemia 10-13",
+   "boek-numeri 1-25"
+  ],
+  [
+   "boek-numeri 26-36",
+   "boek-obadja 1-1",
+   "boek-prediker 1-12",
+   "boek-psalmen 1-8"
+  ],
+  [
+   "boek-psalmen 9-46"
+  ],
+  [
+   "boek-psalmen 47-82"
+  ],
+  [
+   "boek-psalmen 83-119"
+  ],
+  [
+   "boek-psalmen 120-150",
+   "boek-richteren 1-4"
+  ],
+  [
+   "boek-richteren 5-21",
+   "boek-ruth 1-4",
+   "boek-spreuken 1-9"
+  ],
+  [
+   "boek-spreuken 10-31",
+   "boek-zacharia 1-13"
+  ],
+  [
+   "boek-zacharia 14-14",
+   "boek-zefanja 1-3",
+   "daniel 1-12"
+  ]
+ ],
+ "fr": [
+  [
+   "boek-mattheus 1-28",
+   "boek-markus 1-1"
+  ],
+  [
+   "boek-markus 2-16",
+   "boek-lukas 1-14"
+  ],
+  [
+   "boek-lukas 15-24",
+   "boek-johannes 1-20"
+  ],
+  [
+   "boek-johannes 21-21",
+   "boek-handelingen 1-28",
+   "boek-romeinen 1-2"
+  ],
+  [
+   "boek-romeinen 3-16",
+   "boek-1-corinthiers 1-16",
+   "boek-2-corinthiers 1-4"
+  ],
+  [
+   "boek-2-corinthiers 5-13",
+   "boek-galaten 1-6",
+   "boek-efeziers 1-6",
+   "boek-filippenzen 1-4",
+   "boek-colossenzen 1-4",
+   "boek-1-thessalonicenzen 1-4"
+  ],
+  [
+   "boek-1-thessalonicenzen 5-5",
+   "boek-2-thessalonicenzen 1-3",
+   "boek-1-timotheus 1-6",
+   "boek-2-timotheus 1-4",
+   "boek-titus 1-3",
+   "boek-filemon 1-1",
+   "boek-hebreeen 1-13",
+   "boek-jakobus 1-3"
+  ],
+  [
+   "boek-jakobus 4-5",
+   "boek-1-petrus 1-5",
+   "boek-2-petrus 1-3",
+   "boek-1-johannes 1-5",
+   "boek-2-johannes 1-1",
+   "boek-3-johannes 1-1",
+   "boek-judas 1-1",
+   "boek-openbaring 1-15"
+  ],
+  [
+   "boek-openbaring 16-22",
+   "boek-genesis 1-26"
+  ],
+  [
+   "boek-genesis 27-50",
+   "boek-exodus 1-7"
+  ],
+  [
+   "boek-exodus 8-40",
+   "boek-1-koningen 1-2"
+  ],
+  [
+   "boek-1-koningen 3-22",
+   "boek-1-kronieken 1-9"
+  ],
+  [
+   "boek-1-kronieken 10-29",
+   "boek-1-samuel 1-9"
+  ],
+  [
+   "boek-1-samuel 10-31",
+   "boek-2-koningen 1-6"
+  ],
+  [
+   "boek-2-koningen 7-25",
+   "boek-2-kronieken 1-12"
+  ],
+  [
+   "boek-2-kronieken 13-36",
+   "boek-2-samuel 1-8"
+  ],
+  [
+   "boek-2-samuel 9-24",
+   "boek-amos 1-9",
+   "boek-deuteronomium 1-4"
+  ],
+  [
+   "boek-deuteronomium 5-34"
+  ],
+  [
+   "boek-esther 1-10",
+   "boek-ezechiel 1-22"
+  ],
+  [
+   "boek-ezechiel 23-48",
+   "boek-ezra 1-6"
+  ],
+  [
+   "boek-ezra 7-10",
+   "boek-habakuk 1-3",
+   "boek-haggai 1-2",
+   "boek-hooglied 1-8",
+   "boek-hosea 1-14",
+   "boek-jeremia 1-2"
+  ],
+  [
+   "boek-jeremia 3-32"
+  ],
+  [
+   "boek-jeremia 33-52",
+   "boek-jesaja 1-10"
+  ],
+  [
+   "boek-jesaja 11-41"
+  ],
+  [
+   "boek-jesaja 42-66",
+   "boek-job 1-8"
+  ],
+  [
+   "boek-job 9-41"
+  ],
+  [
+   "boek-job 42-42",
+   "boek-joel 1-3",
+   "boek-jona 1-4",
+   "boek-jozua 1-24",
+   "boek-klaagliederen 1-1"
+  ],
+  [
+   "boek-klaagliederen 2-5",
+   "boek-leviticus 1-26"
+  ],
+  [
+   "boek-leviticus 27-27",
+   "boek-maleachi 1-4",
+   "boek-micha 1-7",
+   "boek-nahum 1-3",
+   "boek-nehemia 1-13"
+  ],
+  [
+   "boek-numeri 1-29"
+  ],
+  [
+   "boek-numeri 30-36",
+   "boek-obadja 1-1",
+   "boek-prediker 1-12",
+   "boek-psalmen 1-14"
+  ],
+  [
+   "boek-psalmen 15-51"
+  ],
+  [
+   "boek-psalmen 52-86"
+  ],
+  [
+   "boek-psalmen 87-124"
+  ],
+  [
+   "boek-psalmen 125-150",
+   "boek-richteren 1-8"
+  ],
+  [
+   "boek-richteren 9-21",
+   "boek-ruth 1-4",
+   "boek-spreuken 1-14"
+  ],
+  [
+   "boek-spreuken 15-31",
+   "boek-zacharia 1-14",
+   "boek-zefanja 1-3",
+   "daniel 1-1"
+  ],
+  [
+   "daniel 2-12"
+  ]
+ ]
+}
