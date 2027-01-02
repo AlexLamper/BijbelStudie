@@ -1,8 +1,9 @@
 {
   "nu": [
-    "Portugese lessen (707 van 1.189 klaar)",
-    "Franse lessen (260 van 1.189 klaar)",
-    "App: Duits en Engels aanzetten (alle app-teksten zijn vertaald)",
+    "Portugese lessen (822 van 1.189 klaar)",
+    "Franse lessen (350 van 1.189 klaar)",
+    "Franse boekpagina's, onderwerpen en gidsen",
+    "App: Spaans, Portugees en Frans (Duits en Engels staan aan)",
     "Daarna: Duits klaarzetten om live te gaan"
   ],
   "stappen": [
@@ -46,6 +47,10 @@
     ]
   ],
   "log": [
+    [
+      "2 jan 10:25",
+      "App kan Duits en Engels, met winkelteksten. Portugees: boekpagina's, Jesaja, Job en meer. Frans: Genesis en Exodus"
+    ],
     [
       "2 jan 10:16",
       "Frans: hele Nieuwe Testament klaar. Portugees: Deuteronomium, Ezechiël, Jeremia en meer erbij. Franse bijbeltekst hersteld (62 verzen)"
