@@ -51,6 +51,18 @@ const PER_LANGUAGE: Partial<Record<Locale, Content>> = {
   en: { defaultBible: "bsb", bibles: ["bsb", "kjv", "web"], defaultCommentary: "", commentaries: [],
     defaultBibleName: "Berean Standard Bible", defaultBibleCode: "BSB",
     names: [{ id: "bsb", name: "Berean Standard Bible", language: "en" }] },
+  // Reina-Valera 1909, public domain.
+  es: { defaultBible: "rv1909", bibles: ["rv1909", "kjv", "web"], defaultCommentary: "", commentaries: [],
+    defaultBibleName: "Reina-Valera 1909", defaultBibleCode: "RV1909",
+    names: [{ id: "rv1909", name: "Reina-Valera 1909", language: "es" }] },
+  // Biblia Livre, CC BY: the name of the makers stays with the text (scripts/i18n/bijbels).
+  pt: { defaultBible: "blivre", bibles: ["blivre", "kjv", "web"], defaultCommentary: "", commentaries: [],
+    defaultBibleName: "Bíblia Livre", defaultBibleCode: "BLIVRE",
+    names: [{ id: "blivre", name: "Bíblia Livre", language: "pt" }] },
+  // Louis Segond 1910, public domain.
+  fr: { defaultBible: "lsg1910", bibles: ["lsg1910", "kjv", "web"], defaultCommentary: "", commentaries: [],
+    defaultBibleName: "Louis Segond 1910", defaultBibleCode: "LSG",
+    names: [{ id: "lsg1910", name: "Louis Segond 1910", language: "fr" }] },
 };
 
 const content = PER_LANGUAGE[LOCALE];

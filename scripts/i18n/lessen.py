@@ -122,7 +122,7 @@ def keur(boek, taal):
         kaal = lambda s: re.sub(r"[^\wäöüßéèêàâçñáíóú]+", " ", s.lower()).strip()
         tekst = kaal(re.sub(r"\[\d+\]", "", " ".join(json.loads(bijbel.read_text()).get(data["book"], {"": ""}).values())))
         for k, w in new.items():
-            for q in re.findall({"de": r"„([^“]{12,})“", "es": r"«([^»]{12,})»", "fr": r"«\s*([^»]{12,}?)\s*»"}.get(taal, r"“([^”]{12,})”"), w):
+            for q in re.findall({"de": r"„([^“]{12,})“", "fr": r"«\s*([^»]{12,}?)\s*»"}.get(taal, r"“([^”]{12,})”"), w):
                 if kaal(q) not in tekst: let_op.append(f"CITAAT niet letterlijk in {data['book']} {k}: {q[:90]}")
     return fout, let_op, new
 
@@ -154,12 +154,35 @@ def lijst(boek, taal, bereik, nieuw):
     f = WERK / taal / f"{boek}.{bereik or 'alles'}.{'nakijk' if nieuw else 'lees'}.txt"; f.write_text("\n".join(uit)); print(f, f.stat().st_size // 1000, "kB")
 
 
+# The Reina-Valera 1909 spells names the old way (Jerusalem, Bethlehem, Achâb). Our own text uses the spelling of today;
+# between quotation marks the text of the Bible stays as it is.
+ES_NAMEN = {"Jerusalem": "Jerusalén", "Capernaum": "Capernaúm", "Bethlehem": "Belén", "Ephraim": "Efraín", "Emmanuel": "Emanuel",
+    "Efeso": "Éfeso", "Bethel": "Betel", "Emmaús": "Emaús", "Sina": "Sinaí", "Joppe": "Jope", "Papho": "Pafos", "Tyranno": "Tirano",
+    "Phrygia": "Frigia", "Apphia": "Apia", "Lydda": "Lida", "Sceva": "Esceva", "Rhode": "Rode", "Nimfas": "Ninfas", "Archelao": "Arquelao",
+    "Rachâb": "Rahab", "Chârán": "Harán", "Absalom": "Absalón", "Samson": "Sansón", "Ammón": "Amón", "Ammonitas": "Amonitas",
+    "Achitophel": "Ahitofel", "Joseph": "José", "Pamphylia": "Panfilia", "Magdalá": "Magdala", "Mardochêo": "Mardoqueo", "Pharaón": "Faraón", "Coath": "Coat",
+    "Ruth": "Rut", "Esther": "Ester", "Gethsemaní": "Getsemaní"}
+ES_OUD = [("chîas", "quías"), ("îas", "ías"), ("chîn", "quín"), ("châ", "ca"), ("chê", "que"), ("chî", "qui"), ("chô", "co"), ("chû", "cu"), ("ph", "f"), ("Ph", "F"),
+    ("th", "t"), ("Th", "T"), ("â", "a"), ("ê", "e"), ("î", "i"), ("ô", "o"), ("û", "u")]
+
+
+def naamvorm(tekst, taal):
+    if taal != "es": return tekst
+    def woord(m):
+        w = m[0]
+        if w in ES_NAMEN: return ES_NAMEN[w]
+        if not re.search(r"[âêîôû]|[tp]h|Ph|Th", w): return w
+        for a, b in ES_OUD: w = w.replace(a, b)
+        return w
+    return "".join(d if d.startswith("“") else re.sub(r"\b[A-ZÁÉÍÓÚ][\wáéíóúñâêîôû]+", woord, d) for d in re.split(r"(“[^”]*”)", tekst))
+
+
 def voeg(boek, taal, bereik=""):
     slot = open(WERK / taal / f"{boek}.slot", "w"); fcntl.flock(slot, fcntl.LOCK_EX)  # several writers on one book
     keys = list(te_schrijven(boek, taal)); doel = WERK / taal / f"{boek}.json"
     new = json.loads(doel.read_text()) if doel.exists() else {}
     namen = [f for f in (WERK / taal).glob(f"{boek}.{bereik}*.txt") if not f.name.endswith((".lees.txt", ".nakijk.txt"))]
-    for f in sorted(namen, key=lambda f: f.name.endswith(".fix.txt")):
+    for f in sorted(namen, key=lambda f: (f.name.endswith(".fix.txt"), bool(re.search(r"-[a-z]\w*\.txt$", f.name)), f.name)):
         for regel in f.read_text().splitlines():
             m = re.match(r"\s*(\d+)\|[*-]?\s*(.*\S)", regel)
             if m and 1 <= int(m[1]) <= len(keys):
@@ -170,9 +193,9 @@ def voeg(boek, taal, bereik=""):
                     beste = max(keys, key=lambda x: lijkt(x) if abs(int(x.split(".")[0]) - int(k.split(".")[0])) < 2 else 0) if lijkt(k) < 0.45 else k
                     if beste != k and lijkt(beste) > 0.6 and len(m[2]) > 40: print(f"VERKEERD NUMMER {m[1]} -> {keys.index(beste) + 1}: {m[2][:80]}"); k = beste
                     elif beste != k: print(f"HEEL ANDERS {m[1]}: {new[k][:90]} -> {m[2][:90]}")
-                new[k] = m[2]
+                new[k] = naamvorm(m[2], taal)
             elif regel.strip(): print("niet gelezen:", f.name, regel[:80])
-    new = {k: new[k] for k in keys if k in new}
+    new = {k: naamvorm(new[k], taal) for k in keys if k in new}
     doel.write_text(json.dumps(new, ensure_ascii=False, indent=0))
     for f in namen: f.rename(f.with_suffix(".klaar"))
     print(f"{boek}: {len(new)} van {len(keys)} teksten")

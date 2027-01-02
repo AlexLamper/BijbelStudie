@@ -11,6 +11,9 @@ niet wat het woordenboek geeft. Lezer: gewone christen of zoeker, 16 tot 70 jaar
 - Nederlandse feiten (113, KvK, kerkgenootschappen, wetten): overzetten en melden. Nederlandse vertalingen blijven eigennamen.
 - Bijbel in voorbeelden: Reina-Valera 1909 (publiek domein). Verwijzingen: Juan 3:16, 1 Corintios 13:4-7, Salmo 23, Cantares, Apocalipsis.
 
+- Namen in eigen tekst in de spelling van nu (Jerusalén, Belén, Capernaúm, Betania, Acab, Efraín, Siquem); in een letterlijk citaat zoals de RV1909 ze
+  schrijft. `lessen.py voeg` zet de bekende oude vormen zelf om.
+
 ## Woordenlijst
 
 BijbelStudie (merk) = BibleLeap; BijbelStudie Pro = BibleLeap Pro; BijbelQuiz = Bible Quizzes; leerpad = ruta de aprendizaje; Mijn pad = Mi ruta; les = lección; studie = estudio; reeks = racha; vriesdag = día de pausa; dagdoel = meta diaria; tekst van de dag = versículo del día; energie = energía; ranglijst = clasificación; vriendenkring = círculo de amigos; groep = grupo; notitie = nota; markering = resaltado; bladwijzer = marcador; uitleg = explicación; commentaar = comentario; verwijzingen = referencias cruzadas; grondtekst = texto original; bibliotheek = biblioteca; verdieping = profundizar; toepassing = aplicación; abonnement = suscripción; proefperiode = prueba gratis; opzeggen = cancelar; inloggen = iniciar sesión; registreren = crear cuenta; instellingen = ajustes; voorlezen = leer en voz alta; gemeente = iglesia; genade = gracia.
