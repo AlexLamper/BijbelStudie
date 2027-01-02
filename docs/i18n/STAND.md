@@ -61,6 +61,13 @@ Let op bij het werken:
 - Het bewijs draait het best in een eigen worktree, zodat agents intussen kunnen schrijven.
 - `name` in `lib/content.<taal>/bibleBooks` blijft Nederlands: het is de sleutel naar de bijbelbestanden.
 
+## Controle van de vijf taalsites (2 jan 2027)
+
+de, en, es, pt en fr lokaal gebouwd en bekeken (publiek: 6537 adressen per taal, plus de schermen als gast en lid, telefoon en
+desktop, en een stuk van de les Johannes 3). Gevonden fouten hersteld. Nederlandse site daarna 0 verschillen met main, tsc en
+tests goed. Nog open: contactadres is overal info@bijbelstudie.io (keuze); React-fout #418 komt af en toe voor, ook op main;
+de lessen zijn niet tot het eindscherm doorgeklikt.
+
 ## Voorwaarden om live te gaan (per taal allemaal afvinken)
 
 - [x] Duits: schermteksten, bijbel, alle 1.189 lessen, lange teksten klaar en nagekeken
