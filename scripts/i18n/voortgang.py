@@ -22,7 +22,7 @@ nl = json.loads((R / "lib/i18n/dict/nl.json").read_text())
 scherm, lessen, inhoud, app = {}, {}, {}, {}
 les_nl = {f.stem: len(json.loads(f.read_text())["lessons"]) for f in (R / "lib/leerpad/lessons").glob("*.json")}
 bron = [f for d in ("lib/content", "lib/data/study-lessons") for f in (R / d).rglob("*.ts")
-        if woorden(f.read_text()) > 300 and f.name not in ("types.ts",)] + [R / "lib/data/curated-studies.ts"]
+        if woorden(f.read_text()) > 300 and f.name not in ("types.ts", "library.ts") and "bronnen" not in f.parts] + [R / "lib/data/curated-studies.ts"]
 for t, _ in TALEN:
     d = R / f"lib/i18n/dict/{t}.json"
     have = set(json.loads(d.read_text())) if d.exists() else set()

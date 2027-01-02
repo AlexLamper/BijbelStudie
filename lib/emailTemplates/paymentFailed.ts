@@ -20,11 +20,11 @@ export function renderPaymentFailedEmail(params: {
   /** "EUR 9,99" or null when unknown. */
   amount: string | null;
 }): RenderedEmail {
-  const first = params.name.trim().split(/\s+/)[0] || 'daar';
+  const first = params.name.trim().split(/\s+/)[0] || '';
   const what = params.amount ? tr("lib.emailTemplates.paymentFailed.de-betaling-van", { amount: params.amount }) : tr("lib.emailTemplates.paymentFailed.de-betaling");
 
   const bodyHtml = [
-    paragraph(tr("lib.emailTemplates.paymentFailed.hallo", { first: escapeHtml(first) })),
+    paragraph(first ? tr("lib.emailTemplates.paymentFailed.hallo", { first: escapeHtml(first) }) : tr("lib.emailTemplates.paymentFailed.hallo-zonder-naam")),
     paragraph(
       tr("lib.emailTemplates.paymentFailed.we-konden-voor-je-bijbelstudie-pro", { what: escapeHtml(what) }),
     ),
@@ -35,7 +35,7 @@ export function renderPaymentFailedEmail(params: {
   ].join('\n');
 
   const text = [
-    tr("lib.emailTemplates.paymentFailed.hallo", { first: first }),
+    first ? tr("lib.emailTemplates.paymentFailed.hallo", { first: first }) : tr("lib.emailTemplates.paymentFailed.hallo-zonder-naam"),
     '',
     tr("lib.emailTemplates.paymentFailed.we-konden-voor-je-bijbelstudie-pro", { what: what }),
     '',

@@ -218,7 +218,7 @@ export default function CommandPalette({
 
   const countText = noResults
     ? tr("components.search.CommandPalette.niets-gevonden-voor", { trimmed: shownQuery || trimmed })
-    : `${flat.length} ${flat.length === 1 ? "resultaat" : "resultaten"}`;
+    : `${flat.length} ${flat.length === 1 ? tr("components.search.CommandPalette.resultaat-een") : tr("components.search.CommandPalette.resultaten-meer")}`;
 
   const renderRow = (item: CommandItem) => {
     const Icon = COMMAND_ICONS[item.icon];

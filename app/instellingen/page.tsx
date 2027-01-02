@@ -542,6 +542,12 @@ export default function SettingsPage() {
               <SectionCard id="instelling-abonnement" title={tr("app.instellingen.page.abonnement")} subtitle={tr("app.instellingen.page.je-plan-facturen-en-opzeggen")}>
                 <div>
                   <SubscriptionSection />
+                  {HAS_IMPRINT && (
+                    <div className="mt-[14px] border-t border-line-soft">
+                      <AboutRow href="/kuendigen" label={tr("app.kuendigen.page.titel")} />
+                      <AboutRow href="/widerruf" label={tr("app.widerruf.page.titel")} />
+                    </div>
+                  )}
                 </div>
               </SectionCard>
             )}

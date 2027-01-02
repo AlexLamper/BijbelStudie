@@ -79,7 +79,7 @@ export function paragraph(html: string): string {
  */
 function footer(links: FooterLinks | null): string {
   const legal = `<p style="margin:0;font-family:${FONT};font-size:12px;line-height:1.6;color:${SLATE_400};">
-  ${BRAND.name} · <a href="${SITE_ORIGIN}/privacybeleid" style="color:${SLATE_400};">Privacybeleid</a>
+  ${BRAND.name} · <a href="${SITE_ORIGIN}/privacybeleid" style="color:${SLATE_400};">${tr("app.instellingen.page.privacybeleid")}</a>
 </p>`;
 
   if (!links) {
@@ -87,6 +87,15 @@ function footer(links: FooterLinks | null): string {
   }
 
   return tr("lib.emailTemplates.layout.tr-td-style-padding-20px-32px", { bORDER: BORDER, fONT: FONT, sLATE_400: SLATE_400, account: escapeHtml(links.reason ?? tr("lib.emailTemplates.layout.je-krijgt-deze-mail-omdat-je")), fONT2: FONT, sLATE_4002: SLATE_400, unsubscribeTypeUrl: escapeHtml(links.unsubscribeTypeUrl), tEAL: TEAL, unsubscribeAllUrl: escapeHtml(links.unsubscribeAllUrl), tEAL2: TEAL, sITE_ORIGIN: SITE_ORIGIN, tEAL3: TEAL, legal: legal });
+}
+
+/** logo-pad-full.png has the Dutch name drawn in it; other brands get the mark with the name as text. */
+function header(): string {
+  const [first, second] = BRAND.mark;
+  const logo = first === 'Bijbel'
+    ? `<img src="${SITE_ORIGIN}/images/logo-pad-full.png" width="163" height="36" alt="${BRAND.name}" style="display:block;border:0;width:163px;height:36px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};" />`
+    : `<img src="${SITE_ORIGIN}/images/icon-192.png" width="36" height="36" alt="" style="display:inline-block;vertical-align:middle;border:0;border-radius:8px;width:36px;height:36px;" /><span style="display:inline-block;vertical-align:middle;margin-left:10px;font-family:${FONT};font-size:22px;font-weight:700;color:${SLATE_900};">${first}<span style="color:${TEAL};">${second}</span></span>`;
+  return `<a href="${SITE_ORIGIN}" style="display:inline-block;margin:0 0 24px;text-decoration:none;">${logo}</a>`;
 }
 
 /**
@@ -109,7 +118,7 @@ export function render(params: {
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background-color:#FFFFFF;border:1px solid ${BORDER};border-radius:14px;">
     <tr>
       <td style="padding:32px 32px 0;">
-        <a href="${SITE_ORIGIN}" style="display:inline-block;margin:0 0 24px;text-decoration:none;"><img src="${SITE_ORIGIN}/images/logo-pad-full.png" width="163" height="36" alt="${BRAND.name}" style="display:block;border:0;width:163px;height:36px;font-family:${FONT};font-size:15px;font-weight:700;color:${TEAL};" /></a>
+        ${header()}
         <h1 style="margin:0 0 16px;font-family:${FONT};font-size:21px;line-height:1.35;font-weight:700;color:${SLATE_900};">${escapeHtml(params.heading)}</h1>
       </td>
     </tr>

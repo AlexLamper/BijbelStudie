@@ -219,7 +219,7 @@ const POST_LIKE: Variant[] = [
 const POST_COMMENT: Variant[] = [
   // The one variant that quotes: a reaction you can read on the lock screen is
   // worth far more than a notice that one exists.
-  { id: 'k01', title: '{vriend} reageerde', body: '{reactie}', needs: ['vriend', 'reactie'] },
+  { id: 'k01', title: tr("lib.notificationCopy.reageerde"), body: '{reactie}', needs: ['vriend', 'reactie'] },
   { id: 'k02', title: tr("lib.notificationCopy.reageerde-op-je"), body: tr("lib.notificationCopy.een-reactie-onder-je-bericht-in"), needs: ['vriend'] },
   { id: 'k03', title: tr("lib.notificationCopy.een-reactie-op-je-bericht"), body: tr("lib.notificationCopy.iemand-uit-je-kring-schreef-iets"), needs: [] },
   { id: 'k04', title: tr("lib.notificationCopy.nieuwe-reactie"), body: tr("lib.notificationCopy.er-staat-een-reactie-onder-je"), needs: [] },

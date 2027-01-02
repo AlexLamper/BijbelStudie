@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { OWN_BIBLES } from "../../lib/i18n/content";
 import { refLabel } from "../../lib/i18n/books";
 import { tr } from "../../lib/i18n";
 import React, { useState, useEffect } from "react";
@@ -212,7 +213,7 @@ export function EditNoteModal({
       <div className="space-y-6">
         {/* The verse the note belongs to. */}
         <div className="rounded-[12px] px-4 py-3" style={{ background: "var(--surface-sunken)" }}>
-          <div className="bs-link">{refLabel(note.verseReference)} ({note.translation})</div>
+          <div className="bs-link">{refLabel(note.verseReference)} ({OWN_BIBLES.find((b) => b.id === note.translation)?.name ?? note.translation})</div>
           <p className="bs-verse mt-1 text-[14.5px] leading-[1.6]">{note.verseText}</p>
         </div>
 

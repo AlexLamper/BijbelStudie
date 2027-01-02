@@ -45,6 +45,9 @@ const isQuestion = (step: Step): step is Extract<Step, { t: 'mc' | 'order' | 'ma
 /** The part of the lesson a step belongs to when the data does not say. */
 const STAGE: Partial<Record<Step['t'], string>> = { order: tr("components.leerpad.LessonPlayer.verhaallijn"), read: tr("components.leerpad.LessonPlayer.lezen"), match: tr("components.leerpad.LessonPlayer.begrip"), reflect: tr("components.leerpad.LessonPlayer.verdieping") };
 
+/** Lessons store the part by its Dutch name, in every language. */
+const STAGE_NAMES: Record<string, string> = { Context: tr("components.leerpad.LessonPlayer.context"), Verhaallijn: tr("components.leerpad.LessonPlayer.verhaallijn"), Gedachtegang: tr("components.leerpad.LessonPlayer.gedachtegang"), Lezen: tr("components.leerpad.LessonPlayer.lezen"), Begrip: tr("components.leerpad.LessonPlayer.begrip"), Verdieping: tr("components.leerpad.LessonPlayer.verdieping") };
+
 export default function LessonPlayer({
   lesson,
   studyId,
@@ -215,7 +218,7 @@ export default function LessonPlayer({
 
   const label = saving ? tr("components.leerpad.LessonPlayer.opslaan") : index + 1 >= queue.length ? tr("components.leerpad.LessonPlayer.les-afronden") : tr("components.leerpad.LessonPlayer.doorgaan");
   const progress = (index + (result === null ? 0.4 : 1)) / queue.length;
-  const stage = step.stage || STAGE[step.t];
+  const stage = step.stage ? STAGE_NAMES[step.stage] ?? step.stage : STAGE[step.t];
   const ready = step.t !== 'map' || mapDone || !step.tasks?.length;
   const failed = error ? (
     <div role="alert" className="mb-2 flex w-full max-w-[420px] items-center gap-3 rounded-[12px] bg-ink px-4 py-2.5 text-[14px] text-surface">

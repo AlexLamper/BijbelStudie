@@ -33,10 +33,13 @@ const LABELS: Map<BookCode, string> | null = local
   ? new Map(local.names.split("|").map((name, i) => [CODES.split(" ")[i], name]))
   : null;
 
+/** The Statenvertaling folder spells this one book in a way the canon table does not know. */
+const codeOf = (name: string) => toBookCode(name.trim() === "2 Corinthiër" ? "2 Korinthe" : name);
+
 /** "1 Korinthe" -> "1. Korinther". Unknown names (deuterocanonical) stay as they are. */
 export function bookLabel(name: string): string {
   if (!LABELS) return name;
-  const code = toBookCode(name);
+  const code = codeOf(name);
   return (code && LABELS.get(code)) || name;
 }
 
@@ -44,7 +47,7 @@ export function bookLabel(name: string): string {
 export function refLabel(reference: string): string {
   if (!LABELS || !local) return reference;
   const match = /^(\d?\s*\D+?)(\s+\d[\s\S]*)?$/.exec(reference);
-  const code = match && toBookCode(match[1]);
+  const code = match && codeOf(match[1]);
   if (!match || !code) return reference;
   const rest = (match[2] ?? "").replace(/(\d):(\d)/g, `$1${local.verse}$2`);
   const name = code === "PS" && rest ? SINGLE_PSALM[LOCALE] : undefined;

@@ -17,6 +17,8 @@ export MONGODB_URI=mongodb://127.0.0.1:27099/bstest NEXTAUTH_SECRET=alleen-lokaa
 
 bouw() { (cd "$1"; [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null; { [ ! -f scripts/i18n/voorbereid.mjs ] || node scripts/i18n/voorbereid.mjs; } && npx next build >"$WERK/build-$2.log" 2>&1 || { tail -30 "$WERK/build-$2.log"; exit 1; }); }
 start() {
+  # npx leaves its server behind when it is killed, and an old build on this port would be compared instead of the new one.
+  fuser -k "$2/tcp" >/dev/null 2>&1 && sleep 1
   PIDS+=" "; (cd "$1"; NEXTAUTH_URL="http://localhost:$2" exec npx next start -p "$2" >"$WERK/server-$2.log" 2>&1) & PIDS+="$!"
   for _ in $(seq 60); do curl -sf -o /dev/null "http://localhost:$2/login" || curl -s -o /dev/null "http://localhost:$2/" && return; sleep 1; done; exit 1
 }
@@ -25,7 +27,7 @@ if [ "${1:-}" = --taal ]; then
   export NEXT_PUBLIC_SITE_LOCALE=$2; bouw "$REPO" "$2"; git checkout -q tsconfig.json; start "$REPO" 3103
   echo "http://localhost:3103 draait in $2"; exit 0
 fi
-trap 'for p in $PIDS; do pkill -P "$p" 2>/dev/null || true; kill "$p" 2>/dev/null || true; done' EXIT
+trap 'for p in $PIDS; do pkill -P "$p" 2>/dev/null || true; kill "$p" 2>/dev/null || true; done; fuser -k 3101/tcp 3102/tcp >/dev/null 2>&1 || true' EXIT
 git fetch -q origin main
 [ -d "$WERK/main" ] || git worktree add -q --detach "$WERK/main" origin/main
 git -C "$WERK/main" checkout -q --force --detach origin/main

@@ -208,7 +208,7 @@ export default function BibleViewerSection({
           title={tr("components.study.BibleViewerSection.bijbelboek")}
           className={btn('s', 'sm', false, cn(s.sel, 'flex-[0_1_146px] max-md:order-2 max-md:flex-1'))}
         >
-          <span className="bs-trunc">{selectedBook || tr("components.study.BibleViewerSection.laden")}</span>
+          <span className="bs-trunc">{selectedBook ? refLabel(selectedBook) : tr("components.study.BibleViewerSection.laden")}</span>
           <ChevronDown size={15} strokeWidth={2.4} className="flex-none" aria-hidden />
         </button>
         <button

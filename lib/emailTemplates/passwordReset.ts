@@ -21,13 +21,13 @@ export function renderPasswordResetEmail(params: {
   name: string;
   resetUrl: string;
 }): RenderedEmail {
-  const first = params.name.trim().split(/\s+/)[0] || 'daar';
+  const first = params.name.trim().split(/\s+/)[0] || '';
 
   const bodyHtml = [
     // `paragraph` takes HTML, so anything interpolated into it is escaped here.
     // The display name is user-supplied and reaches an inbox unfiltered
     // otherwise.
-    paragraph(tr("lib.emailTemplates.passwordReset.hallo", { first: escapeHtml(first) })),
+    paragraph(first ? tr("lib.emailTemplates.passwordReset.hallo", { first: escapeHtml(first) }) : tr("lib.emailTemplates.passwordReset.hallo-zonder-naam")),
     paragraph(
       tr("lib.emailTemplates.passwordReset.je-hebt-gevraagd-om-je-wachtwoord"),
     ),
@@ -39,7 +39,7 @@ export function renderPasswordResetEmail(params: {
   ].join('\n');
 
   const text = [
-    tr("lib.emailTemplates.passwordReset.hallo", { first: first }),
+    first ? tr("lib.emailTemplates.passwordReset.hallo", { first: first }) : tr("lib.emailTemplates.passwordReset.hallo-zonder-naam"),
     '',
     tr("lib.emailTemplates.passwordReset.je-hebt-gevraagd-om-je-wachtwoord-2"),
     '',
