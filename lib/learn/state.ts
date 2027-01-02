@@ -81,7 +81,7 @@ export interface LearnState {
 export function lessonReference(lesson: Lesson, studyId: string): string {
   const passage = resolvePassage(lesson, getLessonContent(studyId, lesson.day));
   const range = passage.verseRange ? `:${normaliseDashes(passage.verseRange)}` : '';
-  return `${passage.book} ${passage.chapter}${range}`;
+  return refLabel(`${passage.book} ${passage.chapter}${range}`);
 }
 
 /** "Genesis 12 t/m 17" for the lessons of a part. */
@@ -90,9 +90,9 @@ export function partReference(study: CuratedStudy, days: number[]): string {
   if (lessons.length === 0) return study.title;
   const first = lessons[0];
   const last = lessons[lessons.length - 1];
-  if (first.book !== last.book) return tr("lib.learn.state.t-m", { ref: `${first.book} ${first.chapter}`, ref2: `${last.book} ${last.chapter}` });
-  if (first.chapter === last.chapter) return `${first.book} ${first.chapter}`;
-  return tr("lib.learn.state.t-m", { ref: `${first.book} ${first.chapter}`, ref2: last.chapter });
+  if (first.book !== last.book) return tr("lib.learn.state.t-m", { ref: refLabel(`${first.book} ${first.chapter}`), ref2: refLabel(`${last.book} ${last.chapter}`) });
+  if (first.chapter === last.chapter) return refLabel(`${first.book} ${first.chapter}`);
+  return tr("lib.learn.state.t-m", { ref: refLabel(`${first.book} ${first.chapter}`), ref2: last.chapter });
 }
 
 /** Finished lessons per study, for the progress in "Kies een bijbelboek". */

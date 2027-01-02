@@ -117,7 +117,7 @@ function PassageBody({ passage }: { passage: Passage }) {
     <>
       <PassageText passage={passage} />
       {labelIn(version, passage, book) !== inLesson ? (
-        <p className="bs-small mt-2">{rich(tr("components.leerpad.Verses.in-de-les-deze-vertaling-telt"), { inLesson: inLesson })}</p>
+        <p className="bs-small mt-2">{rich(tr("components.leerpad.Verses.in-de-les-deze-vertaling-telt"), { inLesson: refLabel(inLesson) })}</p>
       ) : null}
     </>
   );

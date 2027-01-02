@@ -126,7 +126,7 @@ export default function ChapterStudyPicker({
         <DialogContent className="max-w-xl bg-surface max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-ink">
-              {book ? book.name : tr("components.study.ChapterStudyPicker.kies-een-hoofdstuk")}
+              {book ? bookLabel(book.name) : tr("components.study.ChapterStudyPicker.kies-een-hoofdstuk")}
             </DialogTitle>
             <DialogDescription className="text-ink-muted">
               {book

@@ -1,5 +1,6 @@
 "use client"
 
+import { bookLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import { placeLabel } from "../../lib/i18n/places";
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -287,7 +288,7 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
   if (images.length === 0 && !loading) {
     if (variant === 'panel') {
       return (
-        <p className="text-[12px] text-gray-400 dark:text-muted-foreground italic">{rich(tr("components.study.GeoImages.geen-locatieafbeeldingen-bij"), { book: book })}</p>
+        <p className="text-[12px] text-gray-400 dark:text-muted-foreground italic">{rich(tr("components.study.GeoImages.geen-locatieafbeeldingen-bij"), { book: bookLabel(book) })}</p>
       );
     }
     if (variant === 'strip') {
@@ -302,8 +303,8 @@ export default function GeoImages({ book, chapter, className, variant = 'grid', 
       <>
         <p className="mb-2 text-[12px] text-les-faint">
           {scope === 'book'
-            ? tr("components.study.GeoImages.geen-locaties-in-dit-hoofdstuk-dit", { book: book })
-            : tr("components.study.GeoImages.plaatsen-die-in-voorkomen", { book: book, chapter: chapter })}
+            ? tr("components.study.GeoImages.geen-locaties-in-dit-hoofdstuk-dit", { book: bookLabel(book) })
+            : tr("components.study.GeoImages.plaatsen-die-in-voorkomen", { book: bookLabel(book), chapter: chapter })}
         </p>
         <div className="grid grid-cols-2 gap-[11px]">
           {images.map((image, index) => (

@@ -142,7 +142,7 @@ export function CreateNoteModal({
   };
 
   const displayVerseText = () => {
-    if (scope === "hoofdstuk") return tr("components.study.CreateNoteModal.heel", { ref: `${book} ${chapter}` });
+    if (scope === "hoofdstuk") return tr("components.study.CreateNoteModal.heel", { ref: refLabel(`${book} ${chapter}`) });
     if (scope === "gedeelte")  return tr("components.study.CreateNoteModal.verzen", { from: verseStart, to: verseEnd });
     return verseText;
   };

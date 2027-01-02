@@ -1,10 +1,13 @@
 // Port of the app's path_art/art_for.dart: which drawing belongs to which passage.
 // Names are the keys of ART in index.ts.
 
+import { CANONICAL_NL, canonicalBookName } from '../../../lib/book-mapping';
+import { LOCAL_BOOK_SPELLINGS } from '../../../lib/i18n/books';
+
 /** Scenes for one passage, best first; the first `specific` are about this very chapter. */
 export type ArtChoice = { names: string[]; specific: number };
 
-const REFERENCE = /^((?:[1-3] )?[^\d]+?) (\d+)(?::.*)?$/;
+const REFERENCE = /^((?:[1-3]\.? )?[^\d]+?) (\d+)(?:[:.,].*)?$/;
 
 /** Reads "Les 2 van 16 - Markus 2 - 12 min", the subtitle of a lesson node. */
 export function artForSubtitle(subtitle: string): ArtChoice {
@@ -19,7 +22,7 @@ export function artForSubtitle(subtitle: string): ArtChoice {
 
 /** Null for a book this app does not know. */
 export function artForChapter(book: string, chapter: number): ArtChoice | null {
-  const key = plain(book);
+  const key = plain(dutchName(book));
   const pool = POOLS[key];
   if (!pool) return null;
   const names: string[] = [];
@@ -33,6 +36,12 @@ export function artForChapter(book: string, chapter: number): ArtChoice | null {
     if (!names.includes(scene)) names.push(scene);
   }
   return { names, specific };
+}
+
+/** In another language the subtitle of a lesson names the book in that language. Never in Dutch. */
+function dutchName(book: string): string {
+  if (!LOCAL_BOOK_SPELLINGS.some(([name]) => name === book)) return book;
+  return CANONICAL_NL[canonicalBookName(book) ?? ''] ?? book;
 }
 
 function plain(s: string): string {

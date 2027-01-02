@@ -1,6 +1,6 @@
 'use client';
 
-import { refLabel } from "../../../lib/i18n/books";
+import { bookLabel, refLabel } from "../../../lib/i18n/books";
 import { tr, rich } from "../../../lib/i18n";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -1128,7 +1128,7 @@ export default function StudyFlowShell({
             </div>
             <div className="flex justify-between gap-2 py-1">
               <dt className={INK_FAINT}>
-                {chapterMode ? tr("components.study.flow.StudyFlowShell.van", { bookName: chapterMode.context.ref.bookName }) : tr("components.study.flow.StudyFlowShell.van-de-studie")}
+                {chapterMode ? tr("components.study.flow.StudyFlowShell.van", { bookName: bookLabel(chapterMode.context.ref.bookName) }) : tr("components.study.flow.StudyFlowShell.van-de-studie")}
               </dt>
               <dd className={`font-semibold tabular-nums ${INK_MUTED}`}>
                 {lessonsDone}/{lesson.study.lessonsTotal}
@@ -1383,7 +1383,7 @@ function ChapterHeaderNav({
       {previous ? (
         <Link
           href={previous.href}
-          aria-label={tr("components.study.flow.StudyFlowShell.vorig-hoofdstuk", { bookName: previous.bookName, chapter: previous.chapter })}
+          aria-label={tr("components.study.flow.StudyFlowShell.vorig-hoofdstuk", { bookName: bookLabel(previous.bookName), chapter: previous.chapter })}
           title={refLabel(`${previous.bookName} ${previous.chapter}`)}
           className={arrow}
         >
@@ -1394,14 +1394,14 @@ function ChapterHeaderNav({
       )}
       <div className="min-w-0 flex-1 flex flex-col items-center px-1 py-1">
         <span className={`max-w-full truncate text-[13.5px] font-bold ${INK}`}>
-          {rich(tr("components.study.flow.StudyFlowShell.losse-studie-2"), { bookName: ref.bookName, chapter: ref.chapter })}</span>
+          {rich(tr("components.study.flow.StudyFlowShell.losse-studie-2"), { bookName: bookLabel(ref.bookName), chapter: ref.chapter })}</span>
         <span className={`text-[11.5px] ${INK_FAINT}`}>{rich(tr("components.study.flow.StudyFlowShell.stap-van"), { position: position, stepsTotal: stepsTotal })}
         </span>
       </div>
       {next ? (
         <Link
           href={next.href}
-          aria-label={tr("components.study.flow.StudyFlowShell.volgend-hoofdstuk", { bookName: next.bookName, chapter: next.chapter })}
+          aria-label={tr("components.study.flow.StudyFlowShell.volgend-hoofdstuk", { bookName: bookLabel(next.bookName), chapter: next.chapter })}
           title={refLabel(`${next.bookName} ${next.chapter}`)}
           className={arrow}
         >

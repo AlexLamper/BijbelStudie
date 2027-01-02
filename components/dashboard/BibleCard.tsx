@@ -1,5 +1,6 @@
 "use client"
 
+import { bookLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import Link from "next/link"
 import { useMemo } from "react"
@@ -43,7 +44,7 @@ export default function BibleCard({ readChapters }: { readChapters: Record<strin
         {books.map((book) => (
           <span
             key={book.name}
-            title={tr("components.dashboard.BibleCard.van", { book: book.name, readCount: book.readCount, chapters: book.chapters })}
+            title={tr("components.dashboard.BibleCard.van", { book: bookLabel(book.name), readCount: book.readCount, chapters: book.chapters })}
             className={`aspect-square rounded-[3px] ${colour(book)}`}
           />
         ))}

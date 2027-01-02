@@ -5,6 +5,7 @@ import {
   type BibleBook,
 } from './content/bibleBooks';
 import { normaliseBookName, toBookCode } from './bookCanon';
+import { anyBookCode } from './i18n/books';
 
 /**
  * The book-and-chapter half of lib/chapterStudy.ts: names, routes and
@@ -42,7 +43,7 @@ export function findBook(value: string | null | undefined): BibleBook | null {
   }
   const bySlug = getBibleBook(decoded.toLowerCase());
   if (bySlug) return bySlug;
-  const code = toBookCode(decoded);
+  const code = anyBookCode(decoded);
   if (code && BY_CODE.has(code)) return BY_CODE.get(code)!;
   return BY_NORMALISED.get(normaliseBookName(decoded.replace(/-/g, ' '))) ?? null;
 }

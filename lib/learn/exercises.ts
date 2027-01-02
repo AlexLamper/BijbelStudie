@@ -1,3 +1,4 @@
+import { refLabel } from "../i18n/books";
 import { tr } from "../i18n";
 /**
  * Practice exercises, built from what already exists: the BijbelQuiz questions
@@ -209,7 +210,7 @@ export function orderExercise(passage: SourceVerse[], random: () => number): Exe
     prompt: tr("lib.learn.exercises.zet-in-de-goede-volgorde"),
     options,
     answer: items.map((i) => i.id),
-    explanation: picked.map((v) => `${referenceOf(v)}`).join(', '),
+    explanation: picked.map((v) => refLabel(referenceOf(v))).join(', '),
     reference: referenceOf(picked[0]),
   };
 }

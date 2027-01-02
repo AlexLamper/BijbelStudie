@@ -1,5 +1,6 @@
 'use client';
 
+import { bookLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ExternalLink } from 'lucide-react';
@@ -85,11 +86,11 @@ export async function loadOriginalChapter(book: string, chapter: number): Promis
   const entry = index[englishBook];
   if (!entry) {
     return failed(
-      tr("components.study.OriginalText.geen-grondtekst-beschikbaar-voor-originele-tekst", { book: book }),
+      tr("components.study.OriginalText.geen-grondtekst-beschikbaar-voor-originele-tekst", { book: bookLabel(book) }),
     );
   }
   if (!entry.chapters.includes(chapter)) {
-    return failed(tr("components.study.OriginalText.hoofdstuk-is-niet-beschikbaar-in-de", { chapter: chapter, book: book }));
+    return failed(tr("components.study.OriginalText.hoofdstuk-is-niet-beschikbaar-in-de", { chapter: chapter, book: bookLabel(book) }));
   }
 
   const slug = entry.slug || englishBook.replace(/ /g, '_');

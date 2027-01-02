@@ -19,6 +19,7 @@
 
 import { BIBLE_CANON } from '../bibleProgress';
 import { toBookCode } from '../bookCanon';
+import { anyBookCode } from '../i18n/books';
 
 /**
  * Reader name and chapter count per canonical book code, built once.
@@ -65,7 +66,7 @@ export function parseReference(reference: string | null | undefined): { book: st
 export function referenceReaderHref(reference: string | null | undefined): string | null {
   const parsed = parseReference(reference);
   if (!parsed) return null;
-  const code = toBookCode(parsed.book);
+  const code = anyBookCode(parsed.book);
   const book = code ? BY_CODE.get(code) : undefined;
   if (!book || parsed.chapter > book.chapters) return null;
   return `/lezen?book=${encodeURIComponent(book.readerName)}&chapter=${parsed.chapter}`;

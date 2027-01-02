@@ -1,6 +1,6 @@
 'use client';
 
-import { refLabel } from "../../../lib/i18n/books";
+import { bookLabel, refLabel } from "../../../lib/i18n/books";
 import { tr, rich } from "../../../lib/i18n";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -487,8 +487,8 @@ function ChapterCompletion({
           </h1>
           <p className={`mt-1.5 text-[13px] ${INK_MUTED}`}>
             {wholeBook
-              ? tr("components.study.flow.LessonCompleteCard.heeft-een-hoofdstuk-dus-hiermee-heb", { bookName: chapter.bookName })
-              : tr("components.study.flow.LessonCompleteCard.losse-studie-telt-mee-voor-de", { bookName: chapter.bookName })}
+              ? tr("components.study.flow.LessonCompleteCard.heeft-een-hoofdstuk-dus-hiermee-heb", { bookName: bookLabel(chapter.bookName) })
+              : tr("components.study.flow.LessonCompleteCard.losse-studie-telt-mee-voor-de", { bookName: bookLabel(chapter.bookName) })}
           </p>
 
           {(summary.levelledUp || summary.newBadges.length > 0) && (
@@ -550,7 +550,7 @@ function ChapterCompletion({
                 href={chapter.followStudyHref}
                 className={`press inline-flex h-11 flex-1 items-center justify-center rounded-btn border border-les-card-line px-4 text-[14px] font-medium ${INK} no-underline hover:bg-les-card ${FOCUS_RING}`}
               >
-                {chapter.enrolled ? tr("components.study.flow.LessonCompleteCard.naar-de-studie", { bookName: chapter.bookName }) : tr("components.study.flow.LessonCompleteCard.heel-als-studie-volgen", { bookName: chapter.bookName })}
+                {chapter.enrolled ? tr("components.study.flow.LessonCompleteCard.naar-de-studie", { bookName: bookLabel(chapter.bookName) }) : tr("components.study.flow.LessonCompleteCard.heel-als-studie-volgen", { bookName: bookLabel(chapter.bookName) })}
               </Link>
             )}
             <Link

@@ -1,4 +1,6 @@
-﻿export const bookNameMap: Record<string, string> = {
+﻿import { LOCAL_BOOK_SPELLINGS } from './i18n/books';
+
+export const bookNameMap: Record<string, string> = {
   // ── Dutch (Statenvertaling / HSV shared names) ────────────────
   'Genesis': 'Genesis',
   'Exodus': 'Exodus',
@@ -354,6 +356,8 @@ function getFoldedMap(): Map<string, string> {
   Object.entries(CANONICAL_NL).forEach(([english, dutch]) => add(dutch, english));
   Object.entries(bookNameMap).forEach(([name, english]) => add(name, english));
   Object.entries(EXTRA_SPELLINGS).forEach(([name, english]) => add(name, english));
+  // Empty in the Dutch build: the names of the language this build serves.
+  LOCAL_BOOK_SPELLINGS.forEach(([name, code]) => add(name, BIBLE_BOOKS_ORDER[OSIS_CODES.indexOf(code)]));
   Object.entries(ABBREVIATIONS).forEach(([dutch, shorts]) => {
     shorts.split(' ').forEach((short) => add(short, map.get(foldBookName(dutch))!));
   });

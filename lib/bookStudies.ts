@@ -112,7 +112,7 @@ export function generateBookStudy(book: BibleBook): CuratedStudy {
   return {
     id: bookStudyId(book.slug),
     type: 'Boek',
-    title: book.name,
+    title: bookLabel(book.name),
     description: book.theme,
     durationLabel: `${book.chapters} ${book.chapters === 1 ? tr("lib.bookStudies.les") : tr("lib.bookStudies.lessen")}`,
     startBook: readerBookName(book),

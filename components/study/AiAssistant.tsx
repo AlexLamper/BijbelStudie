@@ -1,5 +1,6 @@
 'use client';
 
+import { refLabel } from "../../lib/i18n/books";
 import { tr, rich } from "../../lib/i18n";
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -442,7 +443,7 @@ export default function AiAssistant({
         <div className="mb-3.5 border-b border-line pb-3.5">
           <h2 className="bs-h3 flex items-center gap-2 text-ink">
             <AiAssistantIcon size={19} className="flex-none text-[#0D9488]" />{tr("components.study.AiAssistant.ai-assistent")}</h2>
-          <p className="bs-meta mt-[5px]">{rich(tr("components.study.AiAssistant.stel-vragen-over-of-over-de"), { bijbel: book ? `${book} ${chapter}` : tr("components.study.AiAssistant.de-bijbel") })}</p>
+          <p className="bs-meta mt-[5px]">{rich(tr("components.study.AiAssistant.stel-vragen-over-of-over-de"), { bijbel: book ? refLabel(`${book} ${chapter}`) : tr("components.study.AiAssistant.de-bijbel") })}</p>
         </div>
 
         {notConfigured && <p className="bs-body">{tr("components.study.AiAssistant.de-ai-assistent-is-momenteel-niet")}</p>}
