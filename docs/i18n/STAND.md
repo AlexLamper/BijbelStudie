@@ -44,22 +44,16 @@ de Nederlandse app veranderen niet. Voortgang voor Alex: https://claude.ai/artif
 
 ## Nu aan de beurt
 
-Portugese en Franse lessen gaan per pakket uit `docs/i18n/pakketten.json` (schrijver, dan nakijker; 6 tot 8 agents tegelijk
-vanwege de gebruikslimiet). Een pakket is klaar als zijn boeken in `lib/leerpad/lessons.<taal>/` staan.
+Vertalen is klaar voor de, en, es, pt en fr (alle 1.189 lessen). Controle van de vijf sites loopt (2 jan 2027).
 
-Klaar en nagekeken: Duits en Engels helemaal voor de site (schermteksten, bijbel, 1.189 lessen, boekpagina's, onderwerpen, gidsen,
-Impressum/AGB/opzegknop in het Duits), lokale builds zonder Nederlandse resten. Spaans: schermteksten, bijbel, Nieuwe Testament.
-
-1. Spaanse lessen: `lessen.py stand es` en `ls data-intl/es/lessen`. Pakketten van ongeveer 21.000 woorden, opdracht voor de agents in
-   `lessen-schrijver.md` en `lessen-nakijker.md`. Begin van een sessie: `lessen.py klaar es`, dan per pakket `lessen.py lijst`.
-   Daarna `voeg`, `keur`, `bouw`.
-2. Spaanse lange teksten (`lib/content.es/`, `lib/data.es/`) zoals bij Engels: 38 bestanden, daarna `inhoud.mjs es`.
-3. Portugees en Frans: lessen en lange teksten, zelfde werkwijze.
-4. App (repo bijbelstudie-app, branch `i18n/bibleleap`): omzetting, Duitse en Engelse teksten, winkelteksten, schermafbeeldingen.
-   Een geplande taak kan die repo alleen bereiken als hij bij het maken van de taak is gekoppeld.
-5. Woordbetekenissen bij de grondtekst zijn overal Engels (Strong); een Duitse versie is een verbetering voor later.
-6. Adressen in de taal zelf (/lezen -> /lesen) met doorverwijzing; eerst als de rest klaar is.
-7. Fouten die in het Nederlands gevonden zijn: zie "Gevonden in het Nederlands" in `lessen.md`. Die horen op `main`, niet hier.
+Plan om live te gaan:
+1. Duits: project `bibleleap-de` bestaat (geen git gekoppeld, previews uit, SITE_LOCALE en NEXTAUTH_URL gezet).
+   Alex zet de geheime instellingen: MONGODB_URI (zelfde cluster, database `bibleleap`), NEXTAUTH_SECRET,
+   RESEND_API_KEY, STRIPE_* . Claude: impressumadres (na bevestiging), domein de.bibleleap.app, mail-DNS,
+   Stripe-prijzen, een productiedeploy, daarna testen.
+2. Engels, Spaans, Portugees, Frans: een project per taal, zelfde database en sleutels, een deploy per taal, na Duits.
+3. App: pas mergen als de sites live zijn; echte build, schermafbeeldingen, winkels.
+4. Volgende talen (bijv. Afrikaans, Indonesisch) pas na rechtencheck van de bijbel en als Duits loopt.
 
 Let op bij het werken:
 - `bewijs.sh --taal <taal>` laat een build in die taal in deze map achter. Draai daarna `node scripts/i18n/voorbereid.mjs`, anders
